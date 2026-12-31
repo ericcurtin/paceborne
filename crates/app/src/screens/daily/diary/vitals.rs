@@ -5,8 +5,11 @@ use super::{glucose_text, moment, now_text, Entries, SaveButton};
 use crate::{
     model::{today, App, Screen},
     screens::daily::{
+        camera,
         data::{number, Daily},
+        open,
         parts::{dots, Choice, DayPick, Field, FigureTile, Trend, Why},
+        Page,
     },
     ui::{
         icons::{Glyph, Icon},
@@ -246,6 +249,12 @@ pub fn VitalsPage() -> Element {
             SaveButton { disabled: value.read().trim().is_empty(), onclick: save }
         }
         div { class: "rows",
+            if camera::has(Kind::RestingHeart) {
+                Row { icon: Icon::Camera, tone: "heart", title: "Pulse by camera", text: "A fingertip on the lens, half a minute", onclick: move |()| open(app, Page::Camera(Kind::RestingHeart)) }
+            }
+            if camera::has(Kind::Breathing) {
+                Row { icon: Icon::Camera, tone: "heart", title: "Breathing by camera", text: "The front camera counts the breaths", onclick: move |()| open(app, Page::Camera(Kind::Breathing)) }
+            }
             Row { icon: Icon::Pulse, tone: "heart", title: "{chosen.name()} over time", onclick: move |()| app.open(Screen::Kind(chosen)) }
         }
         Entries { kinds: vec!["vital"], title: "This day" }

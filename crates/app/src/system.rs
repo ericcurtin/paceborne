@@ -72,6 +72,27 @@ pub struct Meter {
     pub state: u8,
 }
 
+/// A picture of the camera in a few numbers. The grid holds its brightness as hex digits, row by row.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(default)]
+pub struct Frame {
+    /// Seconds on the clock of the camera.
+    pub t: f64,
+    pub light: f64,
+    pub blue: f64,
+    pub red: f64,
+    pub width: usize,
+    pub grid: String,
+    pub failed: bool,
+}
+
+static FRAMES: Mutex<Vec<Frame>> = Mutex::new(Vec::new());
+
+/// The pictures since the last call.
+pub fn frames() -> Vec<Frame> {
+    std::mem::take(&mut *FRAMES.lock().unwrap_or_else(PoisonError::into_inner))
+}
+
 /// Exactly one of these is there.
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]
 #[serde(default)]
@@ -92,6 +113,7 @@ pub struct Event {
     pub unlocked: Option<bool>,
     pub health_read: Option<HealthRead>,
     pub health_written: Option<Value>,
+    pub frame: Option<Frame>,
 }
 
 /// Called by the platform before the first screen.
@@ -102,6 +124,14 @@ pub fn attach(dir: PathBuf, call: Call) {
 /// Called by the platform when something happened.
 pub fn event(json: &str) {
     if let Ok(event) = serde_json::from_str::<Event>(json) {
+        if let Some(frame) = event.frame {
+            let mut all = FRAMES.lock().unwrap_or_else(PoisonError::into_inner);
+            // Nobody takes them once the page is closed.
+            if all.len() > 300 {
+                all.clear();
+            }
+            return all.push(frame);
+        }
         #[cfg(target_os = "android")]
         if let Some(resumed) = event.resumed {
             crate::pulse::in_front(resumed);
@@ -143,6 +173,7 @@ pub const LOCATION: &str = "android.permission.ACCESS_FINE_LOCATION";
 pub const COARSE: &str = "android.permission.ACCESS_COARSE_LOCATION";
 pub const STEPS: &str = "android.permission.ACTIVITY_RECOGNITION";
 pub const NOTIFY: &str = "android.permission.POST_NOTIFICATIONS";
+pub const CAMERA: &str = "android.permission.CAMERA";
 pub const SCAN: &str = "android.permission.BLUETOOTH_SCAN";
 pub const CONNECT: &str = "android.permission.BLUETOOTH_CONNECT";
 
@@ -173,6 +204,9 @@ pub struct Phone {
     pub bluetooth: bool,
     pub bluetooth_on: bool,
     pub dark: bool,
+    /// A camera with a lamp beside it.
+    pub lamp: bool,
+    pub front_camera: bool,
 }
 
 pub fn phone() -> Phone {

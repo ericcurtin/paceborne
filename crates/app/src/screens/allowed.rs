@@ -57,6 +57,14 @@ fn of_phone(phone: &Phone) -> Vec<Permission> {
             &[system::SCAN, system::CONNECT],
         );
     }
+    if phone.lamp || phone.front_camera {
+        add(
+            Icon::Camera,
+            "Camera",
+            "Pulse from a fingertip and breathing from the chest, only while you measure. No picture is kept.",
+            &[system::CAMERA],
+        );
+    }
     out
 }
 

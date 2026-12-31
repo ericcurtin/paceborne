@@ -53,6 +53,30 @@ Where the resting pulse of other people of the same age and sex lies.
 
 **Limits.** Trackers look for the lowest pulse of the night or of the day, so their number is mostly lower than one that was counted while sitting. Compare it only roughly. The people of the survey had no illness and took no medicine that changes the pulse. A place in this table says nothing about your health.
 
+### Pulse by camera
+
+How often your heart beats in a minute, seen in a fingertip.
+
+**How.** The lamp shines through the fingertip. With each beat more blood comes in and the picture gets a little darker. The camera looks 30 times a second for half a minute, and the app looks for the time after which the brightness repeats itself, in pieces of 10 seconds. Only when at least two thirds of the pieces agree is there a number, their middle value. It becomes part of your resting pulse when you save it.
+
+**Formula.** `pulse = 60 / shift with the highest likeness of the signal with itself, between 0.3 and 1.5 seconds; median over the pieces`
+
+**Source.** Light through the skin: Allen 2007, Physiol Meas 28:R1-R39. The rule of agreement is our own.
+
+**Limits.** An estimate, not the value of a medical device. Cold fingers, pressure and movement spoil it. An uneven heartbeat gives no number or a wrong one, and the app does not look for one. Heart-rate variability is left out, because 30 pictures a second are too few for it.
+
+### Breathing by camera
+
+How often you breathe in a minute, seen in the movement of your chest.
+
+**How.** The app makes every picture of the front camera small and grey at once, and works out how far it moved up or down since the picture before, ten times a second for a minute. In pieces of 30 seconds it looks for the time after which the movement repeats itself. Only when at least two thirds of the pieces agree is there a number.
+
+**Formula.** `shift = sum(slope x change) / sum(slope^2) over the picture; breaths = 60 / time after which the summed shift is most like itself`
+
+**Source.** Movement from the slope of the brightness: Lucas and Kanade 1981, Proc IJCAI 674-679. The rule of agreement is our own.
+
+**Limits.** An estimate, not the value of a medical device. Talking, moving and people behind you spoil it. Who watches their own breath breathes more slowly than usual.
+
 ### Averages of weeks, months and years
 
 The mean of a value for each day of a longer time.

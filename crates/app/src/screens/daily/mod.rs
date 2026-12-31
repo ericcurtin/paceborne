@@ -5,9 +5,11 @@
 use crate::model::{App, Screen};
 use dioxus::prelude::*;
 use paceborne_diary::food::Meal;
+use paceborne_health::Kind;
 
 pub mod aims;
 mod calm;
+mod camera;
 mod chat;
 pub mod coach;
 pub mod data;
@@ -63,6 +65,8 @@ pub enum Page {
     Pressure,
     Glucose,
     Vitals,
+    /// A pulse or the breathing, measured with the camera.
+    Camera(Kind),
     Records,
     /// What a file from a clinic holds.
     Clinic,
@@ -134,6 +138,8 @@ impl Page {
             Page::Pressure => "Blood pressure",
             Page::Glucose => "Blood glucose",
             Page::Vitals => "Other values",
+            Page::Camera(Kind::Breathing) => "Breathing by camera",
+            Page::Camera(_) => "Pulse by camera",
             Page::Records => "Health records",
             Page::Clinic => "From a clinic",
             Page::Record(_) => "Health record",
@@ -198,6 +204,7 @@ impl Page {
             "pressure" => Page::Pressure,
             "glucose" => Page::Glucose,
             "vitals" => Page::Vitals,
+            "camera" => Page::Camera(if rest == "breathing" { Kind::Breathing } else { Kind::RestingHeart }),
             "records" => Page::Records,
             "clinic" => Page::Clinic,
             "record" => Page::Record(rest.into()),
@@ -269,6 +276,7 @@ pub fn DailyPage(page: Page) -> Element {
         Page::Pressure => rsx! { diary::vitals::PressurePage {} },
         Page::Glucose => rsx! { diary::vitals::GlucosePage {} },
         Page::Vitals => rsx! { diary::vitals::VitalsPage {} },
+        Page::Camera(kind) => rsx! { camera::CameraPage { kind } },
         Page::Records => rsx! { diary::records::RecordsPage {} },
         Page::Clinic => rsx! { diary::clinic::ClinicPage {} },
         Page::Record(id) => rsx! { diary::records::RecordPage { id } },

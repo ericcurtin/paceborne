@@ -102,6 +102,11 @@ object Bridge {
             }
             "scan" -> scan(activity, ask.getBoolean("on"))
             "bars" -> bars(ask.getBoolean("dark"))
+            "camera" -> {
+                camera?.close()
+                camera = if (ask.getBoolean("on")) Camera(activity, ask.getBoolean("front")) else null
+            }
+            "camera-hold" -> camera?.hold(ask.getBoolean("on"))
             "awake" -> activity.runOnUiThread { activity.window.decorView.keepScreenOn = ask.getBoolean("on") }
             "say" -> Speech.say(activity, ask.getString("text"))
             "remind" -> Remind.set(activity.applicationContext, ask.getJSONArray("list"))
@@ -148,6 +153,8 @@ object Bridge {
             .put("notifications", activity.getSystemService(NotificationManager::class.java).areNotificationsEnabled())
             .put("bluetooth", bluetooth?.adapter != null)
             .put("bluetooth_on", bluetooth?.adapter?.isEnabled == true)
+            .put("lamp", activity.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH))
+            .put("front_camera", activity.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FRONT))
             .put("dark", dark == Configuration.UI_MODE_NIGHT_YES)
     }
 
@@ -304,6 +311,8 @@ object Bridge {
             Native.event(JSONObject().put("scan_failed", errorCode).toString())
         }
     }
+
+    private var camera: Camera? = null
 
     private var meters: Sensors? = null
 

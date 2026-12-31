@@ -6,6 +6,7 @@
 pub mod active;
 pub mod apple;
 pub mod around;
+pub mod camera;
 pub mod change;
 pub mod connect;
 pub mod day;
