@@ -247,7 +247,7 @@ fn settle(address: &str, code: &str) -> Res<()> {
         (robin, "Yes, if we start after nine."),
         (mika, "Nine thirty at the clock then."),
     ] {
-        one.ask(Write { thread: thread.id.clone(), text: text.into(), item: None })?;
+        one.ask(Write { thread: thread.id.clone(), text: text.into(), item: None, route: None })?;
     }
     pim.ask(SetFollow { name: "robin".into(), on: true })?;
 

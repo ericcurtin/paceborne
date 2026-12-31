@@ -3802,6 +3802,7 @@ dependencies = [
  "flate2",
  "getrandom 0.3.4",
  "paceborne-core",
+ "paceborne-formats",
  "paceborne-route",
  "paceborne-social",
  "rusqlite",
@@ -3838,6 +3839,7 @@ name = "paceborne-social"
 version = "0.1.0"
 dependencies = [
  "paceborne-core",
+ "paceborne-formats",
  "paceborne-route",
  "serde",
  "serde_json",

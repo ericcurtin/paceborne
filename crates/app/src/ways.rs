@@ -292,7 +292,7 @@ pub fn share_workout(app: App, workout: &Workout, sport: Sport) {
 }
 
 /// The route as it leaves the device.
-fn seen(app: App, course: &Course, private: bool) -> Option<Course> {
+pub fn seen(app: App, course: &Course, private: bool) -> Option<Course> {
     let zones = crate::screens::private::to_leave_out(app, private)?;
     let left = crate::screens::private::shown_route(course, &zones);
     if left.is_none() {

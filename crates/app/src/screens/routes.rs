@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Routes: the list, one route, and the planner.
 
+use super::friends::{threads::SendRoute, Friends};
 use super::maps::{MapPage, Page};
 use super::private;
 use crate::{
@@ -194,6 +195,8 @@ pub fn RoutePage(id: String) -> Element {
     let leave_out = use_signal(|| true);
     let mut saves = use_signal(|| false);
     let mut send = use_signal(|| false);
+    let mut to_friends = use_signal(|| None::<Course>);
+    let friends = use_context::<Friends>();
     let mut name = use_signal(|| None::<String>);
     let key = id.clone();
     let layers = use_memo(move || {
@@ -339,11 +342,17 @@ pub fn RoutePage(id: String) -> Element {
             Sheet { title: "Share the route", onclose: move |()| send.set(false),
                 div { class: "rows flat",
                     private::LeaveOut { hidden, on: leave_out }
+                    if friends.is_in() {
+                        Row { icon: Icon::Speech, title: "In a message", text: "To somebody on your server", onclick: { let course = shared.clone(); move |()| { send.set(false); to_friends.set(ways::seen(app, &course, *leave_out.read())); } } }
+                    }
                     for (kind, text, share) in FILES {
                         Row { key: "{kind}", icon: Icon::Share, title: kind, text, onclick: { let course = shared.clone(); move |()| { send.set(false); share(app, &course, *leave_out.read()); } } }
                     }
                 }
             }
+        }
+        if let Some(course) = to_friends.read().clone() {
+            SendRoute { course, onclose: move |()| to_friends.set(None) }
         }
         if *saves.read() {
             super::offline::SaveRoute { name: route.course.name.clone(), line: route.line(), onclose: move |()| saves.set(false) }

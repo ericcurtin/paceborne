@@ -145,7 +145,9 @@ data! {
     Comment { id: String, by: Person, at_ms: i64, text: String, mine: bool, /** I may take it away. */ can_delete: bool, }
     Track { id: String, person: String, start_ms: i64, points: Vec<Spot>, }
     Thread { id: String, title: String, people: Vec<Person>, last: String, last_ms: i64, unread: u32, }
-    Message { id: String, by: Person, at_ms: i64, text: String, item: Option<Item>, }
+    Message { id: String, by: Person, at_ms: i64, text: String, item: Option<Item>, route: Option<SentRoute>, }
+    /// A route in a message as it is shown there. All of it has its own question.
+    SentRoute { name: String, sport: Sport, meters: f64, line: Vec<Pos>, }
     Club { id: String, name: String, text: String, /** Anybody may come in. */ open: bool, people: u32, role: Option<Role>, }
     ClubPage { club: Club, people: Vec<(Person, Role)>, board: Vec<Place>, events: Vec<Event>, items: Vec<Item>, }
     Event {

@@ -1,6 +1,30 @@
 // SPDX-License-Identifier: Apache-2.0
 use crate::*;
+use paceborne_core::geo::{simplify, Pos};
+use paceborne_formats::course::Course;
 use paceborne_social::*;
+
+/// Turns and places on one route at most.
+const MOST_CUES: usize = 2000;
+
+/// The route as it goes on, with what the list of messages shows of it.
+fn checked(mut course: Course) -> Res<(SentRoute, Course)> {
+    let good = (2..=MOST_POINTS).contains(&course.places.len())
+        && course.cues.len() <= MOST_CUES
+        && course.places.iter().all(|p| p.pos.is_valid() && p.dist.is_finite())
+        && course.cues.iter().all(|c| c.pos.is_valid() && c.dist.is_finite());
+    if !good {
+        return no(Why::Wrong, "The route is damaged or too long.");
+    }
+    course.name = needed(&course.name, SHORT)?;
+    course.note = text(&course.note, LONG)?;
+    for cue in &mut course.cues {
+        (cue.name, cue.note) = (text(&cue.name, LONG)?, text(&cue.note, LONG)?);
+    }
+    let all: Vec<Pos> = course.places.iter().map(|p| p.pos).collect();
+    let line = simplify(&all, (course.meters() / 500.0).max(5.0)).into_iter().map(|i| all[i]).collect();
+    Ok((SentRoute { name: course.name.clone(), sport: course.sport, meters: course.meters(), line }, course))
+}
 
 impl Ask<'_> {
     fn in_thread(&self, thread: &str) -> Res<i64> {
@@ -17,9 +41,19 @@ impl Ask<'_> {
             self.all("SELECT person FROM thread_people WHERE thread=? AND person!=?", params![id, me], |r| r.get(0))?;
         let last = self
             .db
-            .query_row("SELECT text, at FROM messages WHERE thread=? ORDER BY at DESC, id DESC LIMIT 1", [id], |r| {
-                Ok((r.get(0)?, r.get(1)?))
-            })
+            .query_row(
+                "SELECT text, at, route FROM messages WHERE thread=? ORDER BY at DESC, id DESC LIMIT 1",
+                [id],
+                |r| {
+                    let route = r.get::<_, Option<String>>(2)?.map(|t| unjson::<SentRoute>(&t).name);
+                    Ok((
+                        route
+                            .filter(|_| r.get_ref(0).is_ok_and(|t| t.as_str() == Ok("")))
+                            .map_or_else(|| r.get(0), Ok)?,
+                        r.get(1)?,
+                    ))
+                },
+            )
             .optional()
             .fine()?;
         let (last, last_ms) = last.unwrap_or_default();
@@ -93,10 +127,11 @@ impl Do for Read {
         let me = ask.in_thread(&self.thread)?;
         ask.put("UPDATE thread_people SET read=?3 WHERE thread=?1 AND person=?2", params![self.thread, me, ask.now])?;
         let rows = ask.all(
-            "SELECT id, person, at, text, item FROM messages WHERE thread=? AND at<? ORDER BY at DESC, id DESC LIMIT 60",
+            "SELECT id, person, at, text, item, route FROM messages WHERE thread=? AND at<? ORDER BY at DESC, id DESC LIMIT 60",
             params![self.thread, self.before_ms.unwrap_or(i64::MAX)],
             |r| {
-                let message = Message { id: r.get(0)?, at_ms: r.get(2)?, text: r.get(3)?, ..Message::default() };
+                let route = r.get::<_, Option<String>>(5)?.map(|t| unjson(&t));
+                let message = Message { id: r.get(0)?, at_ms: r.get(2)?, text: r.get(3)?, route, ..Message::default() };
                 Ok((r.get::<_, i64>(1)?, r.get::<_, Option<String>>(4)?, message))
             },
         )?;
@@ -121,14 +156,41 @@ impl Do for Write {
             }
         }
         let item = self.item.map(|id| ask.item(&id)).transpose()?;
-        let words = if item.is_some() { text(&self.text, LONG)? } else { needed(&self.text, LONG)? };
+        let (route, course) = self.route.map(checked).transpose()?.unzip();
+        let words = if item.is_some() || route.is_some() { text(&self.text, LONG)? } else { needed(&self.text, LONG)? };
         let id = new_id();
         ask.put(
-            "INSERT INTO messages(id, thread, person, at, text, item) VALUES(?,?,?,?,?,?)",
-            params![id, self.thread, me, ask.now, words, item.as_ref().map(|i| &i.id)],
+            "INSERT INTO messages(id, thread, person, at, text, item, route, course) VALUES(?,?,?,?,?,?,?,?)",
+            params![
+                id,
+                self.thread,
+                me,
+                ask.now,
+                words,
+                item.as_ref().map(|i| &i.id),
+                route.as_ref().map(json),
+                course.as_ref().map(json)
+            ],
         )?;
         ask.put("UPDATE thread_people SET read=?3 WHERE thread=?1 AND person=?2", params![self.thread, me, ask.now])?;
-        Ok(Message { id, by: ask.person(me)?, at_ms: ask.now, text: words, item })
+        Ok(Message { id, by: ask.person(me)?, at_ms: ask.now, text: words, item, route })
+    }
+}
+
+impl Do for GetSentRoute {
+    fn run(self, ask: &Ask) -> Res<Course> {
+        ask.in_thread(&self.thread)?;
+        let course: Option<Option<String>> = ask
+            .db
+            .query_row("SELECT course FROM messages WHERE id=? AND thread=?", [&self.message, &self.thread], |r| {
+                r.get(0)
+            })
+            .optional()
+            .fine()?;
+        match course.flatten() {
+            Some(text) => Ok(unjson(&text)),
+            None => no(Why::NotFound, "This is not there, or not for you."),
+        }
     }
 }
 

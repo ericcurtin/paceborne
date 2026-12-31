@@ -12,6 +12,7 @@ publish = false
 
 [dependencies]
 paceborne-core.workspace = true
+paceborne-formats.workspace = true
 paceborne-route.workspace = true
 serde.workspace = true
 serde_json.workspace = true

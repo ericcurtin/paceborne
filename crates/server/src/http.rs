@@ -50,7 +50,7 @@ dispatch! {
     Hello SignUp SignIn SignOut GetMe SetMe SetPicture GetPicture SetPassword Devices EndDevice NewInvite Leave Export
     Find GetProfile SetFollow Asks AnswerAsk DropFollower Followers SetBlock SetMute
     Share Post GetItemPicture GetNews SetSeen Unshare SharedKeys Feed GetItem GetTrack GetTogether LeaveTogether MuteItem Cheer Cheers Say Unsay
-    Threads NewThread Read Write LeaveThread
+    Threads NewThread Read Write GetSentRoute LeaveThread
     Clubs SetClub GetClub JoinClub SetRole EndClub
     Events SetEvent Come EndEvent
     Challenges SetChallenge JoinChallenge GetBoard EndChallenge SetWeek Weeks

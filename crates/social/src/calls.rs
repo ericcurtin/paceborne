@@ -6,6 +6,7 @@ use paceborne_core::{
     geo::{Bounds, Pos},
     Sport,
 };
+use paceborne_formats::course::Course;
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 
 pub trait Call: Serialize + DeserializeOwned + Send + 'static {
@@ -93,7 +94,9 @@ calls! {
     /// With these people. A thread of two exists once.
     NewThread "new-thread" { names: Vec<String>, title: String, } -> Thread;
     Read "read" { thread: String, before_ms: Option<i64>, } -> Vec<Message>;
-    Write "write" { thread: String, text: String, item: Option<String>, } -> Message;
+    Write "write" { thread: String, text: String, item: Option<String>, #[serde(default)] route: Option<Course>, } -> Message;
+    /// The whole route of a message, with its turns.
+    GetSentRoute "sent-route" { thread: String, message: String, } -> Course;
     LeaveThread "leave-thread" { thread: String, } -> ();
 
     // Clubs

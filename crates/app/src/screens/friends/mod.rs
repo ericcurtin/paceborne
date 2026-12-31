@@ -14,7 +14,7 @@ mod owner;
 mod people;
 mod segments;
 pub mod share;
-mod threads;
+pub mod threads;
 
 pub use net::Friends;
 

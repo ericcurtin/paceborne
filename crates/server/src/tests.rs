@@ -6,6 +6,7 @@ use paceborne_core::{
     geo::{Bounds, Pos},
     Sport,
 };
+use paceborne_formats::course::Course;
 use paceborne_social::*;
 use std::{path::Path, sync::atomic::Ordering};
 
@@ -244,7 +245,10 @@ fn a_block_works_both_ways_everywhere() {
     assert!(ben.ask(Find { text: "ann".into() }).unwrap().is_empty());
     assert!(ben.ask(Lives {}).unwrap().is_empty());
     assert!(ann.ask(GetItem { id: third.id.clone() }).unwrap().1.is_empty());
-    assert_eq!(ben.refused(Write { thread: thread.id, text: "Hello?".into(), item: None }), Why::NotAllowed);
+    assert_eq!(
+        ben.refused(Write { thread: thread.id, text: "Hello?".into(), item: None, route: None }),
+        Why::NotAllowed
+    );
     assert_eq!(ben.refused(SetFollow { name: "ann".into(), on: true }), Why::NotFound);
     // Taking the block back does not bring the following back.
     ann.ask(SetBlock { name: "ben".into(), on: false }).unwrap();
@@ -321,7 +325,9 @@ fn messages_only_from_people_who_know_each_other() {
     assert_eq!(ann.refused(to("ben")), Why::NotAllowed);
     ben.follow(&ann);
     let thread = ann.ask(to("ben")).unwrap();
-    let write = |who: &Who, text: &str| who.ask(Write { thread: thread.id.clone(), text: text.into(), item: None });
+    let write = |who: &Who, text: &str| {
+        who.ask(Write { thread: thread.id.clone(), text: text.into(), item: None, route: None })
+    };
     write(&ann, "Tomorrow at 7?").unwrap();
     w.later(1000);
     assert_eq!(ben.ask(GetMe {}).unwrap().unread, 1);
@@ -332,6 +338,26 @@ fn messages_only_from_people_who_know_each_other() {
     assert_eq!(ann.ask(Threads {}).unwrap()[0].last, "Yes");
     assert_eq!(cat.refused(Read { thread: thread.id.clone(), before_ms: None }), Why::NotFound);
     assert!(write(&cat, "Me too").is_err());
+}
+
+#[test]
+fn a_route_goes_in_a_message() {
+    let w = World::new();
+    let [ann, ben, cat] = w.people(["ann", "ben", "cat"]);
+    ben.follow(&ann);
+    let thread = ann.ask(NewThread { names: vec!["ben".into()], title: String::new() }).unwrap().id;
+    let send =
+        |route: Course| ann.ask(Write { thread: thread.clone(), text: String::new(), item: None, route: Some(route) });
+    let course = Course::new("Harbour", Sport::Run, (0..20).map(|n| (HOME.moved(90.0, f64::from(n) * 50.0), None)));
+    let id = send(course.clone()).unwrap().id;
+    let shown = ben.ask(Read { thread: thread.clone(), before_ms: None }).unwrap().remove(0).route.unwrap();
+    assert_eq!((shown.name.as_str(), shown.meters), (course.name.as_str(), course.meters()));
+    assert!(shown.line.len() > 1);
+    assert_eq!(ben.ask(Threads {}).unwrap()[0].last, course.name);
+    let ask = || GetSentRoute { thread: thread.clone(), message: id.clone() };
+    assert_eq!(ben.ask(ask()).unwrap(), course);
+    assert_eq!(cat.refused(ask()), Why::NotFound);
+    assert!(send(Course::default()).is_err());
 }
 
 #[test]

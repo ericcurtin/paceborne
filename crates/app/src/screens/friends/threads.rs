@@ -1,15 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Messages between two or more people.
 
-use super::{open, use_ask, view, Face, Friends, Page};
+use super::{open, use_ask, view, Face, Friends, Got, Page};
 use crate::{
-    model::{ago, App},
+    atlas::Atlas,
+    model::{ago, App, Screen},
+    screens::maps::Page as Way,
     ui::{
+        charts::RouteShape,
         icons::{Glyph, Icon},
         parts::{Empty, Head, Sheet},
     },
+    ways::Saved,
 };
 use dioxus::prelude::*;
+use paceborne_formats::course::Course;
 use paceborne_social::*;
 
 const PAGE: usize = 50;
@@ -71,6 +76,17 @@ pub fn ThreadsPage() -> Element {
     }
 }
 
+/// The people on both sides of following, by name.
+fn known(got: Got<(Vec<Person>, Vec<Person>)>) -> Result<Vec<Person>, Element> {
+    view(got).map(|(them, mine)| {
+        let mut all = mine;
+        all.extend(them);
+        all.sort_by(|a, b| a.shown.to_lowercase().cmp(&b.shown.to_lowercase()).then(a.name.cmp(&b.name)));
+        all.dedup_by(|a, b| a.name == b.name);
+        all
+    })
+}
+
 /// People who may be written to, to choose some.
 #[component]
 fn NewOne(onclose: EventHandler<()>) -> Element {
@@ -78,13 +94,7 @@ fn NewOne(onclose: EventHandler<()>) -> Element {
     let got = use_ask(|| Followers {});
     let mut names = use_signal(Vec::<String>::new);
     let mut called = use_signal(String::new);
-    let people = view(got).map(|(them, mine)| {
-        let mut all = mine;
-        all.extend(them);
-        all.sort_by(|a, b| a.shown.to_lowercase().cmp(&b.shown.to_lowercase()).then(a.name.cmp(&b.name)));
-        all.dedup_by(|a, b| a.name == b.name);
-        all
-    });
+    let people = known(got);
     let begin = move |_| {
         let names = names.peek().clone();
         spawn(async move {
@@ -121,6 +131,93 @@ fn NewOne(onclose: EventHandler<()>) -> Element {
             button { class: "button full", disabled: names.read().is_empty(), onclick: begin, "Write" }
         }
     }
+}
+
+/// A route that came in a message. It can be kept among the own ones.
+#[component]
+fn RouteIn(thread: String, message: String, route: SentRoute, mine: bool) -> Element {
+    let app = use_context::<App>();
+    let friends = use_context::<Friends>();
+    let atlas = use_context::<Atlas>();
+    let units = app.profile.read().units;
+    let keep = move |_| {
+        let ask = GetSentRoute { thread: thread.clone(), message: message.clone() };
+        async move {
+            let Some(course) = friends.tell(ask).await else { return };
+            let kept = Saved::from_course(course, 0);
+            let id = kept.id.clone();
+            if atlas.book.keep(kept) {
+                app.open(Screen::Map(Way::Route(id)));
+            }
+        }
+    };
+    rsx! {
+        div { class: "sent-route",
+            RouteShape { points: route.line.clone(), height: 180 }
+            b { "{route.name}" }
+            span { class: "fine", "{units.distance_named(route.meters)}" }
+            if !mine { button { class: "button small", onclick: keep, "Keep and open" } }
+        }
+    }
+}
+
+/// To whom a route goes, and with which words.
+#[component]
+pub fn SendRoute(course: Course, onclose: EventHandler<()>) -> Element {
+    let friends = use_context::<Friends>();
+    let threads = use_ask(|| Threads {});
+    let people = use_ask(|| Followers {});
+    let mut to = use_signal(|| None::<To>);
+    let mut words = use_signal(String::new);
+    let name = course.name.clone();
+    let all = view(threads).and_then(|threads| {
+        let groups = threads.iter().filter(|t| t.people.len() != 2 || !t.title.is_empty());
+        let mut all: Vec<(To, String)> = groups.map(|t| (To::Thread(t.id.clone()), title(t))).collect();
+        all.extend(known(people)?.into_iter().map(|p| (To::Person(p.name), p.shown)));
+        Ok(all)
+    });
+    let send = move |_| {
+        let (route, text, chosen) = (Some(course.clone()), words.peek().trim().to_string(), to.peek().clone());
+        async move {
+            let thread = match chosen {
+                Some(To::Thread(id)) => id,
+                Some(To::Person(name)) => {
+                    let Some(t) = friends.tell(NewThread { names: vec![name], title: String::new() }).await else {
+                        return;
+                    };
+                    t.id
+                }
+                None => return,
+            };
+            if friends.tell(Write { thread: thread.clone(), text, item: None, route }).await.is_some() {
+                onclose.call(());
+                open(friends.app, Page::Thread(thread));
+            }
+        }
+    };
+    rsx! {
+        Sheet { title: "Send \u{201c}{name}\u{201d}", onclose,
+            match all {
+                Err(wait) => wait,
+                Ok(all) if all.is_empty() => rsx! { p { "Follow somebody first." } },
+                Ok(all) => rsx! {
+                    div { class: "chips", role: "group", "aria-label": "To whom",
+                        for (one, shown) in all {
+                            button { key: "{one:?}", class: "chip", "aria-pressed": to.read().as_ref() == Some(&one), onclick: move |_| to.set(Some(one.clone())), "{shown}" }
+                        }
+                    }
+                },
+            }
+            label { class: "field", span { "Words with it" } input { maxlength: "2000", placeholder: "optional", initial_value: "{words}", oninput: move |e| words.set(e.value()) } }
+            button { class: "button full", disabled: to.read().is_none(), onclick: send, "Send" }
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+enum To {
+    Thread(String),
+    Person(String),
 }
 
 #[component]
@@ -184,7 +281,7 @@ pub fn ThreadView(id: String) -> Element {
         text.set(String::new());
         crate::ui::put("message", "");
         spawn(async move {
-            match friends.ask(Write { thread, text: words.clone(), item: None }).await {
+            match friends.ask(Write { thread, text: words.clone(), item: None, route: None }).await {
                 Ok(m) => all.write().push(m),
                 Err(e) => {
                     // Nothing that was written gets lost.
@@ -213,8 +310,9 @@ pub fn ThreadView(id: String) -> Element {
             for m in all.read().iter() {
                 li { key: "{m.id}", class: if m.by.me { "mine" },
                     if !m.by.me && others.len() > 1 { span { class: "fine", "{m.by.shown}" } }
-                    p { "{m.text}" }
+                    if !m.text.is_empty() { p { "{m.text}" } }
                     if let Some(item) = &m.item { super::ItemCard { item: item.clone() } }
+                    if let Some(route) = &m.route { RouteIn { thread: id.clone(), message: m.id.clone(), route: route.clone(), mine: m.by.me } }
                     span { class: "fine", "{ago(m.at_ms)}" }
                 }
             }

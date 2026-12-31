@@ -35,6 +35,8 @@
 .say input:focus, .say textarea:focus { border-color: var(--lamp); outline: none; }
 .say.stay { position: sticky; bottom: 0; background: var(--page); padding: .75rem 0; z-index: 2; }
 .talk li { max-width: 85%; align-self: flex-start; background: var(--card); border-radius: 18px 18px 18px 6px; padding: .625rem .875rem; box-shadow: var(--shadow); }
+.sent-route { display: flex; flex-direction: column; gap: .25rem; width: 16rem; max-width: 100%; }
+.sent-route .button { margin-top: .5rem; }
 .talk li.mine { align-self: flex-end; background: var(--lamp-wash); border-radius: 18px 18px 6px 18px; }
 
 p.waiting { color: var(--soft); padding: 1.5rem 0; text-align: center; }
