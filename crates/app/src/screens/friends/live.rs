@@ -72,7 +72,7 @@ pub fn LivesPage() -> Element {
             }
         }
         section { class: "card form",
-            Switch { title: "Begin it on my watch", text: "The app on the watch gets a button for it during a recording", on: watch.read().is_some(), onchange: move |on| {
+            Switch { title: "Begin it on my watch", text: "The app on the watch gets a button for it during a recording", on: watch.read().is_some(), onchange: move |on: bool| {
                 let kept = friends.kept.peek();
                 let new = on.then(|| Allowed { address: kept.address.clone(), pass: kept.token.clone().unwrap_or_default(), hours: 3, followers: true });
                 if sending::allow(app, new.clone()) { watch.set(new); }
