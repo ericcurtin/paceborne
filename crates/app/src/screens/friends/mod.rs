@@ -345,7 +345,7 @@ pub fn ItemCard(item: Item) -> Element {
                         span {
                             "{ago(item.at_ms)}"
                             if let Some(club) = &item.club { " \u{b7} {club.name}" }
-                            if item.by.me { " \u{b7} {seen_name(item.seen)}" }
+                            if item.by.me && (item.club.is_none() || item.seen != Seen::Me) { " \u{b7} {seen_name(item.seen)}" }
                         }
                     }
                 }

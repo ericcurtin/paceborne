@@ -393,6 +393,23 @@ fn a_club_with_roles() {
 }
 
 #[test]
+fn a_question_to_a_club_is_for_the_club() {
+    let w = World::new();
+    let [ann, ben, cat] = w.people(["ann", "ben", "cat"]);
+    let club = ann.ask(SetClub { id: None, name: "Harriers".into(), text: String::new(), open: true }).unwrap().id;
+    ben.ask(JoinClub { id: club.clone(), on: true }).unwrap();
+    cat.follow(&ann);
+    let post = Post { text: "A flat loop?".into(), seen: Seen::Me, club: Some(club.clone()), picture: None };
+    assert_eq!(cat.refused(post.clone()), Why::NotAllowed);
+    let id = ann.ask(post).unwrap().id;
+    let feed = |who: &Who| who.ask(Feed { club: Some(club.clone()), before_ms: None }).unwrap().len();
+    assert_eq!((feed(&ann), feed(&ben), feed(&cat)), (1, 1, 0));
+    ben.ask(Say { id: id.clone(), text: "Along the water.".into() }).unwrap();
+    assert_eq!(ann.ask(GetItem { id: id.clone() }).unwrap().0.comments, 1);
+    assert_eq!(cat.refused(GetItem { id }), Why::NotFound);
+}
+
+#[test]
 fn an_event_every_week() {
     let w = World::new();
     let [ann, ben, cat] = w.people(["ann", "ben", "cat"]);

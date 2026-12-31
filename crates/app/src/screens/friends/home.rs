@@ -127,7 +127,8 @@ pub fn FeedList(#[props(default)] club: Option<String>) -> Element {
 pub fn WritePost(#[props(default)] club: Option<Club>, onclose: EventHandler<()>) -> Element {
     let friends = use_context::<Friends>();
     let mut text = use_signal(String::new);
-    let mut seen = use_signal(|| Seen::Followers);
+    // A post to a club is for the club alone.
+    let mut seen = use_signal(|| if club.is_some() { Seen::Me } else { Seen::Followers });
     let mut picture = use_signal(|| None::<String>);
     let to = club.as_ref().map(|c| c.id.clone());
     rsx! {
