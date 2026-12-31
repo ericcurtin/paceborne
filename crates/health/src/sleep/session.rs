@@ -541,9 +541,10 @@ mod tests {
         let mut s = Session::begin(plan(Some(Alarm { at_ms: SEVEN, window_min: 0 })));
         let mut file = String::new();
         s.light(1_000, 40.0);
+        sleep(&mut s, 0, 20, |_| true, &mut file);
         s.screen(20 * MIN, false);
         s.light(20 * MIN, 0.0);
-        let rang = sleep(&mut s, 0, 480, |m| m < 20, &mut file);
+        let rang = sleep(&mut s, 20, 480, |_| false, &mut file);
         assert!(rang.is_empty(), "{rang:?}");
         assert_eq!(s.tick(SEVEN).ring, Some(Why::Time));
         assert!(s.is_ringing(SEVEN + MIN) && !s.is_ringing(SEVEN + RINGS_MS));
@@ -613,6 +614,7 @@ mod tests {
     #[test]
     fn snoring_over_two_blocks_is_one_episode() {
         let mut s = Session::begin(plan(None));
+        let mut file = String::new();
         // A quiet room, and a snore every four seconds from minute 5 to minute 15.
         for i in 0..12_000i64 {
             let snores = (3_000..9_000).contains(&i) && i % 40 < 12;
@@ -622,16 +624,17 @@ mod tests {
                 Frame { level: -80.0 + (i % 5) as f32 * 0.4, low: 0.3 }
             };
             s.frame(i * FRAME_MS, frame);
+            file += &s.tick(i * FRAME_MS).text;
         }
-        let mut file = s.tick(23 * MIN).text;
-        file += &s.stop(23 * MIN);
+        file += &(s.tick(23 * MIN).text + &s.stop(23 * MIN));
         assert!(!file.contains("level"), "no single sounds are written");
-        let room = Record::read(&file).unwrap().room();
+        let record = Record::read(&file).unwrap();
+        let room = record.room();
         let snoring = room.snoring.unwrap();
         assert_eq!(snoring.episodes.len(), 1, "{snoring:?}");
         assert!((snoring.snoring_min - 10.0).abs() < 0.3 && (snoring.measured_min - 20.0).abs() < 0.1);
         assert!((room.peak.unwrap() - 62.35).abs() < 0.1);
-        assert!((32.0..34.5).contains(&room.parts[0].noise.unwrap().min(33.0)), "{:?}", room.parts[0]);
+        assert!((32.0..34.5).contains(&record.minutes[0].noise.unwrap()), "{:?}", record.minutes[0]);
         assert!(room.no_sleep.is_some());
     }
 
