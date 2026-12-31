@@ -627,7 +627,7 @@ fn PuzzleEntry(puzzle: &'static Puzzle) -> Element {
         let right = puzzle.is_right(&answer.read());
         wrong.set(!right);
         if right {
-            app.set_story(|s| drop(s.flags.insert(puzzle.flag())));
+            app.set_story(|s| s.flags.extend([puzzle.flag()]));
         }
     };
     rsx! {

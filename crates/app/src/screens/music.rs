@@ -152,7 +152,7 @@ fn Files(mixed: bool) -> Element {
         }
         mine.restart();
     };
-    let remove = move |path: PathBuf| {
+    let mut remove = move |path: PathBuf| {
         if std::fs::remove_file(path).is_err() {
             app.warn("The file could not be removed.");
         }

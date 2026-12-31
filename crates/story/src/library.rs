@@ -66,6 +66,7 @@ pub struct Extra {
     pub page: Page,
 }
 
+#[derive(PartialEq)]
 pub struct Puzzle {
     pub needs: String,
     answers: Vec<String>,

@@ -137,7 +137,7 @@ fn parts(name: &str) -> Option<(&str, u32)> {
     let rest = name.strip_prefix("sync-")?.strip_suffix(backup::ENDING)?.strip_suffix('.')?;
     let (device, number) = rest.split_once('-')?;
     let good = !device.is_empty() && device.bytes().all(|b| b.is_ascii_alphanumeric());
-    Some((device, number.parse().ok()?)).filter(|_| good)
+    good.then_some((device, number.parse().ok()?))
 }
 
 fn sorted(found: Vec<Found>) -> BTreeMap<String, BTreeMap<u32, i64>> {
@@ -190,7 +190,8 @@ impl Round<'_> {
         self.state.taken.retain(|device, _| all.contains_key(device));
         self.state.others.retain(|device, _| all.contains_key(device));
         let first = self.state.at_ms.is_none();
-        for (device, files) in all.iter().filter(|d| *d.0 != self.state.me) {
+        let me = self.state.me.clone();
+        for (device, files) in all.iter().filter(|d| *d.0 != me) {
             let last = files.values().copied().max().unwrap_or(0);
             self.state.others.insert(device.clone(), last);
             let mut taken = self.state.taken.remove(device).unwrap_or_default();

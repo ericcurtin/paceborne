@@ -317,6 +317,7 @@ mod tests {
     use paceborne_core::{Activity, Point};
     use paceborne_health::{Kind, Reading};
     use std::path::PathBuf;
+    use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
 
     const LATER: i64 = i64::MAX;
 
@@ -329,7 +330,10 @@ mod tests {
 
     impl Device {
         fn new(name: &'static str, second: bool) -> Device {
-            let dir = std::env::temp_dir().join(format!("paceborne-sync-{name}-{}-{second}", std::process::id()));
+            // The tests run side by side.
+            static COUNT: AtomicU32 = AtomicU32::new(0);
+            let n = COUNT.fetch_add(1, Relaxed);
+            let dir = std::env::temp_dir().join(format!("paceborne-sync-{}-{n}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
             let mut store = Store::in_memory().unwrap();
             store.begin_sync(second).unwrap();
