@@ -100,6 +100,7 @@ impl Store {
             }
             Part::Story => tx.execute_batch("DELETE FROM kv WHERE key = 'story';")?,
         }
+        tx.execute(crate::sync::ANEW, [])?;
         tx.commit()?;
         self.tidy()
     }
@@ -152,6 +153,7 @@ impl Store {
                 Part::Medical | Part::Story => {}
             }
         }
+        tx.execute(crate::sync::ANEW, [])?;
         tx.commit()?;
         self.tidy()
     }
@@ -161,9 +163,11 @@ impl Store {
         let names = crate::copy::tables(&self.db, "main")?;
         let tx = self.db.transaction()?;
         tx.pragma_update(None, "defer_foreign_keys", true)?;
+        tx.execute("INSERT INTO quiet VALUES (1)", [])?;
         for name in names {
             tx.execute(&format!("DELETE FROM {name}"), [])?;
         }
+        tx.execute("DELETE FROM quiet", [])?;
         tx.commit()?;
         self.tidy()
     }

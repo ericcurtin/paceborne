@@ -6,7 +6,9 @@ use crate::{
     lock::{self, Lock},
     model::{App, Screen},
     options::Options,
-    run, screens, system, tour,
+    run, screens,
+    sync::Meet,
+    system, tour,
     ui::{
         icons::{Glyph, Icon},
         CSS,
@@ -144,9 +146,11 @@ fn Main(app: App) -> Element {
     use_hook(|| crate::night::take_in(app));
     let watch = Watch::provide(app);
     watch.follow(data);
+    let meet = Meet::provide(app, data, friends);
+    meet.follow();
     glance::follow(app, use_context::<screens::daily::Daily>(), use_context::<screens::training::Training>());
     let lock = Lock::provide(app);
-    use_future(move || listen(app, atlas, data, training, watch, lock));
+    use_future(move || listen(app, atlas, data, watch, meet, lock));
     use_future(move || run::follow(app));
     #[cfg(debug_assertions)]
     use_future(crate::steps::follow);
@@ -259,8 +263,8 @@ async fn listen(
     mut app: App,
     atlas: crate::atlas::Atlas,
     data: screens::data::Data,
-    training: screens::training::Training,
     watch: Watch,
+    meet: Meet,
     lock: Lock,
 ) {
     let Some(mut events) = system::events() else { return };
@@ -349,7 +353,9 @@ async fn listen(
             lock.answered(good);
         }
         if let Some(folder) = event.folder {
-            watch.choose(folder);
+            if !meet.takes(&folder) {
+                watch.choose(folder);
+            }
         }
         if let Some(saved) = event.saved {
             data.saved(saved);

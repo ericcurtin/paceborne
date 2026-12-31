@@ -255,6 +255,11 @@ impl Daily {
         if *self.diary.peek() != now {
             self.diary.set(now);
         }
+        if let Ok(settings) = self.app.store().borrow().get(KEY) {
+            if *self.settings.peek() != settings {
+                self.settings.set(settings);
+            }
+        }
     }
 
     fn done(mut self, good: bool) -> bool {

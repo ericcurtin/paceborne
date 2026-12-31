@@ -51,7 +51,7 @@ Only what people share, or send by a switch that says so:
 - posts, comments, cheers and messages. Messages are not encrypted end to end: the owner of the server could read them
 - steps, distance and effort of the week, when that is switched on
 - a live position while it is on. It is deleted when it ends
-- backups, which the app encrypts before
+- backups and the files that several devices of one person exchange, which the app encrypts before
 
 It writes no address and no question to its log, loads nothing from other places and sends nothing anywhere.
 

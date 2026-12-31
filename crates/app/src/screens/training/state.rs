@@ -267,6 +267,14 @@ impl Training {
         self.keep(course);
     }
 
+    /// Another device may have changed the plan.
+    pub fn reload(mut self) {
+        let course: Course = self.app.store().borrow().get("training").unwrap_or_default();
+        if *self.course.peek() != course {
+            self.course.set(course);
+        }
+    }
+
     pub fn keep(&mut self, course: Course) {
         if *self.course.peek() == course {
             return;

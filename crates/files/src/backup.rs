@@ -25,7 +25,7 @@ const HEAD: usize = 8 + 4 + 4 + 4 + 16 + 19;
 const CHUNK: usize = 65_536;
 const TAG: usize = 16;
 /// 64 MiB, three passes, one lane: about a second on a phone.
-const COST: (u32, u32, u32) = (65_536, 3, 1);
+pub(crate) const COST: (u32, u32, u32) = (65_536, 3, 1);
 /// A made-up file must not take all the memory.
 const MOST: (u32, u32, u32) = (1 << 20, 20, 8);
 /// Shorter ones can be guessed.
@@ -101,7 +101,7 @@ impl<W: Write> Write for Lock<W> {
 }
 
 /// Unpacks into a file next to the target. Nothing of it is used before the last block has proved right.
-fn unlock(from: &Path, to: &Path, password: &str) -> Result<()> {
+pub(crate) fn unlock(from: &Path, to: &Path, password: &str) -> Result<()> {
     let mut from = BufReader::new(File::open(from)?);
     let mut head = [0; HEAD];
     from.read_exact(&mut head).map_err(|_| Error::NotABackup)?;
@@ -141,10 +141,10 @@ fn unlock(from: &Path, to: &Path, password: &str) -> Result<()> {
 }
 
 /// Goes with everything in it when it is dropped, because it holds health data in the clear.
-struct Folder(PathBuf);
+pub(crate) struct Folder(pub(crate) PathBuf);
 
 impl Folder {
-    fn new(near: &Path) -> Result<Folder> {
+    pub(crate) fn new(near: &Path) -> Result<Folder> {
         let dir = near.join(format!("backup-{}", paceborne_store::new_id(0)));
         std::fs::create_dir_all(&dir)?;
         Ok(Folder(dir))
@@ -176,6 +176,13 @@ fn save_with(store: &Store, work: &Path, to: &Path, password: &str, cost: (u32, 
         let _ = std::fs::remove_file(part);
     }
     written
+}
+
+/// A file as it lies in a backup, for the other devices of the same person.
+pub(crate) fn sealed(file: &Path, password: &str, cost: (u32, u32, u32)) -> Result<Vec<u8>> {
+    let mut gz = GzEncoder::new(Lock::new(Vec::new(), password, cost)?, Compression::default());
+    io::copy(&mut File::open(file)?, &mut gz)?;
+    gz.finish()?.finish()
 }
 
 /// Writes a backup. `work` is a private folder of the app for the time of the work.

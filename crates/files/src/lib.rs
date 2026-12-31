@@ -5,6 +5,7 @@ pub mod backup;
 pub mod code;
 pub mod give;
 mod photo;
+pub mod sync;
 pub mod take;
 pub mod watch;
 
@@ -22,6 +23,9 @@ pub enum Error {
     Locked,
     #[error("it was stopped")]
     Stopped,
+    /// What a server said, in words for people.
+    #[error("{0}")]
+    Refused(String),
 }
 
 pub type Result<T> = std::result::Result<T, Error>;

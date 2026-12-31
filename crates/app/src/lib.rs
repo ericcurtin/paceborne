@@ -26,6 +26,7 @@ mod shown;
 mod sim;
 #[cfg(debug_assertions)]
 mod steps;
+mod sync;
 pub mod system;
 mod tour;
 mod town;

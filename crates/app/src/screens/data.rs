@@ -4,7 +4,7 @@
 use crate::{
     atlas::Atlas,
     model::{midnight, today, App, Screen},
-    screens::daily::Daily,
+    screens::{daily::Daily, training::Training},
     system,
     ui::{
         icons::{Glyph, Icon},
@@ -37,7 +37,7 @@ use tokio::sync::mpsc::unbounded_channel;
 const BACKUP: &str = "application/octet-stream";
 
 #[derive(Clone, Debug, Default, PartialEq)]
-enum Doing {
+pub enum Doing {
     #[default]
     Nothing,
     /// What is done, and how far it is from 0 to 1 where that is known.
@@ -65,6 +65,7 @@ pub struct Data {
     routes: Signal<bool>,
     atlas: Atlas,
     pub daily: Daily,
+    training: Training,
 }
 
 enum News {
@@ -72,10 +73,10 @@ enum News {
     End(Doing),
 }
 
-type Tell<'a> = &'a dyn Fn(Doing) -> bool;
+pub type Tell<'a> = &'a dyn Fn(Doing) -> bool;
 
 pub fn provide(app: App, atlas: Atlas) -> Data {
-    let daily = use_context::<Daily>();
+    let (daily, training) = (use_context::<Daily>(), use_context::<Training>());
     use_context_provider(|| Data {
         app,
         doing: Signal::new(Doing::Nothing),
@@ -84,6 +85,7 @@ pub fn provide(app: App, atlas: Atlas) -> Data {
         routes: Signal::new(false),
         atlas,
         daily,
+        training,
     })
 }
 
@@ -129,7 +131,7 @@ impl Data {
     }
 
     /// Does the work on a thread with its own connection to the data.
-    fn run(mut self, title: &str, work: impl FnOnce(&mut Store, Tell) -> Result<Doing, Error> + Send + 'static) {
+    pub fn run(mut self, title: &str, work: impl FnOnce(&mut Store, Tell) -> Result<Doing, Error> + Send + 'static) {
         if matches!(*self.doing.peek(), Doing::Busy(..)) {
             return;
         }
@@ -171,10 +173,13 @@ impl Data {
         matches!(*self.doing.peek(), Doing::Busy(..))
     }
 
-    fn fresh(self) {
+    /// The screens read everything again.
+    pub fn fresh(self) {
         self.app.reload();
         self.daily.reload();
+        self.training.reload();
         self.atlas.book.reload();
+        self.atlas.segments.reload();
     }
 
     /// Something was read apart from this page.
@@ -401,6 +406,7 @@ pub fn YourData() -> Element {
                     button { class: "button", disabled: busy, onclick: choose, Glyph { icon: Icon::Plus, size: 20 } "Choose files" }
                     p { class: "fine", "The files are read on this device. Nothing is sent." }
                 }
+                crate::sync::Setting { off: busy || running }
                 if !system::IS_PHONE { crate::folder::Setting {} }
                 section { class: "card data",
                     h2 { "Take everything out" }
@@ -451,7 +457,7 @@ fn Forget(off: bool, running: bool, onbackup: EventHandler<()>) -> Element {
     rsx! {
         section { class: "card data",
             h2 { "Delete for good" }
-            p { "This cannot be taken back. What you shared over a server, and what other apps have, stays there." }
+            p { "This cannot be taken back. What you shared over a server, and what other apps have, stays there. Joined devices delete it too." }
             if running { p { class: "fine", "Finish the recording first." } }
             div { class: "forget",
                 for (part, n) in counts {
@@ -481,7 +487,7 @@ fn Forget(off: bool, running: bool, onbackup: EventHandler<()>) -> Element {
         if *all.read() {
             Sheet { title: "Delete everything", onclose: move |()| all.set(false),
                 div { class: "form",
-                    p { "All activities, health values, the diary, the story, friends and settings on this device go, and Paceborne closes. Only a backup could bring them back." }
+                    p { "All activities, health values, the diary, the story, friends and settings on this device go, and Paceborne closes. Only a backup or a joined device could bring them back." }
                     button { class: "button", onclick: move |_| { all.set(false); onbackup.call(()) }, Glyph { icon: Icon::Lock, size: 20 } "Make a backup first" }
                     button { class: "button bad", onclick: move |_| { all.set(false); data.erase() }, "Yes, delete everything" }
                     button { class: "button second", onclick: move |_| all.set(false), "Keep it" }

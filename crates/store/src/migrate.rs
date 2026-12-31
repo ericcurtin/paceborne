@@ -5,6 +5,28 @@
 use crate::{Result, StoreError};
 use rusqlite::Connection;
 
+/// Remembers when a row changed last, for the other devices. `quiet` holds a row while the changes of
+/// another device come in.
+macro_rules! mark {
+    ($name:literal, $when:literal, $what:literal, $key:literal) => {
+        concat!(
+            "CREATE TRIGGER mark_",
+            $name,
+            " AFTER ",
+            $when,
+            " AND NOT EXISTS (SELECT 1 FROM quiet) BEGIN DELETE FROM change WHERE what = '",
+            $what,
+            "' AND key = ",
+            $key,
+            "; INSERT INTO change (what, key, at_ms) VALUES ('",
+            $what,
+            "', ",
+            $key,
+            ", CAST(unixepoch('subsec') * 1000 AS INTEGER)); END;\n"
+        )
+    };
+}
+
 const STEPS: &[&str] = &[
     "
     CREATE TABLE kv (key TEXT PRIMARY KEY, json TEXT NOT NULL) WITHOUT ROWID;
@@ -80,6 +102,59 @@ const STEPS: &[&str] = &[
     );
     CREATE INDEX photo_activity ON photo (activity);
 ",
+    // `author` is empty for what this device changed itself; `sent` is the number of the file that
+    // took it to the others. Measured values go by the day, because there are so many of them.
+    concat!(
+        "
+    CREATE TABLE change (
+        what TEXT NOT NULL,
+        key TEXT NOT NULL,
+        at_ms INTEGER NOT NULL,
+        author TEXT NOT NULL DEFAULT '',
+        sent INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (what, key)
+    ) WITHOUT ROWID;
+    CREATE TABLE quiet (it INTEGER);
+",
+        mark!("activity_new", "INSERT ON activity WHEN 1", "activity", "new.id"),
+        mark!(
+            "activity_set",
+            "UPDATE ON activity WHEN (old.json IS NOT new.json OR old.deleted IS NOT new.deleted)",
+            "activity",
+            "new.id"
+        ),
+        mark!("activity_gone", "DELETE ON activity WHEN 1", "activity", "old.id"),
+        mark!("track_new", "INSERT ON track WHEN 1", "activity", "new.activity"),
+        mark!("track_set", "UPDATE ON track WHEN old.data IS NOT new.data", "activity", "new.activity"),
+        mark!("photo_new", "INSERT ON photo WHEN 1", "photo", "new.id"),
+        mark!("photo_set", "UPDATE ON photo WHEN 1", "photo", "new.id"),
+        mark!("photo_gone", "DELETE ON photo WHEN 1", "photo", "old.id"),
+        mark!("sleep_new", "INSERT ON sleep WHEN 1", "sleep", "new.record"),
+        mark!("sleep_set", "UPDATE ON sleep WHEN old.json IS NOT new.json", "sleep", "new.record"),
+        mark!("sleep_gone", "DELETE ON sleep WHEN 1", "sleep", "old.record"),
+        mark!("entry_new", "INSERT ON entry WHEN 1", "entry", "new.id"),
+        mark!(
+            "entry_set",
+            "UPDATE ON entry WHEN (old.json IS NOT new.json OR old.deleted IS NOT new.deleted)",
+            "entry",
+            "new.id"
+        ),
+        mark!("entry_gone", "DELETE ON entry WHEN 1", "entry", "old.id"),
+        mark!("item_new", "INSERT ON item WHEN 1", "item", "new.kind || ' ' || new.id"),
+        mark!(
+            "item_set",
+            "UPDATE ON item WHEN (old.json IS NOT new.json OR old.deleted IS NOT new.deleted)",
+            "item",
+            "new.kind || ' ' || new.id"
+        ),
+        mark!("item_gone", "DELETE ON item WHEN 1", "item", "old.kind || ' ' || old.id"),
+        mark!("kv_new", "INSERT ON kv WHEN 1", "kv", "new.key"),
+        mark!("kv_set", "UPDATE ON kv WHEN old.json IS NOT new.json", "kv", "new.key"),
+        mark!("kv_gone", "DELETE ON kv WHEN 1", "kv", "old.key"),
+        mark!("reading_new", "INSERT ON reading WHEN 1", "reading", "new.kind || ' ' || new.start_ms / 86400000"),
+        mark!("reading_set", "UPDATE ON reading WHEN 1", "reading", "new.kind || ' ' || new.start_ms / 86400000"),
+        mark!("reading_gone", "DELETE ON reading WHEN 1", "reading", "old.kind || ' ' || old.start_ms / 86400000"),
+    ),
 ];
 
 pub fn run(db: &mut Connection) -> Result {

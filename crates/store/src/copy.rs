@@ -16,7 +16,8 @@ pub enum Take {
 
 pub(crate) fn tables(db: &Connection, of: &str) -> Result<Vec<String>> {
     let mut query = db.prepare(&format!(
-        "SELECT name FROM {of}.sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite\\_%' ESCAPE '\\' ORDER BY rowid"
+        "SELECT name FROM {of}.sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite\\_%' ESCAPE '\\'
+         AND name != 'quiet' ORDER BY rowid"
     ))?;
     let rows = query.query_map([], |r| r.get(0))?;
     Ok(rows.collect::<std::result::Result<_, _>>()?)
@@ -42,13 +43,20 @@ impl Store {
         let tx = self.db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
         tx.pragma_update(None, "defer_foreign_keys", true)?;
         if take == Take::Replace {
+            tx.execute("INSERT INTO main.quiet VALUES (1)", [])?;
             // All of them first: removing an activity also removes its track.
             for name in &names {
                 tx.execute(&format!("DELETE FROM main.{name}"), [])?;
             }
         }
-        for name in &names {
-            tx.execute(&format!("INSERT OR IGNORE INTO main.{name} SELECT * FROM copy.{name}"), [])?;
+        // What is added here is a change for the other devices like any other.
+        for name in names.iter().filter(|n| take == Take::Replace || *n != "change") {
+            // Two devices must not take each other for the same one.
+            let but = if name == "kv" { format!("WHERE key != '{}'", crate::sync::KEY) } else { String::new() };
+            tx.execute(&format!("INSERT OR IGNORE INTO main.{name} SELECT * FROM copy.{name} {but}"), [])?;
+        }
+        if take == Take::Replace {
+            tx.execute_batch("UPDATE main.change SET sent = 0; DELETE FROM main.quiet;")?;
         }
         tx.commit()?;
         Ok(())
@@ -56,7 +64,8 @@ impl Store {
 
     /// Settings, diary and lists as JSON, for people who want to take them elsewhere: the name of
     /// each file and its text.
-    /// Entries of the kinds in `without` stay out, and so do the codes that open the app.
+    /// Entries of the kinds in `without` stay out, and so does what opens the app, the server or the
+    /// files for the other devices.
     pub fn written_by_hand(&self, without: &[&str]) -> Result<Vec<(&'static str, String)>> {
         let list = |sql: &str| -> Result<Vec<serde_json::Value>> {
             let mut query = self.db.prepare(sql)?;
@@ -71,11 +80,12 @@ impl Store {
         };
         let mut diary = list("SELECT kind, json FROM entry WHERE deleted = 0 ORDER BY at_ms")?;
         diary.retain(|e| !e["kind"].as_str().is_some_and(|k| without.contains(&k)));
-        let settings: serde_json::Map<String, serde_json::Value> =
-            list("SELECT key, json FROM kv WHERE key NOT IN ('lock-code', 'cycle-code') ORDER BY key")?
-                .into_iter()
-                .filter_map(|mut v| Some((v["kind"].as_str()?.to_string(), v["value"].take())))
-                .collect();
+        let settings: serde_json::Map<String, serde_json::Value> = list(
+            "SELECT key, json FROM kv WHERE key NOT IN ('lock-code', 'cycle-code', 'friends', 'sync') ORDER BY key",
+        )?
+        .into_iter()
+        .filter_map(|mut v| Some((v["kind"].as_str()?.to_string(), v["value"].take())))
+        .collect();
         let pretty = |v: &serde_json::Value| serde_json::to_string_pretty(v);
         Ok(vec![
             ("diary", pretty(&diary.into())?),
@@ -120,6 +130,7 @@ mod tests {
         new.take_from(&dir.join(FILE), Take::Add).unwrap();
         // The archive knows no code, and leaves out what it is told to.
         new.put("cycle-code", &[1, 2]).unwrap();
+        new.put("sync", &"a password").unwrap();
         for item in [Item::Cycle(Signs::default()), Item::Water(Drink::new(200.0))] {
             new.save_entry(&Entry { id: item.kind().into(), at_ms: 1, offset_min: 0, item, note: String::new() })
                 .unwrap();

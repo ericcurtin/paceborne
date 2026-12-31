@@ -9,6 +9,7 @@ mod migrate;
 mod photos;
 pub mod profile;
 pub mod progress;
+pub mod sync;
 mod wipe;
 
 pub use copy::Take;

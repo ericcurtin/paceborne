@@ -167,6 +167,12 @@ impl Shelf {
         Shelf { app, all: Signal::new(all), busy: Signal::new(false), asked: Signal::new(vec![]) }
     }
 
+    pub fn reload(mut self) {
+        if !*self.app.sample.peek() {
+            self.all.set(self.app.store().borrow().get(KEY).unwrap_or_default());
+        }
+    }
+
     pub fn get(self, id: &str) -> Option<Mine> {
         self.all.read().iter().find(|m| m.segment.id == id).cloned()
     }
