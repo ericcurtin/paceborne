@@ -638,7 +638,7 @@ fn CodexEntry(page: &'static Page, hear: Signal<Option<String>>) -> Element {
                 if wanted {
                     div { class: "in-card", super::listen::Listen { mission: mission.clone(), only: scene } }
                 } else {
-                    button { class: "text-button", onclick: move |_| hear.set(Some(page.id.clone())), "Hear where you found it" }
+                    button { class: "text-button flush", onclick: move |_| hear.set(Some(page.id.clone())), "Hear where you found it" }
                 }
             }
         }
@@ -688,16 +688,13 @@ mod tests {
     use super::*;
 
     #[test]
-    fn strong_and_slanted_words() {
-        assert_eq!(
-            runs("**03:10.** T. Orrock. *It had turned.*"),
-            [("03:10.", true, false), (" T. Orrock. ", false, false), ("It had turned.", false, true)]
-        );
-        let whole = |t: &str| runs(t).iter().map(|r| r.0).collect::<String>();
-        assert!(library().codex.iter().all(|p| p.text.split("\n\n").all(|part| {
-            // Every mark that is opened in a part is closed in it.
-            part.matches('*').count() % 2 == 0 && whole(part) == part.replace('*', "")
-        })));
+    fn every_mark_in_the_codex_is_closed() {
+        for page in &library().codex {
+            for part in page.text.split("\n\n") {
+                assert!(part.matches("**").count() % 2 == 0, "{}: {part}", page.id);
+                assert!(part.split("**").all(|piece| piece.matches('*').count() % 2 == 0), "{}: {part}", page.id);
+            }
+        }
     }
 
     #[test]

@@ -396,6 +396,8 @@ table.plain th small { display: block; font-weight: 400; }
 .fold summary { min-height: 2.75rem; display: flex; align-items: center; justify-content: space-between; cursor: pointer; list-style: none; }
 .fold summary::after { content: ""; width: .5rem; height: .5rem; margin-right: .25rem; border: solid var(--soft); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .fold[open] summary::after { transform: rotate(-135deg); }
+.card.fold:not([open]) { gap: 0; }
+.fold .in-card .card { padding: 0; box-shadow: none; }
 .licence { padding: .25rem 1rem; }
 .licence-names { width: 100%; min-height: 2.75rem; padding: .5rem 0; text-align: left; font-size: .875rem; overflow-wrap: anywhere; }
 .licence pre { margin: 0; padding: .5rem 0 1rem; font-size: .8125rem; white-space: pre-wrap; overflow-wrap: anywhere; }
