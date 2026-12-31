@@ -1,5 +1,6 @@
 # Common foods for each 100 g. Source: U.S. Department of Agriculture, Agricultural Research Service, FoodData Central,
-# SR Legacy, April 2018, fdc.nal.usda.gov. Public domain (CC0 1.0). Names shortened, values rounded.
+# SR Legacy, April 2018, and Food and Nutrient Database for Dietary Studies 2021-2023 (numbers from 2700000), fdc.nal.usda.gov.
+# Public domain (CC0 1.0). Names shortened, values rounded.
 # FDC number | name | kcal protein fat saturated carbohydrate sugar fibre salt, "-" is not known | portions in grams
 170277|Agave syrup|310 0.1 0.5 0 76.4 68 0.2 0.01|tsp=6.9; cup=220
 168384|Alfalfa sprouts|23 4 0.7 0.1 2.1 0.2 1.9 0.01|tbsp=3; cup=33
@@ -10,6 +11,7 @@
 169419|Almonds, roasted, salted|607 21.2 55.2 4.2 17.7 4.5 10.5 0.85|cup whole kernels=157
 170683|Amaranth, cooked|102 3.8 1.6 - 18.7 - 2.1 0.01|cup=246
 174183|Anchovies in oil|210 28.9 9.7 2.2 0 0 0 9.17|anchovy=4; anchovies=4
+2708019|Apple crumble, American style|217 2 8.7 2.8 33.6 16.9 1.6 0.45|cup=250
 173933|Apple juice|46 0.1 0.1 0 11.3 9.6 0.2 0.01|drink box=262; cup=248
 175011|Apple pie|237 1.9 11 3.8 34 15.7 1.6 0.5|piece=125
 171695|Apple sauce, unsweetened|42 0.2 0.1 0 11.3 9.4 1.1 0.01|cup=244
@@ -27,9 +29,11 @@
 171705|Avocado|160 2 14.7 2.1 8.5 0.7 6.7 0.02|avocado=201; cup=150
 173573|Avocado oil|884 0 100 11.6 0 - 0 0|tbsp=14; tsp=4.5
 168322|Bacon, fried|468 33.9 35.1 12 1.7 0 0 4.21|slice=12
+2706979|Bacon, lettuce and tomato sandwich|231 10.9 7.5 2.3 29.7 3.7 1.7 1.3|sandwich=105
 174899|Bagel|264 10.6 1.3 0.4 52.4 8.4 1.6 1.05|bagel=99; mini bagel=26
 172675|Baguette, white|272 10.8 2.4 0.5 51.9 4.6 2.2 1.5|slice=139
 175182|Baked beans, canned|94 4.8 0.4 0.1 21.1 8 4.1 0.86|cup=254
+2708044|Baklava|440 6.6 29.3 10.9 37.6 12.8 2.5 0.78|piece=80
 169211|Bamboo shoots, boiled|12 1.5 0.2 0.1 1.9 - 1 0.01|cup=120; shoot=144
 173944|Banana|89 1.1 0.3 0.1 22.8 12.2 2.6 0|extra small=81; small=101
 173945|Bananas, dried|346 3.9 1.8 0.7 88.3 47.3 9.9 0.01|tbsp=6.2; cup=100
@@ -46,7 +50,10 @@
 172164|Beef rib-eye steak, grilled|271 24.9 19 8.4 0 0 0 0.14|steak=251
 171770|Beef roast|158 30.2 4.1 1.5 0.1 0 0 0.17|
 174054|Beef steak, sirloin, grilled|178 29.4 5.8 2.2 0 0 0 0.15|
+2706592|Beef stew|107 8.8 5.1 1.9 6.3 1.6 1.3 0.77|cup=255
 173330|Beef stew, canned|99 4.4 5.5 2.2 7.8 1.8 0.9 0.97|cup=196
+2706382|Beef stroganoff|150 10.1 9.3 3.4 6.2 1.4 0.7 1.15|cup=256
+2706486|Beef stroganoff with noodles|129 7.8 6.8 2.4 9 1 0.7 0.79|cup=256
 174050|Beef, braised|214 34.7 7.4 2.8 0 0 0 0.14|
 168746|Beer|43 0.5 0 0 3.5 0 0 0.01|
 168749|Beer, light|29 0.2 0 0 1.6 0.1 0 0.01|
@@ -54,6 +61,9 @@
 169146|Beetroot, boiled|44 1.7 0.2 0 10 8 2 0.19|beets=50; cup slices=170
 170480|Beetroot, pickled|65 0.8 0.1 0 16.3 11.1 0.8 0.37|cup slices=227
 169145|Beetroot, raw|43 1.6 0.2 0 9.6 6.8 2.8 0.2|beet=82; cup=136
+2708950|Bibimbap|76 5.5 2.4 0.5 8.1 1.5 1.1 1.09|cup=162
+2706538|Biryani with chicken|104 7.2 2.4 0.9 13.6 1.9 1.1 0.4|cup=196
+2708985|Biryani with vegetables|109 1.9 3.2 1.7 17.9 1.2 1.2 0.44|cup=172
 172716|Biscuits, chocolate chip|492 5.1 24.7 8.1 65.4 32.9 2 0.78|cookie=13
 172718|Biscuits, chocolate sandwich|464 5.2 19.1 5.6 71 40.7 2.9 0.97|cookie=12
 174957|Biscuits, digestive style|430 6.7 10.6 1.6 77.7 24.9 3.4 1.29|cracker=15; cup=84
@@ -66,9 +76,11 @@
 171711|Blueberries|57 0.7 0.3 0 14.5 10 2.4 0|cup=148; berries=1.4
 168158|Blueberries, dried|317 2.5 2.5 0.2 80 67.5 7.5 0.01|cup=160
 167990|Boiled sweets|394 0 0.2 0 98 62.9 0 0.1|piece=6
+2710105|Borscht|20 0.5 0.4 0.1 3.9 2.2 0.8 0.61|cup=245
 173888|Bran flakes|328 9.9 2.1 0.4 80.5 18.6 18.3 1.35|cup=40
 171620|Bratwurst, cooked|333 13.7 29.2 10 2.9 0 0 2.12|link cooked=85
 170569|Brazil nuts|659 14.3 67.1 16.1 11.7 2.3 7.5 0.01|kernel=5; cup=133
+2705680|Bread pudding|156 5.6 4.9 1.7 23.5 15.1 1 0.52|cup=200
 172793|Bread rolls, white|310 10.9 6.5 1.4 52 5.5 2 1.17|roll=28; each=25
 174101|Bread, gluten free|298 5.4 8 0.6 51.1 11.3 5.5 1.29|slice=28
 174913|Bread, Italian|259 9.5 2.7 0.5 48.1 4.7 2.1 1.54|slice=29
@@ -93,6 +105,7 @@
 172080|Burger with two patties|252 13.9 15.7 5.8 13.7 3.5 1.4 0.72|item=374
 172038|Burrito with beans|206 6.5 6.2 3.2 32.9 - - 1.14|pieces=108
 173335|Burrito with beef and beans|239 7.3 9.6 2.9 30.8 0.7 4.2 1.47|burrito frozen=139
+2708544|Burrito with chicken and rice|215 10.8 6.2 2.5 28.2 1.5 1.5 1.11|burrito=220; mini burrito=110
 173410|Butter, salted|717 0.8 81.1 51.4 0.1 0.1 0 1.61|pat=5; tbsp=14
 173430|Butter, unsalted|717 0.8 81.1 50.5 0.1 0.1 0 0.03|pat=5; tbsp=14
 170874|Buttermilk|40 3.3 1.1 0.7 4.8 5.4 0 0.37|cup=245
@@ -102,9 +115,11 @@
 169977|Cabbage, red, raw|31 1.4 0.2 0 7.4 3.8 2.1 0.07|leaf=23; cup=89
 170389|Cabbage, savoy, boiled|24 1.8 0.1 0 5.4 - 2.8 0.06|cup=145
 169976|Cabbage, white, boiled|23 1.3 0.1 0 5.5 2.8 1.9 0.02|cup=150; head=1262
+2709591|Caesar salad, no dressing|77 4 3.4 1.7 7.5 1.2 1.8 0.59|cup=79
 172238|Capers|23 2.4 0.9 0.2 4.9 0.4 3.2 5.87|tbsp=8.6
 167974|Caramels|382 4.6 8.1 2.5 77 65.5 0 0.61|piece=10
 174185|Carp, cooked|162 22.9 7.2 1.4 0 - 0 0.16|fillet=170
+2707859|Carrot cake|374 2.5 17.5 3.2 51.8 38.5 1.1 0.72|piece=200; cupcake=90
 170491|Carrot juice|40 0.9 0.1 0 9.3 3.9 0.8 0.17|cup=236
 170393|Carrot, raw|41 0.9 0.2 0 9.6 4.7 2.8 0.17|large=72; medium=61
 170394|Carrots, boiled|35 0.8 0.2 0 8.2 3.5 3 0.14|tbsp=9.7; carrot=46
@@ -121,6 +136,8 @@
 167543|Cereal bar with nuts|495 7.7 25.5 12.5 62 - 4.8 0.64|bar=24
 170401|Chard, boiled|20 1.9 0.1 0 4.1 1.1 2.1 0.45|cup=175
 170402|Chayote, raw|19 0.8 0.1 0 4.5 1.7 1.7 0.01|cup=132; chayote=203
+2705794|Cheese sandwich|297 12.5 13.3 6.9 31.9 5.1 1.4 2.13|sandwich=102
+2705808|Cheese sauce|163 3.1 13.3 3.1 7.9 0.3 0.3 1.64|tbsp=16
 170853|Cheese slices, processed|366 18.1 30.7 18.1 4.8 2.3 0 4.18|slice=28; cup=113
 172175|Cheese, blue|353 21.4 28.7 18.7 2.3 0.5 0 2.87|cup=135
 172177|Cheese, Brie|334 20.8 27.7 17.4 0.5 0.5 0 1.57|cup=144
@@ -160,9 +177,11 @@
 171117|Chicken mince, cooked|189 23.3 10.9 3.1 0 0 0 0.19|
 172909|Chicken noodle soup|24 1.2 0.8 0.2 3 0 0.5 0.84|
 173321|Chicken nuggets|271 19.2 13.9 2.5 17.2 0.4 1.2 1.92|strip=30
+2706678|Chicken stew|84 9.2 2.3 0.6 6.3 1.6 1.3 0.77|cup=255
 174536|Chicken stock|6 0.6 0.2 0 0.4 0.4 0 0.93|cup=249
 172388|Chicken thigh, roasted, no skin|179 24.8 8.2 2.3 0 0 0 0.27|thigh without skin=116; thigh with skin=137
 173630|Chicken wings, roasted|254 23.8 16.9 5 0 0 0 0.24|piece=85
+2706992|Chicken wrap|269 12.9 16.6 4.5 17 2.6 1.3 1.51|wrap=200
 171450|Chicken, roasted, with skin|239 27.3 13.6 3.8 0 0 0 0.2|chicken=299; cup=140
 173757|Chickpeas, boiled|164 8.9 2.6 0.3 27.4 4.8 7.6 0.02|cup=164
 173800|Chickpeas, canned|139 7 2.8 0.2 22.5 4 6.4 0.61|
@@ -171,12 +190,14 @@
 170106|Chilli pepper, red|40 1.9 0.4 0 8.8 5.3 1.5 0.02|pepper=45; cup=150
 174527|Chilli sauce, hot|11 0.5 0.4 0.1 1.8 1.3 0.3 6.61|tsp=4.7
 175207|Chilli with beans|103 6.1 3.8 1.1 13.2 1.6 3.3 1.06|tbsp=16; cup=256
+2706375|Chilli with meat and beans|118 9.8 4.3 1.6 10.2 1.5 3 0.85|cup=255
 169979|Chinese cabbage, raw|16 1.2 0.2 0 3.2 1.4 1.2 0.02|cup=76
 169994|Chives|30 3.3 0.7 0.1 4.3 1.9 2.5 0.01|tbsp chopped=3; tsp chopped=1
 169589|Chocolate bar with peanuts and caramel|491 7.5 23.9 9.1 61.5 50.5 2.3 0.6|bar=57
 174934|Chocolate cake with icing|389 3.5 20.1 5.9 52.8 40 2.2 0.87|piece=138; cake=1660
 168000|Chocolate hazelnut spread|539 5.4 29.7 28.4 62.4 54 5.4 0.1|
 170879|Chocolate milk|83 3.2 3.4 2.1 10.3 9.5 0.8 0.15|cup=250
+2705698|Chocolate mousse|212 4.2 15.1 8.1 16.2 15.1 0.6 0.09|cup=170
 168778|Chocolate pudding|142 2.1 4.6 1.3 23 17.2 0 0.38|
 170271|Chocolate, dark, 45 to 59 %|546 4.9 31.3 18.5 61.2 47.9 7 0.06|bar=162
 170272|Chocolate, dark, 60 to 69 %|579 6.1 38.3 22 52.4 36.7 8 0.03|bar=112
@@ -184,11 +205,14 @@
 167587|Chocolate, milk|535 7.7 29.7 18.5 59.4 51.5 3.4 0.2|bar=7; cup chips=168
 167571|Chocolate, white|539 5.9 32.1 19.4 59.2 59 0.2 0.23|bar=85; tbsp=14
 173859|Chorizo, raw|296 13.6 25.1 8.6 3.8 0 0 1.97|link=60
+2706607|Chow mein with beef|129 10.8 4.9 1.5 11.2 1.6 1.5 0.82|cup=220
+2710621|Cider with alcohol|56 0 0 0 5.9 5.9 0 0.01|glass=360
 171320|Cinnamon|247 4 1.2 0.3 80.6 2.2 53.1 0.03|tsp=2.6; tbsp=7.8
 175034|Cinnamon roll|372 6.2 16.4 3.1 50.9 31.7 2.4 0.76|large=83; roll=60
 174539|Clam chowder|61 3.2 2 1.1 7.5 2.8 0.3 0.68|
 171975|Clams, cooked|148 25.6 1.9 0.2 5.1 - 0 3|small=9.5
 168195|Clementine|47 0.8 0.1 - 12 9.2 1.7 0|fruit=74
+2710626|Cocktail|89 0 0.2 0 7.8 7.5 0 0.01|drink=225
 169593|Cocoa powder|228 19.6 13.7 8.1 57.9 1.8 37 0.05|tbsp=5.4; cup=86
 174116|Coconut milk drink|31 0.2 2.1 2.1 2.9 2.5 0 0.05|cup=240
 170173|Coconut milk, canned|197 2 21.3 18.9 2.8 - - 0.03|tbsp=15; cup=226
@@ -199,11 +223,16 @@
 174239|Cod roe, cooked|204 28.6 8.2 1.9 1.9 - 0 0.29|
 171956|Cod, cooked|105 22.8 0.9 0.2 0 0 0 0.2|fillet=180
 171890|Coffee, black|1 0.1 0 0 0 0 0 0.01|cup=237
+2710472|Coffee, cappuccino|27 1.7 1 0.6 2.8 2.5 0 0.06|cup=240
+2710386|Coffee, latte|43 2.8 1.6 0.9 4.3 4.1 0 0.09|cup=240
+2710388|Coffee, latte, plant milk|28 1 1.4 0.1 2.8 1.7 0.1 0.11|cup=240
+2710410|Coffee, mocha|64 2.6 1.5 0.9 10.2 9.3 0 0.12|cup=240
 174852|Cola|42 0 0.2 0 10.4 9.9 0 0.01|drink=492
 170300|Coleslaw|153 0.9 9.9 1.6 14.9 12.2 1.9 0.51|cup=191
 169997|Coriander leaves|23 2.1 0.5 0 3.7 0.9 2.8 0.12|sprigs=2.2; cup=16
 174648|Corn flakes|384 5.9 0.9 0.2 88 7.8 2.7 1.43|cup=28
 171029|Corn oil|900 0 100 12.9 0 0 0 0|tbsp=14; tsp=4.5
+2709910|Corn on the cob|86 3.3 1.4 0.3 18.6 6.2 2 0.33|ear=105; small ear=55
 168837|Corn syrup|283 0 0.2 0 76.8 76.8 0 0.15|tbsp=22; cup=341
 170602|Corned beef, canned|250 27.1 14.9 6.2 0 0 0 2.24|slice=21
 169698|Cornflour|381 0.3 0.1 0 91.3 0 0.9 0.02|cup=128
@@ -223,14 +252,23 @@
 170857|Cream, single|195 3 19.1 10.2 3.7 3.7 0 0.18|tbsp=15; cup=240
 170860|Cream, whipped, from a can|257 3.2 22.2 13.8 12.5 8 0 0.02|tbsp=3; cup=60
 170859|Cream, whipping|340 2.8 36.1 23 2.8 2.9 0 0.07|tbsp=15; cup=120
-167574|Crème caramel|145 4.5 4 1.8 22.8 22.8 0 0.13|cup=306
+2708342|Crepe|224 8.8 11.3 3.4 22 4.5 0.6 0.69|crepe=65
 172739|Crispbread, rye|366 7.9 1.3 0.1 82.2 1.1 16.5 1.02|crispbread=10; wafer=2
 174987|Croissant|406 8.2 21 11.7 45.8 11.3 2.6 0.96|croissant=28
+167574|Crème caramel|145 4.5 4 1.8 22.8 22.8 0 0.13|cup=306
 168409|Cucumber|15 0.7 0.1 0 3.6 1.7 0.5 0.01|cucumber=301; cup slices=104
 173963|Currants, black|63 1.4 0.4 0 15.4 - - 0.01|cup=112
 173964|Currants, red|56 1.4 0.2 0 13.8 7.4 4.3 0|cup=112
 170924|Curry powder|325 14.3 14 1.6 55.8 2.8 53.2 0.13|tsp=2; tbsp=6.3
+2706388|Curry with beef|113 7.6 6.6 1.8 6.5 2.6 1.4 0.9|cup=240
+2706437|Curry with chicken|107 6.5 6.5 1.6 6.5 2.6 1.4 0.94|cup=240
+2706438|Curry with chicken and rice|116 5 4 1 15.1 1.6 1 0.81|cup=200
+2706460|Curry with fish|93 4.9 5.4 1.3 6.7 2.6 1.4 0.88|cup=240
+2707431|Curry with lentils|111 3.7 5.7 1.3 12.3 3.2 3.4 0.96|cup=240
+2710067|Curry with vegetables|86 1.6 5.3 1.3 8.8 3.2 1.8 0.97|cup=240
+2710068|Curry with vegetables and rice|103 2 3.3 0.8 16.5 1.9 1.3 0.83|cup=200
 169595|Custard, baked|104 5 4.6 2.2 11 11 0 0.15|cup=282
+2707427|Dal|145 8.6 4.3 2.5 19.2 1.7 7.5 0.77|cup=240
 169226|Dandelion greens, raw|45 2.7 0.7 0.2 9.2 0.7 3.5 0.19|cup=55
 172825|Danish pastry with fruit|371 5.4 18.5 2.8 47.8 - 1.9 0.89|small or frozen=35; pastry=71
 168191|Dates|277 1.8 0.1 - 75 66.5 6.7 0|date=24
@@ -242,10 +280,14 @@
 172411|Duck, roasted, no skin|201 23.5 11.2 4 0 0 0 0.16|duck=442; cup=140
 172409|Duck, roasted, with skin|337 19 28.4 9.7 0 0 0 0.15|duck=764; cup=140
 173461|Dulce de leche|315 6.8 7.3 4.5 55.4 49.7 0 0.32|tbsp=19
+2708705|Dumplings, fried|192 8.8 11.1 2.5 14 2.9 1.5 1.17|item=25; cup=75
+2708708|Dumplings, steamed|113 6.9 4.6 1.4 11.1 2.3 1.2 0.92|item=25; cup=75
 168192|Durian|147 1.5 5.3 - 27.1 - 3.8 0.01|fruit=602; cup=243
 168411|Edamame|121 11.9 5.2 0.6 8.9 2.2 5.2 0.01|cup=155
 174194|Eel, cooked|236 23.6 14.9 3 0 - 0 0.16|fillet=159
 168926|Egg noodles, cooked|138 4.5 2.1 0.4 25.2 0.4 1.2 0.01|cup=160
+2707182|Egg salad|257 10.3 23.1 4.9 1 1 0 0.94|cup=222
+2707280|Egg salad sandwich|260 10 16.6 3.5 17.1 2.5 0.8 1|sandwich=180
 172183|Egg white|52 10.9 0.2 0 0.7 0.7 0 0.41|large=33; cup=243
 172184|Egg yolk|322 15.9 26.5 9.6 3.6 0.6 0 0.12|large=17; cup=243
 173424|Egg, boiled|155 12.6 10.6 3.3 1.1 1.1 0 0.31|tbsp=8.5; large=50
@@ -254,14 +296,17 @@
 172186|Egg, poached|143 12.5 9.5 3.1 0.7 0.4 0 0.74|large=50
 172191|Egg, quail|158 13.1 11.1 3.6 0.4 0.4 0 0.35|egg=9
 171287|Egg, raw|143 12.6 9.5 3.1 0.7 0.4 0 0.35|large=50; extra large=56
+2707180|Eggs Benedict|288 13.8 22.1 10.3 8.5 1.2 0.6 1.17|egg=155
 172187|Eggs, scrambled|149 10 11 3.3 1.6 1.4 0 0.36|large=61; tbsp=14
 171727|Elderberries|73 0.7 0.5 0 18.4 - 7 0.01|cup=145
+2708711|Empanada with beef|333 12.1 19.2 6.9 27.4 2.1 1.6 1.15|large=130; small=35
+2708568|Enchilada with chicken|178 10 9 3.2 14.6 0.8 2.3 1.15|enchilada=150; cup=170
 168412|Endive|17 1.2 0.2 0 3.4 0.2 3.1 0.06|cup=50; head=513
 173210|Energy drink|43 0.5 0 0 10.2 10.2 0 0.1|
 172828|English muffin|235 7.7 1.8 0.3 46 - 2.7 1.16|muffin=57
 172762|English muffin, wholemeal|203 8.8 2.1 0.3 40.4 8.1 6.7 0.91|muffin=66
 171891|Espresso|9 0.1 0.2 0.1 1.7 0 0 0.04|
-167534|Éclair or cream puff|334 4.4 18.5 7.1 37.4 22.1 0.9 0.66|
+2708604|Fajita with chicken|206 11.3 9.8 2.1 18 2.4 1.5 1.13|fajita=95; cup=120
 172455|Falafel|333 13.3 17.8 2.4 31.8 - - 0.74|patty=17
 168176|Feijoa|61 0.7 0.4 0.1 15.2 8.2 6.4 0.01|fruit without peel=42; cup=243
 169385|Fennel|31 1.2 0.2 0.1 7.3 3.9 3.1 0.13|cup=87
@@ -271,6 +316,7 @@
 174195|Fish fingers|277 11 16.2 3.7 21.7 1.6 1.5 1|piece=57; stick=28
 169846|Fish in batter, fried|219 13.5 10.8 1.9 16.9 0.5 0.9 1.4|
 174531|Fish sauce|35 5.1 0 0 3.6 3.6 0 19.63|tbsp=18
+2706717|Fish soup|67 8.2 3 0.4 1.6 0.7 0.3 0.56|cup=255
 169761|Flour, white|364 10.3 1 0.2 76.3 0.3 2.7 0.01|cup=125
 168944|Flour, wholemeal|332 9.6 1.9 0.4 74.5 1 13.1 0.01|
 167945|Focaccia|249 8.8 7.9 0.9 35.8 1.8 1.8 1.4|piece=57
@@ -282,11 +328,13 @@
 167987|Fudge|410 2.4 10.4 6.4 76.7 73.1 1.7 0.11|piece=17
 169230|Garlic|149 6.4 0.5 0.1 33.1 1 2.1 0.04|tsp=2.8; clove=3
 167939|Garlic bread|350 8.4 16.6 5.3 41.7 3.7 2.5 1.36|slice presliced=43; slice=59
+2710106|Gazpacho|26 0.8 0.6 0.1 4.5 2.8 1 0.52|cup=245
 171314|Ghee|900 0 100 60 0 0 0 0|
 168558|Gherkins, pickled|12 0.5 0.3 0.1 2.4 1.1 1 2.02|spear=35; slice=7
 169231|Ginger|80 1.8 0.8 0.2 17.8 1.7 2 0.03|tsp=2; slices=2.2
 174846|Ginger ale|34 0 0 0 8.8 8.9 0 0.02|
 172702|Gingerbread|356 3.9 16.4 4.1 49.2 - - 0.82|piece=74
+2708722|Gnocchi, potato|135 2.4 6.3 3.4 17.2 1 1 0.7|cup=188
 173032|Goji berries, dried|349 14.3 0.4 0 77.1 45.6 13 0.74|tbsp=5.6
 173572|Goose fat|900 0 99.8 27.7 0 - 0 0|tbsp=13; cup=205
 172412|Goose, roasted|305 25.2 21.9 6.9 0 0 0 0.17|goose=1548; cup=140
@@ -299,16 +347,22 @@
 173039|Grapefruit juice|39 0.5 0.1 0 9.2 9.1 0.1 0|cup=247
 174683|Grapes|69 0.7 0.2 0.1 18.1 15.5 0.9 0.01|grapes=4.9; cup=151
 171564|Gravy|53 3.8 2.4 1.2 4.8 0.2 0.4 1.58|cup=233
+2705703|Gravy, white sauce|144 3.8 10.2 4.7 9.2 4.6 0.2 0.81|cup=240
+2709830|Greek salad, no dressing|48 2.8 2.3 0.9 4.3 1.4 1.5 0.61|cup=105
 169141|Green beans, boiled|35 1.9 0.3 0.1 7.9 3.6 3.2 0|cup=125
+2709307|Guacamole|155 1.9 14.2 2.1 8.4 0.7 6.5 0.86|tbsp=15
 173044|Guava|68 2.6 1 0.3 14.3 8.9 5.4 0.01|cup=165; fruit=55
+2706962|Gyros in bread|184 11.2 6.8 2.5 18.8 1.7 1 0.81|sandwich=200
 174198|Haddock, cooked|90 20 0.6 0.1 0 0 0 0.65|fillet=150
 174199|Haddock, smoked|116 25.2 1 0.2 0 0 0 1.91|
 174201|Halibut, cooked|111 22.5 1.6 0.4 0 0 0 0.2|fillet=318
 167996|Halva|469 12.5 21.5 4.1 60.5 - 4.5 0.49|
+2706964|Ham sandwich|187 12.9 3.7 1 25.6 2.8 1.2 1.66|sandwich=115
 168296|Ham, roasted|165 22 7.7 2.6 0.5 0 0 3.46|cup=140
 173864|Ham, sliced|164 16.6 8.8 0.5 3.6 1 1.3 2.04|slice=28
 174141|Hard lemonade|68 0 0 0 10.1 9.8 0 0.01|
 167605|Hash browns|242 3.2 10.3 0.8 34 1.2 3.6 0.19|cup prepared=130
+2706477|Hash with corned beef|164 8.7 10.2 4.3 9.3 0.3 1.1 1.03|cup=220
 170583|Hazelnut, roasted|646 15 62.4 4.5 17.6 4.9 9.4 0|
 170581|Hazelnuts|628 14.9 60.8 4.5 16.7 4.3 9.7 0|cup=115; nuts=1.4
 170148|Hemp seeds|553 31.6 48.8 4.6 8.7 1.5 4 0.01|tbsp=10
@@ -317,7 +371,9 @@
 172886|Hoisin sauce|220 3.3 3.4 0.6 44.1 27.3 2.8 4.04|tbsp=16
 169640|Honey|304 0.3 0 0 82.4 82.1 0.2 0.01|tbsp=21; packet=14
 173472|Horseradish|48 1.2 0.7 0.1 11.3 8 3.3 1.05|tsp=5; tbsp=15
+2707136|Hot and sour soup|39 2.6 1.2 0.2 4.3 0.4 0.5 0.94|cup=245
 171277|Hot chocolate, made with milk|77 3.5 2.3 1.4 10.7 9.7 1 0.11|cup=250
+2707056|Hot dog in a bun|296 10.8 17.4 6.7 23.7 3.9 0.8 1.7|sandwich=102
 174289|Hummus|237 7.8 17.8 2.6 15 0.6 5.5 1.06|tbsp=15; cup=246
 168809|Ice cream, chocolate|216 3.8 11 6.8 28.2 25.4 1.2 0.19|individual=58; cup=132
 168810|Ice cream, strawberry|192 3.2 8.4 5.2 27.6 - 0.9 0.15|individual=58; cup=132
@@ -335,9 +391,11 @@
 168421|Kale, raw|35 2.9 1.5 0.2 4.4 1 4.1 0.13|cup=21
 170904|Kefir|43 3.8 1 0.7 4.8 4.6 0 0.1|cup=243
 168556|Ketchup|101 1 0.1 0 27.4 21.3 0.3 2.27|tbsp=17; packet=9
+2710077|Kimchi|15 1.1 0.5 0.1 2.4 1.1 1.6 1.25|cup=150
 173668|Kippers|217 24.6 12.4 2.8 0 0 0 2.29|fillet=65
 168153|Kiwi|61 1.1 0.5 0 14.7 9 3 0.01|fruit=69; cup=180
 168424|Kohlrabi, raw|27 1.7 0.1 0 6.2 2.6 3.6 0.05|cup=135; slice=16
+2710509|Kombucha|16 0.1 0 0 4 4 0 0.01|glass=250
 168154|Kumquat|71 1.9 0.9 0.1 15.9 9.4 6.5 0.03|fruit without refuse=19
 167676|Kung pao chicken|129 9.8 7 1.4 6.9 3 1.5 1|order=604
 172489|Lamb chop, grilled|316 25.2 23.1 9.8 0 0 0 0.19|chop=64
@@ -367,12 +425,14 @@
 175097|Liqueur, coffee|336 0.1 0.3 0.1 46.8 38.3 0 0.02|
 173870|Liver sausage|326 14.1 28.5 10.6 2.2 - 0 2.15|slice=18
 168627|Liver, beef, fried|175 26.5 4.7 2.5 5.2 0 0 0.19|slice=81
+2708803|Lo mein with chicken|130 9.2 3.1 0.7 16.2 2.1 1 1.03|cup=200
 174209|Lobster, cooked|89 19 0.9 0.2 0 0 0 1.22|cup=145
 169908|Loquat|47 0.4 0.2 0 12.1 - 1.7 0|large=20; medium=16
 168430|Lotus root, boiled|66 1.6 0.1 0 16 0.5 3.1 0.11|slices=8.9; cup=120
 169086|Lychee|66 0.8 0.4 0.1 16.5 15.2 1.3 0|cup=190; fruit=9.6
 170178|Macadamia nuts|718 7.9 75.8 12.1 13.8 4.6 8.6 0.01|cup=134
 173325|Macaroni and cheese|82 3.4 2.5 0.9 11.5 0.5 0.5 0.76|
+2707936|Macaroon|460 3 22.6 20.1 61.2 45.2 5.1 0.6|cookie=24
 175120|Mackerel, cooked|262 23.9 17.8 4.2 0 - 0 0.21|fillet=88
 169105|Mandarin|53 0.8 0.3 0 13.3 10.6 1.8 0.01|small=76; medium=88
 170011|Mangetout, boiled|42 3.3 0.2 0 7 4 2.8 0.01|cup=160
@@ -387,6 +447,7 @@
 168555|Mashed potato with milk and butter|113 1.9 4.2 2.6 16.8 1.4 1.5 0.79|cup=210
 171009|Mayonnaise|680 1 74.8 11.7 0.6 0.6 0 1.59|tbsp=14; packet=10
 173594|Mayonnaise, light|238 0.4 22.2 3.4 9.2 3.6 0 2.07|tablespoon=15
+2706499|Meat loaf, beef|199 17.5 10.7 4 7.2 1.8 0.4 1.04|slice=108
 171638|Meatballs, frozen|286 14.4 22.2 7.6 8.1 3.5 2.3 1.67|pieces=19
 169092|Melon, cantaloupe|34 0.8 0.2 0.1 8.2 7.9 0.9 0.04|wedge=102; cantaloupe balls=14
 169911|Melon, honeydew|36 0.5 0.1 0 9.1 8.1 0.8 0.04|wedge=125; honeydew balls=14
@@ -404,6 +465,7 @@
 172913|Minestrone|34 1.8 1 0.2 4.7 - 0.4 0.64|cup=241
 173474|Mint|70 3.8 0.9 0.2 14.9 - 8 0.08|tbsp=1.6; leaves=0.1
 172442|Miso|198 12.8 6 1 25.4 6.2 5.4 9.32|tbsp=17; cup=275
+2707455|Miso soup|24 2.2 0.8 0.2 2.3 0.8 0.6 1.17|cup=245
 168599|Mixed nuts, salted|594 17.3 51.5 6.5 25.4 4.8 9 0.86|cup=137
 168820|Molasses|290 0 0.1 0 74.7 74.7 0 0.09|cup=337
 171996|Monkfish, cooked|97 18.6 1.9 - 0 - 0 0.06|
@@ -423,7 +485,9 @@
 170291|Nachos with cheese|343 4.3 21.5 2.2 34.9 2.2 3.2 0.78|
 169914|Nectarine|44 1.1 0.3 0 10.6 7.9 1.7 0|small=129; medium=142
 168571|Nopales, raw|16 1.3 0.1 0 3.3 1.2 2.2 0.05|cup=86
+2708105|Nut bar with fruit|502 13.9 32.3 3.8 43.7 22.6 5.8 0.11|bar=40
 168872|Oat bran, dry|246 17.3 7 1.3 66.2 1.4 15.4 0.01|cup=94
+2705412|Oat milk|45 0.7 2.3 0.2 5.4 2 0.5 0.11|cup=244
 173904|Oats, dry|379 13.2 6.5 1.1 67.7 1 10.1 0.01|cup=81
 174249|Octopus, cooked|164 29.8 2.1 0.5 4.4 0 0 1.15|
 169261|Okra, boiled|22 1.9 0.2 0 4.5 2.4 2.5 0.02|cup=80
@@ -439,9 +503,14 @@
 174854|Orange soda|48 0 0 0 12.3 - 0 0.03|
 174529|Oyster sauce|51 1.4 0.2 0 10.9 0 0.3 6.83|tbsp=18
 171978|Oysters, raw|51 5.7 1.7 0.5 2.7 0.6 0 0.21|medium=14; cup=248
+2708806|Pad thai with chicken|154 8.1 7.5 1.3 14.4 4.1 1.2 0.96|cup=200
+2708805|Pad thai, vegetarian|165 5.8 9.2 1.4 16.3 4.7 1.8 0.86|cup=200
+2706723|Paella|169 9.5 7.2 1.9 15.8 0.7 0.6 1.84|cup=240
 170391|Pak choi, boiled|12 1.6 0.2 0 1.8 0.8 1 0.09|cup=170
 170390|Pak choi, raw|13 1.5 0.2 0 2.2 1.2 1 0.16|leaf=14; cup=70
+2709631|Palak paneer|101 5.4 7 1.8 4.3 1.9 0.9 0.6|cup=200
 175009|Pancake|227 6.4 9.7 2.1 28.3 - - 1.1|pancake=38
+2708304|Pancakes|282 7.4 12.1 3 35.3 7 2.1 1.27|medium=50; small=20
 168106|Papadum|371 25.6 3.2 1.1 59.9 0 18.6 4.36|
 169926|Papaya|43 0.5 0.3 0.1 10.8 7.8 1.7 0.02|fruit=157; cup=230
 171329|Paprika powder|282 14.1 12.9 2.1 54 10.3 34.9 0.17|tsp=2.3; tbsp=6.8
@@ -449,18 +518,21 @@
 170009|Parsnip, boiled|71 1.3 0.3 0.1 17 4.8 3.6 0.03|parsnip=160; cup slices=156
 170417|Parsnip, raw|75 1.2 0.3 0.1 18 4.8 4.9 0.03|cup slices=133
 169108|Passion fruit|97 2.2 0.7 0.1 23.4 11.2 10.4 0.07|cup=236; fruit=18
+2708932|Pasta salad|221 4.5 11.5 1.8 24.6 1.9 1.4 0.51|cup=204
 171192|Pasta sauce, tomato|50 1.4 1.6 0.2 7.4 4.9 1.8 1.09|
+2708856|Pasta with cream sauce|154 4 7.7 4.2 16.8 0.7 0.9 0.67|cup=250
+2708831|Pasta with tomato sauce|106 3.7 1.2 0.2 19.9 2.9 1.8 0.51|cup=250
 169737|Pasta, cooked|158 5.8 0.9 0.2 30.9 0.6 1.8 0|cup spaghetti not packed=124; cup spaghetti packed=151
 169736|Pasta, dry|371 13 1.5 0.3 74.7 2.7 3.2 0.01|cup spaghetti=91; cup penne=95
 168900|Pasta, gluten free, cooked|126 2.6 0.7 0.1 27.9 - 4.8 0|cup=140
 168910|Pasta, wholemeal, cooked|149 6 1.7 0.2 30.1 0.8 3.9 0.01|cup spaghetti not packed=117; cup spaghetti packed=151
 172959|Pastrami, lean|95 19.6 1.2 0 1.5 0 0 2.52|
-172930|Pâté, liver|319 14.2 28 9.6 1.5 - 0 1.74|tbsp=13
 174561|Pea soup|61 3.2 1.1 0.5 9.9 3.2 1.9 0.84|
 169928|Peach|39 0.9 0.2 0 9.5 8.4 1.5 0|small=130; medium=150
 169930|Peaches, canned in juice|44 0.6 0 0 11.6 10.3 1.3 0.01|half=98; cup=250
 169934|Peaches, dried|239 3.6 0.8 0.1 61.3 41.7 8.2 0.02|half=13; cup=160
 174266|Peanut butter|598 22.2 51.4 10.3 22.3 10.5 5 1.06|tbsp=16; cup=258
+2707554|Peanut butter and jam sandwich|361 11.4 16.6 3.4 45.2 15 2.8 0.92|sandwich=56
 171410|Peanut oil|884 0 100 16.9 0 0 0 0|tbsp=14; tsp=4.5
 173806|Peanuts, dry roasted|587 24.4 49.7 7.7 21.3 4.9 8.4 0.01|cup=146; peanut=1
 172430|Peanuts, raw|567 25.8 49.2 6.3 16.1 4.7 8.5 0.04|cup=146
@@ -482,6 +554,8 @@
 173679|Perch, cooked|117 24.9 1.2 0.2 0 - 0 0.2|fillet=46
 169941|Persimmon|70 0.6 0.2 0 18.6 12.5 3.6 0|fruit=168
 171579|Pesto|418 9.8 37.6 7.1 10.1 6.3 1.8 1.51|cup=252
+2707124|Pho with meat|77 5.8 3.3 1.3 5.6 0.5 0.4 0.91|cup=245
+2708720|Pierogi|195 5.3 6.1 1.3 29.6 1.8 0.9 1.19|item=40; cup=80
 170591|Pine nuts|673 13.7 68.4 4.9 13.1 3.6 3.7 0.01|cup=135; nuts=0.2
 169124|Pineapple|50 0.5 0.1 0 13.1 9.8 1.4 0|fruit=905; slice=166
 169947|Pineapple juice|53 0.4 0.1 0 12.9 10 0.2 0.01|cup=250
@@ -493,6 +567,7 @@
 170317|Pizza with cheese|268 10.4 12.3 4.3 29 3.6 2.2 1.12|
 172096|Pizza with pepperoni|274 14.4 13.1 4.8 24.7 3.4 2 1.48|
 174197|Plaice or sole, cooked|86 15.2 2.4 0.5 0 0 0 0.91|fillet=127
+2709563|Plantain chips|531 2.3 29.6 8.3 63.8 0.9 3.5 0.51|cup=38
 169130|Plantain, raw|122 1.3 0.4 0 31.9 17.5 1.7 0.01|plantain=270; cup=148
 169131|Plantain, yellow, baked|155 1.5 0.2 0 41.4 21.3 2.2 0.01|slice=10; cup=139
 169949|Plum|46 0.7 0.3 0 11.4 9.9 1.4 0|fruit=66; cup=165
@@ -512,6 +587,7 @@
 169178|Pork ribs, roasted|361 20.9 30.9 9.2 0 0 0 0.23|
 174578|Pork sausage, cooked|325 18.5 27.2 8.8 1.4 1.1 0 2.04|patty=27; link=23
 167961|Pork scratchings|544 61.3 31.3 11.4 0 0 0 4.54|
+2708383|Porridge made with milk|116 5.6 3.2 1.4 16.2 5.1 1.7 0.26|cup=240
 173905|Porridge made with water|71 2.5 1.5 0.3 12 0.3 1.7 0.01|tbsp=15; cup=234
 169677|Potato chips, crisps|532 6.4 34 3.4 53.8 0.3 3.1 1.32|bag=227; chips=1.3
 168446|Potato flour|357 6.9 0.3 0.1 83.1 3.5 5.9 0.14|cup=160
@@ -524,6 +600,7 @@
 170026|Potato, raw|77 2 0.1 0 17.5 0.8 2.1 0.01|Potato large=369; Potato medium=213
 171970|Prawns, breaded, fried|242 21.4 12.3 2.1 11.5 0.8 0.4 0.86|large=7.5
 171971|Prawns, cooked|119 22.8 1.7 0.5 1.5 0 0 2.37|large=5.5
+2708267|Pretzel, soft|345 8 4 1.3 69.4 0.2 1.7 1.94|pretzel=120
 167555|Pretzels|384 10 2.9 0.4 80.4 2.2 3.4 3.1|twists=6
 167750|Prickly pear|41 0.7 0.5 0.1 9.6 - 3.6 0.01|fruit without refuse=103; cup=149
 174276|Protein powder, soy|335 88.3 3.4 0.4 0 0 0 2.51|
@@ -536,7 +613,11 @@
 170556|Pumpkin seeds|559 30.2 49 8.7 10.7 1.4 6 0.02|cup=129
 168449|Pumpkin, boiled|20 0.7 0.1 0 4.9 2.1 1.1 0|cup=245
 168450|Pumpkin, canned|34 1.1 0.3 0.1 8.1 3.3 2.9 0.01|cup=245
+172930|Pâté, liver|319 14.2 28 9.6 1.5 - 0 1.74|tbsp=13
+2708591|Quesadilla with cheese|316 13.4 16.2 8.4 28.6 2.4 2 1.69|piece=30; half circle=60
 170765|Quesadilla with chicken|294 15.1 15.2 6.2 24 1.9 1.7 1.86|each quesadilla=180
+2708731|Quiche with meat|387 15.5 30.6 14.7 12.1 1.9 0.7 1.43|piece=192
+2708732|Quiche with spinach|299 10.3 23.5 11.9 11.7 1.9 1 0.79|piece=143; small quiche=113
 168163|Quince|57 0.4 0.1 0 15.3 - 1.9 0.01|fruit without refuse=92
 168917|Quinoa, cooked|120 4.4 1.9 0.2 21.3 0.9 2.8 0.02|cup=185
 168874|Quinoa, dry|368 14.1 6.1 0.7 64.2 - 7 0.01|cup=170
@@ -545,17 +626,22 @@
 169276|Radish|16 0.7 0.1 0 3.4 1.9 1.6 0.1|large=9; medium=4.5
 168165|Raisins|299 3.3 0.2 0.1 79.3 65.2 4.5 0.07|miniature box=14; small box=43
 168167|Rambutan, canned|82 0.7 0.2 - 20.9 - 0.9 0.03|fruit=9; cup=150
+2709155|Ramen bowl with chicken|126 7 3.9 0.7 15.4 0.4 1 0.89|cup=245
+2709157|Ramen bowl, vegetarian|108 4 3.3 0.5 15.6 0.5 1.1 0.86|cup=245
 172336|Rapeseed oil|884 0 100 7.4 0 0 0 0|tbsp=14; tsp=4.5
 167755|Raspberries|52 1.2 0.7 0 11.9 4.4 6.5 0|raspberries=1.9; cup=123
 168209|Raspberries, frozen|56 1.1 0.8 0.1 12.6 6.5 4.3 0.01|cup=140
+2710028|Ratatouille|67 1.1 4.7 0.8 5.8 3.4 1.9 0.38|cup=215
 173328|Ravioli with cheese|77 2.5 1.4 0.7 13.6 3.7 1.3 0.77|cup=242
 173329|Ravioli with meat|97 3.2 3.4 1.5 13.3 2 1.5 0.71|cup=262
 168561|Relish, sweet|130 0.4 0.5 0.1 35.1 29.1 1.1 2.03|tbsp=15; packet=10
 167758|Rhubarb, raw|21 0.9 0.2 0.1 4.5 1.1 1.8 0.01|cup=122; stalk=51
+2708990|Rice and beans|164 6.5 4.2 0.6 25.2 0.2 3.7 0.58|cup=170
 170250|Rice cake|387 8.2 2.8 0.6 81.5 0.9 4.2 0.07|cake=9; cakes=9
 167966|Rice crackers|387 8.2 2.8 0.6 81.5 0.9 4.2 0.41|cake=9; cakes=9
 171942|Rice milk|47 0.3 1 0 9.2 5.3 0.3 0.1|
 168914|Rice noodles, cooked|108 1.8 0.2 0 24 0 1 0.05|cup=176
+2709077|Rice pilaf|137 3.3 3 0.4 24.1 0.5 0.4 1.03|cup=206
 168782|Rice pudding|108 3.2 2.1 1.2 18.4 11.6 0.3 0.24|cup=172
 169704|Rice, brown, cooked|123 2.7 1 0.3 25.6 0.2 1.6 0.01|cup=202
 169703|Rice, brown, dry|367 7.5 3.2 0.6 76.2 0.7 3.6 0.01|cup=185
@@ -572,6 +658,7 @@
 171998|Salmon, wild, cooked|182 25.4 8.1 1.3 0 - 0 0.14|fillet=308
 174524|Salsa|29 1.5 0.2 0 6.6 4 1.9 1.78|tbsp=18; cup=260
 173468|Salt|0 0 0 0 0 0 0 96.89|tsp=6; tbsp=18
+2708730|Samosa|310 5.1 17.5 4.4 33.2 1.3 1.8 0.97|small=25; large=100
 175139|Sardines in oil|208 24.6 11.4 1.5 0 0 0 0.77|small=12; sardines=12
 175140|Sardines in tomato sauce|185 20.9 10.4 2.7 0.5 0.4 0.1 1.03|sardine=38; cup=89
 169279|Sauerkraut|19 0.9 0.1 0 4.3 1.8 2.9 1.65|cup=142
@@ -583,9 +670,12 @@
 169715|Semolina, dry|360 12.7 1.1 0.1 72.8 - 3.9 0|cup=167
 171016|Sesame oil|884 0 100 14.2 0 0 0 0|tablespoon=14; tsp=4.5
 170150|Sesame seeds|573 17.7 49.7 7 23.4 0.3 11.8 0.03|tbsp=9; cup=144
+2706594|Shepherd's pie|123 7.6 6.3 2.7 8.7 1.9 1.5 0.66|small pie=250; cup=200
 167577|Sherbet, orange|144 1.1 2 1.2 30.4 24.3 1.3 0.12|bar=66; cup=148
 174967|Shortbread|514 5.4 26.2 8.1 63.8 21.6 1.3 0.88|cookie=12
 175026|Shortcrust pastry|527 6.4 34.6 8.6 47.5 0.2 1.7 1.35|piece=23; crust=180
+2709334|Smoothie, fruit|54 0.6 0.3 0 12.7 8.8 1.5 0.01|small=540; large=1080
+2705514|Smoothie, fruit and dairy|66 2.3 1.1 0.6 12 8.9 1.1 0.07|medium=864; large=1080
 173699|Snapper, cooked|128 26.3 1.7 0.4 0 - 0 0.14|fillet=170
 168907|Soba noodles, cooked|99 5.1 0.1 0 21.4 - - 0.15|cup=114
 168909|Somen noodles, cooked|131 4 0.2 0 27.5 - - 0.4|cup=176
@@ -609,11 +699,16 @@
 171982|Squid, fried|175 17.9 7.5 1.9 7.8 - 0 0.77|
 171715|Star fruit|31 1 0.3 0 6.7 4 2.8 0.01|large=124; medium=91
 167762|Strawberries|32 0.7 0.3 0 7.7 4.9 2 0|extra large=27; large=18
+2706620|Stuffed cabbage rolls|114 8.3 5.1 1.9 8.8 3.5 1.3 0.84|cabbage roll=103; cup=162
 174931|Stuffing|195 2.7 12.1 2.3 18.8 2 0.8 1.2|cup=200
 168833|Sugar, brown|380 0.1 0 0 98.1 97 0 0.07|tsp unpacked=3; tsp packed=4.6
 169655|Sugar, white|387 0 0 0 100 99.8 0 0|tsp=4.2; cup=200
 171025|Sunflower oil|884 0 100 10.3 0 0 0 0|tbsp=14; tsp=4.5
 170562|Sunflower seeds|584 20.8 51.5 4.5 20 2.6 8.6 0.02|cup=46
+2708960|Sushi roll, avocado|93 1.8 1.5 0.2 17.6 1.2 1.4 0.9|piece=30; cup=150
+2708963|Sushi roll, salmon|103 6.9 1.3 0.2 15.3 0.9 0.7 0.88|piece=30; cup=150
+2708965|Sushi roll, tuna|97 7.4 0.3 0.1 15.3 0.9 0.7 0.85|piece=30; cup=150
+2708959|Sushi, mixed|94 2.9 0.7 0.1 18.4 2.1 1 1.07|piece=30; cup=150
 168455|Swede, boiled|30 0.9 0.2 0 6.8 4 1.8 0.01|cup=170
 168081|Sweet and sour chicken|250 10.1 12.7 1.9 23.9 11.5 1 0.61|order=706; pieces=18
 174543|Sweet and sour sauce|79 1.8 0.6 0.1 16.7 10.8 0.4 0.87|
@@ -623,7 +718,9 @@
 169999|Sweetcorn, boiled|96 3.4 1.5 0.2 21 4.5 2.4 0|ear small=89; ear medium=103
 169214|Sweetcorn, canned|67 2.3 1.2 0.2 14.3 4.4 2 0.51|cup=164
 173704|Swordfish, cooked|172 23.4 7.9 1.9 0 0 0 0.24|piece=106
+2709131|Tabbouleh|127 1.6 9.7 1.5 9.7 1.3 1.8 1.24|cup=160
 170689|Taco with beef|226 8.9 12.7 4.4 19.9 0.9 3.9 0.99|each taco=69
+2708519|Taco with chicken|211 16.2 9.6 2.5 15.3 0.3 2.1 0.94|taco=105; mini taco=50
 170189|Tahini|595 17 53.8 7.5 21.2 0.5 9.3 0.29|tbsp=15
 167763|Tamarind|239 2.8 0.6 0.3 62.5 38.8 5.1 0.07|cup=120; fruit=2
 168486|Taro, boiled|142 0.5 0.1 0 34.6 0.5 5.1 0.04|cup=132
@@ -632,8 +729,10 @@
 173232|Tea, herbal|1 0 0 0 0.2 0 0 0|cup=237
 168918|Teff, cooked|101 3.9 0.7 - 19.9 - 2.8 0.02|cup=252
 174272|Tempeh|192 20.3 10.8 2.5 7.6 - - 0.02|cup=166
+2706433|Teriyaki chicken|163 25.7 6 1.5 1.6 1.5 0 1.81|leg with sauce=145; drumstick with sauce=70
 171167|Teriyaki sauce|89 5.9 0 0 15.6 14.1 0.1 9.58|tbsp=18; cup=288
 175177|Tilapia, cooked|128 26.1 2.6 0.9 0 0 0 0.14|fillet=87
+2705702|Tiramisu|353 5.7 23.9 13.3 29.4 18.7 0.6 0.43|piece=175; cup=145
 174925|Toast, white|290 9 4 0.8 54.5 6.2 2.9 1.34|slice=27; slice crust not eaten=11
 172475|Tofu, firm|144 17.3 8.7 1.3 2.8 - 2.3 0.04|block=324; cup=252
 172451|Tofu, fried|270 18.8 20.2 2.9 8.9 2.7 3.9 0.04|piece=13
@@ -647,13 +746,16 @@
 168567|Tomatoes, sun-dried|258 14.1 3 0.4 55.8 37.6 12.3 0.27|piece=2; cup=54
 169384|Tomatoes, sun-dried, in oil|213 5.1 14.1 1.9 23.3 - 5.8 0.67|piece=3; cup=110
 171869|Tonic water|34 0 0 0 8.8 8.8 0 0.03|
+2708792|Tortellini|236 10.4 5.6 2.8 36.2 0.7 1.5 0.39|piece=5; cup=150
 172094|Tortellini with cheese|307 13.5 7.2 3.6 47 0.9 1.9 1.01|cup=108
 167558|Tortilla chips|472 7.1 20.7 2.8 67.8 0.8 5.4 0.82|bag=213
 175036|Tortilla, corn|218 5.7 2.9 0.5 44.6 0.9 6.3 0.11|enchilada=19; tortilla=24
 175037|Tortilla, wheat|306 8.2 8 2.9 49.4 3.7 3.5 1.84|tortilla=48; tortilla medium=30
 167561|Trail mix|462 13.8 29.4 5.5 44.9 - - 0.57|cup=150
+2705701|Trifle|169 3.5 7.2 4.1 23.2 15.8 0.4 0.45|cup=145
 173718|Trout, cooked|168 23.8 7.4 1.7 0 0 0 0.15|fillet=71
 175160|Tuna salad|187 16 9.3 1.5 9.4 - 0 1|cup=205
+2707034|Tuna salad sandwich|218 9.9 11.8 1.9 18.3 3.2 1 1.07|sandwich=180
 172006|Tuna steak, cooked|130 29.1 0.6 0.2 0 0 0 0.14|
 173708|Tuna, canned in oil|198 29.1 8.2 1.5 0 0 0 1.04|cup=146
 173709|Tuna, canned in water|86 19.4 1 0.2 0 0 0 0.62|cup=154
@@ -663,6 +765,7 @@
 172941|Turkey, sliced|106 14.8 3.8 0.9 2.2 0.9 0 2.25|slice=16
 172231|Turmeric powder|312 9.7 3.2 1.8 67.1 3.2 22.7 0.07|tsp=3; tbsp=9.4
 170058|Turnip, boiled|22 0.7 0.1 0 5.1 3 2 0.04|cup=156
+2705448|Tzatziki|91 5.2 6 1.9 4.1 2.5 0.2 0.77|tbsp=15
 173819|Veal schnitzel, breaded, fried|238 27.3 9.2 3.1 9.9 0.6 0.3 1.14|
 173822|Veal, roasted|150 28.1 3.4 1.2 0 - 0 0.17|piece=351
 170063|Vegetable juice|22 0.9 0.3 0.1 3.9 2.8 0.5 0.42|cup=253
@@ -685,19 +788,25 @@
 169722|Wheat bran|216 15.6 4.2 0.6 64.5 0.4 42.8 0.01|cup=58
 168147|Wheat gluten|370 75.2 1.9 0.3 13.8 0 0.6 0.07|
 173177|Whey protein powder|359 58.1 1.2 0.6 29.1 1.2 0 0.93|scoop=29
+2710700|Whisky|231 0 0 0 0 0 0 0|small glass=42
 175161|Whiting, cooked|116 23.5 1.7 0.4 0 0 0 0.33|fillet=72
 173190|Wine, red|85 0.1 0 0 2.6 0.6 0 0.01|
 171908|Wine, rosé|83 0.4 0 0 3.8 3.8 0 0.01|
+2710687|Wine, sparkling|75 0.1 0 0 2.3 1 0 0.01|glass=180
 173176|Wine, sweet|160 0.2 0 0 13.7 7.8 0 0.02|glass=103
 174837|Wine, white|82 0.1 0 0 2.6 1 0 0.01|
 171610|Worcestershire sauce|77 0 0 0 19.2 10 0 3.25|tbsp=17; cup=275
 170072|Yam, boiled|116 1.5 0.1 0 27.5 0.5 3.9 0.02|cup=136
 167717|Yeast extract spread|185 23.9 0.9 0 20.4 1.6 6.5 8.45|tsp=6
+2705426|Yogurt with fruit|106 3.3 3.9 2 14.4 10.3 0.2 0.1|cup=245
 170908|Yogurt, frozen|139 8 2.5 1.5 21 21 0 0.11|
 171285|Yogurt, fruit, low fat|102 4.4 1.1 0.7 19.1 19.1 0 0.14|cup=245
+2705423|Yogurt, Greek, low fat|67 10.2 1.4 0.7 3.6 3.2 0 0.09|cup=245
+2705422|Yogurt, Greek, plain|94 8.8 4.4 2.4 4.8 3.2 0 0.09|cup=245
 171312|Yogurt, Greek, plain, fat free|54 9.5 0.2 0.1 3.4 - 0.2 0.09|
 170903|Yogurt, Greek, plain, low fat|73 9.9 1.9 1.2 3.9 3.6 0 0.09|
 171304|Yogurt, Greek, plain, whole milk|97 9 5 2.4 4 4 0 0.09|
 170886|Yogurt, plain, low fat|63 5.2 1.6 1 7 7 0 0.17|cup=245
 171284|Yogurt, plain, whole milk|61 3.5 3.2 2.1 4.7 4.7 0 0.12|cup=245
 170888|Yogurt, vanilla, low fat|85 4.9 1.2 0.8 13.8 13.8 0 0.17|cup=245
+167534|Éclair or cream puff|334 4.4 18.5 7.1 37.4 22.1 0.9 0.66|

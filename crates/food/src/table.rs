@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-//! About 700 common foods that need no network.
+//! About 800 common foods that need no network.
 
 use paceborne_diary::food::{Food, Nutrients, Portion};
 use std::sync::OnceLock;
@@ -42,7 +42,7 @@ fn line(line: &str) -> Option<Food> {
 }
 
 /// Other words for the same food.
-const WORDS: [(&str, &str); 29] = [
+const WORDS: [(&str, &str); 33] = [
     ("eggplant", "aubergine"),
     ("zucchini", "courgette"),
     ("shrimp", "prawns"),
@@ -72,6 +72,10 @@ const WORDS: [(&str, &str); 29] = [
     ("manioc", "cassava"),
     ("cactus", "nopales"),
     ("dasheen", "taro"),
+    ("chili", "chilli"),
+    ("whiskey", "whisky"),
+    ("oatmilk", "oat milk"),
+    ("potsticker", "dumplings"),
 ];
 
 /// The grams of one of it, when nothing else is said: a medium piece, else any piece.
@@ -183,14 +187,25 @@ mod tests {
     #[test]
     fn the_table_is_whole_and_believable() {
         let lines = TEXT.lines().filter(|l| !l.starts_with('#')).count();
-        assert!(common().len() == lines && lines > 650);
+        assert!(common().len() == lines && lines > 780);
         for f in common() {
             let kcal = f.per_100.kcal.unwrap_or_else(|| panic!("{} has no energy", f.name));
             assert_eq!(f.per_100.tidy(), f.per_100, "{}", f.name);
             // Alcohol has energy of its own, and much of cocoa and bran is not digested.
-            let special = ["Beer", "Wine", "Spirits", "Liqueur", "Cocoa", "Wheat bran", "Oat bran"]
-                .iter()
-                .any(|w| f.name.starts_with(w));
+            let special = [
+                "Beer",
+                "Wine",
+                "Spirits",
+                "Liqueur",
+                "Whisky",
+                "Cider",
+                "Cocktail",
+                "Cocoa",
+                "Wheat bran",
+                "Oat bran",
+            ]
+            .iter()
+            .any(|w| f.name.starts_with(w));
             if let Some(sum) = f.per_100.worked_out_kcal().filter(|_| !special) {
                 assert!((sum - kcal).abs() <= 25.0 + kcal * 0.25, "{}: {kcal} and {sum}", f.name);
             }
@@ -211,6 +226,9 @@ mod tests {
         assert_eq!(first("tomatoes"), "Tomato");
         assert_eq!(first("zucchini"), "Courgette, boiled");
         assert_eq!(first("spaghetti"), "Pasta, cooked");
+        assert_eq!((first("latte"), first("chicken curry")), ("Coffee, latte", "Curry with chicken"));
+        assert_eq!((first("sushi"), first("oat milk")), ("Sushi, mixed", "Oat milk"));
+        assert_eq!(first("pancakes"), "Pancakes");
         assert_eq!((first("eggs"), first("egg white")), ("Egg, boiled", "Egg white"));
         assert_eq!((first("milk"), first("chicken")), ("Milk, 2 % fat", "Chicken breast, roasted, no skin"));
         for (word, name) in USUAL {
