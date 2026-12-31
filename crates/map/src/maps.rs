@@ -765,7 +765,7 @@ pub(crate) mod tests {
     #[test]
     fn the_last_asked_comes_first() {
         let gate = Gate::default();
-        let passes: Vec<_> = (0..PARALLEL).map(|_| gate.enter().unwrap()).collect();
+        let mut passes: Vec<_> = (0..PARALLEL).map(|_| gate.enter().unwrap()).collect();
         let order = Mutex::new(Vec::new());
         std::thread::scope(|s| {
             for i in 0..3 {
@@ -779,9 +779,11 @@ pub(crate) mod tests {
                     std::thread::yield_now();
                 }
             }
-            drop(passes.into_iter().next());
+            // Only one place gets free, so they go one after the other.
+            passes.pop();
         });
-        assert_eq!(lock(&order).first(), Some(&2));
+        assert_eq!(*lock(&order), [2, 1, 0]);
+        drop(passes);
         // Those who wait for something old give up.
         let _passes: Vec<_> = (0..PARALLEL).map(|_| gate.enter().unwrap()).collect();
         std::thread::scope(|s| {
