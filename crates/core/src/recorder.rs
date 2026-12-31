@@ -474,6 +474,10 @@ impl Recorder {
         if way > f64::from(self.settings.sport.top_speed()) * since.max(1.0) + 60.0 {
             // The satellites had been wrong for a while, or are now. Nobody ran this.
             (self.anchor, self.bridged, self.rolled, self.gap) = (Some(pos), 0.0, 0.0, 0.0);
+            if self.dist < 100.0 {
+                // A phone often begins with the place where it last looked. It must not stay on the map.
+                self.points.iter_mut().for_each(|p| p.pos = None);
+            }
             return;
         }
         if self.gap > 0.0 {
@@ -937,6 +941,18 @@ mod tests {
         run.go(100, 3.0, true, true);
         let meters = run.r.summary().meters;
         assert!((740.0..800.0).contains(&meters), "{meters}");
+    }
+
+    #[test]
+    fn an_old_place_at_the_start_is_forgotten() {
+        let mut run = Run::new(Settings::default());
+        run.give(Input::Do(Command::Start));
+        run.go(10, 0.0, true, false);
+        run.pos = run.pos.moved(80.0, 900_000.0);
+        run.go(120, 3.0, true, true);
+        let near = run.r.points().iter().filter_map(|p| p.pos).all(|p| p.distance(run.pos) < 500.0);
+        assert!(near && run.r.points().iter().filter(|p| p.pos.is_some()).count() > 80);
+        assert!((250.0..400.0).contains(&run.r.summary().meters), "{}", run.r.summary().meters);
     }
 
     #[test]
