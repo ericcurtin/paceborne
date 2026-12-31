@@ -3,7 +3,9 @@
 //! the project in `android/` around it.
 
 use crate::{
-    assets, copy, copy_all, dist, fresh, icon::Shape, images, make_dir, notices, root, run, target_dir, version, write,
+    assets, copy, copy_all, dist, fresh,
+    icon::{self, Shape},
+    images, make_dir, notices, root, run, target_dir, version, write,
     Result,
 };
 use std::{
@@ -109,7 +111,15 @@ pub fn package(emulator: bool) -> Result<PathBuf> {
             write(&app.join(format!("res/mipmap-{density}/art.png")), &images::png(size, Shape::Masked))?;
         }
     }
-    for drawing in ["mipmap-anydpi-v26/icon.xml", "drawable/ic_track.xml"] {
+    // One size is enough for the symbols that few people choose: the system scales it.
+    for look in icon::OTHERS {
+        let image = images::png_of(324, Shape::Masked, &look);
+        write(&main.join(format!("res/mipmap-xxhdpi/art_{}.png", look.name)), &image)?;
+        let xml = fs::read_to_string(main.join("res/mipmap-anydpi-v26/icon.xml")).map_err(|e| e.to_string())?;
+        let xml = xml.replace("@mipmap/art", &format!("@mipmap/art_{}", look.name));
+        write(&main.join(format!("res/mipmap-anydpi-v26/icon_{}.xml", look.name)), xml.as_bytes())?;
+    }
+    for drawing in ["mipmap-anydpi-v26/icon.xml", "drawable/ic_track.xml", "drawable/ic_symbol.xml"] {
         copy(&main.join("res").join(drawing), &watch.join("res").join(drawing))?;
     }
     for pack in assets::fetch()? {

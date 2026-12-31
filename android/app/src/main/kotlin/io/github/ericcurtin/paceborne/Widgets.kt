@@ -104,7 +104,7 @@ object Widgets {
                 .setShortLabel(name)
                 .setIcon(round(context, icon))
                 .setIntent(
-                    Intent(context, MainActivity::class.java).setAction(Intent.ACTION_MAIN).putExtra("open", screen)
+                    Intent(context, Screen::class.java).setAction(Intent.ACTION_MAIN).putExtra("open", screen)
                         .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 )
                 .build()
@@ -194,7 +194,7 @@ class StartTile : TileService() {
             startActivityAndCollapse(TrackService.open(this, screen))
         } else {
             startActivityAndCollapse(
-                Intent(this, MainActivity::class.java).putExtra("open", screen).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                Intent(this, Screen::class.java).putExtra("open", screen).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
         }
     }

@@ -84,7 +84,7 @@ object Remind {
             if (at > now || at < now.minusMinutes(LATE_MINUTES) || (since != null && at <= since)) continue
             val open = PendingIntent.getActivity(
                 context, one.getString("open").hashCode(),
-                Intent(context, MainActivity::class.java).putExtra("open", one.getString("open")),
+                Intent(context, Screen::class.java).putExtra("open", one.getString("open")),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
             // The name of a medicine is nobody else's business, so a locked screen does not show it.

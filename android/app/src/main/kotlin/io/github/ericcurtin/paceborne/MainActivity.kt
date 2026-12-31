@@ -28,7 +28,10 @@ import java.io.File
 import org.json.JSONArray
 import org.json.JSONObject
 
-class MainActivity : WryActivity() {
+/** The screen itself. "MainActivity" is one of its symbols in the manifest and can be switched off. */
+class Screen : MainActivity()
+
+abstract class MainActivity : WryActivity() {
     // The page keeps its own history and is told about the Back button.
     override val handleBackNavigation = true
 

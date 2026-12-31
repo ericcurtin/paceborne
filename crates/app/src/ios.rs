@@ -54,6 +54,18 @@ pub fn ask(what: &Value) -> Option<Value> {
             sheets::stay_awake(what["on"].as_bool().unwrap_or(false));
             Value::Null
         }
+        "symbol" => {
+            let old = sheets::symbol().unwrap_or_else(|| "night".into());
+            match text("name") {
+                "" => json!({ "name": old }),
+                new => {
+                    if new != old {
+                        sheets::set_symbol((new != "night").then_some(new));
+                    }
+                    json!({ "name": new })
+                }
+            }
+        }
         "health-state" => json!({ "state": if health::is_there() { "ready" } else { "none" } }),
         "health-ask" => {
             health::ask(|result| match result {

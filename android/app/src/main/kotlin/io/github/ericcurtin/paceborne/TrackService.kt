@@ -287,7 +287,7 @@ class TrackService : Service(), LocationListener, SensorEventListener {
         fun open(context: Context, screen: String): PendingIntent = PendingIntent.getActivity(
             context,
             screen.hashCode(),
-            Intent(context, MainActivity::class.java).putExtra("open", screen).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+            Intent(context, Screen::class.java).putExtra("open", screen).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 

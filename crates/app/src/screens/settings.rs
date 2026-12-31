@@ -86,6 +86,7 @@ pub fn SettingsPage() -> Element {
                     Segments { label: "Theme", options: vec!["System".into(), "Light".into(), "Dark".into()],
                         chosen: match p.theme { Theme::System => 0, Theme::Light => 1, Theme::Dark => 2 },
                         onchange: move |i| app.set(|p| p.theme = [Theme::System, Theme::Light, Theme::Dark][i]) }
+                    super::symbol::Setting {}
                 }
                 div { class: "rows", super::maps::SettingsRow {} super::weather::Setting {} super::weather::DaySetting {} }
                 div { class: "rows",

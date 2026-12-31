@@ -101,6 +101,11 @@ object Bridge {
                 meters?.write(ask.getString("address"), ask.getInt("number"), ByteArray(bytes.length()) { bytes.getInt(it).toByte() })
             }
             "scan" -> scan(activity, ask.getBoolean("on"))
+            "symbol" -> {
+                val name = ask.optString("name")
+                if (name.isNotEmpty()) Symbol.choose(activity, name)
+                out.put("name", Symbol.chosen(activity))
+            }
             "bars" -> bars(ask.getBoolean("dark"))
             "camera" -> {
                 camera?.close()

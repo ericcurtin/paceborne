@@ -127,6 +127,18 @@ pub fn settings() {
     }
 }
 
+/// The other drawings of the symbol lie in the bundle under these names. None is the usual one.
+pub fn symbol() -> Option<String> {
+    UIApplication::sharedApplication(MainThreadMarker::new()?).alternateIconName().map(|name| name.to_string())
+}
+
+pub fn set_symbol(name: Option<&str>) {
+    if let Some(mtm) = MainThreadMarker::new() {
+        let name = name.map(NSString::from_str);
+        UIApplication::sharedApplication(mtm).setAlternateIconName_completionHandler(name.as_deref(), None);
+    }
+}
+
 pub fn stay_awake(on: bool) {
     if let Some(mtm) = MainThreadMarker::new() {
         UIApplication::sharedApplication(mtm).setIdleTimerDisabled(on);

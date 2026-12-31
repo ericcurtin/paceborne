@@ -2,7 +2,7 @@
 //! Release packages for everything but Android. Nothing here needs a signing account.
 
 use crate::{
-    assets, copy, dist, fresh, icon::Shape, images, notices, output, root, target_dir, version, write, Result, ID,
+    assets, copy, dist, fresh, icon::{self, Shape}, images, notices, output, root, target_dir, version, write, Result, ID,
 };
 use std::{
     env::consts::ARCH,
@@ -198,9 +198,17 @@ pub fn ios_app(simulator: bool) -> Result<PathBuf> {
     for (name, size) in [("Icon60@2x", 120), ("Icon60@3x", 180), ("Icon76@2x~ipad", 152), ("Icon83.5@2x~ipad", 167)] {
         write(&app.join(format!("{name}.png")), &images::png(size, Shape::Full))?;
     }
+    let mut others = String::new();
+    for look in icon::OTHERS {
+        for (name, size) in [("@2x", 120), ("@3x", 180), ("@2x~ipad", 152)] {
+            write(&app.join(format!("{}{name}.png", look.name)), &images::png_of(size, Shape::Full, &look))?;
+        }
+        others += &format!("<key>{0}</key><dict><key>CFBundleIconFiles</key><array><string>{0}</string></array></dict>", look.name);
+    }
+    let others = format!("<key>CFBundleAlternateIcons</key><dict>{others}</dict>");
     let platform = if simulator { "iPhoneSimulator" } else { "iPhoneOS" };
     let info = plist(&format!(
-        "<key>LSRequiresIPhoneOS</key><true/>\n<key>UIBackgroundModes</key><array><string>location</string><string>audio</string><string>bluetooth-central</string></array>\n<key>NSLocationWhenInUseUsageDescription</key><string>To measure distance and pace and to draw your route while you record. It never leaves the phone.</string>\n<key>NSMotionUsageDescription</key><string>To count steps while you record. They carry the distance through tunnels and on a treadmill.</string>\n<key>NSHealthShareUsageDescription</key><string>To show your steps, sleep, heart rate and workouts from your watch and other apps. They never leave the phone.</string>\n<key>MinimumOSVersion</key><string>15.0</string>\n<key>CFBundleSupportedPlatforms</key><array><string>{platform}</string></array>\n<key>UIDeviceFamily</key><array><integer>1</integer><integer>2</integer></array>\n<key>UILaunchScreen</key><dict/>\n<key>UIRequiredDeviceCapabilities</key><array><string>arm64</string></array>\n<key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array>\n<key>CFBundleIcons</key><dict><key>CFBundlePrimaryIcon</key><dict><key>CFBundleIconFiles</key><array><string>Icon60</string></array></dict></dict>\n<key>CFBundleIcons~ipad</key><dict><key>CFBundlePrimaryIcon</key><dict><key>CFBundleIconFiles</key><array><string>Icon60</string><string>Icon76</string><string>Icon83.5</string></array></dict></dict>\n"
+        "<key>LSRequiresIPhoneOS</key><true/>\n<key>UIBackgroundModes</key><array><string>location</string><string>audio</string><string>bluetooth-central</string></array>\n<key>NSLocationWhenInUseUsageDescription</key><string>To measure distance and pace and to draw your route while you record. It never leaves the phone.</string>\n<key>NSMotionUsageDescription</key><string>To count steps while you record. They carry the distance through tunnels and on a treadmill.</string>\n<key>NSHealthShareUsageDescription</key><string>To show your steps, sleep, heart rate and workouts from your watch and other apps. They never leave the phone.</string>\n<key>MinimumOSVersion</key><string>15.0</string>\n<key>CFBundleSupportedPlatforms</key><array><string>{platform}</string></array>\n<key>UIDeviceFamily</key><array><integer>1</integer><integer>2</integer></array>\n<key>UILaunchScreen</key><dict/>\n<key>UIRequiredDeviceCapabilities</key><array><string>arm64</string></array>\n<key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array>\n<key>CFBundleIcons</key><dict>{others}<key>CFBundlePrimaryIcon</key><dict><key>CFBundleIconFiles</key><array><string>Icon60</string></array></dict></dict>\n<key>CFBundleIcons~ipad</key><dict>{others}<key>CFBundlePrimaryIcon</key><dict><key>CFBundleIconFiles</key><array><string>Icon60</string><string>Icon76</string><string>Icon83.5</string></array></dict></dict>\n"
     ));
     write(&app.join("Info.plist"), info.as_bytes())?;
     let mut sign = Command::new("codesign");
