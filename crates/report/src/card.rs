@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
-//! A picture of an activity to send to others: a name, some values and the shape of the way. It has
-//! no map and no names of places, so it does not say where it was.
+//! A picture of an activity to send to others: a name, some values and the shape of the way. Unless
+//! a map is asked for, it has no names of places, so it does not say where it was.
 
 use paceborne_core::geo::Pos;
 use std::fmt::Write as _;
+
+pub const WIDE: u32 = 1080;
+/// Pixels of the picture for each one of the map, so that its names can be read on a phone.
+pub const MAP_SCALE: f64 = 2.0;
+const MARGIN: f64 = 80.0;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Ground {
@@ -50,10 +55,8 @@ pub struct Card {
     pub values: Vec<Value>,
     /// Pieces, because a private place can lie in the middle.
     pub way: Vec<Vec<Pos>>,
-    /// A dot on the way.
-    pub at: Option<Pos>,
-    /// The way in a corner, so that what is below can be seen.
-    pub small: bool,
+    /// SVG of a map in place of the shape, made for [`Card::room`].
+    pub map: Option<String>,
     pub ground: Ground,
     pub shape: Shape,
 }
@@ -133,9 +136,40 @@ fn shape(way: &[Vec<Pos>], place: impl Fn(&Pos) -> Spot) -> Vec<Vec<Spot>> {
 }
 
 impl Card {
+    pub fn high(&self) -> u32 {
+        if self.tall {
+            1920
+        } else {
+            1350
+        }
+    }
+
+    /// Room for the bars that apps lay over a full-height picture.
+    fn rim(&self) -> f64 {
+        if self.tall {
+            230.0
+        } else {
+            MARGIN
+        }
+    }
+
+    fn values(&self) -> &[Value] {
+        &self.values[..self.values.len().min(6)]
+    }
+
+    /// The top of the values.
+    fn first(&self) -> f64 {
+        f64::from(self.high()) - self.rim() - 90.0 - self.values().len().div_ceil(2) as f64 * 170.0
+    }
+
+    /// Where the way or the map goes: left, top, width and height.
+    pub fn room(&self) -> (f64, f64, f64, f64) {
+        let sub = if self.sub.is_empty() { 0.0 } else { 54.0 };
+        let top = self.rim() + wrap(&self.title, 26, 2).len() as f64 * 68.0 + sub + 70.0;
+        (MARGIN, top, f64::from(WIDE) - 2.0 * MARGIN, self.first() - 40.0 - top)
+    }
+
     pub fn svg(&self) -> String {
-        let (w, h) = self.shape.size();
-        let (wide, high) = (f64::from(w), f64::from(h));
         let (ink, soft, line) = match self.ground {
             Ground::Light => ("#171c23", "#545c66", "#c26a00"),
             _ => ("#ffffff", "#d5dbe1", "#f5ad4b"),
@@ -162,8 +196,7 @@ impl Card {
             }
             Ground::Clear => {}
         }
-        // Room for the bars that apps lay over a full-height picture.
-        let (margin, rim) = (80.0, if self.shape == Shape::Tall { 230.0 } else { 80.0 });
+        let (margin, rim) = (MARGIN, self.rim());
         let mut text = |x: f64, y: f64, size: f64, weight: u16, color: &str, words: &str| {
             let _ = write!(
                 out,
@@ -179,14 +212,11 @@ impl Card {
             y += 54.0;
             text(margin, y, 36.0, 400, soft, &escape(&self.sub));
         }
-        let foot = high - rim;
+        let foot = f64::from(self.high()) - rim;
         text(margin, foot, 32.0, 600, soft, "Paceborne");
-        let values = &self.values[..self.values.len().min(6)];
-        let across = if self.shape == Shape::Wide { 4 } else { 2 };
-        let rows = values.len().div_ceil(across);
-        let first = foot - 90.0 - (rows as f64) * 170.0;
-        for (i, v) in values.iter().enumerate() {
-            let (x, y) = (margin + (i % across) as f64 * 480.0, first + (i / across) as f64 * 170.0 + 40.0);
+        let first = self.first();
+        for (i, v) in self.values().iter().enumerate() {
+            let (x, y) = (margin + (i % 2) as f64 * 480.0, first + (i / 2) as f64 * 170.0 + 40.0);
             text(x, y, 34.0, 500, soft, &escape(&v.name));
             let unit = if v.unit.is_empty() {
                 String::new()
@@ -195,15 +225,15 @@ impl Card {
             };
             text(x, y + 94.0, 96.0, 700, ink, &format!("{}{unit}", escape(&v.text)));
         }
-        let (top, bottom) = (y + 70.0, first - 40.0);
-        let room = match (self.shape, self.small) {
-            (Shape::Wide, true) => (wide - margin - 340.0, rim + 20.0, 320.0, 320.0),
-            (Shape::Wide, false) => (1100.0, rim + 20.0, wide - margin - 1120.0, bottom - rim - 20.0),
-            (_, true) => (margin + 20.0, bottom - 340.0, 320.0, 320.0),
-            (_, false) => (margin + 20.0, top + 20.0, wide - 2.0 * margin - 40.0, bottom - top - 40.0),
-        };
-        if let Some(place) = fit(&self.way, room).filter(|_| bottom - top > 150.0) {
-            let pieces = shape(&self.way, &place);
+        let (left, top, wide, high) = self.room();
+        if let Some(map) = self.map.as_ref().filter(|_| high > 150.0) {
+            let _ = write!(
+                out,
+                "<clipPath id=\"m\"><rect x=\"{left}\" y=\"{top}\" width=\"{wide}\" height=\"{high}\" rx=\"36\"/></clipPath>\
+                 <g clip-path=\"url(#m)\"><g transform=\"translate({left} {top}) scale({MAP_SCALE})\">{map}</g></g>"
+            );
+        } else if high > 150.0 {
+            let pieces = shape(&self.way, (left + 20.0, top + 20.0, wide - 40.0, high - 40.0));
             let mut d = String::new();
             for piece in &pieces {
                 for (i, (x, y)) in piece.iter().enumerate() {
@@ -278,6 +308,16 @@ mod tests {
         assert!(line[0].1 < line[2].1 && (line[0].0 - line[2].0).abs() < 1.0);
         let svg = card.svg();
         assert!(!svg.contains("48.9") && !svg.contains("179"));
+    }
+
+    #[test]
+    fn a_map_takes_the_room_of_the_way() {
+        let with = Card { map: Some("<svg id=\"map\"></svg>".into()), ..card() };
+        let (left, top, wide, high) = with.room();
+        assert!(left >= 80.0 && top > 250.0 && left + wide <= 1000.0 && top + high < 1350.0 - 80.0 - 340.0);
+        let svg = with.svg();
+        assert!(svg.contains("id=\"map\"") && !svg.contains("<path"));
+        assert!(Card { tall: true, ..card() }.room().3 > high);
     }
 
     #[test]

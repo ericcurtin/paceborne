@@ -3,6 +3,7 @@
 
 use super::private;
 use crate::{
+    atlas::Atlas,
     model::{local, App},
     system,
     ui::{
@@ -12,8 +13,19 @@ use crate::{
 };
 use base64::{engine::general_purpose::STANDARD, Engine as _};
 use dioxus::prelude::*;
-use paceborne_core::{geo::Pos, sport::Rate, units::clock, Activity, Point};
-use paceborne_report::card::{Card, Ground, Shape, Value};
+use paceborne_core::{
+    geo::{Bounds, Pos},
+    sport::Rate,
+    units::clock,
+    Activity, Point, Units,
+};
+use paceborne_map::{
+    draw::Look,
+    style::Theme,
+    view::{Camera, Margin},
+    Maps, Overlay, Tone, View,
+};
+use paceborne_report::card::{Card, Ground, Value, MAP_SCALE, WIDE};
 
 /// Lays the drawing over the photo, if there is one, and hands the picture over in base64.
 const PAINT: &str = "
@@ -90,12 +102,31 @@ pub fn pieces(points: &[Point]) -> Vec<Vec<Pos>> {
     out
 }
 
+const GROUNDS: [Ground; 4] = [Ground::Dark, Ground::Light, Ground::Clear, Ground::Photo];
+/// Choices of what is shown of the way. The first is its shape.
+const MAP: usize = 1;
+const NO_WAY: usize = 2;
+
+/// The map with the way of the card, and whether parts of it are missing.
+fn map(card: &Card, maps: &Maps, units: Units) -> Option<(String, bool)> {
+    let (_, _, wide, high) = card.room();
+    let area = Bounds::of(card.way.iter().flatten().copied())?;
+    let camera = Camera::fit(area, wide / MAP_SCALE, high.max(200.0) / MAP_SCALE, Margin::all(32.0), 16.0);
+    let theme = if card.ground == Ground::Light { Theme::Light } else { Theme::Dark };
+    let mut view = View::new(camera, Look { theme, side: 1024, contours: None, ..Look::default() });
+    view.units = units;
+    view.overlays = card.way.iter().map(|piece| Overlay::route(piece.iter().copied(), Tone::Strong)).collect();
+    let (map, missing) = maps.svg(&maps.frame(&view));
+    Some((map, missing.is_some()))
+}
+
 #[component]
 pub fn Picture(id: String) -> Element {
     let app = use_context::<App>();
+    let atlas = use_context::<Atlas>();
     let mut ground = use_signal(|| 0usize);
-    let mut shape = use_signal(Shape::default);
-    let mut way = use_signal(|| true);
+    let mut tall = use_signal(|| false);
+    let mut way = use_signal(|| 0usize);
     let mut busy = use_signal(|| false);
     let mut flipped = use_signal(Vec::<String>::new);
     let photos = use_hook(|| app.store().borrow().photos(&id).unwrap_or_default());
@@ -106,6 +137,33 @@ pub fn Picture(id: String) -> Element {
         let points = app.store().borrow().points(&key).unwrap_or_default();
         private::shown(&activity, &points, &private::zones(app)?)
     });
+    // All of the picture but the map, which takes a moment.
+    let plain = use_memo(move || {
+        let shown = shown.read();
+        let (a, points) = shown.as_ref()?;
+        let on = |v: &(Value, bool)| v.1 != flipped.read().contains(&v.0.name);
+        Some(Card {
+            title: a.title(),
+            sub: local(a.start_ms, a.offset_min).format("%-d %B %Y").to_string(),
+            values: values(app, a).into_iter().filter(on).map(|v| v.0).collect(),
+            way: if way() == NO_WAY { Vec::new() } else { pieces(points) },
+            map: None,
+            ground: GROUNDS[ground()],
+            tall: tall(),
+        })
+    });
+    let made = use_resource(move || {
+        let card = plain().filter(|c| way() == MAP && !c.way.is_empty());
+        let (shelf, units) = (atlas.shelf(), app.profile.peek().units);
+        async move {
+            let card = card?;
+            let work = move || {
+                let (map, gaps) = map(&card, &shelf.maps(), units)?;
+                Some((card, map, gaps))
+            };
+            tokio::task::spawn_blocking(work).await.ok().flatten()
+        }
+    });
     let shown = shown.read();
     let Some((a, points)) = shown.as_ref() else {
         return rsx! {
@@ -115,22 +173,20 @@ pub fn Picture(id: String) -> Element {
     };
     let all = values(app, a);
     let on = |v: &(Value, bool)| v.1 != flipped.read().contains(&v.0.name);
-    let grounds = [Ground::Dark, Ground::Light, Ground::Clear, Ground::Photo];
     let mut names = vec!["Dark".to_string(), "Light".into(), "Clear".into()];
     if !photos.is_empty() {
         names.push("Photo".into());
     }
-    let lines = if way() { pieces(points) } else { Vec::new() };
     let has_way = points.iter().filter(|p| p.pos.is_some()).nth(1).is_some();
-    let card = Card {
-        title: a.title(),
-        sub: local(a.start_ms, a.offset_min).format("%-d %B %Y").to_string(),
-        values: all.iter().filter(|v| on(v)).map(|v| v.0.clone()).collect(),
-        way: lines,
-        ground: grounds[ground()],
-        shape: shape(),
-        ..Card::default()
-    };
+    let Some(mut card) = plain() else { return rsx! {} };
+    let mut wait = way() == MAP;
+    let mut gaps = false;
+    if let Some(Some((of, map, missing))) = made.read().as_ref().filter(|_| wait) {
+        if *of == card {
+            (wait, gaps) = (false, *missing);
+            card.map = Some(map.clone());
+        }
+    }
     let drawing = format!("data:image/svg+xml;base64,{}", STANDARD.encode(card.svg()));
     let below = photos
         .get(photo())
@@ -167,7 +223,8 @@ pub fn Picture(id: String) -> Element {
     rsx! {
         Head { title: "Picture", sub: "To send to others or to keep" }
         div { class: "columns",
-            div { class: "{frame(shape())}",
+            div { class: if tall() { "card-picture tall" } else { "card-picture" },
+                if wait { p { class: "drawing", role: "status", "Drawing the map\u{2026}" } }
                 if let Some(photo) = below { img { class: "below", src: "{photo}", alt: "" } }
                 img { src: "{drawing}", alt: "{card.title}, {card.sub}" }
             }
@@ -190,8 +247,20 @@ pub fn Picture(id: String) -> Element {
                         Segments { label: "Size", options: SHAPES.map(|s| s.1.into()).to_vec(), chosen: SHAPES.iter().position(|s| s.0 == shape()).unwrap_or(0), onchange: move |i: usize| shape.set(SHAPES[i].0) }
                     }
                 }
+                if has_way {
+                    div { class: "card form",
+                        div { class: "field", span { "Way" }
+                            Segments { label: "Way", options: vec!["Shape".into(), "Map".into(), "None".into()], chosen: way(), onchange: move |i| way.set(i) }
+                        }
+                        p { class: "muted", match way() {
+                            MAP => "The map says where it was. Your private places are left out of the way.",
+                            NO_WAY => "Only the name and the values.",
+                            _ => "Without a map, and without your private places.",
+                        } }
+                        if gaps { p { class: "muted", "Parts of the map are not on this device, so they are empty here." } }
+                    }
+                }
                 div { class: "rows",
-                    if has_way { Switch { title: "Shape of the way", text: "Without a map, and without your private places", on: way(), onchange: move |on| way.set(on) } }
                     for v in &all {
                         Switch { key: "{v.0.name}", title: v.0.name.clone(), text: format!("{} {}", v.0.text, v.0.unit), on: on(v), onchange: {
                             let name = v.0.name.clone();
@@ -202,7 +271,7 @@ pub fn Picture(id: String) -> Element {
             }
         }
         div { class: "dock",
-            button { class: "button full", disabled: busy(), onclick: paint, if busy() { "One moment\u{2026}" } else if system::IS_PHONE { "Send the picture" } else { "Save the picture" } }
+            button { class: "button full", disabled: busy() || wait, onclick: paint, if busy() { "One moment\u{2026}" } else if system::IS_PHONE { "Send the picture" } else { "Save the picture" } }
         }
     }
 }
