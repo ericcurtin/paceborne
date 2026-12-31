@@ -56,6 +56,11 @@ struct Draft {
 
 static DRAFT: GlobalSignal<Draft> = Signal::global(Draft::default);
 
+/// For the next person on this device.
+pub fn forget() {
+    *DRAFT.write() = Draft::default();
+}
+
 /// Begins an event in a club.
 pub fn new_for(app: App, club: String) {
     *DRAFT.write() = Draft { club: Some(club), event: Event { seen: Seen::Me, ..fresh(app) } };

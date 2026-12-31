@@ -33,6 +33,8 @@ pub enum Screen {
     /// A short series of missions, by its id.
     Series(String),
     Settings,
+    /// Everybody who uses the app on this device.
+    People,
     About,
     Licences,
     Sensors,
@@ -89,6 +91,7 @@ impl Screen {
             Screen::Codex => "Codex",
             Screen::Series(_) => "series",
             Screen::Settings => "Settings",
+            Screen::People => "People on this device",
             Screen::About => "About",
             Screen::Licences => "Licences",
             Screen::Sensors => "Sensors",
@@ -131,6 +134,7 @@ impl Screen {
             "base" => Screen::Base,
             "codex" => Screen::Codex,
             "settings" => Screen::Settings,
+            "people" => Screen::People,
             "about" => Screen::About,
             "licences" => Screen::Licences,
             "sensors" => Screen::Sensors,
@@ -307,6 +311,7 @@ impl App {
             crate::sim::fill(&mut store).map_err(|e| e.to_string())?;
             store
         } else {
+            paceborne_store::people::settle(&dir).map_err(|e| e.to_string())?;
             Store::open(&dir).map_err(|e| e.to_string())?
         };
         // What was deleted a month ago is forgotten now.

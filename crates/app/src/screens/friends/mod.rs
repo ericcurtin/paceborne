@@ -422,3 +422,9 @@ pub fn Tell(about: paceborne_social::About, target: String, onclose: EventHandle
         }
     }
 }
+
+/// For the next person on this device.
+pub fn forget() {
+    boards::forget();
+    events::forget();
+}

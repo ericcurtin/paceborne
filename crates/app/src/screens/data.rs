@@ -68,6 +68,7 @@ pub struct Data {
     atlas: Atlas,
     pub daily: Daily,
     training: Training,
+    turn: crate::app::Turn,
 }
 
 enum News {
@@ -88,6 +89,7 @@ pub fn provide(app: App, atlas: Atlas) -> Data {
         atlas,
         daily,
         training,
+        turn: use_context(),
     })
 }
 
@@ -394,6 +396,10 @@ impl Data {
 
     /// Everything on this device. The app cannot go on with the old values in its memory, so it closes.
     fn erase(self) {
+        // The others on this device keep theirs.
+        if super::people::has_others(self.app) {
+            return self.turn.leave(self.app);
+        }
         if system::IS_ANDROID {
             // The system empties the folder of the app, takes the permissions back and ends the app.
             system::act("erase");
@@ -584,7 +590,11 @@ fn Forget(off: bool, running: bool, onbackup: EventHandler<()>) -> Element {
         if *all.read() {
             Sheet { title: "Delete everything", onclose: move |()| all.set(false),
                 div { class: "form",
-                    p { "All activities, health values, the diary, the story, friends and settings on this device go, and Paceborne closes. Only a backup or a joined device could bring them back." }
+                    if super::people::has_others(data.app) {
+                        p { "All of your activities, health values, the diary, the story, friends and settings go. The others on this device keep theirs, and the app changes to one of them. Only a backup or a joined device could bring yours back." }
+                    } else {
+                        p { "All activities, health values, the diary, the story, friends and settings on this device go, and Paceborne closes. Only a backup or a joined device could bring them back." }
+                    }
                     button { class: "button", onclick: move |_| { all.set(false); onbackup.call(()) }, Glyph { icon: Icon::Lock, size: 20 } "Make a backup first" }
                     button { class: "button bad", onclick: move |_| { all.set(false); data.erase() }, "Yes, delete everything" }
                     button { class: "button second", onclick: move |_| all.set(false), "Keep it" }

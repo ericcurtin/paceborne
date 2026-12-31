@@ -120,6 +120,11 @@ fn spans(now: NaiveDate) -> [(&'static str, NaiveDate, NaiveDate); 5] {
 /// The club of the challenge that is being written.
 static CLUB: GlobalSignal<Option<String>> = Signal::global(|| None);
 
+/// For the next person on this device.
+pub fn forget() {
+    *CLUB.write() = None;
+}
+
 pub fn new_for(app: App, club: String) {
     *CLUB.write() = Some(club);
     open(app, Page::Challenge("new".into()));

@@ -99,6 +99,7 @@ pub fn SettingsPage() -> Element {
                 div { class: "rows", super::maps::SettingsRow {} super::weather::Setting {} super::weather::DaySetting {} }
                 div { class: "rows",
                     Row { icon: Icon::People, title: "Friends and clubs", text: "Over a server that you choose, off until then", onclick: move |()| app.open(Screen::Friends(super::friends::Page::Home)) }
+                    super::people::SettingsRow {}
                     Row { icon: Icon::Share, title: "Your data", text: "Files in and out, backups, deleting", onclick: move |()| app.open(Screen::Data) }
                 }
                 div { class: "rows",

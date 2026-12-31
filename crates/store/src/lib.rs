@@ -6,6 +6,7 @@ mod diary;
 mod edits;
 mod health;
 mod migrate;
+pub mod people;
 mod photos;
 pub mod profile;
 pub mod progress;

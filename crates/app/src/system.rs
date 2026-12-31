@@ -145,9 +145,25 @@ pub fn event(json: &str) {
     }
 }
 
-/// The events, once.
-pub fn events() -> Option<UnboundedReceiver<Event>> {
-    channel().1.lock().unwrap_or_else(PoisonError::into_inner).take()
+/// The events, for one listener at a time.
+pub struct Events(Option<UnboundedReceiver<Event>>);
+
+pub fn events() -> Events {
+    Events(channel().1.lock().unwrap_or_else(PoisonError::into_inner).take())
+}
+
+impl Events {
+    pub async fn next(&mut self) -> Option<Event> {
+        self.0.as_mut()?.recv().await
+    }
+}
+
+impl Drop for Events {
+    fn drop(&mut self) {
+        if let Some(receiver) = self.0.take() {
+            *channel().1.lock().unwrap_or_else(PoisonError::into_inner) = Some(receiver);
+        }
+    }
 }
 
 /// The digits of the barcode in a grey picture of this width, height and length of a row.

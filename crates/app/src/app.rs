@@ -19,7 +19,7 @@ use dioxus::desktop as shell;
 #[cfg(any(target_os = "android", target_os = "ios"))]
 use dioxus::mobile as shell;
 use dioxus::prelude::*;
-use paceborne_store::{profile::Theme, Store};
+use paceborne_store::{people, profile::Theme, Store};
 
 const INDEX: &str = r#"<!DOCTYPE html>
 <html lang="en">
@@ -35,6 +35,7 @@ pub fn launch(options: Options) {
     let mut index = INDEX.replace("</head>", &format!("<style>{CSS}</style></head>"));
     // The page starts in the chosen theme, so a dark app never flashes light.
     let dir = options.data_dir.clone().unwrap_or_else(system::data_dir);
+    let _ = people::settle(&dir);
     let theme = options
         .theme
         .or_else(|| {
@@ -108,10 +109,84 @@ fn theme_name(theme: Theme) -> &'static str {
     }
 }
 
+#[derive(Clone, Copy, PartialEq)]
+enum Next {
+    Other(u32),
+    /// Whoever uses the app goes with all data.
+    Leave,
+}
+
+/// Gives the app to somebody else on this device.
+#[derive(Clone, Copy)]
+pub struct Turn {
+    next: Signal<Option<Next>>,
+    count: Signal<u32>,
+    /// The system tells them once, so they go along.
+    insets: Signal<system::Insets>,
+}
+
+impl Turn {
+    fn go(mut self, app: App, next: Next) {
+        // The files can only be moved when nothing holds them.
+        match Store::in_memory() {
+            Ok(empty) => drop(app.store().replace(empty)),
+            Err(e) => return app.warn(format!("This did not work: {e}.")),
+        }
+        self.insets.set(app.insets.peek().clone());
+        self.next.set(Some(next));
+    }
+
+    pub fn to(self, app: App, person: u32) {
+        self.go(app, Next::Other(person));
+    }
+
+    pub fn leave(self, app: App) {
+        self.go(app, Next::Leave);
+    }
+}
+
 #[component]
 fn Root() -> Element {
     let options = use_context::<Options>();
-    let app = use_hook(|| App::create(&options));
+    let mut turn = use_context_provider(|| Turn {
+        next: Signal::new(None),
+        count: Signal::new(0),
+        insets: Signal::new(system::Insets::default()),
+    });
+    // Runs when the pages of the one before are gone.
+    use_effect(move || {
+        let Some(next) = *turn.next.read() else { return };
+        let dir = options.data_dir.clone().unwrap_or_else(system::data_dir);
+        // What went wrong shows when the data is opened again.
+        let _ = match next {
+            Next::Other(person) => people::turn_to(&dir, person),
+            Next::Leave => people::leave(&dir).map(|_| ()),
+        };
+        screens::forget();
+        document::eval("window.tops = []; window.away = false;");
+        turn.count += 1;
+        turn.next.set(None);
+    });
+    if turn.next.read().is_some() {
+        return rsx! {};
+    }
+    rsx! {
+        for count in [*turn.count.read()] {
+            Person { key: "{count}", first: count == 0 }
+        }
+    }
+}
+
+/// The app of one person.
+#[component]
+fn Person(first: bool) -> Element {
+    let options = use_context::<Options>();
+    let turn = use_context::<Turn>();
+    let app = use_hook(|| {
+        let mut app = App::create(&Options { screen: options.screen.clone().filter(|_| first), ..options })?;
+        app.insets.set(turn.insets.peek().clone());
+        Ok::<_, String>(app)
+    });
     match app {
         Ok(app) => rsx! { Main { app } },
         Err(why) => rsx! {
@@ -223,6 +298,7 @@ fn Main(app: App) -> Element {
                             Screen::Codex => rsx! { screens::story::CodexPage {} },
                             Screen::Series(id) => rsx! { screens::story::SeriesPage { id } },
                             Screen::Settings => rsx! { screens::settings::SettingsPage {} },
+                            Screen::People => rsx! { screens::people::PeoplePage {} },
                             Screen::About => rsx! { screens::settings::About {} },
                             Screen::Licences => rsx! { screens::settings::Licences {} },
                             Screen::Sensors => rsx! { screens::sensors::SensorsPage {} },
@@ -270,8 +346,8 @@ async fn listen(
     meet: Meet,
     lock: Lock,
 ) {
-    let Some(mut events) = system::events() else { return };
-    while let Some(event) = events.recv().await {
+    let mut events = system::events();
+    while let Some(event) = events.next().await {
         if let Some(insets) = event.insets {
             app.insets.set(insets);
         }
@@ -392,7 +468,7 @@ fn use_back_button(app: App) {
     use_future(move || async move {
         let mut back = document::eval(
             "window.away = false;
-             window.addEventListener('popstate', () => { if (window.away) { window.away = false; dioxus.send(true); } });
+             window.onpopstate = () => { if (window.away) { window.away = false; dioxus.send(true); } };
              await new Promise(() => {});",
         );
         while back.recv::<bool>().await.is_ok() {

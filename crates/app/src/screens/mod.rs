@@ -24,6 +24,7 @@ pub mod music;
 pub mod offline;
 pub mod pacing;
 pub mod paper;
+pub mod people;
 pub mod photos;
 pub mod picture;
 pub mod private;
@@ -46,3 +47,10 @@ pub mod weather;
 pub mod welcome;
 pub mod workouts;
 pub mod wrist;
+
+/// Lets go of what the pages keep between two visits, for the next person on this device.
+pub fn forget() {
+    friends::forget();
+    trails::forget();
+    daily::diary::clinic::forget();
+}

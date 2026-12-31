@@ -42,6 +42,11 @@ struct Found {
 /// The last look, so that coming back from a trail does not search again.
 static LAST: GlobalSignal<Option<Arc<Found>>> = Signal::global(|| None);
 
+/// For the next person on this device.
+pub fn forget() {
+    *LAST.write() = None;
+}
+
 fn square(middle: Pos) -> Bounds {
     let corner = |side: f64| Pos::from_flat(middle, (side, side));
     let (low, high) = (corner(-AROUND), corner(AROUND));
