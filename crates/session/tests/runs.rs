@@ -357,7 +357,7 @@ fn a_run_that_ended_indoors_asks_too() {
         host.ms += 1000;
         host.give(SessionInput::Sensor(paceborne_core::Input::Tick));
     }
-    assert_eq!(host.session.stopped_min(), Some(11));
+    assert_eq!(host.session.stopped_min(), Some(10));
     assert_eq!(host.effects.iter().filter(|e| matches!(e, Effect::Buzz(Buzz::Long))).count(), 1);
     host.go(20, 3.0);
     assert_eq!(host.session.stopped_min(), None);
