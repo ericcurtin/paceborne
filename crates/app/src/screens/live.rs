@@ -17,7 +17,7 @@ use dioxus::prelude::*;
 use paceborne_core::{
     sport::Rate,
     units::{clock, Units},
-    workout::{Goal, Length, Station},
+    workout::{Goal, Length},
     Command, Field, Phase,
 };
 use paceborne_device::Load;
@@ -90,7 +90,7 @@ pub fn Live() -> Element {
                         match w.left {
                             Some(Length::Seconds(s)) => clock(s),
                             Some(Length::Meters(m)) => format!("{} m", m.round()),
-                            _ => match w.station.as_ref().map(Station::load).filter(|l| !l.is_empty()) {
+                            _ => match w.station.as_ref().map(|s| s.load().replace(" kg", "\u{a0}kg")).filter(|l| !l.is_empty()) {
                                 Some(load) => load,
                                 None => "As long as you like".into(),
                             },

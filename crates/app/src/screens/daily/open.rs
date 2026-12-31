@@ -194,6 +194,19 @@ fn setup(key: &str) -> String {
     serde_json::to_string_pretty(&one).unwrap_or_default()
 }
 
+/// Puts the setting on the clipboard. The page has no secure origin, so the newer way is not there.
+const COPY: &str = r#"
+const box = document.createElement("textarea");
+box.value = document.getElementById("open-setup").textContent;
+box.style.position = "fixed";
+document.body.append(box);
+box.select();
+let done = false;
+try { done = document.execCommand("copy"); } catch (e) {}
+box.remove();
+return done;
+"#;
+
 #[component]
 pub fn OpenPage() -> Element {
     let app = use_context::<App>();
@@ -223,6 +236,13 @@ pub fn OpenPage() -> Element {
             daily.set(|s| s.open.on = true);
         }
     };
+    let copy = move |_| async move {
+        if document::eval(COPY).join::<bool>().await.unwrap_or(false) {
+            app.say("Copied");
+        } else {
+            app.warn("Hold a finger on the text to copy it.");
+        }
+    };
     let state = *desk.state.read();
     rsx! {
         Head { title: "Other assistants" }
@@ -247,14 +267,15 @@ pub fn OpenPage() -> Element {
                     div { class: "section-head sub", h2 { "Connect an assistant" } }
                     div { class: "card form",
                         p { "Give this to an assistant that understands the Model Context Protocol. It works while the app is open." }
-                        pre { class: "sent", "{setup(&key)}" }
+                        pre { id: "open-setup", class: "sent", "{setup(&key)}" }
+                        button { class: "button second", onclick: copy, "Copy" }
                         button { class: "text-button", onclick: move |_| { let mut fresh = fresh; if fresh() { app.say("The old key no longer works"); } }, "Make a new key" }
                     }
                 }
                 section {
                     div { class: "section-head sub", h2 { "Given out" } }
                     if desk.given.read().is_empty() {
-                        p { class: "muted", "Nothing since the app was started." }
+                        p { class: "note", "Nothing since the app was started." }
                     } else {
                         div { class: "card",
                             for (i, (at, what)) in desk.given.read().iter().enumerate() {

@@ -412,6 +412,8 @@ table.plain th small { display: block; font-weight: 400; }
 /* The main button of a long page stays in reach. */
 .dock { position: sticky; bottom: 0; z-index: 1; margin: 0 -1rem; padding: 1.25rem 1rem 1.25rem; background: linear-gradient(transparent, var(--page) 1.125rem); }
 .page:has(.dock) { padding-bottom: var(--keyboard); }
+body:has(.dock) .toast { bottom: calc(var(--nav) + var(--bottom) + 6rem); }
+@media (min-width: 52rem) { body:has(.dock) .toast { bottom: 6rem; } }
 
 /* Large text: side by side becomes one below the other. */
 @media (max-width: 22rem) { .hero { flex-direction: column; align-items: stretch; } .hero .ring { align-self: center; } }
