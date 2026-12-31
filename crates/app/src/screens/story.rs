@@ -195,6 +195,8 @@ pub fn SeriesPage(id: String) -> Element {
                 div { class: "actions",
                     button { class: "button lamp", onclick: { let id = m.id.clone(); move |_| app.open(Screen::Start(Some(id.clone()))) }, Glyph { icon: Icon::Go, size: 20 } if started { "Go on with \u{201c}{m.title}\u{201d}" } else { "Start" } }
                 }
+            } else {
+                p { b { "You have run all of it." } }
             }
         }
         div { class: "prose", for (i, part) in series.page.text.split("\n\n").enumerate() { p { key: "{i}", {rich(part)} } } }
