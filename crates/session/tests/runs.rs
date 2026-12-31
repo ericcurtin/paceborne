@@ -125,7 +125,7 @@ fn a_walk_through_a_mission() {
     assert_eq!(host.said(), ["Hello.", "They are close.", "Never mind.", "Right.", "Home."]);
     let r = host.session.recording();
     assert!((r.activity.summary.meters - 1820.0).abs() < 30.0, "{:?}", r.activity.summary);
-    let outcome = r.outcome.unwrap();
+    let outcome = &r.outcomes[0];
     assert!(outcome.finished && outcome.caught == 1);
     assert_eq!(r.activity.title(), "The Test Run");
     // The coach speaks once for the kilometre, and never while the story does.
@@ -134,6 +134,39 @@ fn a_walk_through_a_mission() {
         _ => None,
     });
     assert_eq!(cues.count(), 1);
+}
+
+#[test]
+fn missions_follow_one_another() {
+    let dir = std::env::temp_dir().join(format!("paceborne-row-{}", std::process::id()));
+    let path = dir.join("run.journal");
+    let mut plan = story_plan();
+    let first = plan.mission.clone().unwrap();
+    let text = "mission second\ntitle The Way On\nscene start\n  if way-b\n    IONA: You came by the right.\n  end\n\
+                scene 50%\n  IONA: Half of it.\nscene end\n  IONA: That was all.\n";
+    plan.then = vec![MissionPlan { mission: paceborne_story::parse(text).unwrap(), ..first }];
+    let mut host = Host::new(plan.clone());
+    host.journal = Some(Journal::create(&path, &plan).unwrap());
+    host.command(Command::Start);
+    assert_eq!(host.session.state().mission.unwrap().then.as_deref(), Some("The Way On"));
+    host.go(1230, 1.4);
+    let state = host.session.state().mission.unwrap();
+    assert!(state.finished && state.id == "test", "{state:?}");
+    host.go(120, 1.4);
+    let state = host.session.state().mission.unwrap();
+    assert_eq!((state.id.as_str(), state.finished, state.scene, state.then), ("second", false, 1, None));
+    // The two of them end after 40 minutes, with the pause between them.
+    host.go(1070, 1.4);
+    assert_eq!(host.said()[4..], ["Home.", "You came by the right.", "Half of it.", "That was all."]);
+    host.go(300, 1.4);
+    host.command(Command::Finish);
+    let r = host.session.recording();
+    assert_eq!(r.activity.title(), "The Test Run and The Way On");
+    assert!(r.outcomes.len() == 2 && r.outcomes.iter().all(|o| o.finished), "{:?}", r.outcomes);
+    assert_eq!(r.activity.extra["more_missions"][0]["mission"], "second");
+    let (again, ..) = journal::replay(&std::fs::read(&path).unwrap()).unwrap();
+    assert_eq!(again.recording(), r);
+    std::fs::remove_dir_all(dir).unwrap();
 }
 
 #[test]

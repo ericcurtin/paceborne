@@ -27,6 +27,8 @@ pub struct Choice {
     pub sport: Sport,
     pub mission: Option<String>,
     pub from_scene: usize,
+    /// Missions that follow it, each as long as the first.
+    pub then: Vec<String>,
     /// How long the mission is.
     pub length: Option<Length>,
     /// Without a mission.
@@ -66,7 +68,7 @@ pub fn uses_gps(app: App, sport: Sport) -> bool {
 
 pub fn plan(app: App, choice: &Choice) -> Plan {
     let profile = app.profile.peek();
-    let mission = choice.mission.as_deref().and_then(|id| {
+    let mission = |id: &str, from_scene| {
         let mission = crate::screens::builder::find(app, id)?;
         let length = choice.length.unwrap_or(Length::Seconds(f64::from(mission.minutes) * 60.0));
         Some(MissionPlan {
@@ -74,11 +76,13 @@ pub fn plan(app: App, choice: &Choice) -> Plan {
             // Intervals are hard enough without chases, and in a room there is nowhere to run to.
             chase: ChaseSettings { on: profile.chase.on && choice.workout.is_none() && !mission.home, ..profile.chase },
             flags: app.story.peek().flags.clone(),
-            from_scene: choice.from_scene,
+            from_scene,
             seed: now_ms() as u64,
             mission,
         })
-    });
+    };
+    let then = choice.then.iter().filter_map(|id| mission(id, 0)).collect();
+    let mission = choice.mission.as_deref().and_then(|id| mission(id, choice.from_scene));
     Plan {
         id: String::new(),
         settings: Settings {
@@ -107,6 +111,7 @@ pub fn plan(app: App, choice: &Choice) -> Plan {
         goal: choice.goal.filter(|_| mission.is_none()),
         and_back: choice.and_back,
         mission,
+        then,
         workout: choice.workout.clone(),
         hold: choice.hold,
         gear: paceborne_diary::gear::usual(&app.store().borrow().kept().unwrap_or_default(), choice.sport)

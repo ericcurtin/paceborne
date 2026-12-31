@@ -107,6 +107,20 @@ pub struct Outcome {
     pub choices: BTreeMap<String, usize>,
 }
 
+impl Outcome {
+    /// Adds the marks of this mission. A choice made again replaces the one before.
+    pub fn flags_into(&self, flags: &mut BTreeSet<String>) {
+        for flag in &self.flags {
+            if let Some(name) = flag.strip_suffix("-a") {
+                flags.remove(&format!("{name}-b"));
+            } else if let Some(name) = flag.strip_suffix("-b") {
+                flags.remove(&format!("{name}-a"));
+            }
+        }
+        flags.extend(self.flags.iter().cloned());
+    }
+}
+
 #[derive(Debug)]
 enum Doing {
     Nothing,
@@ -185,6 +199,16 @@ impl Director {
 
     pub fn outcome(&self) -> &Outcome {
         &self.outcome
+    }
+
+    /// The number of the last sounds that were played.
+    pub fn number(&self) -> u32 {
+        self.number
+    }
+
+    /// The sounds of a mission that follows another one have higher numbers.
+    pub fn count_from(&mut self, number: u32) {
+        self.number = number;
     }
 
     /// The part of the planned run that is done.

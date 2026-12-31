@@ -10,6 +10,6 @@ mod session;
 pub use cues::{CueSettings, Every, Loud};
 pub use journal::Journal;
 pub use session::{
-    Buzz, ChaseState, ChoiceState, Effect, MissionPlan, MissionState, Notice, Plan, Race, RaceState, Recording,
-    Session, SessionInput, State, Target, WayState,
+    in_words, Buzz, ChaseState, ChoiceState, Effect, MissionPlan, MissionState, Notice, Plan, Race, RaceState,
+    Recording, Session, SessionInput, State, Target, WayState,
 };

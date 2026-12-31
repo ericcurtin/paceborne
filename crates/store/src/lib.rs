@@ -118,9 +118,9 @@ impl Store {
         {
             let this = Borrowed(&tx);
             this.insert(&recording.activity, &recording.points)?;
-            if let Some(outcome) = &recording.outcome {
+            if !recording.outcomes.is_empty() {
                 let mut story: StoryProgress = this.get("story")?;
-                story.add(outcome, now_ms);
+                recording.outcomes.iter().for_each(|o| story.add(o, now_ms));
                 this.put("story", &story)?;
             }
             if let Some(stride) = recording.learned_stride {
@@ -227,12 +227,12 @@ mod tests {
             points: (0..10)
                 .map(|i| Point { t: i * 1000, dist: f64::from(i), moving: true, ..Point::default() })
                 .collect(),
-            outcome: Some(Outcome {
+            outcomes: vec![Outcome {
                 mission: "s01m01".into(),
                 finished: true,
                 items: [("rope".to_string(), 2)].into(),
                 ..Outcome::default()
-            }),
+            }],
             learned_stride: Some(1.1),
         }
     }

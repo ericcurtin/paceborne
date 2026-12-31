@@ -401,6 +401,8 @@ fn MissionPanel(mission: MissionState, line: Option<usize>, state: State) -> Ele
                     "{text}"
                 } else if mission.speaking {
                     span { class: "muted", "Listening" }
+                } else if let Some(next) = mission.then.as_ref().filter(|_| mission.finished) {
+                    span { class: "muted", "\u{201c}{next}\u{201d} begins soon. Your own music until then." }
                 } else if mission.finished {
                     span { class: "muted", "The story is told. Run on for as long as you like." }
                 } else {

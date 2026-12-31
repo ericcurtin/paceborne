@@ -17,14 +17,9 @@ use crate::{
     },
 };
 use dioxus::prelude::*;
-use paceborne_core::{
-    sport::Rate,
-    units::Units,
-    workout::{Goal as Limits, Workout},
-    Sport,
-};
-use paceborne_session::Target;
-use paceborne_story::director::Plan as Length;
+use paceborne_core::{sport::Rate, units::Units, workout::Goal as Limits, Sport};
+use paceborne_session::{in_words, Target};
+use paceborne_story::{director::Plan as Length, library::library};
 use paceborne_train::zones::Zones;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -112,6 +107,7 @@ pub fn Start(mission: Option<String>) -> Element {
     let mine = use_hook(|| workouts::own(app));
     let mut with_mission = use_signal(|| false);
     let mut with_intervals = use_signal(|| false);
+    let mut row = use_signal(|| 1i32);
     let mut all = use_signal(|| false);
     let mut asking = use_signal(|| None::<Choice>);
     let mut modes = vec![(Mode::Free, "Free"), (Mode::Story, "Story"), (Mode::Intervals, "Intervals")];
@@ -121,19 +117,33 @@ pub fn Start(mission: Option<String>) -> Element {
     let from_scene =
         of_story.as_ref().and_then(|m| app.story.read().missions.get(&m.id).map(|d| d.next_scene)).unwrap_or(0);
 
-    let at_home = of_story.as_ref().is_some_and(|m| m.home);
+    // What can follow on the same run. Those that were heard are left out, unless this one was too.
+    let after: Vec<(String, String)> = of_story.as_ref().map_or_else(Vec::new, |m| {
+        let story = app.story.read();
+        let again = story.is_done(&m.id);
+        let mut before = vec![m.id.as_str()];
+        for next in library().after(&m.id).filter(|m| again || !story.is_done(&m.id)) {
+            let open = next.needs.as_deref().is_none_or(|n| before.contains(&n) || story.is_done(n));
+            if open && before.len() < 4 {
+                before.push(&next.id);
+            }
+        }
+        before.iter().skip(1).filter_map(|id| library().mission(id)).map(|m| (m.id.clone(), m.title.clone())).collect()
+    });
+
     let choice = {
+        let after = after.clone();
         let of_story = of_story.clone();
         let session = session.clone();
         let mine = mine.clone();
         move || {
             let mode = *mode.read();
             let with_story = mode == Mode::Story || mode == Mode::Plan && *with_mission.read();
+            let row = (*row.read() as usize).min(after.len() + 1);
             let length = match mode {
                 // The story lasts as long as the workout.
                 Mode::Plan => session.as_ref().map(|s| Length::Seconds(s.1.seconds(usual_speed(s.0)).max(600.0))),
-                Mode::Story if at_home => of_story.as_ref().map(|m| Length::Seconds(f64::from(m.minutes) * 60.0)),
-                Mode::Story if way().is_some() && *whole_way.read() => way().map(Length::Meters),
+                Mode::Story if way().is_some() && *whole_way.read() => way().map(|m| Length::Meters(m / row as f64)),
                 Mode::Story => Some(Length::Seconds(f64::from(*planned.read()) * 60.0)),
                 _ => None,
             };
@@ -153,6 +163,7 @@ pub fn Start(mission: Option<String>) -> Element {
                 sport: *sport.read(),
                 mission: of_story.as_ref().filter(|_| with_story).map(|m| m.id.clone()),
                 from_scene,
+                then: after.iter().take(row - 1).filter(|_| mode == Mode::Story).map(|m| m.0.clone()).collect(),
                 length,
                 goal: target,
                 and_back: mode == Mode::Free && sport.read().is_outdoor() && *and_back.read(),
@@ -269,8 +280,21 @@ pub fn Start(mission: Option<String>) -> Element {
                         } else if let Some(meters) = way() {
                             div { class: "in-card", Switch { title: "As long as the route", text: "It ends with your way of {units.distance_named(meters)}.", on: *whole_way.read(), onchange: move |on| whole_way.set(on) } }
                         }
-                        if !at_home && (way().is_none() || !*whole_way.read()) { Stepper { label: "Minutes", text: "{planned} min", onstep: move |d: i32| planned.with_mut(|t| *t = (*t + d * 5).clamp(10, 240)) } }
-                        if !at_home { p { class: "fine", "The story spreads over all of it. Between its parts you hear your own music: start it now in your usual player." } }
+                        if way().is_none() || !*whole_way.read() { Stepper { label: "Minutes", text: "{planned} min", onstep: move |d: i32| planned.with_mut(|t| *t = (*t + d * 5).clamp(10, 240)) } }
+                        if !after.is_empty() {
+                            Stepper {
+                                label: "Missions",
+                                text: if *row.read() == 1 { "1 mission".to_string() } else { format!("{row} in a row") },
+                                onstep: { let most = after.len() as i32 + 1; move |d: i32| row.with_mut(|r| *r = (*r + d).clamp(1, most)) },
+                            }
+                        }
+                        if *row.read() > 1 {
+                            p { class: "muted",
+                                "Then \u{201c}{in_words(&after.iter().take(*row.read() as usize - 1).map(|m| &*m.1).collect::<Vec<_>>())}\u{201d}. "
+                                if way().is_none() || !*whole_way.read() { "That makes {*planned.read() * *row.read()} minutes." } else { "They share the route." }
+                            }
+                        }
+                        p { class: "fine", "The story spreads over all of it. Between its parts you hear your own music: start it now in your usual player." }
                     }
                     div { class: "rows",
                         if !at_home { Switch {

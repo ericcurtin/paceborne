@@ -64,6 +64,7 @@ pub fn split(activity: &Activity, points: &[Point], at: u32) -> Option<(Part, Pa
     let first = crop(activity, points, 0, at)?;
     let mut second = crop(activity, points, at, u32::MAX)?;
     second.0.extra.remove("mission");
+    second.0.extra.remove("more_missions");
     second.0.extra.remove("workout");
     Some((first, second))
 }

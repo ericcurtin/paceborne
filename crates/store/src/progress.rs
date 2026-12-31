@@ -40,15 +40,7 @@ impl StoryProgress {
         } else {
             mission.next_scene = outcome.next_scene;
         }
-        // A choice made again replaces the one before.
-        for flag in &outcome.flags {
-            if let Some(other) = flag.strip_suffix("-a").map(|f| format!("{f}-b")) {
-                self.flags.remove(&other);
-            } else if let Some(other) = flag.strip_suffix("-b").map(|f| format!("{f}-a")) {
-                self.flags.remove(&other);
-            }
-        }
-        self.flags.extend(outcome.flags.iter().cloned());
+        outcome.flags_into(&mut self.flags);
         self.codex.extend(outcome.codex.iter().cloned());
         self.base.add(&outcome.items);
         self.escaped += outcome.escaped;

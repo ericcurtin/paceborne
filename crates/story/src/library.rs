@@ -66,6 +66,13 @@ impl Library {
         self.missions.iter().find(|m| m.id == id)
     }
 
+    /// The missions that come after this one in its part of the story.
+    pub fn after(&self, id: &str) -> impl Iterator<Item = &Mission> {
+        let place = self.missions.iter().position(|m| m.id == id);
+        let kind = place.map(|i| self.missions[i].kind);
+        self.missions.iter().skip(place.map_or(usize::MAX, |i| i + 1)).filter(move |m| Some(m.kind) == kind)
+    }
+
     pub fn person(&self, id: &str) -> Option<&Person> {
         self.cast.iter().find(|p| p.id == id)
     }

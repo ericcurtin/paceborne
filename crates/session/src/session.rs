@@ -64,6 +64,8 @@ pub struct Plan {
     pub body: Body,
     pub offset_min: i32,
     pub mission: Option<MissionPlan>,
+    /// Missions that follow it on the same run.
+    pub then: Vec<MissionPlan>,
     pub workout: Option<Workout>,
     /// What the runner wants to reach.
     pub goal: Option<Target>,
@@ -99,6 +101,7 @@ impl Default for Plan {
             body: Body { weight_kg: 70.0, age: None, male: 0.5 },
             offset_min: 0,
             mission: None,
+            then: Vec::new(),
             workout: None,
             goal: None,
             and_back: false,
@@ -208,8 +211,32 @@ pub struct RaceState {
 /// How long the result of a segment is shown.
 const RESULT_S: f64 = 30.0;
 
+/// Seconds of motion between the end of a mission and the next one.
+const BETWEEN_S: f64 = 60.0;
+
 /// A stop of this many seconds may be a forgotten recording.
 const REMIND_S: [f64; 3] = [600.0, 1800.0, 3600.0];
+
+/// "A", "A and B" or "A, B and C".
+pub fn in_words(names: &[&str]) -> String {
+    match names.split_last() {
+        Some((last, [])) => (*last).into(),
+        Some((last, rest)) => format!("{} and {last}", rest.join(", ")),
+        None => String::new(),
+    }
+}
+
+fn direct(m: &MissionPlan, flags: BTreeSet<String>) -> (Director, MissionState) {
+    let setup = Setup { plan: m.length, chase: m.chase, flags, from_scene: m.from_scene, seed: m.seed };
+    let state = MissionState {
+        id: m.mission.id.clone(),
+        title: m.mission.title.clone(),
+        scenes: m.mission.scenes.len(),
+        scene: m.from_scene,
+        ..MissionState::default()
+    };
+    (Director::new(m.mission.clone(), setup), state)
+}
 
 struct Runner {
     racer: Racer,
@@ -306,6 +333,8 @@ pub struct MissionState {
     pub scenes: usize,
     pub speaking: bool,
     pub finished: bool,
+    /// The mission that begins after this one.
+    pub then: Option<String>,
     pub chase: Option<ChaseState>,
     pub choice: Option<ChoiceState>,
     pub items: u32,
@@ -336,7 +365,8 @@ pub struct State {
 pub struct Recording {
     pub activity: Activity,
     pub points: Vec<Point>,
-    pub outcome: Option<Outcome>,
+    /// One for each mission that began.
+    pub outcomes: Vec<Outcome>,
     pub learned_stride: Option<f32>,
 }
 
@@ -344,6 +374,12 @@ pub struct Session {
     plan: Plan,
     recorder: Recorder,
     director: Option<Director>,
+    /// Missions that are over, with their titles.
+    told: Vec<(String, Outcome)>,
+    /// Seconds in motion and metres at which the present mission began.
+    base: (f64, f64),
+    /// When the present mission ended.
+    ended: Option<f64>,
     guide: Option<Guide>,
     hold: Option<Hold>,
     state: MissionState,
@@ -369,23 +405,11 @@ pub struct Session {
 
 impl Session {
     pub fn new(plan: Plan) -> Session {
-        let director = plan.mission.as_ref().map(|m| {
-            let setup = Setup {
-                plan: m.length,
-                chase: m.chase,
-                flags: m.flags.clone(),
-                from_scene: m.from_scene,
-                seed: m.seed,
-            };
-            Director::new(m.mission.clone(), setup)
-        });
-        let state = plan.mission.as_ref().map_or_else(MissionState::default, |m| MissionState {
-            id: m.mission.id.clone(),
-            title: m.mission.title.clone(),
-            scenes: m.mission.scenes.len(),
-            scene: m.from_scene,
-            ..MissionState::default()
-        });
+        let (director, mut state) = match plan.mission.as_ref().map(|m| direct(m, m.flags.clone())) {
+            Some((director, state)) => (Some(director), state),
+            None => (None, MissionState::default()),
+        };
+        state.then = plan.then.first().map(|m| m.mission.title.clone());
         Session {
             // The steps of a workout are its laps.
             recorder: Recorder::new(Settings {
@@ -394,6 +418,9 @@ impl Session {
                 ..plan.settings.clone()
             }),
             director,
+            told: Vec::new(),
+            base: (0.0, 0.0),
+            ended: None,
             guide: plan.workout.as_ref().map(Guide::new),
             hold: plan.hold.filter(|_| plan.workout.is_none()).map(Hold::new),
             state,
@@ -696,8 +723,36 @@ impl Session {
         }
     }
 
+    /// Begins the mission that follows, some time after the present one has ended.
+    fn next_mission(&mut self, live: &Live) {
+        let Some(director) = self.director.as_ref().filter(|d| d.is_finished() && !d.is_busy()) else { return };
+        let ended = *self.ended.get_or_insert(live.moving_s);
+        let Some(next) = self.plan.then.get(self.told.len()) else { return };
+        if live.moving_s - ended < BETWEEN_S || director.progress() < 1.0 {
+            return;
+        }
+        let (number, outcome) = (director.number(), director.outcome().clone());
+        let mut flags = next.flags.clone();
+        self.told.iter().map(|t| &t.1).chain([&outcome]).for_each(|o| o.flags_into(&mut flags));
+        // The missions that are left share what is left of the whole length, so the last one ends on time.
+        let all = [self.plan.mission.as_ref()].into_iter().flatten().chain(&self.plan.then);
+        let left = (self.plan.then.len() - self.told.len()) as f64;
+        let share = |own: f64, all: f64, done: f64| ((all - done) / left).clamp(own * 0.5, own);
+        let mut next = next.clone();
+        next.length = match next.length {
+            Length::Seconds(own) => Length::Seconds(share(own, own * all.count() as f64, live.moving_s)),
+            Length::Meters(own) => Length::Meters(share(own, own * all.count() as f64, live.meters)),
+        };
+        let (mut director, state) = direct(&next, flags);
+        director.count_from(number);
+        self.told.push((std::mem::replace(&mut self.state, state).title, outcome));
+        self.state.then = self.plan.then.get(self.told.len()).map(|m| m.mission.title.clone());
+        (self.director, self.ended, self.base) = (Some(director), None, (live.moving_s, live.meters));
+    }
+
     fn tick(&mut self, out: &mut Vec<Effect>) {
         let live = self.recorder.live();
+        self.next_mission(&live);
         if live.heart.is_some() != self.had_heart {
             self.had_heart = live.heart.is_some();
             if self.plan.cues.events {
@@ -705,8 +760,8 @@ impl Session {
             }
         }
         let tick = Tick {
-            seconds: live.moving_s,
-            meters: live.meters,
+            seconds: live.moving_s - self.base.0,
+            meters: live.meters - self.base.1,
             speed: live.speed.map(|s| s as f32),
             heart: live.heart.map(f32::from),
         };
@@ -900,7 +955,8 @@ impl Session {
             summary.avg_heart,
             self.plan.body,
         ));
-        let outcome = self.director.as_ref().map(|d| d.outcome().clone());
+        let mut outcomes: Vec<Outcome> = self.told.iter().map(|t| t.1.clone()).collect();
+        outcomes.extend(self.director.as_ref().map(|d| d.outcome().clone()));
         let mut activity = Activity {
             id: self.plan.id.clone(),
             sport: self.plan.settings.sport,
@@ -912,9 +968,13 @@ impl Session {
             summary,
             ..Activity::default()
         };
-        if let Some(outcome) = &outcome {
-            activity.name = self.state.title.clone();
-            activity.extra.insert("mission".into(), serde_json::to_value(outcome).unwrap_or_default());
+        if let Some((first, more)) = outcomes.split_first() {
+            let titles: Vec<&str> = self.told.iter().map(|t| &*t.0).chain([&*self.state.title]).collect();
+            activity.name = in_words(&titles);
+            activity.extra.insert("mission".into(), serde_json::to_value(first).unwrap_or_default());
+            if !more.is_empty() {
+                activity.extra.insert("more_missions".into(), serde_json::to_value(more).unwrap_or_default());
+            }
         }
         if let Some(workout) = &self.plan.workout {
             if activity.name.is_empty() {
@@ -934,7 +994,7 @@ impl Session {
         Recording {
             activity,
             points: self.recorder.points().to_vec(),
-            outcome,
+            outcomes,
             learned_stride: self.recorder.learned_stride(),
         }
     }

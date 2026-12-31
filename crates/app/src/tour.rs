@@ -63,6 +63,7 @@ fn start(app: App) -> bool {
         sport: Sport::Run,
         mission: None,
         from_scene: 0,
+        then: Vec::new(),
         length: None,
         goal: None,
         and_back: false,

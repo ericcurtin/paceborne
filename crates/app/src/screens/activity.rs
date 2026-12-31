@@ -84,7 +84,11 @@ pub fn ActivityPage(id: String) -> Element {
     let parts = if has_rate { splits(&points, units.long()) } else { Vec::new() };
     let best = parts.iter().filter(|p| p.meters > units.long() * 0.98).filter_map(|p| p.speed()).fold(0.0, f64::max);
     let when = local(a.start_ms, a.offset_min).format("%a, %-d %B %Y, %H:%M").to_string();
-    let outcome: Option<Outcome> = a.extra.get("mission").and_then(|m| serde_json::from_value(m.clone()).ok());
+    let mut outcomes: Vec<Outcome> =
+        a.extra.get("mission").and_then(|m| serde_json::from_value(m.clone()).ok()).into_iter().collect();
+    if let Some(more) = a.extra.get("more_missions") {
+        outcomes.extend(serde_json::from_value::<Vec<Outcome>>(more.clone()).unwrap_or_default());
+    }
     let pace = thin(&points, |p| p.speed.map(f64::from).filter(|v| *v > 0.3));
     let heart = thin(&points, |p| p.heart.map(f64::from));
     let height = thin(&points, |p| p.alt.map(f64::from));
@@ -152,7 +156,7 @@ pub fn ActivityPage(id: String) -> Element {
                 if app.fresh.read().as_ref() == Some(&a.id) { Quick { key: "{a.id}", activity: a.clone(), onmore: move |()| menu.set(true) } }
                 if let Some(view) = race { Race { activity: a.clone(), view } }
                 super::training::extra::InShort { id: a.id.clone(), points: track }
-                if let Some(outcome) = outcome { StoryResult { outcome } }
+                for outcome in outcomes { StoryResult { key: "{outcome.mission}", outcome } }
                 if a.sport.is_run() && local(a.start_ms, a.offset_min).date_naive() == today() { super::daily::gym::BesideRun { after: true } }
                 photos::Photos { activity: a.clone(), photos }
                 if let Some(first) = points.iter().find_map(|p| p.pos).filter(|_| a.sport.is_outdoor()) {
