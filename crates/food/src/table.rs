@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! About 800 common foods that need no network.
 
+use crate::text::MADE;
 use paceborne_diary::food::{Food, Nutrients, Portion};
 use std::sync::OnceLock;
 
@@ -154,6 +155,8 @@ pub fn search<'a>(query: &str, own: &'a [Food], most: usize) -> Vec<&'a Food> {
     if asked.is_empty() {
         return Vec::new();
     }
+    // `rice, cooked` means the same rice as `rice`.
+    let bare: Vec<&String> = asked.iter().filter(|w| !MADE.contains(&w.as_str())).collect();
     let mut ways = vec![asked.clone()];
     for (from, to) in WORDS {
         if let Some(at) = asked.iter().position(|w| *w == single(from)) {
@@ -172,7 +175,7 @@ pub fn search<'a>(query: &str, own: &'a [Food], most: usize) -> Vec<&'a Food> {
                 .enumerate()
                 .filter_map(|(i, w)| Some(fit(&name, w)? + (i + other(&food.name, w)) * 2))
                 .min()?;
-            let usual = USUAL.iter().any(|(w, name)| rank == 1 && asked == [*w] && food.name == *name);
+            let usual = USUAL.iter().any(|(w, name)| rank == 1 && bare == [w] && food.name == *name);
             Some(((!food.favourite, rank, if usual { 0 } else { cost }), food))
         })
         .collect();
@@ -237,6 +240,7 @@ mod tests {
         let one = |q: &str| one_of(search(q, &[], 1)[0]).unwrap();
         assert_eq!((one("egg"), one("whole milk"), one("apple with skin")), (50.0, 244.0, 169.0));
         assert!(one("olive oil") < 20.0 && one("peanut butter") < 40.0 && one("mustard") < 20.0);
+        assert_eq!((first("rice, cooked"), first("boiled potatoes")), ("Rice, white, cooked", "Potato, boiled"));
         assert_eq!(first("xyzzy"), "");
         assert!(search("", &[], 5).is_empty() && search("bread", &[], 3).len() == 3);
     }

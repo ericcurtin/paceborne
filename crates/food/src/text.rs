@@ -83,7 +83,7 @@ fn apart(text: &str) -> Vec<String> {
 }
 
 /// How a food is made. Such a word after a comma belongs to the food before it.
-const MADE: [&str; 27] = [
+pub(crate) const MADE: [&str; 27] = [
     "raw",
     "cooked",
     "boiled",
@@ -163,7 +163,8 @@ fn one(text: &str, own: &[Food]) -> Found {
     let food = if bare.is_empty() { None } else { find(&list).or_else(|| find(&bare)) };
     let own_size = food.as_ref().and_then(|f| {
         let named = f.portions.iter().find(|p| !unit.is_empty() && words(&p.name).contains(&unit));
-        named.map(|p| p.grams).or_else(|| one_of(f).filter(|_| vessel.is_none()))
+        let size = named.map(|p| p.grams).or_else(|| one_of(f).filter(|_| vessel.is_none()))?;
+        Some(if number.is_none() { several(f, &list, size) } else { size })
     });
     let (grams, guessed) = match (weight, own_size, vessel) {
         (Some(w), ..) => (n * w, false),
@@ -172,6 +173,19 @@ fn one(text: &str, own: &[Food]) -> Found {
         _ => (n * 100.0, true),
     };
     Found { text: text.into(), guessed: guessed || food.is_none(), food, grams: grams.clamp(0.1, 5000.0) }
+}
+
+/// `strawberries` without a number are more than one: a cup of them, or a handful of what is rich.
+fn several(food: &Food, said: &[String], one: f64) -> f64 {
+    let many = said.iter().any(|w| w == "sushi" || words(w).first().is_some_and(|s| s != w));
+    let holds = |what: &str| food.portions.iter().find(|p| p.name.contains(what)).map(|p| p.grams);
+    if !many || one >= 35.0 || holds("tsp").or(holds("tbsp")).is_some() {
+        one
+    } else if food.per_100.kcal.is_some_and(|k| k > 200.0) {
+        30.0
+    } else {
+        holds("cup").unwrap_or(100.0)
+    }
 }
 
 #[cfg(test)]
@@ -208,6 +222,10 @@ mod tests {
         assert!(f.food.is_none() && f.guessed);
         let f = &understand("1,5 kg potato", &[])[0];
         assert_eq!((f.grams, f.guessed), (1500.0, false));
+        let grams = |t: &str| understand(t, &[])[0].grams.round();
+        assert_eq!((grams("grapes"), grams("almonds"), grams("sushi")), (151.0, 30.0, 150.0));
+        assert_eq!((grams("a strawberry") < 30.0, grams("8 grapes"), grams("6 pieces of sushi")), (true, 39.0, 180.0));
+        assert!(grams("strawberries") > 90.0 && grams("garlic") < 10.0);
         assert!(understand(" , ", &[]).is_empty());
         let f = &understand("1/2 cup milk", &[])[0];
         assert!(f.food.as_ref().unwrap().name.starts_with("Milk") && (110.0..130.0).contains(&f.grams));
