@@ -99,7 +99,8 @@ impl Store {
 
     /// The numbers of the files that hold the last state of something.
     pub fn needed(&self) -> Result<Vec<u32>> {
-        let mut query = self.db.prepare("SELECT DISTINCT sent FROM change WHERE author = '' AND sent > 0 ORDER BY sent")?;
+        let mut query =
+            self.db.prepare("SELECT DISTINCT sent FROM change WHERE author = '' AND sent > 0 ORDER BY sent")?;
         let rows = query.query_map([], |r| r.get(0))?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
