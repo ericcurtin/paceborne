@@ -195,7 +195,7 @@ pub fn ActivityPage(id: String) -> Element {
 #[component]
 fn Felt(felt: Option<u8>, onchange: EventHandler<u8>) -> Element {
     rsx! {
-        div { class: "chips",
+        div { class: "chips wrap",
             for (i, word) in ["Very easy", "Easy", "Moderate", "Hard", "All out"].iter().enumerate() {
                 button { key: "{word}", class: "chip", style: "padding-left:1rem", "aria-pressed": "{felt == Some(i as u8 * 2 + 2)}",
                     onclick: move |_| onchange.call(i as u8 * 2 + 2), "{word}" }

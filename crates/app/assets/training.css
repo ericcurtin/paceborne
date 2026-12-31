@@ -157,4 +157,4 @@ table.plain td small { display: block; color: var(--soft); }
 .week-aim-bar i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--lamp); }
 .week-aim-bar u { position: absolute; top: 0; bottom: 0; box-shadow: inset 2px 0 var(--ink), inset -2px 0 var(--ink); background: rgb(127 127 127 / .22); }
 .split.worked.power { grid-template-columns: 8rem 1fr 2.5rem; }
-.told { display: grid; gap: 1rem; } .told p { margin: 0; } .told .card { display: grid; gap: .5rem; justify-items: start; }
+.told { display: grid; gap: 1rem; } .told p { margin: 0; } .told .card { display: grid; gap: .5rem; justify-items: start; } .told .bars { width: 100%; }

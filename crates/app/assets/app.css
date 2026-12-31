@@ -142,6 +142,7 @@ button.card, .tile { width: 100%; align-items: stretch; }
 .switch.on i { transform: translateX(1.25rem); }
 .chips { display: flex; gap: .5rem; overflow-x: auto; margin: 0 -1rem; padding: .125rem 1rem; scrollbar-width: none; }
 .chips.wrap { flex-wrap: wrap; }
+.chips.wrap .chip { flex: 0 1 auto; max-width: 100%; padding-top: .25rem; padding-bottom: .25rem; text-align: start; }
 .chips::-webkit-scrollbar { display: none; }
 .chip { flex: none; min-height: 2.75rem; padding: 0 1rem 0 .75rem; border-radius: 14px; background: var(--card); border: 1.5px solid var(--line); display: flex; align-items: center; gap: .5rem; font-weight: 560; }
 .chip[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--page); }
