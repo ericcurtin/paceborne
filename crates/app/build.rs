@@ -4,7 +4,6 @@
 
 #[allow(dead_code)]
 #[path = "../xtask/src/icon.rs"]
-#[allow(dead_code)]
 mod icon;
 
 use std::{fmt::Write as _, fs, path::PathBuf};
