@@ -218,8 +218,8 @@ pub fn MetersPage() -> Element {
                             }
                             if saved { span { class: "muted", "Saved" } }
                             else {
-                                if matches!(item, Item::Weight(_)) && !r.live { button { class: "chip", onclick: move |_| others.write().push(ms), "Not me" } }
-                                button { class: "chip", onclick: move |_| save(&[(r.device.clone(), item.clone(), ms)]), "Save" }
+                                if matches!(item, Item::Weight(_)) && !r.live { button { class: "chip plain", onclick: move |_| others.write().push(ms), "Not me" } }
+                                button { class: "chip plain", onclick: move |_| save(&[(r.device.clone(), item.clone(), ms)]), "Save" }
                             }
                         }
                     }
