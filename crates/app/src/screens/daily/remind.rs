@@ -32,6 +32,8 @@ use std::time::Duration;
 
 /// Handed to the phone in advance, for the days on which nobody opens the app.
 const AHEAD: u64 = 30;
+/// Minutes in which a reminder that came due may still be shown.
+const LATE: u32 = 15;
 
 /// Where a tap on a reminder leads.
 fn screen(kind: Kind) -> &'static str {
@@ -150,7 +152,8 @@ pub fn on(app: App, daily: Daily, day: NaiveDate) -> Vec<Reminder> {
             d.sat = steps.filter(|s| *s < HOUR_STEPS && (8..20).contains(&hour)).map(|_| hour).into_iter().collect();
         }
     }
-    plan(&settings.reminders, &d, day).into_iter().filter(|r| day > now.day || r.minute >= now.minute).collect()
+    // What came due while the app was opened stays: the system may be some minutes late to show it.
+    plan(&settings.reminders, &d, day).into_iter().filter(|r| day > now.day || r.minute + LATE >= now.minute).collect()
 }
 
 /// Keeps the plan up to date: the phone wakes itself for it, on a computer the open app shows it.

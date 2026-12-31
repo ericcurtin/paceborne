@@ -231,13 +231,18 @@ pub fn plan(settings: &Settings, day: &Day, date: NaiveDate) -> Vec<Reminder> {
     out
 }
 
-/// Sorts by time and lets go of the least important ones above the limit.
+/// Sorts by time and lets go of the least important ones above the limit. Every kind gets its first
+/// one before any gets a second, so that glasses of water do not take the place of all others.
 fn keep(all: &mut Vec<Reminder>, most: usize) {
-    let mut rank: Vec<(Kind, u32)> =
-        all.iter().filter(|r| r.kind != Kind::Medicine).map(|r| (r.kind, r.minute)).collect();
+    all.sort_by_key(|r| (r.kind, r.minute));
+    let mut rank: Vec<(usize, Kind, u32)> = Vec::new();
+    for r in all.iter().filter(|r| r.kind != Kind::Medicine) {
+        let before = rank.iter().filter(|o| o.1 == r.kind).count();
+        rank.push((before, r.kind, r.minute));
+    }
     rank.sort();
-    let over: Vec<(Kind, u32)> = rank.split_off(most.min(rank.len()));
-    all.retain(|r| !over.contains(&(r.kind, r.minute)));
+    let over = rank.split_off(most.min(rank.len()));
+    all.retain(|r| !over.iter().any(|o| (o.1, o.2) == (r.kind, r.minute)));
     all.sort_by_key(|r| (r.minute, r.kind));
 }
 
@@ -284,6 +289,15 @@ mod tests {
             assert!(list.iter().any(|r| r.kind == kind), "{kind:?}");
         }
         assert!(list.iter().all(|r| r.minute != 22 * 60 + 50) && list.windows(2).all(|w| w[0].minute <= w[1].minute));
+    }
+
+    #[test]
+    fn water_leaves_room_for_the_others() {
+        let day = Day { bed: Some(23 * 60), ..Day::default() };
+        let list = plan(&all_on(), &day, date("2026-03-02"));
+        let count = |kind| list.iter().filter(|r| r.kind == kind).count();
+        assert_eq!((list.len(), count(Kind::Bed), count(Kind::Journal), count(Kind::Calm)), (6, 1, 1, 1));
+        assert!(count(Kind::Water) >= 2);
     }
 
     #[test]
