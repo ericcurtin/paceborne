@@ -4,7 +4,7 @@
 use super::{open, use_ask, view, Face, Friends, LinkField, Page};
 use crate::{
     model::{ago, local, App},
-    sending::{self, Sending},
+    sending::{self, Allowed, Sending},
     system,
     ui::{
         icons::{Glyph, Icon},
@@ -41,6 +41,7 @@ pub fn LivesPage() -> Element {
     let friends = use_context::<Friends>();
     let got = use_lives();
     let mut begin = use_signal(|| false);
+    let mut watch = use_signal(|| sending::allowed(app));
     let all = match view(got) {
         Ok(all) => all,
         Err(wait) => return rsx! { Head { title: "On the way now" } {wait} },
@@ -68,6 +69,26 @@ pub fn LivesPage() -> Element {
             } else {
                 p { "Let others see where you are while you are out. It ends by itself, and then the server deletes the way." }
                 button { class: "button full", onclick: move |_| begin.set(true), Glyph { icon: Icon::Signal, size: 20 } "Show where I am" }
+            }
+        }
+        section { class: "card form",
+            Switch { title: "Begin it on my watch", text: "The app on the watch gets a button for it during a recording", on: watch.read().is_some(), onchange: move |on| {
+                let kept = friends.kept.peek();
+                let new = on.then(|| Allowed { address: kept.address.clone(), pass: kept.token.clone().unwrap_or_default(), hours: 3, followers: true });
+                if sending::allow(app, new.clone()) { watch.set(new); }
+            } }
+            if let Some(now) = watch.read().clone() {
+                Stepper { label: "Ends after", text: if now.hours == 1 { "1 hour".to_string() } else { format!("{} hours", now.hours) }, onstep: {
+                    let now = now.clone();
+                    move |by: i32| {
+                        let new = Some(Allowed { hours: (i32::from(now.hours) + by).clamp(1, 24) as u8, ..now.clone() });
+                        if sending::allow(app, new.clone()) { watch.set(new); }
+                    }
+                } }
+                Switch { title: "My followers see it", text: "Off: only those to whom you give the link", on: now.followers, onchange: move |on| {
+                    let new = Some(Allowed { followers: on, ..now.clone() });
+                    if sending::allow(app, new.clone()) { watch.set(new); }
+                } }
             }
         }
         if others.is_empty() {

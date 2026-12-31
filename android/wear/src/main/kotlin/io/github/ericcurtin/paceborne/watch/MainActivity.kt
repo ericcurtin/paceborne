@@ -30,6 +30,7 @@ class MainActivity : Activity() {
     private lateinit var heart: TextView
     private lateinit var first: Button
     private lateinit var second: Button
+    private lateinit var third: Button
     private var message = ""
 
     private val tick = object : Runnable {
@@ -56,6 +57,7 @@ class MainActivity : Activity() {
         heart = text(page, 18f, ROSE)
         first = button(page, LAMP, LAMP_INK)
         second = button(page, SUNK, INK)
+        third = button(page, SUNK, INK)
         setContentView(ScrollView(this).apply {
             isFillViewport = true
             setBackgroundColor(Color.BLACK)
@@ -145,6 +147,8 @@ class MainActivity : Activity() {
         if (Now.phase == "ready") window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val away = Now.isAway
+        val shown = Now.shown.takeIf { Now.isOn && mayTalk }
+        act(third, if (shown == null) "" else if (shown) "Stop showing my place" else "Show my place", !away) { wish(Link.SHOW) }
         set(hint, if (Now.isOn && mayTalk && !away) Now.hints.joinToString("\n") else "")
         when {
             !mayTalk -> {

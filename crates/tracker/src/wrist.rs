@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! What a watch with our app shows: the phase, the seconds of motion, a title and a few values,
 //! one to a line. The watch has its own heart rate. A line that begins with `!` is an alert, one
-//! that begins with `>` is what matters most now.
+//! that begins with `>` is what matters most now, and one with `@` says whether others see where I am.
 
 use paceborne_core::{
     units::clock,
@@ -15,7 +15,10 @@ use paceborne_session::{Buzz, RaceState, State, WayState};
 /// A turn further away than this is no news.
 const NEAR_M: f64 = 400.0;
 
-pub fn words(state: &State, title: &str) -> Vec<u8> {
+/// Whether others see where I am: `None` when it cannot be begun from the watch.
+pub type Shown = Option<bool>;
+
+pub fn words(state: &State, title: &str, shown: Shown) -> Vec<u8> {
     let live = &state.live;
     let phase = match live.phase {
         Phase::Ready => "ready",
@@ -55,6 +58,7 @@ pub fn words(state: &State, title: &str) -> Vec<u8> {
     let title = short(&title, 30);
     let seconds = (live.moving_s as u64).to_string();
     let mut all = vec![phase, &seconds, &title];
+    all.extend(shown.filter(|_| on).map(|on| if on { "@on" } else { "@off" }));
     all.extend(lines.iter().map(String::as_str));
     message(&all)
 }
@@ -154,13 +158,15 @@ mod tests {
     }
 
     fn told(state: &State) -> Vec<String> {
-        let text = String::from_utf8(words(state, "Morning run")).unwrap();
+        let text = String::from_utf8(words(state, "Morning run", None)).unwrap();
         text.lines().map(String::from).collect()
     }
 
     #[test]
     fn a_plain_run_has_its_distance() {
         assert_eq!(told(&running()), ["running", "95", "Morning run", "0.41 km"]);
+        assert_eq!(words(&running(), "Run", Some(false)), b"running\n95\nRun\n@off\n0.41 km");
+        assert_eq!(words(&State::default(), "Run", Some(true)), b"ready\n0\nRun");
     }
 
     #[test]

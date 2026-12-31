@@ -5,6 +5,6 @@
 mod host;
 pub mod link;
 pub mod speak;
-mod wrist;
+pub mod wrist;
 
 pub use host::{packs, Device, DeviceState, Host, Launch, Note, Order, Status, Way, SPOKEN};

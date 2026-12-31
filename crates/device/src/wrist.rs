@@ -24,6 +24,8 @@ pub enum Wish {
     Resume,
     Lap,
     Finish,
+    /// Show others where I am, or stop showing it.
+    Show,
 }
 
 pub struct Wrist;
@@ -34,7 +36,7 @@ impl Driver for Wrist {
     }
 
     fn value(&mut self, _: u16, bytes: &[u8]) -> Vec<Reading> {
-        let all = [Wish::Hello, Wish::Start, Wish::Pause, Wish::Resume, Wish::Lap, Wish::Finish];
+        let all = [Wish::Hello, Wish::Start, Wish::Pause, Wish::Resume, Wish::Lap, Wish::Finish, Wish::Show];
         let wish = match bytes {
             [n] => all.get(usize::from(*n)),
             _ => None,
@@ -62,7 +64,8 @@ mod tests {
     fn wishes_are_one_byte() {
         assert_eq!(Wrist.value(WISH, &[0]), [Reading::Wish(Wish::Hello)]);
         assert_eq!(Wrist.value(WISH, &[5]), [Reading::Wish(Wish::Finish)]);
-        assert!(Wrist.value(WISH, &[6]).is_empty() && Wrist.value(WISH, &[1, 0]).is_empty());
+        assert_eq!(Wrist.value(WISH, &[6]), [Reading::Wish(Wish::Show)]);
+        assert!(Wrist.value(WISH, &[7]).is_empty() && Wrist.value(WISH, &[1, 0]).is_empty());
     }
 
     #[test]

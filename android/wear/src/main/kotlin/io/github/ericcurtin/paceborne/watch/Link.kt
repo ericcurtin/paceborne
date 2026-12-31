@@ -194,6 +194,7 @@ class Link(private val context: Context, private val out: Out) {
         const val RESUME = 3
         const val LAP = 4
         const val FINISH = 5
+        const val SHOW = 6
 
         private val HEART = UUID.fromString("0000180d-0000-1000-8000-00805f9b34fb")
         private val BEATS = UUID.fromString("00002a37-0000-1000-8000-00805f9b34fb")

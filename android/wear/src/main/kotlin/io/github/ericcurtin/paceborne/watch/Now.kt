@@ -15,6 +15,9 @@ object Now {
     /** What matters most now: what is left of a step, the next turn, the gap in a race. */
     var hints = emptyList<String>()
         private set
+    /** Whether others see where I am, or null when it cannot be begun here. */
+    var shown: Boolean? = null
+        private set
     /** Beats per minute, or 0. */
     var heart = 0
     /** Why the watch cannot be found, or empty. */
@@ -31,14 +34,16 @@ object Now {
     /** Longer than a phone is likely to be out of reach. */
     val isLost get() = SystemClock.elapsedRealtime() - heard > 900_000
 
-    /** The first line is the phase, then the seconds of motion, the title and the values. One with `>` is a hint. */
+    /** The first line is the phase, then the seconds of motion, the title and the values. One with `>` is a hint, `@` says whether others see the place. */
     fun take(text: String) {
         val lines = text.split('\n')
         heard = SystemClock.elapsedRealtime()
         phase = lines[0]
         seconds = lines.getOrNull(1)?.toLongOrNull() ?: 0
         title = lines.getOrElse(2) { "" }
-        val (first, rest) = lines.drop(3).partition { it.startsWith(">") }
+        val (about, more) = lines.drop(3).partition { it.startsWith("@") }
+        shown = about.firstOrNull()?.let { it == "@on" }
+        val (first, rest) = more.partition { it.startsWith(">") }
         hints = first.map { it.drop(1) }
         values = rest
         changed()

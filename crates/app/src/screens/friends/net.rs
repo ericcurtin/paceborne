@@ -181,6 +181,7 @@ impl Friends {
     /// Forgets the server on this device.
     pub fn forget(mut self) {
         crate::sending::set(self.app, None);
+        crate::sending::allow(self.app, None);
         self.set(|k| *k = Kept { hide: k.hide, ..Kept::default() });
         self.me.set(None);
         self.faces.write().clear();

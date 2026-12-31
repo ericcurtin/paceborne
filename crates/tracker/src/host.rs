@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+use crate::wrist::Shown;
 use paceborne_audio::{Pack, Player, Voices};
 use paceborne_core::{geo::Pos, track::way_live, Command, Input, Phase};
 use paceborne_device::{wrist, Load, Reading, Sensors, Wish};
@@ -138,6 +139,9 @@ struct Inner {
     machine: Option<String>,
     load: Option<Load>,
     wrists: Vec<Wrist>,
+    shown: Shown,
+    /// The watch asked to begin showing the place, or to end it.
+    show: Option<bool>,
 }
 
 /// A watch with our app on it, and what it was told last.
@@ -176,7 +180,7 @@ impl Inner {
             return;
         }
         let state = self.session.state();
-        let (phase, text) = (state.live.phase, crate::wrist::words(&state, &self.session.title()));
+        let (phase, text) = (state.live.phase, crate::wrist::words(&state, &self.session.title(), self.shown));
         for wrist in &mut self.wrists {
             let since = ms - wrist.ms;
             if wrist.phase != phase || since >= 5000 || since >= 2000 && wrist.text != text {
@@ -200,6 +204,10 @@ impl Inner {
             Wish::Resume => Command::Resume,
             Wish::Lap => Command::Lap,
             Wish::Finish => Command::Finish,
+            Wish::Show => {
+                self.show = self.shown.map(|on| !on);
+                return None;
+            }
         })
     }
 
@@ -324,6 +332,8 @@ impl Host {
                 machine: None,
                 load: None,
                 wrists: Vec::new(),
+                shown: None,
+                show: None,
             }),
         }
     }
@@ -336,6 +346,18 @@ impl Host {
     pub fn unrecorded(&self) -> Vec<crate::speak::Line> {
         let voices = lock(&self.player).voices().clone();
         crate::speak::missing(lock(&self.inner).session.plan(), &voices)
+    }
+
+    /// Says how it is, and gets what the watch asked for since the last time.
+    pub fn show_place(&self, shown: Shown) -> Option<bool> {
+        let mut inner = lock(&self.inner);
+        inner.shown = shown;
+        inner.show.take()
+    }
+
+    /// A line for a few seconds on the watch.
+    pub fn tell_watch(&self, line: &str) {
+        lock(&self.inner).tell(&wrist::message(&["!short", line]));
     }
 
     fn skip_speech(&self, ms: i64) {
@@ -750,6 +772,13 @@ mod tests {
         assert_eq!(told(&host, 10).len(), 2, "signs of life");
         host.bytes(4, "watch", wrist::WISH, &[3]);
         assert_eq!(host.status().state.live.phase, Phase::Running);
+        host.bytes(5, "watch", wrist::WISH, &[6]);
+        assert_eq!(host.show_place(Some(false)), None, "it could not be asked for before");
+        assert!(told(&host, 3).iter().any(|t| t.contains("\n@off")));
+        host.bytes(6, "watch", wrist::WISH, &[6]);
+        assert_eq!((host.show_place(Some(true)), host.show_place(Some(true))), (Some(true), None));
+        host.tell_watch("Shown");
+        assert_eq!(told(&host, 1)[0], "!short\nShown");
         host.device(device(DeviceState::Lost));
         assert!(told(&host, 10).is_empty());
         host.discard();
