@@ -71,12 +71,7 @@ extern "system" fn Java_io_github_ericcurtin_paceborne_Native_nightMove(
 }
 
 #[no_mangle]
-extern "system" fn Java_io_github_ericcurtin_paceborne_Native_nightLight(
-    _: JNIEnv,
-    _: JClass,
-    ms: jlong,
-    lux: jfloat,
-) {
+extern "system" fn Java_io_github_ericcurtin_paceborne_Native_nightLight(_: JNIEnv, _: JClass, ms: jlong, lux: jfloat) {
     with((), |s| s.light(ms, lux));
 }
 

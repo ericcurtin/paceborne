@@ -40,8 +40,7 @@ fn next(minute: u32, now_ms: i64) -> Option<i64> {
 /// False when it could not begin, the reason is on the screen.
 pub(crate) fn begin(app: App, alarm: Option<(u32, u32)>, sound: bool) -> bool {
     let (start_ms, offset_min) = now();
-    let alarm =
-        alarm.and_then(|(minute, window_min)| next(minute, start_ms).map(|at_ms| Alarm { at_ms, window_min }));
+    let alarm = alarm.and_then(|(minute, window_min)| next(minute, start_ms).map(|at_ms| Alarm { at_ms, window_min }));
     let plan = Plan { start_ms, offset_min, alarm, sound };
     if std::fs::write(app.dir().join(FILE), plan.line()).is_err() {
         app.warn(FULL);
@@ -87,9 +86,8 @@ mod tests {
 
     #[test]
     fn the_alarm_is_the_next_time_of_that_clock() {
-        let at = |d: u32, h: u32, m: u32| {
-            Local.with_ymd_and_hms(2026, 6, d, h, m, 0).earliest().unwrap().timestamp_millis()
-        };
+        let at =
+            |d: u32, h: u32, m: u32| Local.with_ymd_and_hms(2026, 6, d, h, m, 0).earliest().unwrap().timestamp_millis();
         assert_eq!(next(6 * 60 + 30, at(3, 22, 40)), Some(at(4, 6, 30)));
         assert_eq!(next(6 * 60 + 30, at(4, 0, 10)), Some(at(4, 6, 30)));
         assert_eq!(next(6 * 60 + 30, at(4, 6, 30)), Some(at(5, 6, 30)));

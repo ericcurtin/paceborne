@@ -84,9 +84,33 @@ fn apart(text: &str) -> Vec<String> {
 
 /// How a food is made. Such a word after a comma belongs to the food before it.
 const MADE: [&str; 27] = [
-    "raw", "cooked", "boiled", "fried", "grilled", "roasted", "roast", "baked", "steamed", "poached", "scrambled",
-    "mashed", "toasted", "smoked", "dried", "fresh", "frozen", "canned", "tinned", "plain", "sliced", "chopped",
-    "diced", "peeled", "skinless", "salted", "unsalted",
+    "raw",
+    "cooked",
+    "boiled",
+    "fried",
+    "grilled",
+    "roasted",
+    "roast",
+    "baked",
+    "steamed",
+    "poached",
+    "scrambled",
+    "mashed",
+    "toasted",
+    "smoked",
+    "dried",
+    "fresh",
+    "frozen",
+    "canned",
+    "tinned",
+    "plain",
+    "sliced",
+    "chopped",
+    "diced",
+    "peeled",
+    "skinless",
+    "salted",
+    "unsalted",
 ];
 
 /// `rice, cooked` is one food and not two.
@@ -94,9 +118,15 @@ pub(crate) fn glued(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for (i, piece) in text.split(", ").enumerate() {
         let mut said = piece.split(['\n', ';']).next().unwrap_or(piece).split_whitespace().peekable();
-        let is_same = said.peek().is_some()
-            && said.all(|w| MADE.contains(&w.trim_end_matches('.').to_lowercase().as_str()));
-        out.push_str(if i == 0 { "" } else if is_same { " " } else { ", " });
+        let is_same =
+            said.peek().is_some() && said.all(|w| MADE.contains(&w.trim_end_matches('.').to_lowercase().as_str()));
+        out.push_str(if i == 0 {
+            ""
+        } else if is_same {
+            " "
+        } else {
+            ", "
+        });
         out.push_str(piece);
     }
     out

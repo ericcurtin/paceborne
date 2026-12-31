@@ -438,8 +438,7 @@ impl Session {
             return;
         }
         let start_ms = minute * MIN;
-        let screen =
-            self.used.iter().any(|(from, to)| *from < start_ms + MIN && to.is_none_or(|t| t >= start_ms));
+        let screen = self.used.iter().any(|(from, to)| *from < start_ms + MIN && to.is_none_or(|t| t >= start_ms));
         self.used.retain(|(_, to)| to.is_none_or(|t| t >= start_ms));
         let air = self.air.remove(&minute).unwrap_or_default();
         self.air.retain(|m, _| *m > minute);
