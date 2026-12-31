@@ -14,7 +14,9 @@ SAME = [
     "er uh", "whos whose", "pier peer", "break brake", "tail tale", "sail sale", "bow bough", "plane plain", "steel steal", "key quay",
     "stile style", "jem gem", "j jay", "pole poll", "owt out", "nought not", "hour our", "on en",
     "clipher clipper", "queueing queuing", "queue cue", "bare bear", "please pleas", "in inn", "tenor tenner", "rotas rotors", "lift lyft", "alphabetised alphabetized", "stair stare", "laid layed", "sum some", "reel real", "fenn fen", "mam maam madam", "jems gems", "would had", "root route", "roots routes", "d do", "through thru", "gray grey", "dr doctor", "mr mister", "mum mom", "goodbye good bye", "someone some one", "cupful cup full",
-    "flour flower", "mike mic", "coal cole", "soled sold", "hiya haya", "clarted clarded", "wee wii", "an and", "wants once", "marr ma mar",
+    "flour flower", "mike mic", "coal cole", "soled sold", "hiya haya", "clarted clarded", "wee wii we", "an and", "wants once", "marr ma mar",
+    "teas tease tees", "brae bray", "beech beach", "mussel muscle", "pane pain", "dues dews", "bonny bonnie", "bee b be", "ninth 9th", "fella fellow fellah",
+    "youse yous use yousay", "whisht wisht wished", "toerag towrag towarag", "summat summit someit", "wind wined", "posts post", "fine find",
     # The same in American English, which some of the voices speak.
     "ferry fairy",
 ]
@@ -46,6 +48,11 @@ class Judge:
         text = re.sub(r"\bnought point\b", "zero point", re.sub(r"hundredweight", "hundred weight", text, flags=re.I), flags=re.I)
         # The normalizer takes the end of "Stokes's" for "is".
         text = re.sub(r"s's\b", "s'", text)
+        # Letters: two "L"s, and the date as the listener writes it.
+        text = re.sub(r"""["“]?\b([A-Z])["”]?'?s\b(?! \w)""", r"\1s", text)
+        text = re.sub(r"\bon (?:the )?(\d+)(?:th)? (?:of )?(December)\b", r"on the \1th of \2", re.sub(r"\bninth\b", "9th", text, flags=re.I), flags=re.I)
+        # "Dear Bee, comma": the listener writes the comma.
+        text = re.sub(r"\bcomma\b", ",", text)
         # One word at a time: "It's. Got."
         text = re.sub(r"\bit's\. got\b", "it's got", text, flags=re.I)
         # "That's four hundred. And one of them" is not 401.
@@ -65,6 +72,9 @@ class Judge:
         for kind, i, j, k, l in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
             if kind == "delete" and b[k:k + 1] and (a[i:j], b[k][0]) in [(["is"], "s"), (["would"], "d"), (["would"], "t")]:
                 # "She's stopped" sounds like "she stopped", and "you'd dropped" like "you dropped".
+                continue
+            if (a[i:j], b[k:l]) == (["is"], ["has"]):
+                # "Kit's had" was written out as "Kit is had".
                 continue
             if kind != "equal" and not self.alike(a[i:j], b[k:l]):
                 out.append((" ".join(a[i:j]), " ".join(b[k:l])))
