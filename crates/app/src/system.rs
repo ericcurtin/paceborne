@@ -176,6 +176,7 @@ pub const NOTIFY: &str = "android.permission.POST_NOTIFICATIONS";
 pub const CAMERA: &str = "android.permission.CAMERA";
 pub const SCAN: &str = "android.permission.BLUETOOTH_SCAN";
 pub const CONNECT: &str = "android.permission.BLUETOOTH_CONNECT";
+pub const ADVERTISE: &str = "android.permission.BLUETOOTH_ADVERTISE";
 
 pub fn has(permission: &str) -> bool {
     if !IS_PHONE {

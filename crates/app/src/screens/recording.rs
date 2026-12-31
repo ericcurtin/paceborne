@@ -40,6 +40,13 @@ pub fn Recording() -> Element {
         _ => 1,
     };
     let long = if p.units == Units::Metric { "km" } else { "miles" };
+    let phone = use_hook(system::phone);
+    let share = move |on: bool| {
+        if on && phone.android >= 31 && !system::has(system::ADVERTISE) {
+            system::request(&[system::CONNECT, system::ADVERTISE]);
+        }
+        app.set(|p| p.share_heart = on);
+    };
     rsx! {
         Head { title: "Pauses, laps and the screen" }
         div { class: "columns",
@@ -87,6 +94,9 @@ pub fn Recording() -> Element {
                     p { class: "fine", "The lap button works as well. In a workout with steps, the steps are the laps." }
                 }
                 div { class: "rows",
+                    if system::IS_ANDROID && phone.bluetooth {
+                        Switch { title: "Send heart rate to gym machines", text: "During a recording, a treadmill or bike nearby can show the pulse of your strap or watch. So can any other receiver in the room.", on: p.share_heart, onchange: share }
+                    }
                     Switch { title: "Keep the screen on", text: "While the page of a recording is open. It uses more battery.", on: p.keep_screen, onchange: move |on| app.set(|p| p.keep_screen = on) }
                 }
                 if system::IS_ANDROID || *app.sample.read() {

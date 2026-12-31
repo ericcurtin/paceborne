@@ -40,6 +40,7 @@ class TrackService : Service(), LocationListener, SensorEventListener {
     private var sensors: Sensors? = null
     private var talk: Talk? = null
     private var button: HeadsetButton? = null
+    private var pulse: Pulse? = null
     private var running = false
     private var listening = false
     private var shown = ""
@@ -124,6 +125,7 @@ class TrackService : Service(), LocationListener, SensorEventListener {
                 all.connect(device.getString("address"), device.optString("name"))
             }
         }
+        if (launch.optBoolean("share_heart")) pulse = Pulse(this, handler).also { it.open() }
         val manager = getSystemService(SensorManager::class.java)
         if (Build.VERSION.SDK_INT < 29 || has(Manifest.permission.ACTIVITY_RECOGNITION)) {
             manager.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR)?.let { manager.registerListener(this, it, 0, 0, handler) }
@@ -151,6 +153,7 @@ class TrackService : Service(), LocationListener, SensorEventListener {
             val now = JSONObject(Native.tick())
             sound?.want(now.optBoolean("sound"))
             button?.want(now.optBoolean("button"))
+            pulse?.send(if (now.isNull("heart")) null else now.getInt("heart"))
             val orders = now.optJSONArray("orders") ?: JSONArray()
             for (i in 0 until orders.length()) {
                 when (val order = orders.get(i)) {
@@ -260,6 +263,7 @@ class TrackService : Service(), LocationListener, SensorEventListener {
         sound?.close()
         talk?.close()
         button?.close()
+        pulse?.close()
         if (wake.isHeld) wake.release()
         listening = false
     }

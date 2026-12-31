@@ -98,7 +98,7 @@ extern "system" fn Java_io_github_ericcurtin_paceborne_Native_launch<'a>(
     let dir = text(&mut env, &dir);
     let launch = Launch::read(Path::new(&dir)).unwrap_or_default();
     // The plan itself is of no use to Kotlin and can be long.
-    let json = serde_json::json!({ "gps": launch.plan.settings.by_gps(), "devices": launch.devices, "other_sound": launch.other_sound });
+    let json = serde_json::json!({ "gps": launch.plan.settings.by_gps(), "devices": launch.devices, "other_sound": launch.other_sound, "share_heart": launch.share_heart });
     give(&mut env, &json.to_string())
 }
 
@@ -223,6 +223,7 @@ extern "system" fn Java_io_github_ericcurtin_paceborne_Native_tick(mut env: JNIE
             "orders": orders,
             "sound": host.wants_sound(),
             "button": host.wants_button(headset()),
+            "heart": host.heart(),
             "title": note.title,
             "text": note.text,
             "phase": match note.phase { Phase::Paused | Phase::Resting => "paused", _ => "running" },

@@ -86,6 +86,8 @@ pub struct Profile {
     pub no_gps: BTreeSet<Sport>,
     /// The screen stays on while the values of a recording are shown.
     pub keep_screen: bool,
+    /// Gym machines nearby can read the measured heart rate during a recording.
+    pub share_heart: bool,
     pub cues: CueSettings,
     pub chase: ChaseSettings,
     pub other_sound: OtherSound,
@@ -195,6 +197,7 @@ impl Default for Profile {
             lap_every: Every::Long(1.0),
             no_gps: BTreeSet::new(),
             keep_screen: false,
+            share_heart: false,
             cues: CueSettings::default(),
             chase: ChaseSettings::default(),
             other_sound: OtherSound::Lower,

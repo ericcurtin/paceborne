@@ -107,6 +107,8 @@ pub struct Launch {
     pub headset: Headset,
     /// The notification shows no values.
     pub plain: bool,
+    /// Gym machines nearby can read the heart rate.
+    pub share_heart: bool,
 }
 
 const LAUNCH: &str = "launch.json";
@@ -559,6 +561,10 @@ impl Host {
 
     pub fn uses_gps(&self) -> bool {
         lock(&self.inner).session.recorder().settings().by_gps()
+    }
+
+    pub fn heart(&self) -> Option<u8> {
+        lock(&self.inner).session.recorder().live().heart
     }
 
     pub fn note(&self) -> Note {
