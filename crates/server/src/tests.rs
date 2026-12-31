@@ -403,8 +403,9 @@ fn a_question_to_a_club_is_for_the_club() {
     let post = Post { text: "A flat loop?".into(), seen: Seen::Me, club: Some(club.clone()), picture: None };
     assert_eq!(cat.refused(post.clone()), Why::NotAllowed);
     let id = ann.ask(post).unwrap().id;
-    let feed = |who: &Who| who.ask(Feed { club: Some(club.clone()), before_ms: None }).unwrap().len();
-    assert_eq!((feed(&ann), feed(&ben), feed(&cat)), (1, 1, 0));
+    let feed = Feed { club: Some(club), before_ms: None };
+    assert_eq!([&ann, &ben].map(|who| who.ask(feed.clone()).unwrap().len()), [1, 1]);
+    assert_eq!(cat.refused(feed), Why::NotAllowed);
     ben.ask(Say { id: id.clone(), text: "Along the water.".into() }).unwrap();
     assert_eq!(ann.ask(GetItem { id: id.clone() }).unwrap().0.comments, 1);
     assert_eq!(cat.refused(GetItem { id }), Why::NotFound);
