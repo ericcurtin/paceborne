@@ -26,3 +26,58 @@ pub fn put(id: &str, text: &str) {
     let (id, text) = (serde_json::json!(id), serde_json::json!(text));
     dioxus::prelude::document::eval(&format!("const e = document.getElementById({id}); if (e) e.value = {text};"));
 }
+
+#[cfg(test)]
+mod tests {
+    use std::collections::HashMap;
+
+    /// All style sheets are one, so a name used twice changes a page that somebody else drew.
+    #[test]
+    fn no_sheet_changes_a_class_of_another() {
+        let mut seen: HashMap<(String, String), usize> = HashMap::new();
+        let sheets = [
+            include_str!("../../assets/app.css"),
+            include_str!("../../assets/training.css"),
+            include_str!("../../assets/map.css"),
+            include_str!("../../assets/daily.css"),
+            include_str!("../../assets/data.css"),
+            include_str!("../../assets/friends.css"),
+        ];
+        for (sheet, css) in sheets.into_iter().enumerate() {
+            let mut plain = String::new();
+            for part in css.split("/*") {
+                plain.push_str(part.split_once("*/").map_or(part, |(_, rest)| rest));
+            }
+            let mut depth = 0;
+            let mut said = String::new();
+            let mut classes: Vec<String> = Vec::new();
+            for c in plain.chars() {
+                match c {
+                    '{' => {
+                        depth += 1;
+                        if depth == 1 {
+                            let name = |s: &str| {
+                                let name = s.trim().strip_prefix('.')?;
+                                name.chars().all(|c| c.is_alphanumeric() || c == '-').then(|| name.to_string())
+                            };
+                            classes = said.split(',').filter_map(name).collect();
+                        }
+                        said.clear();
+                    }
+                    '}' => {
+                        for rule in said.split(';').filter(|_| depth == 1) {
+                            let Some((property, _)) = rule.split_once(':') else { continue };
+                            for class in &classes {
+                                let first = *seen.entry((class.clone(), property.trim().into())).or_insert(sheet);
+                                assert_eq!(first, sheet, ".{class} has {property} in two style sheets");
+                            }
+                        }
+                        depth -= 1;
+                        said.clear();
+                    }
+                    _ => said.push(c),
+                }
+            }
+        }
+    }
+}

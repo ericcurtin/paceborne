@@ -170,7 +170,7 @@ textarea { resize: vertical; line-height: 1.45; }
 .wave { width: min(18.75rem, 100%); height: 3.75rem; }
 .wave polyline { fill: none; stroke: var(--heart); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .small-view { width: 9rem; border-radius: 1rem; transform: scaleX(-1); }
-.count { font-size: 2.25rem; font-weight: 660; line-height: 1; font-variant-numeric: tabular-nums; }
+.beats { font-size: 2.25rem; font-weight: 660; line-height: 1; font-variant-numeric: tabular-nums; }
 .result b { font-size: 3.5rem; font-weight: 660; letter-spacing: -.03em; line-height: 1; }
 .breath-left { color: var(--soft); font-variant-numeric: tabular-nums; }
 .actions.center { justify-content: center; }
@@ -424,6 +424,7 @@ textarea { resize: vertical; line-height: 1.45; }
 .whole { position: fixed; inset: 0; z-index: 60; margin: 0; padding: 0; border: 0; border-radius: 0; background: #070b16; gap: 0; grid-template-rows: 1fr; }
 .whole .vista { border-radius: 0; height: 100%; padding: calc(1rem + var(--top)) 1rem calc(5rem + var(--bottom)); }
 .whole > .meter, .whole > .breath-left { display: none; }
+.sit .actions { align-items: center; }
 .whole > .actions { position: absolute; bottom: calc(1.25rem + var(--bottom)); left: 1rem; right: 1rem; }
 .whole > .actions .icon-button { background: var(--sunk); border-radius: 50%; }
 @keyframes scene-along { from { transform: translateX(0); } to { transform: translateX(-50%); } }

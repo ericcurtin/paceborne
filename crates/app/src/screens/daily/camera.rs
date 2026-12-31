@@ -316,7 +316,7 @@ pub fn CameraPage(kind: Kind) -> Element {
                             svg { class: "wave", view_box: "0 0 300 60", preserve_aspect_ratio: "none", "aria-hidden": "true",
                                 polyline { points: line(&camera::rise(&s.points, 20.0)) }
                             }
-                            if spent > 0.0 { b { class: "count", {early.read().map_or("–".to_string(), |v| format!("{v:.0}"))} } }
+                            if spent > 0.0 { b { class: "beats", {early.read().map_or("–".to_string(), |v| format!("{v:.0}"))} } }
                             span { "{word}" }
                         }
                         p { class: "breath-left", if spent > needs { "Still looking. Keep still." } else if spent > 0.0 { "{left:.0} seconds left" } else if is_pulse { "Cover the lens and the lamp." } else { "The phone has to stand still." } }
