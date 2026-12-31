@@ -4,7 +4,7 @@
 use super::{
     story::next_mission,
     training::{session::Steps, Training},
-    workouts::{self, Own, READY},
+    workouts,
 };
 use crate::{
     atlas::Atlas,
@@ -17,7 +17,12 @@ use crate::{
     },
 };
 use dioxus::prelude::*;
-use paceborne_core::{sport::Rate, units::Units, workout::Goal as Limits, Sport};
+use paceborne_core::{
+    sport::Rate,
+    units::Units,
+    workout::{Goal as Limits, Workout},
+    Sport,
+};
 use paceborne_session::Target;
 use paceborne_story::director::Plan as Length;
 use paceborne_train::zones::Zones;
@@ -48,15 +53,6 @@ const GOALS: [(Goal, &str); 5] = [
     (Goal::Energy, "Energy"),
     (Goal::Minutes, "Effort"),
 ];
-
-fn minutes(seconds: f64) -> String {
-    let s = seconds as u32;
-    match (s / 60, s % 60) {
-        (0, s) => format!("{s} s"),
-        (m, 0) => format!("{m} min"),
-        (m, s) => format!("{m}:{s:02}"),
-    }
-}
 
 /// For a guess at how long a distance takes, m/s.
 fn usual_speed(sport: Sport) -> f64 {
@@ -149,9 +145,9 @@ pub fn Start(mission: Option<String>) -> Element {
                 _ => None,
             };
             let chosen = *interval.read();
-            let intervals = || match chosen.checked_sub(READY.len()).and_then(|i| mine.get(i)) {
-                Some(own) => own.workout.clone(),
-                None => workouts::ready(chosen),
+            let intervals = || {
+                let mut all = workouts::choices(*sport.read(), &mine);
+                (!all.is_empty()).then(|| all.swap_remove(chosen.min(all.len() - 1)))
             };
             Choice {
                 sport: *sport.read(),
@@ -162,8 +158,8 @@ pub fn Start(mission: Option<String>) -> Element {
                 and_back: mode == Mode::Free && sport.read().is_outdoor() && *and_back.read(),
                 workout: match mode {
                     Mode::Plan => session.as_ref().map(|s| s.1.clone()),
-                    Mode::Intervals => Some(intervals()),
-                    Mode::Story if *with_intervals.read() && !at_home => Some(intervals()),
+                    Mode::Intervals => intervals(),
+                    Mode::Story if *with_intervals.read() && !at_home => intervals(),
                     _ => None,
                 },
                 hold: keep.read().filter(|_| mode == Mode::Free).map(|k| k.goal),
@@ -291,12 +287,12 @@ pub fn Start(mission: Option<String>) -> Element {
                         } }
                         Row { title: "Another mission", onclick: move |()| app.open(Screen::Story) }
                     }
-                    if *with_intervals.read() && !at_home { Intervals { mine: mine.clone(), chosen: *interval.read(), onchange: move |i| interval.set(i) } }
+                    if *with_intervals.read() && !at_home { Intervals { choices: workouts::choices(*sport.read(), &mine), chosen: *interval.read(), onchange: move |i| interval.set(i) } }
                 },
                 None => rsx! { p { class: "muted", "You have finished every mission." } },
             },
             Mode::Intervals => rsx! {
-                Intervals { mine: mine.clone(), chosen: *interval.read(), onchange: move |i| interval.set(i) }
+                Intervals { choices: workouts::choices(*sport.read(), &mine), chosen: *interval.read(), onchange: move |i| interval.set(i) }
                 div { class: "rows", Row { title: "Build your own", text: "Steps and repeats with a pace or a heart rate", onclick: move |()| app.open(Screen::Workouts(workouts::Page::List)) } }
             },
         }
@@ -437,22 +433,20 @@ fn Pool() -> Element {
 
 /// One of the ready workouts or of the user's own.
 #[component]
-fn Intervals(mine: Vec<Own>, chosen: usize, onchange: EventHandler<usize>) -> Element {
-    let ready = READY.iter().map(|(name, rounds, hard, easy)| {
-        (name.to_string(), format!("{rounds} \u{d7} {}, with {} easy between", minutes(*hard), minutes(*easy)))
-    });
+fn Intervals(choices: Vec<Workout>, chosen: usize, onchange: EventHandler<usize>) -> Element {
     let units = use_context::<App>().profile.read().units;
-    let own = mine.iter().map(|o| (o.workout.name.clone(), workouts::total(&o.workout, units)));
+    let chosen = chosen.min(choices.len().saturating_sub(1));
+    let stations = choices.first().is_some_and(|w| w.steps().iter().any(|s| s.step.station.is_some()));
     rsx! {
         section { class: "rows", role: "radiogroup", "aria-label": "Intervals",
-            for (i, (name, text)) in ready.chain(own).enumerate() {
+            for (i, one) in choices.iter().enumerate() {
                 button { key: "{i}", class: "row", role: "radio", "aria-checked": "{chosen == i}", onclick: move |_| onchange.call(i),
-                    span { class: "row-text", b { "{name}" } span { "{text}" } }
+                    span { class: "row-text", b { "{one.name}" } span { "{workouts::sums_up(one, units)}" } }
                     if chosen == i { span { class: "tone-move", Glyph { icon: Icon::Check } } }
                 }
             }
         }
-        p { class: "fine", "The first five have five minutes to warm up and five to cool down." }
+        p { class: "fine", if stations { "Press lap when you leave a station, and every one gets its own time." } else { "The first five have five minutes to warm up and five to cool down." } }
     }
 }
 

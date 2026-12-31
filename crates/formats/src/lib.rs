@@ -8,6 +8,7 @@ pub mod export;
 pub mod fit;
 pub mod gpx;
 pub mod names;
+pub mod planned;
 pub mod raw;
 pub mod reading;
 pub mod tcx;

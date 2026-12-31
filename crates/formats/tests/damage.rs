@@ -1,7 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Files with random damage: whatever comes in, there is an answer and no panic.
 
-use paceborne_formats::{export, fit, gpx, tcx, zip::ZipWriter, Course, Cue, Recording, Turn};
+use paceborne_core::{
+    workout::{Length, Part, Step, StepKind, Workout},
+    Sport,
+};
+use paceborne_formats::{
+    export, fit, gpx,
+    planned::{self, Threshold},
+    tcx,
+    zip::ZipWriter,
+    Course, Cue, Recording, Turn,
+};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
 /// SplitMix64, so that a failure can be repeated.
@@ -171,5 +181,29 @@ fn damaged_files_never_panic() {
             }
         }
         assert!(good + bad == 400);
+    }
+}
+
+#[test]
+fn damaged_workouts_never_panic() {
+    let step = Step::new(StepKind::Work, Length::Seconds(60.0));
+    let parts = vec![Part::Repeat { times: 5, steps: vec![step.clone(), step] }];
+    let workout = Workout { name: "Five".into(), about: String::new(), parts };
+    let xml = b"<workout_file><name>A</name><workout><Warmup Duration=\"600\" PowerLow=\"0.4\" PowerHigh=\"0.7\"/><IntervalsT Repeat=\"5\" OnDuration=\"60\" OffDuration=\"30\" OnPower=\"1.2\" OffPower=\"0.5\"/></workout></workout_file>";
+    let text = b"[COURSE HEADER]\nMINUTES PERCENT\n[END COURSE HEADER]\n[COURSE DATA]\n0 50\n5 50\n5 90\n9 90\n[END COURSE DATA]\n";
+    let own = Threshold { watts: Some(220.0), speed: Some(3.8) };
+    let mut c = Chance(20_260_502);
+    for data in [fit::write_workout(&workout, Sport::Run, 1_777_622_400_000), xml.to_vec(), text.to_vec()] {
+        assert!(planned::read(&data, own).unwrap().is_ok());
+        for _ in 0..600 {
+            if let Some(Ok(found)) = planned::read(&hurt(&data, &mut c), own) {
+                let steps = found.workout.steps();
+                assert!(steps.iter().all(|p| match p.step.length {
+                    Length::Seconds(v) | Length::Meters(v) => v.is_finite() && v > 0.0,
+                    Length::Open => true,
+                }));
+                let _ = fit::write_workout(&found.workout, found.sport, 1_777_622_400_000).len();
+            }
+        }
     }
 }

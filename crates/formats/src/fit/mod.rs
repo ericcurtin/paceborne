@@ -74,7 +74,7 @@ pub(crate) fn sport_numbers(sport: Sport) -> (u8, u8) {
     SPORTS.iter().find(|(s, ..)| *s == sport).map_or((0, 0), |(_, a, b)| (*a, *b))
 }
 
-fn sport_of(main: Option<i64>, sub: Option<i64>) -> Sport {
+pub(crate) fn sport_of(main: Option<i64>, sub: Option<i64>) -> Sport {
     let (main, sub) = (main.unwrap_or(0), sub.unwrap_or(0));
     let find = |a: i64, b: i64| SPORTS.iter().find(|(_, x, y)| (i64::from(*x), i64::from(*y)) == (a, b)).map(|s| s.0);
     match (main, sub) {

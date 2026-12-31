@@ -7,6 +7,7 @@ use super::training::{
 };
 use crate::{
     model::{App, Screen},
+    system,
     ui::{
         icons::{sport as sport_icon, Glyph, Icon},
         parts::{Empty, Head, Row, Segments, Sheet, Stepper},
@@ -19,12 +20,15 @@ use paceborne_core::{
     workout::{Goal, Length, Part, Station, Step, StepKind, Workout},
     Sport, Units,
 };
+use paceborne_formats::planned::{self, Threshold};
 use serde::{Deserialize, Serialize};
 
 const KEY: &str = "own-workouts";
+/// A workout file is never longer than this, in bytes.
+const LONGEST: u64 = 2_000_000;
 
 /// (name, rounds, hard, easy) in seconds
-pub const READY: [(&str, u32, f64, f64); 5] = [
+const READY: [(&str, u32, f64, f64); 5] = [
     ("Short and quick", 10, 30.0, 60.0),
     ("One minute", 8, 60.0, 90.0),
     ("Three minutes", 5, 180.0, 120.0),
@@ -32,7 +36,7 @@ pub const READY: [(&str, u32, f64, f64); 5] = [
     ("Run and walk", 10, 60.0, 60.0),
 ];
 
-pub fn ready(i: usize) -> Workout {
+fn ready(i: usize) -> Workout {
     let (name, rounds, hard, easy) = READY[i.min(READY.len() - 1)];
     Workout::intervals(name, 300.0, rounds, Length::Seconds(hard), Length::Seconds(easy), 300.0)
 }
@@ -100,6 +104,15 @@ fn circuit(i: usize) -> Workout {
     Workout { name: name.into(), about: String::new(), parts }
 }
 
+/// The workouts to choose from before a start: the ready ones for the sport, then those of the user.
+pub fn choices(sport: Sport, mine: &[Own]) -> Vec<Workout> {
+    let ready: Vec<Workout> = match sport {
+        Sport::Hybrid => (0..CIRCUITS.len()).map(circuit).collect(),
+        _ => (0..READY.len()).map(ready).collect(),
+    };
+    ready.into_iter().chain(mine.iter().map(|o| o.workout.clone())).collect()
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Own {
     pub id: String,
@@ -111,12 +124,71 @@ pub fn own(app: App) -> Vec<Own> {
     app.store().borrow().get(KEY).unwrap_or_default()
 }
 
+fn minutes(seconds: f64) -> String {
+    let s = seconds as u32;
+    match (s / 60, s % 60) {
+        (0, s) => format!("{s} s"),
+        (m, 0) => format!("{m} min"),
+        (m, s) => format!("{m}:{s:02}"),
+    }
+}
+
+/// What is in it, in a few words.
+pub fn sums_up(workout: &Workout, units: Units) -> String {
+    match READY.iter().enumerate().find(|(i, _)| ready(*i) == *workout) {
+        Some((_, (_, rounds, hard, easy))) => {
+            format!("{rounds} \u{d7} {}, with {} easy between", minutes(*hard), minutes(*easy))
+        }
+        None => total(workout, units),
+    }
+}
+
 fn keep(app: App, list: &[Own]) -> bool {
     let fine = app.store().borrow().put(KEY, &list).is_ok();
     if !fine {
         app.warn("This could not be saved. Is the storage full?");
     }
     fine
+}
+
+/// Takes the files that hold workouts to do, and gives back the others.
+pub fn take(app: App, training: Training, files: Vec<Option<String>>) -> Vec<Option<String>> {
+    let who = *training.who.peek();
+    let own_values = Threshold { watts: who.threshold_power, speed: who.threshold_speed };
+    let (mut rest, mut new, mut left_out) = (Vec::new(), Vec::new(), false);
+    for file in files {
+        let small = file.as_ref().filter(|f| std::fs::metadata(f).is_ok_and(|m| m.len() < LONGEST));
+        let Some(found) = small.and_then(|f| planned::read(&std::fs::read(f).ok()?, own_values)) else {
+            rest.push(file);
+            continue;
+        };
+        if let Some(copy) = file.as_ref().filter(|_| system::IS_ANDROID) {
+            let _ = std::fs::remove_file(copy);
+        }
+        match found {
+            Ok(p) => {
+                left_out |= p.left_out;
+                let id = (paceborne_tracker::link::now_ms() + new.len() as i64).to_string();
+                new.push(Own { id, sport: p.sport, workout: p.workout });
+            }
+            Err(e) => app.warn(format!("This workout could not be read: {e}.")),
+        }
+    }
+    let mut list = own(app);
+    list.extend(new.iter().cloned());
+    if new.is_empty() || !keep(app, &list) {
+        return rest;
+    }
+    let page = if let [one] = &new[..] { Page::Edit(one.id.clone()) } else { Page::List };
+    app.open(Screen::Workouts(page));
+    app.say(match new.len() {
+        _ if left_out => {
+            "Added without its aims. They are shares of your threshold, which is not known yet".to_string()
+        }
+        1 => "Workout added".to_string(),
+        n => format!("{n} workouts added"),
+    });
+    rest
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -281,6 +353,9 @@ fn List() -> Element {
                     }
                 }
             }
+        }
+        div { class: "rows",
+            Row { icon: Icon::Download, title: "Bring in a workout file", text: "FIT, or a file of an indoor cycling program", onclick: move |()| system::act("pick") }
         }
         h2 { "Begin a new one from" }
         div { class: "rows",
@@ -595,6 +670,18 @@ fn StepSheet(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_sport_has_fitting_choices() {
+        let mine = Own { id: "a".into(), sport: Sport::Run, workout: Workout { name: "Mine".into(), ..ready(1) } };
+        let run = choices(Sport::Run, std::slice::from_ref(&mine));
+        assert_eq!(run.len(), READY.len() + 1);
+        assert_eq!(sums_up(&run[1], Units::Metric), "8 \u{d7} 1 min, with 1:30 easy between");
+        assert_ne!(sums_up(&run[READY.len()], Units::Metric), sums_up(&run[1], Units::Metric));
+        let hybrid = choices(Sport::Hybrid, &[mine]);
+        assert_eq!(hybrid.len(), CIRCUITS.len() + 1);
+        assert_eq!(hybrid[0].name, CIRCUITS[0].0);
+    }
 
     #[test]
     fn lengths_go_up_and_down_the_same_way() {

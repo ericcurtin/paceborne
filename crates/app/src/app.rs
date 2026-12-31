@@ -133,7 +133,7 @@ fn Main(app: App) -> Element {
     watch.follow(data);
     glance::follow(app, use_context::<screens::daily::Daily>(), use_context::<screens::training::Training>());
     let lock = Lock::provide(app);
-    use_future(move || listen(app, atlas, data, watch, lock));
+    use_future(move || listen(app, atlas, data, training, watch, lock));
     use_future(move || run::follow(app));
     #[cfg(debug_assertions)]
     use_future(crate::steps::follow);
@@ -240,7 +240,14 @@ fn Main(app: App) -> Element {
 }
 
 /// Events from the system.
-async fn listen(mut app: App, atlas: crate::atlas::Atlas, data: screens::data::Data, watch: Watch, lock: Lock) {
+async fn listen(
+    mut app: App,
+    atlas: crate::atlas::Atlas,
+    data: screens::data::Data,
+    training: screens::training::Training,
+    watch: Watch,
+    lock: Lock,
+) {
     let Some(mut events) = system::events() else { return };
     while let Some(event) = events.recv().await {
         if let Some(insets) = event.insets {
@@ -282,6 +289,7 @@ async fn listen(mut app: App, atlas: crate::atlas::Atlas, data: screens::data::D
             .filter(|files| !files.is_empty())
             .map(|files| screens::builder::take(app, files))
             .map(|files| screens::daily::diary::clinic::take(app, files))
+            .map(|files| screens::workouts::take(app, training, files))
             .filter(|files| !files.is_empty());
         if let Some(files) = picked.clone().filter(|_| data.takes_routes()) {
             let read = |path: String| {
