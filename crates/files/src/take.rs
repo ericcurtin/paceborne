@@ -451,8 +451,8 @@ mod tests {
         store.unkeep::<rhythm::Notice>(&notice.id).unwrap();
         assert!(bring(&mut store, "export.zip", &data).unwrap().is_empty());
         assert!(store.kept::<rhythm::Notice>().unwrap().is_empty());
-        assert_eq!(store.count(paceborne_store::wipe::Part::Medical).unwrap(), 2);
-        store.forget(paceborne_store::wipe::Part::Medical).unwrap();
+        assert_eq!(store.count(paceborne_store::Part::Medical).unwrap(), 2);
+        store.forget(paceborne_store::Part::Medical).unwrap();
         assert!(store.kept::<rhythm::Title>().unwrap().is_empty());
     }
 
