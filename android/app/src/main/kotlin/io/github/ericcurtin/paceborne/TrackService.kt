@@ -190,6 +190,11 @@ class TrackService : Service(), LocationListener, SensorEventListener {
             builder.addAction(Notification.Action.Builder(null, name, command(action)).build())
             if (!paused) builder.addAction(Notification.Action.Builder(null, "Lap", command("lap")).build())
         }
+        if (Build.VERSION.SDK_INT >= 36) {
+            // A live update: first on the lock screen, and with the time in the status bar.
+            builder.addExtras(Bundle().apply { putBoolean("android.requestPromotedOngoing", true) })
+            if (paused) builder.setShortCriticalText("Paused")
+        }
         return builder.build()
     }
 

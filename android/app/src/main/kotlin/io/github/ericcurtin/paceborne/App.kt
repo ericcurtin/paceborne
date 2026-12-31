@@ -13,11 +13,13 @@ class App : Application() {
         if (getProcessName() == packageName) Widgets.shortcuts(this)
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
-            NotificationChannel(TRACK, "Recording", NotificationManager.IMPORTANCE_LOW).apply {
+            NotificationChannel(TRACK, "Recording", NotificationManager.IMPORTANCE_DEFAULT).apply {
                 description = "Time and distance while an activity is recorded"
                 setShowBadge(false)
+                setSound(null, null)
             },
         )
+        manager.deleteNotificationChannel("track")
         manager.createNotificationChannel(
             NotificationChannel(ALERT, "Recording was interrupted", NotificationManager.IMPORTANCE_HIGH).apply {
                 description = "Shown when the phone stopped a recording that can go on"
@@ -31,7 +33,8 @@ class App : Application() {
     }
 
     companion object {
-        const val TRACK = "track"
+        /** Without a sound, but not of low importance: Android keeps those off the lock screen. */
+        const val TRACK = "live"
         const val ALERT = "alert"
         const val REMIND = "remind"
 
