@@ -16,7 +16,7 @@ Kokoro-82M was trained on public domain, permissively licensed and synthetic spe
 
 `story/cast.md` gives many characters a Scottish, Irish, Welsh, Indian or Nigerian accent. The voices do not have them. VoiceDesign mostly speaks American English, whatever accent the description asks for. What a check of the reference recordings by a program says (nobody with an ear for accents has judged them yet):
 
-- English: the coach, Iona, Hester, Femi, Vane, Crane, Tull, Thwaite, Miss Aldridge, Tam, Fintan and the announcer. The plain recordings of the first nine come from Kokoro voices.
+- English: the coach, Iona, Hester, Femi, Vane, Crane, Tull, Thwaite, Miss Aldridge, Moira, Rao, Grace, Cathal, Tam, Fintan and the announcer. The plain recordings of all but the last three come from Kokoro voices.
 - American, though the script says otherwise: Nuala, Jem, Dilys, Idris, Lowrie and Bee, and mostly Doctor Pillai. Granny is between English and American.
 - American as written: Roz.
 

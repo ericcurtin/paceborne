@@ -555,7 +555,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Feature | Paceborne | State | Note |
 |---|---|---|---|
 | Missions as audio episodes with you as the hero | Own world, people and tone | planned |  |
-| Hundreds of missions in seasons | 40 first, at least 200 later | partial | About 240 written, in five seasons and side stories. Voices for season 1 so far |
+| Hundreds of missions in seasons | 40 first, at least 200 later | partial | About 240 written, in five seasons and side stories. Voices for seasons 1 to 3 so far |
 | All missions open | Everything is free | done | Nothing costs anything. Those further on open one after the other |
 | Story parts between your own music | Lowers other audio, then gives it back | planned |  |
 | Mission by time or by distance | Any length, parts are spread over it | done |  |
@@ -594,7 +594,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Choices that change the story | By voice, headset button or pace | partial | With a button on the screen; by pace and headset not yet tried |
 | Story summary before the next mission | Short recap | done |  |
 | Mission list with a short description | With length, and warnings for hard themes | done |  |
-| Mission download for offline use | Packs, checked after download | partial | Settings, Voices. Season 1 so far. Without a pack, the phone's own voice or the text on the screen takes over |
+| Mission download for offline use | Packs, checked after download | partial | Settings, Voices. Seasons 1 to 3 so far. Without a pack, the phone's own voice or the text on the screen takes over |
 | Text of all episodes | Reading view and captions | done |  |
 | Epilogue, scripts and other extras | Notes in the codex | planned |  |
 | Story puzzles and small games | A few in the codex | planned |  |
@@ -609,7 +609,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 
 | Feature | Paceborne | State | Note |
 |---|---|---|---|
-| Actors for all people in the story | Own voices made with open models | partial | Season 1 so far. Not human actors. Nuala, Jem, Dilys, Idris, Lowrie, Bee and Doctor Pillai sound American, and nobody has the Scottish, Irish, Welsh, Indian or Nigerian accent of the script |
+| Actors for all people in the story | Own voices made with open models | partial | Seasons 1 to 3 so far. Not human actors. Nuala, Jem, Dilys, Idris, Lowrie, Bee and Doctor Pillai sound American, and nobody has the Scottish, Irish, Welsh, Indian or Nigerian accent of the script |
 | Music from any player | Asks for quiet moments only | planned |  |
 | Playlist of own files | Player for files on the device | planned |  |
 | Music control during a workout | Buttons on the live screen | planned |  |

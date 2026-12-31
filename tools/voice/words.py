@@ -9,11 +9,12 @@ from transformers.models.whisper.english_normalizer import EnglishTextNormalizer
 # Different spelling, same sound.
 SAME = [
     "ok okay", "aye i eye", "hm hmm hmmm mm mmm", "ha hah", "ah aah ahh", "oh o", "for four", "to two too",
-    "one won", "there their theyre theyare", "its it is", "your youre", "were we are", "no know", "right write", "here hear", "by buy bye", "road rode",
+    "one won", "there their theyre theyare", "its it is", "your youre", "were we are", "no know", "right write", "here hear", "by buy bye", "road rode rowed",
     "sea see c", "new knew", "whole hole", "way weigh", "wait weight", "past passed", "tide tied", "week weak", "meter metre", "shh sh shhh",
     "er uh", "whos whose", "pier peer", "break brake", "tail tale", "sail sale", "bow bough", "plane plain", "steel steal", "key quay",
     "stile style", "jem gem", "j jay", "pole poll", "owt out", "nought not", "hour our", "on en",
-    "clipher clipper", "queueing queuing", "queue cue", "bare bear", "please pleas", "in inn", "tenor tenner", "rotas rotors", "lift lyft", "alphabetised alphabetized", "stair stare", "laid layed", "sum some", "reel real", "fenn fen", "mam maam madam", "jems gems", "would had", "root route", "roots routes", "d do", "through thru", "gray grey", "dr doctor", "mr mister", "mum mom", "goodbye good bye", "someone some one",
+    "clipher clipper", "queueing queuing", "queue cue", "bare bear", "please pleas", "in inn", "tenor tenner", "rotas rotors", "lift lyft", "alphabetised alphabetized", "stair stare", "laid layed", "sum some", "reel real", "fenn fen", "mam maam madam", "jems gems", "would had", "root route", "roots routes", "d do", "through thru", "gray grey", "dr doctor", "mr mister", "mum mom", "goodbye good bye", "someone some one", "cupful cup full",
+    "flour flower", "mike mic", "coal cole", "soled sold", "hiya haya", "clarted clarded", "wee wii", "an and", "wants once", "marr ma mar",
     # The same in American English, which some of the voices speak.
     "ferry fairy",
 ]
@@ -32,7 +33,7 @@ class Judge:
         self.same = {}
         for group in SAME:
             words = group.split()
-            if group in ("its it is", "were we are", "goodbye good bye", "someone some one"):
+            if group in ("its it is", "were we are", "goodbye good bye", "someone some one", "cupful cup full"):
                 self.same[words[1] + words[2]] = words[0]
             else:
                 self.same.update({w: words[0] for w in words})
@@ -43,6 +44,10 @@ class Judge:
         text = re.sub(rf"\b({'|'.join(TENS)})[- ]({'|'.join(ORDINALS)})\b", lambda m: f"{TENS[m[1].lower()]}{ORDINALS[m[2].lower()]}", text, flags=re.I)
         text = re.sub(r"\ball right\b", "alright", text.replace("-", " "), flags=re.I)
         text = re.sub(r"\bnought point\b", "zero point", re.sub(r"hundredweight", "hundred weight", text, flags=re.I), flags=re.I)
+        # The normalizer takes the end of "Stokes's" for "is".
+        text = re.sub(r"s's\b", "s'", text)
+        # One word at a time: "It's. Got."
+        text = re.sub(r"\bit's\. got\b", "it's got", text, flags=re.I)
         # "That's four hundred. And one of them" is not 401.
         text = re.sub(r"(hundred|00)[.,] and\b", r"\1 zzz and", text, flags=re.I)
         text = re.sub(r"(\d):(\d\d)", r"\1\2", text)
@@ -67,6 +72,8 @@ class Judge:
 
     def alike(self, a, b):
         one, two = "".join(a), "".join(b)
+        if one == "2" and self.same.get(two) == "to":
+            return True
         if re.search(r"\d", one + two):
             # "Five oh seven" may be heard as 5.07, but "five point seven" not as 57.
             digit = {"one": "1", "for": "4", "to": "2"}

@@ -18,3 +18,19 @@ release = "assets-2"
 sha256 = "cc6a7523b49d401c25e8c2d8739117e7e87871a95f24d8a08293b750c2054cf6"
 size = 32874054
 missions = ["s01"]
+
+[[asset]]
+name = "voices-s02.pack"
+what = "Season 2"
+release = "assets-3"
+sha256 = "c7952f251b99dae7fe519043c0cd86abdd376fe6de28e164ed4a87024e68e912"
+size = 30182248
+missions = ["s02"]
+
+[[asset]]
+name = "voices-s03.pack"
+what = "Season 3"
+release = "assets-4"
+sha256 = "687242e3d9c2ddb8b5bc3ce89c2afac36b42f1a8ecbb15722db825fa7708cf52"
+size = 23613184
+missions = ["s03"]
