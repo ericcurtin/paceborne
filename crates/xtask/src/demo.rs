@@ -93,11 +93,13 @@ fn check(video: &Path, least: f64) -> Result {
     Ok(())
 }
 
-/// The second at which the app is drawn: the middle of the picture is light, with detail in many
-/// rows. An empty window, a desktop and a console all fail this.
+/// The second from which the app stays drawn: the middle of the picture is light, with detail in
+/// many rows. An empty window, a desktop and a console all fail this, and a splash screen goes away.
 fn drawn(raw: &Path, filter: &str) -> Result<f64> {
     const WIDTH: usize = 64;
     const HEIGHT: usize = 48;
+    /// Tenths of a second. The tour stays on its first page for longer.
+    const STAYS: usize = 30;
     let filter = format!("{filter},fps=10,crop=iw*0.8:ih*0.6,scale={WIDTH}:{HEIGHT}:flags=area,format=gray");
     let out = Command::new("ffmpeg")
         .args(["-v", "error", "-i"])
@@ -105,11 +107,13 @@ fn drawn(raw: &Path, filter: &str) -> Result<f64> {
         .args(["-vf", &filter, "-f", "rawvideo", "-"])
         .output()
         .map_err(|e| e.to_string())?;
-    let first = out.stdout.as_chunks::<{ WIDTH * HEIGHT }>().0.iter().position(|picture| {
+    let shown = |picture: &[u8; WIDTH * HEIGHT]| {
         let light = picture.iter().map(|&p| usize::from(p)).sum::<usize>() > 190 * picture.len();
         let detail = |row: &&[u8; WIDTH]| row.iter().max().unwrap() - row.iter().min().unwrap() > 24;
         light && picture.as_chunks::<WIDTH>().0.iter().filter(detail).count() >= HEIGHT / 4
-    });
+    };
+    let shown: Vec<bool> = out.stdout.as_chunks().0.iter().map(shown).collect();
+    let first = shown.windows(STAYS).position(|all| all.iter().all(|s| *s));
     // The page fades in for a moment.
     first.map(|n| n as f64 / 10.0 + 0.8).ok_or_else(|| "the app was never drawn on the recording".into())
 }

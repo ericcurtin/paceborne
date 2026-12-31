@@ -151,6 +151,10 @@ fn Main(app: App) -> Element {
         system::ask(serde_json::json!({ "do": "bars", "dark": dark }));
     });
     use_effect(move || {
+        // An iPhone tells the page by itself.
+        if !system::IS_ANDROID {
+            return;
+        }
         let i = app.insets.read();
         document::eval(&format!(
             "const s = document.documentElement.style; s.setProperty('--top', '{}px'); s.setProperty('--bottom', '{}px'); s.setProperty('--keyboard', '{}px');",
@@ -185,42 +189,45 @@ fn Main(app: App) -> Element {
                 if *app.sample.read() && !live {
                     p { class: "sample", "Sample data: everything here is made up." }
                 }
-                div { key: "{screen:?}", class: "screen",
-                    match screen {
-                        Screen::Today => rsx! { screens::today::Today {} },
-                        Screen::Train => rsx! { screens::train::Train {} },
-                        Screen::Story => rsx! { screens::story::Story {} },
-                        Screen::Health => rsx! { screens::health::Health {} },
-                        Screen::Start(mission) => rsx! { screens::start::Start { mission } },
-                        Screen::Live => rsx! { screens::live::Live {} },
-                        Screen::Activity(id) => rsx! { screens::activity::ActivityPage { id } },
-                        Screen::Mission(id) => rsx! { screens::story::MissionPage { id } },
-                        Screen::Base => rsx! { screens::story::BasePage {} },
-                        Screen::Codex => rsx! { screens::story::CodexPage {} },
-                        Screen::Settings => rsx! { screens::settings::SettingsPage {} },
-                        Screen::About => rsx! { screens::settings::About {} },
-                        Screen::Licences => rsx! { screens::settings::Licences {} },
-                        Screen::Sensors => rsx! { screens::sensors::SensorsPage {} },
-                        Screen::Values => rsx! { screens::values::Values {} },
-                        Screen::Meters => rsx! { screens::meters::MetersPage {} },
-                        Screen::KeepAlive => rsx! { screens::settings::KeepAlive {} },
-                        Screen::Connect => rsx! { screens::connect::Connect {} },
-                        Screen::HealthPrivacy => rsx! { screens::connect::Privacy {} },
-                        Screen::Picture(id) => rsx! { screens::picture::Picture { key: "{id}", id } },
-                        Screen::Change(id) => rsx! { screens::edit::change::Change { key: "{id}", id } },
-                        Screen::Data => rsx! { screens::data::YourData {} },
-                        Screen::NewActivity => rsx! { screens::edit::manual::Manual {} },
-                        Screen::Bin => rsx! { screens::edit::Bin {} },
-                        Screen::Gear => rsx! { screens::edit::gear::GearPage {} },
-                        Screen::Training(page) => rsx! { screens::training::TrainingPage { page } },
-                        Screen::Voices => rsx! { screens::voices::VoicesPage {} },
-                        Screen::Map(page) => rsx! { screens::maps::MapScreen { page } },
-                        Screen::Kind(kind) => rsx! { screens::daily::kind::KindPage { kind } },
-                        Screen::Sleep => rsx! { screens::daily::sleep::SleepPage {} },
-                        Screen::Daily(page) => rsx! { screens::daily::DailyPage { page } },
-                        Screen::Friends(page) => rsx! { screens::friends::FriendsPage { page } },
-                        Screen::Workouts(page) => rsx! { screens::workouts::Workouts { page } },
-                        Screen::Builder(page) => rsx! { screens::builder::Builder { page } },
+                // Only in a list does a key start a page anew, for one activity after another.
+                for screen in [screen] {
+                    div { key: "{screen:?}", class: "screen",
+                        match screen {
+                            Screen::Today => rsx! { screens::today::Today {} },
+                            Screen::Train => rsx! { screens::train::Train {} },
+                            Screen::Story => rsx! { screens::story::Story {} },
+                            Screen::Health => rsx! { screens::health::Health {} },
+                            Screen::Start(mission) => rsx! { screens::start::Start { mission } },
+                            Screen::Live => rsx! { screens::live::Live {} },
+                            Screen::Activity(id) => rsx! { screens::activity::ActivityPage { id } },
+                            Screen::Mission(id) => rsx! { screens::story::MissionPage { id } },
+                            Screen::Base => rsx! { screens::story::BasePage {} },
+                            Screen::Codex => rsx! { screens::story::CodexPage {} },
+                            Screen::Settings => rsx! { screens::settings::SettingsPage {} },
+                            Screen::About => rsx! { screens::settings::About {} },
+                            Screen::Licences => rsx! { screens::settings::Licences {} },
+                            Screen::Sensors => rsx! { screens::sensors::SensorsPage {} },
+                            Screen::Values => rsx! { screens::values::Values {} },
+                            Screen::Meters => rsx! { screens::meters::MetersPage {} },
+                            Screen::KeepAlive => rsx! { screens::settings::KeepAlive {} },
+                            Screen::Connect => rsx! { screens::connect::Connect {} },
+                            Screen::HealthPrivacy => rsx! { screens::connect::Privacy {} },
+                            Screen::Picture(id) => rsx! { screens::picture::Picture { key: "{id}", id } },
+                            Screen::Change(id) => rsx! { screens::edit::change::Change { key: "{id}", id } },
+                            Screen::Data => rsx! { screens::data::YourData {} },
+                            Screen::NewActivity => rsx! { screens::edit::manual::Manual {} },
+                            Screen::Bin => rsx! { screens::edit::Bin {} },
+                            Screen::Gear => rsx! { screens::edit::gear::GearPage {} },
+                            Screen::Training(page) => rsx! { screens::training::TrainingPage { page } },
+                            Screen::Voices => rsx! { screens::voices::VoicesPage {} },
+                            Screen::Map(page) => rsx! { screens::maps::MapScreen { page } },
+                            Screen::Kind(kind) => rsx! { screens::daily::kind::KindPage { kind } },
+                            Screen::Sleep => rsx! { screens::daily::sleep::SleepPage {} },
+                            Screen::Daily(page) => rsx! { screens::daily::DailyPage { page } },
+                            Screen::Friends(page) => rsx! { screens::friends::FriendsPage { page } },
+                            Screen::Workouts(page) => rsx! { screens::workouts::Workouts { page } },
+                            Screen::Builder(page) => rsx! { screens::builder::Builder { page } },
+                        }
                     }
                 }
             }

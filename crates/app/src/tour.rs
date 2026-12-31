@@ -31,6 +31,14 @@ fn scroll(screens: f64) {
     ));
 }
 
+/// Waits until the map on the page has a picture, at most 15 seconds: slow computers draw it late.
+async fn map() {
+    let there = "let left = 60;
+        const look = () => [...document.querySelectorAll('.map-sheet img')].some(i => i.complete && i.naturalWidth) || !left-- ? dioxus.send(true) : setTimeout(look, 250);
+        setTimeout(look, 250);";
+    let _ = document::eval(there).recv::<bool>().await;
+}
+
 /// The race of the third mission without the talk before it.
 fn race() -> Option<Mission> {
     let mut mission = library().mission("s01m03")?.clone();
@@ -101,6 +109,7 @@ pub async fn play(app: App, training: training::Training) {
         until(app, RACE + 6, |s| !chased(s)).await;
         hold(3.6).await;
         app.open(Screen::Map(maps::Page::Live));
+        map().await;
         hold(3.6).await;
         app.back();
         run::finish(app);
@@ -109,10 +118,12 @@ pub async fn play(app: App, training: training::Training) {
 
     if let Some(run) = newest {
         app.open(Screen::Activity(run.id.clone()));
+        map().await;
         hold(3.6).await;
         scroll(0.75);
         hold(3.2).await;
         app.open(Screen::Map(maps::Page::Trace(run.id)));
+        map().await;
         hold(3.6).await;
     }
     training::begin_earlier(training, Aim::Ten);
