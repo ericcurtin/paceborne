@@ -27,7 +27,10 @@ use paceborne_core::{
 };
 use paceborne_session::{in_words, Music, Target};
 use paceborne_story::{director::Plan as Length, format::Kind, library::library, time_of_day};
-use paceborne_train::zones::Zones;
+use paceborne_train::{
+    race::{HALF, MARATHON},
+    zones::Zones,
+};
 
 #[derive(Clone, Copy, PartialEq)]
 enum Mode {
@@ -48,6 +51,8 @@ enum Goal {
     Minutes,
 }
 
+const RACES: [(f64, &str); 4] =
+    [(5000.0, "5 km"), (10_000.0, "10 km"), (HALF, "Half marathon"), (MARATHON, "Marathon")];
 const GOALS: [(Goal, &str); 5] = [
     (Goal::Open, "None"),
     (Goal::Time, "Time"),
@@ -118,6 +123,9 @@ pub fn Start(mission: Option<String>) -> Element {
         sport.read().is_outdoor().then(|| route.course.meters())
     });
     let mut planned = use_signal(|| of_story.as_ref().map_or(30, |m| m.minutes as i32));
+    // A mission for a race lasts as long as the race.
+    let race = of_story.as_ref().is_some_and(|m| m.kind == Kind::Race);
+    let mut race_of = use_signal(|| Some(1usize));
     // The ready ones come first, then those of the user.
     let mut interval = use_signal(|| 1usize);
     let keep = use_signal(|| None::<Range>);
@@ -139,7 +147,7 @@ pub fn Start(mission: Option<String>) -> Element {
 
     // What can follow on the same run. Those that were heard are left out, unless this one was too.
     let fixed = of_story.as_ref().filter(|_| !endless && !home);
-    let after: Vec<(String, String)> = fixed.map_or_else(Vec::new, |m| {
+    let after: Vec<(String, String)> = fixed.filter(|_| !race).map_or_else(Vec::new, |m| {
         let story = app.story.read();
         let again = story.is_done(&m.id);
         let mut before = vec![m.id.as_str()];
@@ -177,6 +185,7 @@ pub fn Start(mission: Option<String>) -> Element {
                 Mode::Plan => session.as_ref().map(|s| Length::Seconds(s.1.seconds(usual_speed(s.0)).max(600.0))),
                 Mode::Story if home => of_story.as_ref().map(|m| Length::Seconds(f64::from(m.minutes) * 60.0)),
                 Mode::Story if way().is_some() && *whole_way.read() => way().map(|m| Length::Meters(m / row as f64)),
+                Mode::Story if race && race_of.read().is_some() => race_of.read().map(|n| Length::Meters(RACES[n].0)),
                 Mode::Story => Some(Length::Seconds(f64::from(*planned.read()) * 60.0)),
                 _ => None,
             };
@@ -323,7 +332,15 @@ pub fn Start(mission: Option<String>) -> Element {
                         if let Some(meters) = way().filter(|_| fixed.is_some()) {
                             div { class: "in-card", Switch { title: "As long as the route", text: "It ends with your way of {units.distance_named(meters)}.", on: *whole_way.read(), onchange: move |on| whole_way.set(on) } }
                         }
-                        if fixed.is_some() && (way().is_none() || !*whole_way.read()) { Stepper { label: "Minutes", text: "{planned} min", onstep: move |d: i32| planned.with_mut(|t| *t = (*t + d * 5).clamp(10, 240)) } }
+                        if race && (way().is_none() || !*whole_way.read()) {
+                            div { class: "chips", role: "group", "aria-label": "The race",
+                                for (n, r) in RACES.iter().enumerate() {
+                                    button { key: "{n}", class: "chip", "aria-pressed": "{*race_of.read() == Some(n)}", onclick: move |_| race_of.set(Some(n)), "{r.1}" }
+                                }
+                                button { class: "chip", "aria-pressed": "{race_of.read().is_none()}", onclick: move |_| race_of.set(None), "By time" }
+                            }
+                        }
+                        if fixed.is_some() && (!race || race_of.read().is_none()) && (way().is_none() || !*whole_way.read()) { Stepper { label: "Minutes", text: "{planned} min", onstep: move |d: i32| planned.with_mut(|t| *t = (*t + d * 5).clamp(10, 240)) } }
                         if !after.is_empty() {
                             Stepper {
                                 label: "Missions",

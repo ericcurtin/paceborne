@@ -539,9 +539,9 @@ impl Mission {
     }
 
     /// A short series says on its page whether somebody comes after the runner. Then nobody else does.
-    /// Neither does anybody where the voices lead through runs and rests.
+    /// Neither does anybody in a race, or where the voices lead through runs and rests.
     pub fn is_quiet(&self) -> bool {
-        (self.series.is_some() || self.is_led()) && self.chases() == 0
+        (self.series.is_some() || self.kind == Kind::Race || self.is_led()) && self.chases() == 0
     }
 
     /// Its voices say when to run and when to walk.
