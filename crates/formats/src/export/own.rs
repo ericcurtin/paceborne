@@ -2,7 +2,7 @@
 //! The archive that this app writes itself: `activities.csv` with one line for each activity, its
 //! files, and a table for each measured value under `health/`.
 
-use super::{all_bytes, base, table::Table, track, Item, Sink, OWN};
+use super::{all_bytes, base, table::Table, track, Item, Picture, Sink, OWN};
 use crate::{
     raw::Build,
     reading::{Kind, Stage, StageKind},
@@ -10,8 +10,11 @@ use crate::{
     zip::{Entry, Zip},
     Reading, Recording, Result, Sleep,
 };
-use paceborne_core::{sport::Sport, track::Summary};
-use std::io::{Read, Seek};
+use paceborne_core::{geo::Pos, sport::Sport, track::Summary};
+use std::{
+    collections::HashMap,
+    io::{Read, Seek},
+};
 
 /// The names of the tables, the kinds they stand for, and what one unit is worth.
 const TABLES: &[(&str, Kind, f64)] = &[
@@ -45,6 +48,21 @@ fn moment(text: Option<&str>) -> Option<i64> {
     time::iso(text?).map(|t| t.ms)
 }
 
+/// The photos of `photos.csv` without their data, by the start of their activity.
+type Photos = HashMap<i64, Vec<(String, Picture)>>;
+
+fn photos(data: &[u8]) -> Result<Photos> {
+    let mut all = Photos::new();
+    for row in Table::read(data)?.rows() {
+        let (Some(start), Some(file)) = (moment(row.text("activity_start_utc")), row.text("file")) else { continue };
+        let pos = row.number("latitude").zip(row.number("longitude")).map(|(lat, lon)| Pos::new(lat, lon));
+        let text = row.text("text").unwrap_or("").into();
+        let picture = Picture { text, taken_ms: moment(row.text("taken_utc")), pos, data: Vec::new() };
+        all.entry(start).or_default().push((file.into(), picture));
+    }
+    Ok(all)
+}
+
 fn activities<R: Read + Seek>(
     zip: &mut Zip<R>,
     table: &Entry,
@@ -54,6 +72,10 @@ fn activities<R: Read + Seek>(
 ) -> Result<()> {
     let root = table.name.trim_end_matches("activities.csv");
     let data = all_bytes(&mut zip.read(table)?)?;
+    let mut photos = match list.iter().find(|e| e.name.strip_prefix(root) == Some("photos.csv")) {
+        Some(e) => photos(&all_bytes(&mut zip.read(e)?)?)?,
+        None => Photos::new(),
+    };
     for row in Table::read(&data)?.rows() {
         let file = row.text("file").map(|f| format!("{root}{f}"));
         let entry = file.and_then(|f| list.iter().find(|e| e.name == f));
@@ -97,7 +119,15 @@ fn activities<R: Read + Seek>(
         a.felt = row.number("felt_1_to_10").filter(|f| (1.0..=10.0).contains(f)).map(|f| f as u8);
         a.race = row.text("race").is_some();
         a.commute = row.text("commute").is_some();
+        let start = moment(row.text("start_utc")).unwrap_or(r.activity.start_ms);
         sink(Item::Recording(Box::new(r)));
+        for (file, picture) in photos.remove(&start).unwrap_or_default() {
+            let Some(e) = list.iter().find(|e| e.name.strip_prefix(root) == Some(file.as_str())) else { continue };
+            match zip.read(e).and_then(|mut from| all_bytes(&mut from)) {
+                Ok(data) => sink(Item::Picture(Box::new(Picture { data, ..picture }))),
+                Err(err) => sink(Item::Problem(format!("{}: {err}", base(&file)))),
+            }
+        }
     }
     Ok(())
 }

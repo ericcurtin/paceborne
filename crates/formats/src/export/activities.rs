@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 //! An account archive with a table `activities.csv`, which has one line for each activity, the
-//! files that were once uploaded, and routes.
+//! files that were once uploaded, their photos, and routes.
 
-use super::{all_bytes, base, give, table::Table, track, Item, Sink, Zone};
+use super::{all_bytes, base, give, is_picture, table::Table, track, Item, Picture, Sink, Zone};
 use crate::{
     damaged, names,
     raw::Build,
@@ -23,6 +23,8 @@ struct Line {
     commute: bool,
     gear: Option<String>,
     felt: Option<u8>,
+    /// The names of its photos and films.
+    media: Vec<String>,
 }
 
 /// Whether the first line of a table has the columns that are read here.
@@ -74,27 +76,41 @@ fn lines(data: &[u8], zone: &Zone) -> Result<Vec<Line>> {
             commute: row.text("commute").is_some_and(yes),
             gear: row.text("activity gear").map(str::to_string),
             felt: row.number("perceived exertion").filter(|f| (1.0..=10.0).contains(f)).map(|f| f.round() as u8),
+            media: row.text("media").map_or_else(Vec::new, names_in),
         })
     };
     Ok(table.rows().filter_map(line).collect())
 }
 
+/// The files of one field.
+fn names_in(field: &str) -> Vec<String> {
+    field.split(['|', ';', '\n']).map(str::trim).filter(|n| !n.is_empty()).map(str::to_string).collect()
+}
+
+/// What was written under the photos, by the name of the file.
+fn captions(data: &[u8]) -> HashMap<String, String> {
+    let Ok(table) = Table::read(data) else { return HashMap::new() };
+    let column = |part: &str| table.names.iter().position(|n| n.contains(part));
+    let (Some(file), Some(text)) = (column("filename"), column("caption")) else { return HashMap::new() };
+    table.rows().filter_map(|r| Some((r.at(file)?.to_string(), r.at(text)?.to_string()))).collect()
+}
+
 impl Line {
     /// The points of the file with the words and numbers of the table.
-    fn join(self, points: Option<Recording>) -> Option<Recording> {
+    fn join(&mut self, points: Option<Recording>) -> Option<Recording> {
         let mut r = match points {
             Some(mut r) => {
                 let a = &mut r.activity;
                 a.sport = self.build.sport;
-                a.name = self.build.name;
-                a.note = self.build.note;
+                a.name = std::mem::take(&mut self.build.name);
+                a.note = std::mem::take(&mut self.build.note);
                 a.summary.kcal = self.build.said.kcal.filter(|k| *k > 0.0).or(a.summary.kcal);
                 r
             }
-            None => self.build.finish()?,
+            None => std::mem::take(&mut self.build).finish()?,
         };
         r.activity.commute = self.commute;
-        r.activity.gear = self.gear;
+        r.activity.gear = self.gear.take();
         r.activity.felt = self.felt;
         Some(r)
     }
@@ -106,8 +122,12 @@ pub fn read<R: Read + Seek>(zip: &mut Zip<R>, list: &[Entry], zone: &Zone, sink:
     let files: HashMap<&str, &Entry> = list.iter().map(|e| (e.name.strip_prefix(root).unwrap_or(&e.name), e)).collect();
     let data = all_bytes(&mut zip.read(table)?)?;
     let lines = lines(&data, zone)?;
+    let under = match files.get("media.csv") {
+        Some(e) => zip.read(e).and_then(|mut f| all_bytes(&mut f)).map(|d| captions(&d)).unwrap_or_default(),
+        None => HashMap::new(),
+    };
     let count = lines.len();
-    for (i, line) in lines.into_iter().enumerate() {
+    for (i, mut line) in lines.into_iter().enumerate() {
         sink(Item::Progress(i, count));
         let entry = line.file.as_deref().and_then(|f| files.get(f));
         let points = match entry {
@@ -122,6 +142,20 @@ pub fn read<R: Read + Seek>(zip: &mut Zip<R>, list: &[Entry], zone: &Zone, sink:
         };
         if let Some(r) = line.join(points) {
             sink(Item::Recording(Box::new(r)));
+            for name in &line.media {
+                let Some(e) = files.get(name.as_str()) else { continue };
+                if !is_picture(name) {
+                    sink(Item::LeftOut("films, and photos of a kind that cannot be read here"));
+                    continue;
+                }
+                match zip.read(e).and_then(|mut from| all_bytes(&mut from)) {
+                    Ok(data) => {
+                        let text = under.get(name).cloned().unwrap_or_default();
+                        sink(Item::Picture(Box::new(Picture { text, data, ..Picture::default() })));
+                    }
+                    Err(err) => sink(Item::Problem(format!("{}: {err}", base(name)))),
+                }
+            }
         }
     }
     for (name, e) in files.iter().filter(|(n, _)| n.starts_with("routes/")) {
@@ -139,8 +173,9 @@ mod tests {
     use crate::{
         course,
         export::{
-            read_all,
+            read, read_all,
             tests::{gz, zip, UTC},
+            Item,
         },
         fit, gpx, raw,
     };
@@ -187,6 +222,31 @@ lines\",960,2.70,146,false,Old shoes,activities/11.fit.gz,960.0,899.0,2700.0,50.
         let found = read_all("export.zip", &data, UTC).unwrap();
         assert_eq!((found.recordings.len(), found.recordings[1].activity.summary.meters), (3, 8100.5));
         assert_eq!(found.recordings[1].activity.origin, "Account export");
+    }
+
+    #[test]
+    fn photos_come_after_their_activity() {
+        let table = "Activity ID,Activity Date,Activity Type,Elapsed Time,Distance,Media
+1,\"May 1, 2026, 8:00:00 AM\",Run,960,2.70,media/a.jpg|media/b.mp4|media/gone.jpg
+2,\"May 2, 2026, 8:00:00 AM\",Run,960,2.70,
+3,\"May 3, 2026, 8:00:00 AM\",Run,960,2.70,media/c.PNG
+";
+        let data = zip(&[
+            ("x/activities.csv", table.as_bytes()),
+            ("x/media.csv", b"Media Filename,Media Caption\nmedia/a.jpg,\"The pier, at last\"\n"),
+            ("x/media/a.jpg", b"one"),
+            ("x/media/b.mp4", b"film"),
+            ("x/media/c.PNG", b"two"),
+        ]);
+        let mut seen = Vec::new();
+        read("export.zip", std::io::Cursor::new(data), UTC, &mut |item| match item {
+            Item::Recording(_) => seen.push("run".to_string()),
+            Item::Picture(p) => seen.push(format!("{}: {}", String::from_utf8_lossy(&p.data), p.text)),
+            Item::LeftOut(_) => seen.push("left out".into()),
+            _ => {}
+        })
+        .unwrap();
+        assert_eq!(seen, ["run", "one: The pier, at last", "left out", "run", "run", "two: "]);
     }
 
     #[test]

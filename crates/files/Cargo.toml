@@ -22,6 +22,7 @@ chrono.workspace = true
 csv.workspace = true
 flate2.workspace = true
 getrandom = { version = "0.3", features = ["std"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

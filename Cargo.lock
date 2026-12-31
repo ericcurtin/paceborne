@@ -3688,6 +3688,7 @@ dependencies = [
  "csv",
  "flate2",
  "getrandom 0.3.4",
+ "image",
  "paceborne-core",
  "paceborne-diary",
  "paceborne-formats",

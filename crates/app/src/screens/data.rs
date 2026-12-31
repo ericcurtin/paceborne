@@ -360,7 +360,7 @@ const OWN_FILES: [&str; 9] = [
 /// What the app has put into its folder beside the database. The folder may be one that somebody
 /// chose, so nothing else in it is touched.
 fn clear(dir: &Path) {
-    for name in ["maps", "voices", "webview", "exports"] {
+    for name in ["maps", "voices", "music", "webview", "exports"] {
         let _ = std::fs::remove_dir_all(dir.join(name));
     }
     for name in OWN_FILES {
@@ -603,14 +603,8 @@ fn Taken(report: Report) -> Element {
     if report.nights > 0 {
         lines.push(count(report.nights, "night", "nights"));
     }
-    if report.meals > 0 {
-        lines.push(count(report.meals, "meal", "meals"));
-    }
-    if report.calm > 0 {
-        lines.push(count(report.calm, "calm exercise", "calm exercises"));
-    }
-    if report.cycle > 0 {
-        lines.push(count(report.cycle, "day of your cycle", "days of your cycle"));
+    if report.photos > 0 {
+        lines.push(count(report.photos, "photo", "photos"));
     }
     if report.traces > 0 {
         lines.push(count(report.traces, "heart trace", "heart traces"));

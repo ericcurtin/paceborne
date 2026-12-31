@@ -2,17 +2,17 @@
 //! Import. A file that is brought in twice changes nothing the second time, and an outing that is
 //! there already gets only what it lacked.
 
-use crate::Result;
+use crate::{photo, Result};
 use paceborne_core::{edit::made_from, track::Activity};
 use paceborne_diary::{other, rhythm, Entry, Item as Noted};
 use paceborne_formats::{
-    export::{self, Item, Zone},
-    noted,
+    exif,
+    export::{self, Item, Picture, Zone},
     reading::{Kind as From, StageKind as FromStage},
     twin, Course, Reading as FromReading, Recording, Sleep as FromSleep,
 };
 use paceborne_health::{connect::Batch, Kind, Reading, Sleep, Stage, StageKind};
-use paceborne_store::{new_id, Store, StoreError};
+use paceborne_store::{new_id, Photo, Store, StoreError};
 use std::{
     collections::{BTreeMap, HashMap, HashSet},
     io::{Read, Seek},
@@ -38,14 +38,7 @@ pub struct Report {
     pub fuller: usize,
     pub readings: usize,
     pub nights: usize,
-    pub meals: usize,
-    /// Calm exercises.
-    pub calm: usize,
-    /// Days with signs of the cycle.
-    pub cycle: usize,
-    /// Notices of the watch about the rhythm of the heart.
-    pub notices: usize,
-    pub traces: usize,
+    pub photos: usize,
     pub courses: Vec<Course>,
     pub first_ms: Option<i64>,
     pub last_ms: Option<i64>,
@@ -67,11 +60,7 @@ impl Report {
         self.fuller += r.fuller;
         self.readings += r.readings;
         self.nights += r.nights;
-        self.meals += r.meals;
-        self.calm += r.calm;
-        self.cycle += r.cycle;
-        self.notices += r.notices;
-        self.traces += r.traces;
+        self.photos += r.photos;
         self.courses.extend(r.courses);
         if let (Some(from), Some(to)) = (r.first_ms, r.last_ms) {
             self.span(from, to);
@@ -190,12 +179,18 @@ struct Taking<'a> {
     failed: Option<StoreError>,
     /// What was here before an own archive came in: second, value and origin.
     here: HashMap<Kind, HashSet<(i64, i64, String)>>,
+    /// The outing that came last, and whether it takes photos.
+    last: Option<(Activity, bool)>,
+    /// Outings that have got photos from this file.
+    pictured: HashSet<String>,
 }
 
 impl Taking<'_> {
     fn item(&mut self, item: Item) -> std::result::Result<(), StoreError> {
         match item {
             Item::Recording(r) => self.recording(*r)?,
+            Item::Picture(p) => self.picture(*p)?,
+            Item::LeftOut(what) => *self.report.left_out.entry(what).or_default() += 1,
             Item::Course(c) => self.report.courses.push(*c),
             Item::Meal(m) => {
                 self.report.span(m.start_ms, m.start_ms);
@@ -294,6 +289,38 @@ impl Taking<'_> {
         self.known.range(near).map(|(_, b)| b).find(|b| twin::is_same(b, a)).cloned()
     }
 
+    /// A photo of the outing that came before it. One that had photos already gets none, so that no
+    /// photo is there twice.
+    fn picture(&mut self, p: Picture) -> std::result::Result<(), StoreError> {
+        let Some((activity, takes)) = self.last.as_mut() else { return Ok(()) };
+        if !*takes {
+            return Ok(());
+        }
+        if !self.pictured.contains(&activity.id) {
+            *takes = self.store.photos(&activity.id)?.is_empty();
+            if !*takes {
+                return Ok(());
+            }
+            self.pictured.insert(activity.id.clone());
+        }
+        let Some(drawn) = photo::draw(&p.data) else {
+            *self.report.left_out.entry("photos that could not be read").or_default() += 1;
+            return Ok(());
+        };
+        let said = exif::read(&p.data[..p.data.len().min(photo::HEAD)]);
+        let new = Photo {
+            id: new_id(activity.start_ms.wrapping_add(self.report.photos as i64)),
+            activity: activity.id.clone(),
+            taken_ms: p.taken_ms.or_else(|| said.at_ms(activity.offset_min)),
+            pos: p.pos.or(said.pos),
+            text: p.text,
+            small: drawn.small,
+        };
+        self.store.add_photo(&new, &drawn.large)?;
+        self.report.photos += 1;
+        Ok(())
+    }
+
     fn recording(&mut self, mut new: Recording) -> std::result::Result<(), StoreError> {
         self.report.span(new.activity.start_ms, new.activity.end_ms());
         let Some(old) = self.same(&new.activity) else {
@@ -303,9 +330,11 @@ impl Taking<'_> {
             }
             self.store.save(&new.activity, Some(&new.points))?;
             self.report.activities += 1;
+            self.last = Some((new.activity.clone(), true));
             self.known.insert((new.activity.start_ms, new.activity.id.clone()), new.activity);
             return Ok(());
         };
+        self.last = Some((old.clone(), true));
         // What the person has cut or joined stays the way they made it.
         let mut full = (!made_from(&old).is_empty()).then_some(old.clone());
         if full.is_none() {
@@ -386,6 +415,8 @@ pub fn take(
         report: Report::default(),
         failed: None,
         here: HashMap::new(),
+        last: None,
+        pictured: HashSet::new(),
     };
     let mut on = true;
     let mut count = 0u32;
@@ -571,6 +602,53 @@ mod tests {
         let stopped = take(&mut store, "all.zip", Cursor::new(zip), &|_| 0, &mut |_| false);
         assert!(matches!(stopped, Err(crate::Error::Stopped)));
         assert!(bring(&mut store, "x.txt", b"hello").is_err());
+    }
+
+    #[test]
+    fn photos_come_with_their_outing_and_only_once() {
+        let picture = |w: u32, h: u32| {
+            let mut out = Vec::new();
+            let img = image::RgbImage::from_fn(w, h, |x, y| image::Rgb([(x % 256) as u8, (y % 256) as u8, 90]));
+            img.write_to(&mut Cursor::new(&mut out), image::ImageFormat::Jpeg).unwrap();
+            out
+        };
+        let table = "Activity ID,Activity Date,Activity Type,Elapsed Time,Distance,Media
+1,\"May 1, 2026, 8:00:00 AM\",Run,960,2.70,media/a.jpg|media/b.jpg|media/c.mp4|media/d.jpg
+";
+        let mut w = ZipWriter::new();
+        w.add("activities.csv", table.as_bytes()).unwrap();
+        w.add("media.csv", b"Media Filename,Media Caption\nmedia/b.jpg,The pier\n").unwrap();
+        w.add("media/a.jpg", &picture(2400, 1200)).unwrap();
+        w.add("media/b.jpg", &picture(300, 200)).unwrap();
+        w.add("media/c.mp4", b"film").unwrap();
+        w.add("media/d.jpg", b"no picture").unwrap();
+        let zip = w.finish();
+        let mut store = Store::in_memory().unwrap();
+        let r = bring(&mut store, "export.zip", &zip).unwrap();
+        assert_eq!((r.activities, r.photos, r.left_out.values().sum::<usize>()), (1, 2, 2), "{r:?}");
+        let id = store.activities().unwrap()[0].id.clone();
+        let size = |data: &[u8]| {
+            let img = image::load_from_memory(data).unwrap();
+            (img.width(), img.height())
+        };
+        let mut photos = store.photos(&id).unwrap();
+        photos.sort_by_key(|p| p.text.clone());
+        assert_eq!((photos.len(), photos[1].text.as_str()), (2, "The pier"));
+        assert_eq!((size(&photos[0].small), size(&photos[1].small)), ((480, 240), (300, 200)));
+        assert_eq!(size(&store.photo(&photos[0].id).unwrap().unwrap()), (1920, 960));
+
+        let r = bring(&mut store, "export.zip", &zip).unwrap();
+        assert_eq!((r.known, r.photos, store.photos(&id).unwrap().len()), (1, 0, 2));
+
+        // The own archive brings them back to another device, words and all.
+        let mut out = Cursor::new(Vec::new());
+        crate::give::everything(&store, &mut out, &[], &mut |_, _| true).unwrap();
+        let mut other = Store::in_memory().unwrap();
+        let r = bring(&mut other, "own.zip", out.get_ref()).unwrap();
+        assert_eq!((r.activities, r.photos), (1, 2), "{r:?}");
+        let id = other.activities().unwrap()[0].id.clone();
+        assert!(other.photos(&id).unwrap().iter().any(|p| p.text == "The pier"));
+        assert_eq!(bring(&mut other, "own.zip", out.get_ref()).unwrap().photos, 0);
     }
 
     #[test]

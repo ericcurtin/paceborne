@@ -22,6 +22,7 @@ use crate::{
     Course, Error, Found, Reading, Recording, Result, Sleep,
 };
 use flate2::read::MultiGzDecoder;
+use paceborne_core::geo::Pos;
 use std::io::{BufRead, BufReader, Cursor, Read, Seek, SeekFrom};
 
 #[derive(Clone, Debug, PartialEq)]
@@ -30,14 +31,24 @@ pub enum Item {
     Course(Box<Course>),
     Reading(Reading),
     Sleep(Sleep),
-    Meal(Meal),
-    Sign(Sign),
-    Notice(Notice),
-    Trace(Trace),
+    /// Belongs to the recording that was given last.
+    Picture(Box<Picture>),
+    /// Something that is known but not kept, in plain words.
+    LeftOut(&'static str),
     /// What could not be read, in plain words. Reading goes on after it.
     Problem(String),
     /// Files done, and files in all.
     Progress(usize, usize),
+}
+
+/// A photo of an activity, as the file of the archive.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Picture {
+    pub text: String,
+    /// `None`: the photo itself may say so.
+    pub taken_ms: Option<i64>,
+    pub pos: Option<Pos>,
+    pub data: Vec<u8>,
 }
 
 /// Where items go.
@@ -67,7 +78,7 @@ pub fn read(name: &str, mut from: impl Read + Seek, zone: &Zone, sink: &mut Sink
     }
     let mut any = false;
     let mut watched = |item: Item| {
-        any |= !matches!(item, Item::Problem(_) | Item::Progress(..));
+        any |= !matches!(item, Item::Problem(_) | Item::Progress(..) | Item::LeftOut(_));
         sink(item);
     };
     if head[..n].starts_with(&[0x1f, 0x8b]) {
@@ -96,7 +107,7 @@ pub fn read_all(name: &str, data: &[u8], zone: &Zone) -> Result<Found> {
         Item::Notice(n) => found.notices.push(n),
         Item::Trace(t) => found.traces.push(t),
         Item::Problem(p) => found.problems.push(p),
-        Item::Progress(..) => {}
+        Item::Picture(_) | Item::LeftOut(_) | Item::Progress(..) => {}
     })?;
     Ok(found)
 }
@@ -136,6 +147,12 @@ pub(crate) fn all_bytes(from: &mut dyn Read) -> Result<Vec<u8>> {
 /// The last part of a path.
 pub(crate) fn base(name: &str) -> &str {
     name.rsplit(['/', '\\']).next().unwrap_or(name)
+}
+
+/// Whether the ending says that it is a picture that can be read here.
+pub(crate) fn is_picture(name: &str) -> bool {
+    let ending = name.rsplit('.').next().unwrap_or("").to_ascii_lowercase();
+    matches!(ending.as_str(), "jpg" | "jpeg" | "png" | "webp")
 }
 
 /// Whether one of the folders of a path has this name.
@@ -260,7 +277,7 @@ fn file<R: Read + Seek>(zip: &mut Zip<R>, e: &Entry, zone: &Zone, sink: &mut Sin
     }
     let mut any = false;
     let mut watched = |item: Item| {
-        any |= !matches!(item, Item::Problem(_) | Item::Progress(..));
+        any |= !matches!(item, Item::Problem(_) | Item::Progress(..) | Item::LeftOut(_));
         if !matches!(item, Item::Progress(..)) {
             sink(item);
         }

@@ -2,7 +2,7 @@
 //! Everything in open formats, in one archive that any computer can open.
 
 use crate::{Error, Result};
-use paceborne_core::track::Activity;
+use paceborne_core::{geo::Pos, track::Activity};
 use paceborne_formats::{fit, gpx, tcx, zip::ZipWriter, Recording};
 use paceborne_health::{Kind, StageKind};
 use paceborne_store::Store;
@@ -159,12 +159,30 @@ pub fn everything<W: Write>(
         )?;
     }
     zip.add("activities.csv", &close(list)?)?;
+    let mut album = table(&["activity_start_utc", "taken_utc", "latitude", "longitude", "text", "file"]);
+    let mut any = false;
     for a in &activities {
         for (i, photo) in store.photos(&a.id)?.iter().enumerate() {
             let day = wall(photo.taken_ms.unwrap_or(a.start_ms), a.offset_min).format("%Y-%m-%d");
             let name = format!("photos/{day}-{}-{}.jpg", a.id, i + 1);
             zip.add(&name, &store.photo(&photo.id)?.unwrap_or_default())?;
+            let place = |part: fn(&Pos) -> f64| photo.pos.as_ref().map_or(String::new(), |p| format!("{:.6}", part(p)));
+            row(
+                &mut album,
+                [
+                    utc(a.start_ms),
+                    photo.taken_ms.map_or(String::new(), utc),
+                    place(|p| p.lat),
+                    place(|p| p.lon),
+                    photo.text.clone(),
+                    name,
+                ],
+            )?;
+            any = true;
         }
+    }
+    if any {
+        zip.add("photos.csv", &close(album)?)?;
     }
 
     for (i, photo) in store.photos(paceborne_store::BODY)?.iter().enumerate() {
@@ -232,7 +250,8 @@ const README: &str = "Everything that Paceborne knows, in open formats.
 
 activities.csv     one line for each activity, with the name of its file
 activities/        the activities second by second, as FIT files
-photos/            photos of the activities and of the body, with the day in the name
+photos/            photos of the activities, with the day in the name
+photos.csv         one line for each photo: its activity, when and where, and what is written under it
 health/            measured values by kind, one line for each, as CSV; sleep.csv has the nights
 diary.json         what was entered by hand: water, meals, weight, moods and so on
 lists.json         medicines, foods, recipes, workouts, gear, heart traces and other lists
