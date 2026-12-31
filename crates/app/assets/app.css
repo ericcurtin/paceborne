@@ -307,6 +307,9 @@ table.plain th small { display: block; font-weight: 400; }
 .items { display: flex; flex-wrap: wrap; gap: .5rem; }
 .item { background: var(--sunk); border-radius: 11px; padding: .375rem .75rem; font-size: .9375rem; }
 .item.short { color: var(--bad); }
+.needs { display: grid; gap: .625rem; margin: .5rem 0; }
+.needs > div { display: grid; grid-template-columns: 4.5rem 1fr 2.5rem; align-items: center; gap: .75rem; }
+.needs b { text-align: right; font-variant-numeric: tabular-nums; }
 
 /* Live */
 .is-live .page { padding: calc(var(--top) + .5rem) 1rem 0; display: flex; }

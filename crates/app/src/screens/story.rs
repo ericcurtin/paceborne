@@ -12,11 +12,12 @@ use chrono::Timelike as _;
 use dioxus::prelude::*;
 use paceborne_store::StoryProgress;
 use paceborne_story::{
-    base::{item_name, Cannot, BUILDINGS},
+    base::{item_name, Cannot, Need, BUILDINGS},
     format::{Beat, Kind, Mission},
     library::{library, SEASONS},
     time_of_day,
 };
+use std::collections::BTreeSet;
 
 /// The mission to go on with: one that was left, or the first of the story that was not heard.
 /// Also the scene at which it goes on.
@@ -307,16 +308,126 @@ pub fn Script(mission: Mission, #[props(default)] open: bool) -> Element {
     }
 }
 
+/// The days of the last week on which something was recorded. They keep the spirits up at the base.
+fn days_out(app: App) -> u32 {
+    let from = chrono::Utc::now().timestamp_millis() - 7 * 86_400_000;
+    let list = app.activities.read();
+    let days: BTreeSet<_> = list.iter().filter(|a| a.start_ms > from).map(crate::model::date_of).collect();
+    days.len() as u32
+}
+
+/// What a level of a building gives, in words.
+fn gives(list: &[(Need, u32)]) -> String {
+    let mut words: Vec<String> = list.iter().map(|(n, by)| format!("{} for {by}", n.name().to_lowercase())).collect();
+    let last = words.pop().unwrap_or_default();
+    if words.is_empty() {
+        last
+    } else {
+        format!("{} and {last}", words.join(", "))
+    }
+}
+
+/// What a piece of work costs, and what of it is there.
+#[component]
+fn Cost(cost: Vec<(&'static str, u32)>) -> Element {
+    let app = use_context::<App>();
+    let story = app.story.read();
+    let have = |item: &str| story.base.items.get(item).copied().unwrap_or(0);
+    rsx! {
+        div { class: "items",
+            for (item, n) in cost {
+                span { key: "{item}", class: if have(item) >= n { "item" } else { "item short" }, "{have(item)}/{n} {item_name(item)}" }
+            }
+        }
+    }
+}
+
+/// Whether there is enough food, beds, spirits and safety for the people who want to live here.
+#[component]
+fn Needs() -> Element {
+    let app = use_context::<App>();
+    let story = app.story.read();
+    let (base, runs) = (&story.base, days_out(app));
+    let wish = base.wish();
+    let text = match base.short_of(runs) {
+        Some(need) => {
+            let away = wish - base.people(runs);
+            let who = if away == 1 { "One more person".to_string() } else { format!("{away} more people") };
+            let why = match need {
+                Need::Food => "there is not enough to eat",
+                Need::Beds => "there are not enough beds",
+                Need::Spirits => "it is a gloomy place just now",
+                Need::Safety => "it does not feel safe yet",
+            };
+            format!("{who} would come, but {why}.")
+        }
+        None => "Everybody who wants to live here can.".to_string(),
+    };
+    rsx! {
+        section { class: "card",
+            h2 { "Enough for" }
+            div { class: "needs",
+                for need in Need::ALL {
+                    {
+                        let n = base.enough(need, runs);
+                        let part = f64::from(n) / f64::from(wish.max(n)) * 100.0;
+                        rsx! {
+                            div { key: "{need.name()}",
+                                span { "{need.name()}" }
+                                span { class: "meter", i { class: if n >= wish { "full" }, style: "width:{part:.0}%" } }
+                                b { "{n}" }
+                            }
+                        }
+                    }
+                }
+            }
+            p { "{text}" }
+            p { class: "fine", "Every day on which you were out in the last week lifts the spirits, up to four. A week of rest takes nothing away that was built." }
+        }
+    }
+}
+
+/// The ground that is free, and what comes next.
+#[component]
+fn Ground() -> Element {
+    let app = use_context::<App>();
+    let story = app.story.read();
+    let base = &story.base;
+    let free = match base.room() {
+        0 => "Every piece of ground is taken.".to_string(),
+        1 => "Room for one more building.".to_string(),
+        n => format!("Room for {n} more buildings."),
+    };
+    rsx! {
+        section { class: "card",
+            h2 { "Ground" }
+            p { "{free}" }
+            if let Some((land, enough)) = base.next_land() {
+                p { class: "muted", b { "{land.name}. " } "{land.about}" }
+                Cost { cost: land.cost.to_vec() }
+                button { class: "button small full", disabled: !enough,
+                    onclick: move |_| {
+                        app.set_story(|s| { s.base.clear_land(); });
+                        app.say(format!("{} is clear", land.name));
+                    },
+                    "Clear it"
+                }
+            }
+        }
+    }
+}
+
 #[component]
 fn BaseCard() -> Element {
     let app = use_context::<App>();
     let story = app.story.read();
-    let ready = BUILDINGS.iter().filter(|b| story.base.can_build(b.id).is_ok()).count();
+    let ready = BUILDINGS.iter().filter(|b| story.base.can_build(b.id, |m| story.is_done(m)).is_ok()).count();
+    let people = story.base.people(days_out(app));
     rsx! {
         button { class: "card press", onclick: move |_| app.open(Screen::Base),
             div { class: "section-head", style: "margin:0",
                 h2 { "Harrow Light" }
-                span { class: "muted", "{story.base.people()} people" }
+                span { class: "muted", "{people} people" }
             }
             div { class: "meter", i { style: "width:{(story.base.progress() * 100.0).max(2.0):.0}%" } }
             p { class: "muted",
@@ -333,7 +444,8 @@ pub fn BasePage() -> Element {
     let story = app.story.read();
     let base = &story.base;
     rsx! {
-        Head { title: "Harrow Light", sub: format!("{} people live here", base.people()) }
+        Head { title: "Harrow Light", sub: format!("{} people live here", base.people(days_out(app))) }
+        div { class: "columns", Needs {} Ground {} }
         section { class: "card",
             h2 { "In the store" }
             if base.items.is_empty() {
@@ -352,22 +464,21 @@ pub fn BasePage() -> Element {
                         span { class: "muted", if base.level(b.id) == 0 { "Not built" } else { "Level {base.level(b.id)} of {b.levels}" } }
                     }
                     p { class: "muted", "{b.about}" }
-                    match base.can_build(b.id) {
+                    p { class: "fine", "Each level: {gives(b.gives)}." }
+                    match base.can_build(b.id, |m| story.is_done(m)) {
                         Err(Cannot::Finished) => rsx! { p { class: "tone-move", b { "Finished" } } },
                         Err(Cannot::NeedsFirst(after)) => rsx! {
                             p { class: "fine", "First build: {BUILDINGS.iter().find(|o| o.id == after).map_or(after, |o| o.name)}." }
                         },
+                        Err(Cannot::NeedsMission(m)) => rsx! {
+                            p { class: "fine", "Opens after \u{201c}{library().mission(m).map_or(m, |m| &m.title)}\u{201d}." }
+                        },
                         other => rsx! {
-                            div { class: "items",
-                                for (item, n) in base.cost(b) {
-                                    span { key: "{item}", class: if base.items.get(item).copied().unwrap_or(0) >= n { "item" } else { "item short" },
-                                        "{base.items.get(item).copied().unwrap_or(0)}/{n} {item_name(item)}"
-                                    }
-                                }
-                            }
+                            Cost { cost: base.cost(b) }
+                            if other == Err(Cannot::NoLand) { p { class: "fine", "Clear a piece of ground first." } }
                             button { class: "button small full", disabled: other.is_err(),
                                 onclick: move |_| {
-                                    app.set_story(|s| { let _ = s.base.build(b.id); });
+                                    app.set_story(|s| { let done: BTreeSet<String> = s.missions.keys().filter(|m| s.is_done(m)).cloned().collect(); let _ = s.base.build(b.id, |m| done.contains(m)); });
                                     app.say(format!("{}: work done", b.name));
                                 },
                                 if base.level(b.id) == 0 { "Build" } else { "Improve" }
