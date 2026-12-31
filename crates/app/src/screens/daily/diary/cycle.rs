@@ -79,6 +79,9 @@ pub fn CyclePage() -> Element {
             section { class: "card",
                 h2 { "A calendar for your period" }
                 p { "Note bleeding and how you feel. From three periods on, the app says when the next one is likely." }
+                if !flows.is_empty() {
+                    p { if flows.len() == 1 { "One day is here already." } else { "{flows.len()} days are here already." } " Choose what fits you to see them." }
+                }
                 p { class: "muted", "It stays on this device. Nobody else sees it." }
                 ModePick { mode }
             }

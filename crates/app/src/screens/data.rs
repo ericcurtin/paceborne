@@ -560,9 +560,9 @@ fn Taken(report: Report) -> Element {
     });
     rsx! {
         section { class: "card data", role: "status",
-            h2 { if report.is_empty() { "Nothing found" } else { "Brought in" } }
+            h2 { if !report.is_empty() { "Brought in" } else if span.is_some() { "Nothing new" } else { "Nothing found" } }
             if report.is_empty() && report.problems.is_empty() {
-                p { "There was nothing in it that Paceborne can use." }
+                p { if span.is_some() { "Everything in it was here already." } else { "There was nothing in it that Paceborne can use." } }
             }
             ul { class: "data-list", for line in lines { li { key: "{line}", "{line}" } } }
             if let Some((from, to)) = span { p { class: "fine", if from == to { "{from}." } else { "From {from} to {to}." } } }
