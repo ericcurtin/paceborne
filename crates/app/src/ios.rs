@@ -3,17 +3,21 @@
 
 use crate::{
     model::{midnight, today},
+    shown::Shown,
     system::{self, data_dir, event, share_dir, LOCATION, STEPS},
 };
-use paceborne_apple::{health, place, sheets, sound, steps, wrist};
-use paceborne_core::Input;
+use paceborne_apple::{health, outside, place, sheets, sound, steps, wrist};
+use paceborne_core::{Input, Phase};
 use paceborne_desk::ble;
-use paceborne_store::{profile::OtherSound, Store};
+use paceborne_store::{profile::OtherSound, Profile, Store};
 use paceborne_tracker::{link::now_ms, Host};
 use serde_json::{json, Value};
 use std::{
     path::Path,
-    sync::{Arc, Mutex, PoisonError},
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Arc, Mutex, PoisonError,
+    },
 };
 
 const DAY: i64 = 86_400_000;
@@ -67,6 +71,7 @@ pub fn ask(what: &Value) -> Option<Value> {
                 }
             }
         }
+        "glance" => Value::Bool(crate::glance::json(&data_dir()).is_some_and(|json| outside::glance(&json))),
         "health-state" => json!({ "state": if health::is_there() { "ready" } else { "none" } }),
         "health-ask" => {
             health::ask(|result| match result {
@@ -137,9 +142,12 @@ fn read() {
 
 static OTHERS: Mutex<sound::Others> = Mutex::new(sound::Others::Lower);
 
-/// What music does while a voice speaks.
-pub fn others(choice: OtherSound) {
-    *OTHERS.lock().unwrap_or_else(PoisonError::into_inner) = match choice {
+static PLAIN: AtomicBool = AtomicBool::new(false);
+
+/// What music does while a voice speaks, and whether the lock screen tells values.
+pub fn choose(profile: &Profile) {
+    PLAIN.store(profile.plain_notices, Ordering::Relaxed);
+    *OTHERS.lock().unwrap_or_else(PoisonError::into_inner) = match profile.other_sound {
         OtherSound::Lower => sound::Others::Lower,
         OtherSound::Pause => sound::Others::Pause,
         OtherSound::Mix => sound::Others::Mix,
@@ -154,6 +162,18 @@ pub fn sound(before: &mut bool, on: bool) {
         sound::end();
     }
     *before = on;
+}
+
+/// The recording on the lock screen, told once a second.
+pub fn show(shown: &mut Shown, host: &Host, ms: i64) {
+    let note = host.note();
+    let runs = !matches!(note.phase, Phase::Paused | Phase::Resting);
+    let (title, text) =
+        if PLAIN.load(Ordering::Relaxed) { ("Paceborne".to_string(), String::new()) } else { (note.title, note.text) };
+    if shown.is_new(&title, &text, runs, note.moving_s, ms) {
+        let since = ms as f64 / 1000.0 - note.moving_s;
+        outside::run(&title, &text, note.moving_s as i64, if runs { since } else { 0.0 });
+    }
 }
 
 /// Shows the watch among the sensors nearby when our app is on it.

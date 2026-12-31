@@ -71,9 +71,36 @@ pub fn act(mut app: App, what: &str) {
     }
 }
 
+/// What a link into the app asks for: `paceborne://start?sport=running`, `pause`, `resume`,
+/// `finish`, or `open/` and the name of a page.
+#[cfg_attr(not(target_os = "ios"), allow(dead_code))]
+pub fn link(url: &str) -> Option<String> {
+    let rest = url.strip_prefix("paceborne://")?;
+    let (path, query) = rest.split_once('?').unwrap_or((rest, ""));
+    let path = path.trim_end_matches('/');
+    match path {
+        "start" => {
+            let sport = query.split('&').find_map(|part| part.strip_prefix("sport=")).unwrap_or_default();
+            Some(format!("said:start:{}", sport.replace("%20", " ").replace('+', " ")))
+        }
+        "pause" | "resume" | "finish" => Some(format!("said:{path}")),
+        _ => path.strip_prefix("open/").map(str::to_string),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn links_say_the_same_as_words() {
+        let open = |url: &str| link(url).unwrap_or_default();
+        assert_eq!(open("paceborne://start"), "said:start:");
+        assert_eq!(open("paceborne://start/?sport=trail%20running"), "said:start:trail running");
+        assert_eq!(open("paceborne://finish"), "said:finish");
+        assert_eq!(open("paceborne://open/daily:water"), "daily:water");
+        assert_eq!((link("paceborne://delete"), link("https://example.org/start")), (None, None));
+    }
 
     #[test]
     fn spoken_sports_are_found() {

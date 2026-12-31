@@ -4,6 +4,7 @@
 #![cfg(target_os = "ios")]
 
 pub mod health;
+pub mod outside;
 pub mod place;
 pub mod sheets;
 pub mod sound;

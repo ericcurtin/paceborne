@@ -186,7 +186,7 @@ pub fn begin_plan(mut app: App, plan: Plan) -> bool {
             app.dir()
         };
         #[cfg(target_os = "ios")]
-        crate::ios::others(app.profile.peek().other_sound);
+        crate::ios::choose(&app.profile.peek());
         match crate::sim::start(&dir, plan, &app.profile.peek().sensors, sample) {
             Ok(host) => {
                 if sample {
@@ -226,7 +226,7 @@ pub fn resume(mut app: App) {
         app.link.set(Some(there(app)));
     } else if let Ok(Some(host)) = Host::resume(&app.dir()) {
         #[cfg(target_os = "ios")]
-        crate::ios::others(app.profile.peek().other_sound);
+        crate::ios::choose(&app.profile.peek());
         app.link.set(Some(Link::Here(crate::sim::run(host, &app.profile.peek().sensors, false))));
     }
 }

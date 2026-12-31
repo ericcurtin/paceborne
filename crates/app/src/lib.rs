@@ -20,6 +20,8 @@ mod said;
 mod screens;
 mod segments;
 pub mod sending;
+#[cfg(any(test, target_os = "ios"))]
+mod shown;
 mod sim;
 #[cfg(debug_assertions)]
 mod steps;

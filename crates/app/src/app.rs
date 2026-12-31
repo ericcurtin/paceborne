@@ -51,6 +51,16 @@ pub fn launch(options: Options) {
         }
     }
     let mut config = shell::Config::new().with_custom_index(index).with_disable_context_menu(true);
+    // A widget, the recording on the lock screen, or a shortcut of the system.
+    #[cfg(target_os = "ios")]
+    {
+        config = config.with_custom_event_handler(|event, _| {
+            let shell::tao::event::Event::Opened { urls } = event else { return };
+            for open in urls.iter().filter_map(|url| crate::said::link(url.as_str())) {
+                system::event(&serde_json::json!({ "open": open }).to_string());
+            }
+        });
+    }
     // Same colours as --page in the stylesheet.
     match theme {
         Theme::Light => config = config.with_background_color((0xF6, 0xF5, 0xF2, 0xFF)),

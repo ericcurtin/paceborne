@@ -156,7 +156,7 @@ pub fn run(host: Host, sensors: &[Sensor], sample: bool) -> Arc<Host> {
         let sound = paceborne_desk::sound::Sound::new(Arc::new(move |out| mixer.fill(out)));
         let _connected = connected;
         #[cfg(target_os = "ios")]
-        let mut heard = false;
+        let (mut heard, mut shown) = (false, crate::shown::Shown::default());
         loop {
             next += Duration::from_secs(1);
             std::thread::sleep(next.saturating_duration_since(Instant::now()));
@@ -184,7 +184,10 @@ pub fn run(host: Host, sensors: &[Sensor], sample: bool) -> Arc<Host> {
             }
             let orders = given.tick(ms);
             #[cfg(target_os = "ios")]
-            crate::ios::sound(&mut heard, given.wants_sound());
+            {
+                crate::ios::sound(&mut heard, given.wants_sound());
+                crate::ios::show(&mut shown, &given, ms);
+            }
             sound.want(given.wants_sound());
             for order in &orders {
                 if let Order::Write { address, number, bytes } = order {
@@ -192,6 +195,8 @@ pub fn run(host: Host, sensors: &[Sensor], sample: bool) -> Arc<Host> {
                 }
             }
             if orders.contains(&Order::Close) {
+                #[cfg(target_os = "ios")]
+                paceborne_apple::outside::end();
                 break;
             }
         }

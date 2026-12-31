@@ -9,9 +9,9 @@ use std::{
 
 const OLDEST: &str = "9.0";
 
-fn tool(name: &str) -> Command {
+pub fn tool(name: &str) -> Command {
     let mut tool = Command::new("xcrun");
-    // It is not for a phone.
+    // Each part has an oldest system of its own.
     tool.env_remove("IPHONEOS_DEPLOYMENT_TARGET").args(["--sdk", name]);
     tool
 }
@@ -43,12 +43,7 @@ pub fn app(simulator: bool) -> Result<PathBuf> {
         ),
     );
     write(&app.join("Info.plist"), info.as_bytes())?;
-    let mut sign = Command::new("codesign");
-    sign.args(["--force", "--sign", "-"]);
-    if !simulator {
-        sign.arg("--entitlements").arg(package::rights()?);
-    }
-    crate::run(sign.arg(&app))?;
+    package::sign(&app, (!simulator).then(|| package::rights("watch", package::HEALTH)).transpose()?)?;
     Ok(app)
 }
 

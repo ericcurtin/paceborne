@@ -9,6 +9,7 @@ mod icon;
 mod images;
 mod notices;
 mod package;
+mod phone;
 mod watch;
 
 use std::{

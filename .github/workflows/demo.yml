@@ -9,7 +9,7 @@ on:
         description: Which video to record
         type: choice
         default: all
-        options: [all, linux, windows, macos, iphone, android, watch]
+        options: [all, linux, windows, macos, iphone, android, watch, phone]
       publish:
         description: Add the video to the release
         type: boolean
@@ -170,4 +170,23 @@ jobs:
         with:
           name: watch
           path: dist/watch
+          retention-days: 7
+
+  # No video: pictures of the widgets of the iPhone app and of a recording on the lock screen.
+  phone:
+    if: inputs.platform == 'phone'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          rustup toolchain install stable --profile minimal && rustup default stable
+          rustup target add aarch64-apple-ios-sim
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo xtask package ios-sim
+      - run: .github/phone-pictures.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: phone
+          path: dist/phone
           retention-days: 7

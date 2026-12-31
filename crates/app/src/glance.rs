@@ -89,6 +89,12 @@ fn read(dir: &Path) -> Option<Glance> {
     serde_json::from_slice(&std::fs::read(dir.join(FILE)).ok()?).ok()
 }
 
+/// The whole file, for a phone whose widgets cannot read it here.
+#[cfg_attr(not(target_os = "ios"), allow(dead_code))]
+pub fn json(dir: &Path) -> Option<String> {
+    std::fs::read_to_string(dir.join(FILE)).ok()
+}
+
 fn write(dir: &Path, glance: &Glance) -> std::io::Result<()> {
     let part = dir.join("glance.part");
     std::fs::write(&part, serde_json::to_vec(glance)?)?;
@@ -97,7 +103,7 @@ fn write(dir: &Path, glance: &Glance) -> std::io::Result<()> {
 
 /// Keeps the file true while the app runs.
 pub fn follow(app: App, daily: Daily, training: Training) {
-    if !system::IS_ANDROID {
+    if !system::IS_ANDROID && !system::IS_IPHONE {
         return;
     }
     use_effect(move || {
