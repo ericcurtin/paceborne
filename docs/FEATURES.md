@@ -15,9 +15,9 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 361 |
-| partial | 58 |
-| planned | 92 |
+| done | 372 |
+| partial | 55 |
+| planned | 84 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
@@ -44,9 +44,9 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Move to the next interval by itself or by hand | Setting per workout | done |  |
 | Goal for one workout by time, distance, energy or zone minutes | Goal with half-way and finished cues | done | Time, distance, energy or zone minutes |
 | Pace target with alerts above, in and below the range | Spoken and vibrating pace guard | done |  |
-| Heart-rate zone target with alerts | Zone guard from any connected heart-rate source | partial | Works with the simulated heart rate; not yet tried with a chest strap |
+| Heart-rate zone target with alerts | Zone guard from any connected heart-rate source | done | Used on Android and Linux with a heart-rate strap (a pretended one) |
 | Spoken cues for time, distance, pace and splits | Choice of what is said and how often | partial | Choice of what is said and how often; not yet listened to on a phone |
-| Half-way notice | Cue at half of the time or distance goal | partial | Not yet tried on a phone |
+| Half-way notice | Cue at half of the time or distance goal | done | Heard in the app |
 | Spoken start, pause and stop | Part of the audio cues | partial | Not yet tried on a phone |
 | Live map while recording | Map page of the live screen | done |  |
 | Choose and order the values on the live screen | Editable live pages with large digits | done |  |
@@ -98,7 +98,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Heart rate from earphones | Through Apple Health on iPhone | planned | Only earphones that measure it |
 | Several sensors at the same time | One list with signal and battery | done | Six at once on Android |
 | Reconnect during a workout | By itself, with a visible state | done | Shows "Searching", comes back by itself and sets the trainer again |
-| Send heart rate to gym machines | Phone passes on the measured heart rate | planned | Depends on the phone allowing Bluetooth sending |
+| Send heart rate to gym machines | Phone passes on the measured heart rate | done | Used on Android with a pretended treadmill. Off until you switch it on |
 | Bluetooth body scale | Standard weight and body composition services | done | Used on Android with a pretended sensor; not yet with a real one. Closed scales only through Health Connect or Apple Health |
 | Blood-pressure cuff | Standard blood-pressure service | done | Used on Android with a pretended sensor; not yet with a real one |
 | Blood-glucose meter | Standard glucose service | done | Used on Android with a pretended sensor; not yet with a real one |
@@ -503,7 +503,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Reminders to train | At the times you usually train | partial | The switch and the plan work, the notice itself is not yet tried on a phone |
 | Trophy for total life distance | Part of badges | done |  |
 | Comparison with people of similar level | None without a server | needs other people |  |
-| Own look for the app symbol | Choice of drawn symbols | planned |  |
+| Own look for the app symbol | Choice of drawn symbols | done | Five looks. Used on Android; not yet tried on an iPhone |
 
 ## Guided workouts
 
@@ -595,7 +595,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Choices that change the story | By voice, headset button or pace | partial | With a button on the screen; by pace and headset not yet tried |
 | Story summary before the next mission | Short recap | done |  |
 | Mission list with a short description | With length, and warnings for hard themes | done |  |
-| Mission download for offline use | Packs, checked after download | partial | Settings, Voices. All missions and the radio. Without a pack, the phone's own voice or the text on the screen takes over |
+| Mission download for offline use | Packs, checked after download | done | Settings, Voices. All missions and the radio. Without a pack, the phone's own voice reads the lines |
 | Text of all episodes | Reading view and captions | done |  |
 | Epilogue, scripts and other extras | Notes in the codex | planned |  |
 | Story puzzles and small games | A few in the codex | planned |  |
@@ -651,8 +651,8 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Use without an account | Always | done |  |
 | Everything on the device | Nothing leaves without your choice | done | Used without any network. What goes out, and when, is listed on one page |
 | No advertisements | None in any part | done |  |
-| See and withdraw permissions | One page with reasons | planned |  |
-| Choice about use of data for research and maps | Nothing is collected | planned |  |
+| See and withdraw permissions | One page with reasons | done | Settings, Permissions and internet |
+| Choice about use of data for research and maps | Nothing is collected | done | Nothing is collected; the same page says what goes over the network |
 | App lock | Fingerprint, face or code | done | Fingerprint and code used on Android; face not tried |
 | Hidden notifications | Neutral text option | partial | Neutral wording is there; not yet tried on a phone |
 | Hidden places around home | Zones applied to every share and export | done |  |
@@ -665,9 +665,9 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 
 | Feature | Paceborne | State | Note |
 |---|---|---|---|
-| Home-screen widgets | Today, next session, week goal and mission | planned | Android first |
-| Shortcut from a widget to log water or weight | One-tap log buttons | planned |  |
-| Quick settings tile and shortcuts | Start last sport | planned |  |
+| Home-screen widgets | Today, next session, week goal and mission | done | Used on Android. The iPhone has its own ones, not yet tried |
+| Shortcut from a widget to log water or weight | One-tap log buttons | done | Used on Android |
+| Quick settings tile and shortcuts | Start last sport | done | Used on Android |
 | Wear OS app | Small app: start, pause, lap and finish, heart rate, chase alerts | done | Tested on an emulator only until somebody has one |
 | Apple Watch app | Same small app | planned | Cannot be signed for real watches without a paid account |
 | Watch tile and small values on the watch face | After the watch app | planned |  |
@@ -678,7 +678,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 
 | Feature | Paceborne | State | Note |
 |---|---|---|---|
-| Android phone | First and main platform | planned |  |
+| Android phone | First and main platform | done | Used on an ARM64 device and an x86_64 one |
 | iPhone | Same app | planned | Needs own signing without a paid account |
 | Tablet layout | Wide layout | done | One to four columns by width, map with a panel beside it |
 | Windows | Native app on two processor types | done | Drawn, driven and filmed on GitHub's Windows machines |
