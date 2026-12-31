@@ -262,8 +262,10 @@ impl Taking<'_> {
     }
 
     fn has_night(&self, new: &FromSleep) -> std::result::Result<bool, StoreError> {
-        let near = |s: &Sleep| s.start_ms / 1000 == new.start_ms / 1000 && s.origin == new.origin;
-        Ok(self.store.sleeps(new.start_ms, new.end_ms)?.iter().any(near))
+        let second = |ms: i64| ms.div_euclid(1000);
+        let near = |s: &Sleep| second(s.start_ms) == second(new.start_ms) && s.origin == new.origin;
+        // The end of the archive lost its part of a second, so the night here ends a little later.
+        Ok(self.store.sleeps(new.start_ms, new.end_ms + 1000)?.iter().any(near))
     }
 
     fn write(&mut self) -> std::result::Result<(), StoreError> {

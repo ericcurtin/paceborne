@@ -269,16 +269,29 @@ mod tests {
                 record: "w".into(),
             })
             .unwrap();
+        let night = paceborne_health::Sleep {
+            record: "tracker-1".into(),
+            start_ms: at + 789,
+            end_ms: at + 8 * 3_600_000 + 456,
+            offset_min: 60,
+            stages: Vec::new(),
+            source: "health-connect".into(),
+            origin: "tracker".into(),
+            device: String::new(),
+        };
+        store.add_sleep(&night).unwrap();
         let data = everything(&store, Vec::new(), &[], &mut |_, _| true).unwrap();
         let mut store = store;
         let take = |store: &mut Store| {
             crate::take::take(store, "a.zip", Cursor::new(data.clone()), &|_| 60, &mut |_| true).unwrap()
         };
         let same = take(&mut store);
-        assert_eq!((same.activities, same.known, same.readings), (0, 6, 0), "{same:?}");
+        assert_eq!((same.activities, same.known, same.readings, same.nights), (0, 6, 0, 0), "{same:?}");
+        assert_eq!(store.sleeps(0, i64::MAX / 4).unwrap(), [night]);
         let mut other = Store::in_memory().unwrap();
         let new = take(&mut other);
-        assert_eq!((new.activities, new.readings, new.problems.len()), (6, 1, 0), "{new:?}");
+        assert_eq!((new.activities, new.readings, new.nights, new.problems.len()), (6, 1, 1, 0), "{new:?}");
+        assert_eq!(take(&mut other).nights, 0);
         assert_eq!(other.activities().unwrap()[0].name, "Hill: \"steep\", / long");
         assert_eq!(other.readings_of(Kind::Weight, at - 1, at + 1).unwrap()[0].value, 70.25);
 
