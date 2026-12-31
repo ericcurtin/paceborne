@@ -301,7 +301,7 @@ fn Menu(item: Item, onclose: EventHandler<()>, ontell: EventHandler<()>, oncopy:
     let (id, seen_id, gone, mute) = (item.id.clone(), item.id.clone(), item.id.clone(), !item.muted);
     let link = format!("{}/a/{}", friends.kept.read().address, item.id);
     let frame = format!(
-        r#"<iframe src="{}/embed/{}" title="Activity" width="100%" height="560" style="border:0"></iframe>"#,
+        r#"<iframe src="{}/embed/{}" title="Activity" width="100%" height="620" style="border:0"></iframe>"#,
         friends.kept.read().address,
         item.id
     );

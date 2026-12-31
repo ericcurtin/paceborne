@@ -5,7 +5,7 @@
 
 use crate::{
     chase::{Chase, ChaseEnd, ChaseSettings, HowMany, Signs},
-    format::{clip_id, Beat, Effort, Kind, Mission},
+    format::{clip_id, Beat, Effort, Kind, Mission, Scene},
 };
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};

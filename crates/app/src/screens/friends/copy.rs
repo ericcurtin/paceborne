@@ -50,7 +50,7 @@ fn copy(from: &Shared, by: &str, spots: &[Spot]) -> (Activity, Vec<Point>) {
         start_ms: from.start_ms,
         offset_min: from.offset_min,
         source: "friend".into(),
-        origin: format!("Copy from {by}"),
+        origin: format!("{by}, a copy"),
         race: from.race,
         summary,
         ..Activity::default()
@@ -141,7 +141,7 @@ mod tests {
         let (a, points) = copy(&shared, "Mara", &spots);
         assert_eq!((a.start_ms, a.summary.meters, a.summary.moving_s), (5_000_000, 267.0, 89.0));
         assert_eq!((a.summary.avg_heart, a.summary.kcal), (None, None));
-        assert_eq!((a.name.as_str(), a.origin.as_str()), ("Along the canal", "Copy from Mara"));
+        assert_eq!((a.name.as_str(), a.origin.as_str()), ("Along the canal", "Mara, a copy"));
         assert!(points.iter().all(|p| p.heart.is_none()));
         assert_eq!(points.iter().filter(|p| !p.moving).count(), 10);
     }
