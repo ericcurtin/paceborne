@@ -168,7 +168,11 @@ pub fn missing(app: App, sport: Sport) -> Vec<(&'static str, &'static str, &'sta
 
 pub fn begin(app: App, choice: &Choice) {
     let sport = choice.sport;
-    app.set(|p| p.last_sport = sport);
+    let mission = choice.mission.as_deref().and_then(|id| crate::screens::builder::find(app, id));
+    // Exercises in the kitchen do not choose the sport of the next run.
+    if mission.is_none_or(|m| m.kind != paceborne_story::Kind::Home) {
+        app.set(|p| p.last_sport = sport);
+    }
     begin_plan(app, plan(app, choice));
 }
 

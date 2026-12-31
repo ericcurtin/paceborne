@@ -51,6 +51,20 @@ const GOALS: [(Goal, &str); 5] = [
     (Goal::Minutes, "Effort"),
 ];
 
+fn minutes(seconds: f64) -> String {
+    let s = seconds as u32;
+    match (s / 60, s % 60) {
+        (0, s) => format!("{s} s"),
+        (m, 0) => format!("{m} min"),
+        (m, s) => format!("{m}:{s:02}"),
+    }
+}
+
+fn quoted<'a>(titles: impl Iterator<Item = &'a str>) -> String {
+    let titles: Vec<String> = titles.map(|t| format!("\u{201c}{t}\u{201d}")).collect();
+    in_words(&titles.iter().map(|t| &**t).collect::<Vec<_>>())
+}
+
 /// For a guess at how long a distance takes, m/s.
 fn usual_speed(sport: Sport) -> f64 {
     match sport {
@@ -83,7 +97,11 @@ pub fn Start(mission: Option<String>) -> Element {
     let mut sport = use_signal(|| match &session {
         _ if home && mission.is_some() => Sport::Strength,
         Some((sport, _)) if mission.is_none() => *sport,
-        _ => app.profile.peek().last_sport,
+        _ => match app.profile.peek().last_sport {
+            // A story is for the road, also when the last training was in the gym.
+            last if mission.is_some() && !last.is_outdoor() && !last.has_steps() => Sport::Run,
+            last => last,
+        },
     });
     let mut mode = use_signal(|| match (&mission, &session) {
         (Some(_), _) => Mode::Story,
@@ -319,7 +337,7 @@ pub fn Start(mission: Option<String>) -> Element {
                         }
                         if *row.read() > 1 {
                             p { class: "muted",
-                                "Then \u{201c}{in_words(&after.iter().take(*row.read() as usize - 1).map(|m| &*m.1).collect::<Vec<_>>())}\u{201d}. "
+                                "Then {quoted(after.iter().take(*row.read() as usize - 1).map(|m| &*m.1))}. "
                                 if way().is_none() || !*whole_way.read() { "That makes {*planned.read() * *row.read()} minutes." } else { "They share the route." }
                             }
                         }
