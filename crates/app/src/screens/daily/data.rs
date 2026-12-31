@@ -74,6 +74,32 @@ pub fn provide(app: App) {
     });
     super::remind::follow(app, daily);
     super::tools::follow(app, daily);
+    super::open::follow(app, daily);
+    use_future(move || turn_over(app, daily));
+}
+
+/// Morning, afternoon and evening, as the notes of the coach have them.
+fn part_of_day() -> (NaiveDate, u32) {
+    let now = chrono::Local::now().naive_local();
+    (now.date(), [12, 18].into_iter().filter(|h| now.hour() >= *h).count() as u32)
+}
+
+/// An app that stays open goes on to the new day, and works out the values again for the evening.
+async fn turn_over(app: App, mut daily: Daily) {
+    let mut last = part_of_day();
+    loop {
+        tokio::time::sleep(Duration::from_secs(10)).await;
+        let now = part_of_day();
+        if now == last || !*app.awake.peek() {
+            continue;
+        }
+        // Someone who looks at an older day stays there.
+        if now.0 != last.0 && *daily.day.peek() == last.0 {
+            daily.day.set(now.0);
+        }
+        last = now;
+        app.reload();
+    }
 }
 
 pub fn now() -> (i64, i32) {

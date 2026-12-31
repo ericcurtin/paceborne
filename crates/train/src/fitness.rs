@@ -102,7 +102,8 @@ impl Trend {
 }
 
 pub fn balance(done: &Loads, today: NaiveDate) -> Balance {
-    let sum = |days: u64| done.range(today - Days::new(days - 1)..=today).map(|(_, l)| l).sum::<f64>();
+    // An empty sum is -0, and would be shown so.
+    let sum = |days: u64| done.range(today - Days::new(days - 1)..=today).map(|(_, l)| l).sum::<f64>() + 0.0;
     let (week, usual) = (sum(7), sum(28) / 4.0);
     let old = done.keys().next().is_some_and(|d| (today - *d).num_days() >= 27);
     let trend = match week / usual {
@@ -181,5 +182,12 @@ mod tests {
         let (low, high) = week_range(&even("2025-01-01", 90, 40.0), day("2025-03-31")).unwrap();
         assert!((low - 224.0).abs() < 0.1 && (high - 322.0).abs() < 0.1);
         assert_eq!(week_range(&even("2025-03-20", 10, 40.0), day("2025-03-31")), None);
+    }
+
+    #[test]
+    fn a_week_without_training_is_a_plain_zero() {
+        let day = NaiveDate::from_ymd_opt(2026, 5, 4).unwrap();
+        let week = balance(&Loads::new(), day).week;
+        assert!(week == 0.0 && week.is_sign_positive());
     }
 }

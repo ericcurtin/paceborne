@@ -94,7 +94,7 @@ pub fn drunk(entries: &[Entry], day: NaiveDate) -> f64 {
         Item::Water(d) if e.day() == day => d.water_ml(),
         _ => 0.0,
     };
-    entries.iter().map(of).sum()
+    entries.iter().map(of).sum::<f64>() + 0.0
 }
 
 #[cfg(test)]

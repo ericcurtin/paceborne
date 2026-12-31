@@ -157,7 +157,8 @@ impl Facts {
         if from > to {
             return 0.0;
         }
-        self.numbers(what).range(from..=to).map(|(_, v)| v).sum()
+        // An empty sum is -0, and would be shown so.
+        self.numbers(what).range(from..=to).map(|(_, v)| v).sum::<f64>() + 0.0
     }
 
     /// The first day that knows anything.

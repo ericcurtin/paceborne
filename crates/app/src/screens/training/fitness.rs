@@ -79,7 +79,7 @@ pub fn Fitness() -> Element {
         .rev()
         .map(|back| {
             let start = monday - Days::new(back * 7);
-            let value: f64 = loads.range(start..start + Days::new(7)).map(|(_, l)| l).sum();
+            let value = loads.range(start..start + Days::new(7)).map(|(_, l)| l).sum::<f64>() + 0.0;
             Bar {
                 value,
                 label: if back % 3 == 2 || back == 0 { start.format("%-d %b").to_string() } else { String::new() },

@@ -447,7 +447,7 @@ fn Edit(activity: Activity, onclose: EventHandler<()>) -> Element {
                     button { class: "button second", onclick: move |_| { onclose.call(()); app.undo(&undone); }, "Bring back the original" }
                 }
                 div { class: "field", span { if system::IS_PHONE { "Send as a file" } else { "Save as a file" } }
-                    div { class: "chips",
+                    div { class: "chips wrap",
                         for format in Format::ALL {
                             {
                                 let shared = shared.clone();

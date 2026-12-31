@@ -117,7 +117,7 @@ impl Log {
 
     /// Weight times repetitions. Exercises with the own body do not count here.
     pub fn volume(&self) -> f64 {
-        self.sets.iter().map(|s| s.kg.unwrap_or(0.0) * f64::from(s.reps())).sum()
+        self.sets.iter().map(|s| s.kg.unwrap_or(0.0) * f64::from(s.reps())).sum::<f64>() + 0.0
     }
 
     /// How many sets each part of the body had, the most first.

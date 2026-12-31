@@ -200,7 +200,7 @@ pub fn ActivePage() -> Element {
     let goal = f64::from(goals.active_minutes_week);
     let over: Numbers = k.active.iter().filter_map(|(d, a)| Some((*d, a.figure.value?))).collect();
     let monday = week_of(day);
-    let week: f64 = over.range(monday..=monday + Days::new(6)).map(|(_, v)| v).sum();
+    let week = over.range(monday..=monday + Days::new(6)).map(|(_, v)| v).sum::<f64>() + 0.0;
     let one = k.active.get(&day).cloned();
     let steps = k.numbers(Kind::Steps);
     let streak = active::streak(&steps, f64::from(goals.steps), k.today);

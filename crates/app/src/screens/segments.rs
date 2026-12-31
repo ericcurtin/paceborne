@@ -33,6 +33,9 @@ use paceborne_route::{
 use paceborne_session::RaceState;
 use std::sync::Arc;
 
+/// A cut runs from one kept place to another, so it comes out a little shorter than asked for.
+const LEAST: f64 = SHORTEST + 20.0;
+
 const LONG: [&str; 4] = ["Any", "Short", "Middle", "Long"];
 const STEEP: [&str; 3] = ["Any", "Flat", "Hilly"];
 const SURFACE: [&str; 3] = ["Any", "Paved", "Unpaved"];
@@ -537,7 +540,10 @@ pub fn CutPage(id: String, route: bool) -> Element {
         .unwrap_or_default()
     });
     let long = points.last().map_or(0.0, |p| p.dist);
-    let mut ends = use_signal(|| (long * 0.3, (long * 0.3 + 1000.0).min(long * 0.7)));
+    let mut ends = use_signal(|| {
+        let from = (long * 0.3).min(long - LEAST).max(0.0);
+        (from, (from + 1000.0).min(long * 0.7).max(from + LEAST))
+    });
     let whole = points.clone();
     let layers = use_memo(move || {
         let way: Arc<[Option<Pos>]> = way(&whole).into();
@@ -554,7 +560,7 @@ pub fn CutPage(id: String, route: bool) -> Element {
         }
         Layers::new(out)
     });
-    if points.iter().filter(|p| p.pos.is_some()).nth(5).is_none() || long < SHORTEST {
+    if points.iter().filter(|p| p.pos.is_some()).nth(5).is_none() || long < LEAST {
         return rsx! {
             Head { title: "New segment" }
             Empty { icon: Icon::Flag, title: "No way to cut", text: "This is too short for a segment, or it has no places." }
@@ -563,7 +569,7 @@ pub fn CutPage(id: String, route: bool) -> Element {
     let (from, to) = ends();
     let mut move_end = move |first: bool, to: f64| {
         let (a, b) = *ends.peek();
-        ends.set(if first { (to.clamp(0.0, b - SHORTEST), b) } else { (a, to.clamp(a + SHORTEST, long)) });
+        ends.set(if first { (to.clamp(0.0, b - LEAST), b) } else { (a, to.max(a + LEAST).min(long)) });
     };
     let touched = points.clone();
     let source = points.clone();
@@ -614,6 +620,14 @@ fn versus(ahead: f64) -> (&'static str, String) {
     }
 }
 
+fn beside(ahead: f64, who: &str) -> String {
+    match versus(ahead) {
+        ("ahead", text) => format!("{text} of {who}"),
+        ("behind", text) => format!("{text} {who}"),
+        _ => format!("Even with {who}"),
+    }
+}
+
 /// The race with an own time or another person on a segment, while recording.
 #[component]
 pub fn RaceStrip(race: RaceState, units: Units) -> Element {
@@ -637,7 +651,7 @@ pub fn RaceStrip(race: RaceState, units: Units) -> Element {
                 span { "{clock(race.seconds)}" }
                 span {
                     if let (Some(beat), Some(who)) = (race.beat, race.who.as_ref()) {
-                        "{versus(beat).1} of {who}"
+                        "{beside(beat, who)}"
                     } else if race.finished {
                         match race.ahead {
                             Some(a) if a > 0.0 => format!("{} faster than before", versus(a).1.trim_end_matches(" ahead")),
@@ -655,6 +669,13 @@ pub fn RaceStrip(race: RaceState, units: Units) -> Element {
 mod tests {
     use super::*;
     use paceborne_route::Mix;
+
+    #[test]
+    fn says_who_is_ahead() {
+        assert_eq!(beside(3.0, "Mira"), "3 s ahead of Mira");
+        assert_eq!(beside(-9.2, "Mira"), "9 s behind Mira");
+        assert_eq!(beside(0.2, "Mira"), "Even with Mira");
+    }
 
     #[test]
     fn shows_where_a_way_leaves_a_segment() {
