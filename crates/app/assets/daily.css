@@ -95,6 +95,9 @@ table.plain td:not(:first-child) { white-space: nowrap; }
 .explain h2 { margin-top: .5rem; }
 .explain .lead { font-size: 1.0625rem; }
 .night + .chart-names { margin-top: -.25rem; }
+.night.two { height: 5.5rem; }
+.night.snores { height: 1.5rem; border-radius: 4px; background: var(--sunk); } .night.snores i { top: 0; background: var(--lamp); }
+.night.snores + .chart-names { margin-top: 0; }
 
 /* The diary */
 .trend-point.raw { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: var(--hold); box-shadow: none; }

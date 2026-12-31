@@ -116,9 +116,11 @@ The battery level is read from every sensor that has the Battery service, 0x180F
 | Position | tested with a simulator | |
 | Step counter | tested with a simulator | |
 | Barometer | should work by the standard | Many phones have none |
-| Movement for sleep estimate and repeat counting | planned | Labelled as an estimate |
+| Movement for the sleep estimate and the alarm in light sleep | should work by the standard | Labelled as an estimate |
+| Movement for repeat counting | planned | Labelled as an estimate |
 | Camera for pulse and breathing rate | planned | Labelled as an estimate |
-| Microphone for snoring | planned | Off by default, sound is not stored |
+| Microphone for snoring and noise | should work by the standard | Off by default, sound is not stored |
+| Light sensor for the bedroom | should work by the standard | Sees nothing when the phone lies face down |
 
 ## A wrist tracker, step by step
 

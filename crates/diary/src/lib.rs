@@ -33,6 +33,14 @@ pub trait Keep: Serialize + serde::de::DeserializeOwned {
     fn id(&self) -> &str;
 }
 
+/// What the phone found beside the bed.
+impl Keep for paceborne_health::sleep::session::Room {
+    const KIND: &'static str = "room";
+    fn id(&self) -> &str {
+        &self.id
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Entry {
     pub id: String,

@@ -2,6 +2,7 @@
 //! The nights: length, stages, score, need, rhythm and bedtime.
 
 use super::{
+    bedside,
     data::{clock, number, Daily},
     night::{HeartNight, OxygenNight, SleepSheet, StageAge, StageCompare, OWN},
     open,
@@ -21,7 +22,7 @@ use dioxus::prelude::*;
 use paceborne_health::{
     sleep::{
         month::{months, Month},
-        need,
+        need, phone,
         regular::index_word,
         Night as PastNight, Target,
     },
@@ -49,8 +50,9 @@ pub fn SleepPage() -> Element {
             Head { title: "Sleep", {write} }
             DayPick { day: daily.day }
             section { class: "card",
-                Empty { icon: Icon::Moon, title: "No nights yet", text: "A tracker that you wear in bed sends them. You can also write down when you slept.",
+                Empty { icon: Icon::Moon, title: "No nights yet", text: "A tracker that you wear in bed sends them. This phone can also guess when you slept, or you write it down.",
                     if crate::system::IS_PHONE { button { class: "button lamp", onclick: move |_| app.open(Screen::Connect), "Connect a tracker" } }
+                    button { class: "button second", onclick: move |_| open(app, Page::Bedside), "Use this phone beside the bed" }
                     button { class: "button second", onclick: move |_| writing.set(Some(None)), "Write it down" }
                 }
             }
@@ -80,7 +82,7 @@ pub fn SleepPage() -> Element {
                             if let Some(a) = n.awake_after() { Stat { name: "Awake later", value: hours_text(a) } }
                             if let Some(w) = n.wakings() { Stat { name: "Times awake", value: "{w}" } }
                         }
-                        p { class: "fine", if n.sleep.origin == OWN { "You wrote these times down." } else { "From {crate::system::origin_name(&n.sleep.origin)}." } if n.sleep.has_stages() { " Trackers guess the stages from movement and pulse. The total time is fairly reliable, single stages are not." } }
+                        p { class: "fine", if n.sleep.origin == OWN { "You wrote these times down." } else if n.sleep.source == phone::SOURCE { "An estimate from how much this phone was moved. It cannot tell stages, and lying awake and still looks like sleep." } else { "From {crate::system::origin_name(&n.sleep.origin)}." } if n.sleep.has_stages() { " Trackers guess the stages from movement and pulse. The total time is fairly reliable, single stages are not." } }
                         button { class: "text-button why", onclick: { let s = n.sleep.clone(); move |_| writing.set(Some(Some(s.clone()))) }, Glyph { icon: Icon::Edit, size: 18 } "Change this night" }
                     } else if left_out {
                         Empty { icon: Icon::Moon, title: "You did not sleep then", text: "So you said, and the night of the tracker does not count.",
@@ -139,6 +141,7 @@ pub fn SleepPage() -> Element {
                 }
                 Stars { nights: k.nights.iter().rev().take(14).cloned().collect::<Vec<_>>() }
                 div { class: "rows",
+                    Row { icon: Icon::Bell, tone: "sleep", title: bedside::NAME, text: "Alarm in light sleep, snoring, light and noise", onclick: move |()| open(app, Page::Bedside) }
                     Row { icon: Icon::Clock, tone: "sleep", title: "Need, wake time and working days", text: "What the score and the bedtime count with", onclick: move |()| open(app, Page::SleepSettings) }
                 }
                 p { class: "fine", "If you sleep badly for weeks, stop breathing in your sleep or are very tired by day, talk to a doctor." }
@@ -187,18 +190,19 @@ pub fn Night(sleep: Sleep, #[props(default = true)] legend: bool) -> Element {
         StageKind::Rem => "rem",
         StageKind::Asleep => "asleep",
     };
-    if !sleep.has_stages() {
-        return rsx! { p { class: "muted", "From {at(sleep.start_ms)} to {at(sleep.end_ms)}." if sleep.origin != OWN { " The source sent no stages." } } };
+    let guessed = sleep.source == phone::SOURCE;
+    if !sleep.has_stages() && !(guessed && sleep.stages.len() > 1) {
+        return rsx! { p { class: "muted", "From {at(sleep.start_ms)} to {at(sleep.end_ms)}." if sleep.origin != OWN && !guessed { " The source sent no stages." } } };
     }
     let middle = sleep.start_ms + (sleep.end_ms - sleep.start_ms) / 2;
     rsx! {
-        div { class: "night", role: "img", "aria-label": "Stages of sleep over the night",
+        div { class: if guessed { "night two" } else { "night" }, role: "img", "aria-label": if guessed { "Asleep and awake over the night" } else { "Stages of sleep over the night" },
             for (i, s) in sleep.stages.iter().enumerate() {
                 i { key: "{i}", class: name(s.kind), title: "{at(s.from_ms)} to {at(s.to_ms)}, {name(s.kind)}", style: "left:{part(s.from_ms):.2}%;width:{(part(s.to_ms) - part(s.from_ms)).max(0.4):.2}%" }
             }
         }
         div { class: "chart-names", span { "{at(sleep.start_ms)}" } span { "{at(middle)}" } span { "{at(sleep.end_ms)}" } }
-        if legend {
+        if legend && !guessed {
             div { class: "legend",
                 for (kind, label) in [(StageKind::Awake, "Awake"), (StageKind::Rem, "REM"), (StageKind::Light, "Light"), (StageKind::Deep, "Deep")] {
                     div { key: "{label}", span { class: "c-{name(kind)}", "{label}" } b { "{hours_text(sleep.minutes(kind))}" } }

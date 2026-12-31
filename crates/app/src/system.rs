@@ -174,6 +174,7 @@ pub const COARSE: &str = "android.permission.ACCESS_COARSE_LOCATION";
 pub const STEPS: &str = "android.permission.ACTIVITY_RECOGNITION";
 pub const NOTIFY: &str = "android.permission.POST_NOTIFICATIONS";
 pub const CAMERA: &str = "android.permission.CAMERA";
+pub const MICROPHONE: &str = "android.permission.RECORD_AUDIO";
 pub const SCAN: &str = "android.permission.BLUETOOTH_SCAN";
 pub const CONNECT: &str = "android.permission.BLUETOOTH_CONNECT";
 pub const ADVERTISE: &str = "android.permission.BLUETOOTH_ADVERTISE";
@@ -208,6 +209,10 @@ pub struct Phone {
     /// A camera with a lamp beside it.
     pub lamp: bool,
     pub front_camera: bool,
+    /// It can feel that it is moved.
+    pub movement: bool,
+    pub light: bool,
+    pub microphone: bool,
 }
 
 pub fn phone() -> Phone {

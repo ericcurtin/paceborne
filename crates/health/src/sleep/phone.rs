@@ -7,6 +7,9 @@ use crate::{stats::quantile, Missing, Sleep, Stage, StageKind};
 
 /// `Sleep::source` of such an estimate.
 pub const SOURCE: &str = "phone";
+/// Its `Sleep::origin`. It is not the one of times that somebody wrote down, which count before those
+/// of a tracker.
+pub const ORIGIN: &str = "paceborne-phone";
 
 /// One minute.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -191,7 +194,7 @@ pub fn night(epochs: &[Epoch], offset_min: i32) -> Result<Sleep, Missing> {
         offset_min,
         stages,
         source: SOURCE.into(),
-        origin: "paceborne".into(),
+        origin: ORIGIN.into(),
         device: String::new(),
     })
 }

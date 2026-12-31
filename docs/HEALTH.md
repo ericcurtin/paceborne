@@ -271,6 +271,18 @@ An alarm that may ring a little earlier when you sleep lightly.
 
 **Limits.** Whether such alarms help is not well shown. Every early minute costs sleep, so a short window is better.
 
+### Light and noise in the bedroom
+
+How dark and how quiet it was where you slept.
+
+**How.** The light sensor and the microphone of the phone give one value for each minute. Light is their mean over the time asleep. Noise is averaged over its power, as the rules for noise ask, so a short loud sound counts for much. The sound itself is forgotten at once.
+
+**Formula.** `noise = 10 x log10(mean of 10^(dB / 10)); dB = 112.35 + 20 x log10(loudness of the samples, 1 at most)`
+
+**Source.** At most 1 lux at the eye: Brown and others 2022, PLoS Biology 20:e3001571. At most 30 dB on average and 45 dB for single sounds: Guidelines for Community Noise of the World Health Organization, 1999. The scale of the microphone is what the Android compatibility definition asks of makers.
+
+**Limits.** Both are estimates. The advice on light is for the eye and weighs blue light more, a phone measures white light where it lies. Microphones of phones may be off by 3 dB and more, and very quiet rooms drown in their own noise. A phone that lies face down sees no light.
+
 ## Readiness and strain
 
 ### Readiness

@@ -12,6 +12,7 @@ mod ios;
 mod lock;
 mod model;
 mod net;
+pub mod night;
 mod options;
 #[cfg(target_os = "android")]
 mod pulse;

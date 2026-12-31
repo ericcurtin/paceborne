@@ -10,7 +10,7 @@ use chrono::{NaiveDate, Timelike as _};
 use dioxus::prelude::*;
 use paceborne_diary::{food, medicine, record, Entry, Item, Keep};
 use paceborne_gym::{log::Log, programme, workout::Workout};
-use paceborne_health::Sleep;
+use paceborne_health::{sleep::session::Room, Sleep};
 use paceborne_store::{Profile, Store};
 use std::{rc::Rc, time::Duration};
 
@@ -269,7 +269,7 @@ impl Daily {
     }
 }
 
-const FULL: &str = "It could not be saved. Is the storage full?";
+pub const FULL: &str = "It could not be saved. Is the storage full?";
 
 /// Brings something deleted back. False when the name belongs to something else.
 pub fn restore(store: &mut Store, name: &str) -> bool {
@@ -287,6 +287,7 @@ pub fn restore(store: &mut Store, name: &str) -> bool {
         || back::<Log>(store, kind, id)
         || back::<Workout>(store, kind, id)
         || back::<programme::Taken>(store, kind, id)
+        || back::<Room>(store, kind, id)
 }
 
 /// The name of a day inside a sentence: `today`, `Friday`, `3 May`.

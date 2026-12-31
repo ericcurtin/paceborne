@@ -65,6 +65,14 @@ fn of_phone(phone: &Phone) -> Vec<Permission> {
             &[system::CAMERA],
         );
     }
+    if phone.microphone && phone.movement {
+        add(
+            Icon::Moon,
+            "Microphone",
+            "Snoring and noise at night, only when you switch it on for the night. No sound is kept.",
+            &[system::MICROPHONE],
+        );
+    }
     out
 }
 
@@ -149,5 +157,6 @@ mod tests {
         phone.android = 30;
         assert_eq!(names(&phone), ["Position"]);
         assert!(names(&Phone::default()).is_empty());
+        assert_eq!(names(&Phone { movement: true, microphone: true, ..Phone::default() }), ["Microphone"]);
     }
 }

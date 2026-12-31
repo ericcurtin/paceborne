@@ -197,8 +197,10 @@ pub fn nights(sleeps: &[Sleep], order: &[String]) -> (Vec<Night>, Vec<Sleep>) {
     // The best record first; later ones that overlap with a chosen one are the same sleep again.
     joined.sort_by(|a, b| {
         let long = |s: &Sleep| s.asleep() >= NIGHT;
-        (long(b), rank(a), b.has_stages())
-            .cmp(&(long(a), rank(b), a.has_stages()))
+        // A phone beside the bed only guesses, so whatever was worn counts before it.
+        let guess = |s: &Sleep| s.origin == phone::ORIGIN;
+        (long(b), rank(a), b.has_stages(), guess(a))
+            .cmp(&(long(a), rank(b), a.has_stages(), guess(b)))
             .then(b.asleep().total_cmp(&a.asleep()))
     });
     let mut chosen: Vec<Sleep> = Vec::new();

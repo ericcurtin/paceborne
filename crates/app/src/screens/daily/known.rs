@@ -20,6 +20,7 @@ use paceborne_health::{
         need::{self, Need},
         regular,
         rhythm::{self, Bedtime, Chronotype},
+        session::Room,
         Night,
     },
     stress::{self, Tension},
@@ -63,6 +64,8 @@ pub struct Diary {
     pub logs: Vec<Log>,
     pub workouts: Vec<Workout>,
     pub taken: Vec<Taken>,
+    /// Nights beside the phone, oldest first.
+    pub rooms: Vec<Room>,
 }
 
 pub struct Known {
@@ -167,6 +170,8 @@ impl Diary {
         entries.sort_by_key(|e| e.at_ms);
         let mut logs: Vec<Log> = store.kept().unwrap_or_default();
         logs.sort_by_key(|l| l.start_ms);
+        let mut rooms: Vec<Room> = store.kept().unwrap_or_default();
+        rooms.sort_by_key(|r| r.start_ms);
         Diary {
             entries,
             medicines: store.kept().unwrap_or_default(),
@@ -176,6 +181,7 @@ impl Diary {
             logs,
             workouts: store.kept().unwrap_or_default(),
             taken: store.kept().unwrap_or_default(),
+            rooms,
         }
     }
 }

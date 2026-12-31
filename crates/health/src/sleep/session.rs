@@ -39,6 +39,13 @@ pub struct Plan {
     pub sound: bool,
 }
 
+impl Plan {
+    /// The first line of the file.
+    pub fn line(self) -> String {
+        Line::Plan(self).text()
+    }
+}
+
 /// One minute of the night. A sensor that a phone does not have leaves its place empty.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Minute {
@@ -134,6 +141,17 @@ impl Record {
             (None, false) => None,
         }
         .filter(|_| self.done.is_none())
+    }
+
+    /// The file has served: nobody writes to it, and no alarm waits for it.
+    pub fn may_go(&self, now_ms: i64) -> bool {
+        self.is_over(now_ms) && self.next_alarm().is_none_or(|at| at + RINGS_MS < now_ms)
+    }
+
+    pub fn is_ringing(&self, now_ms: i64) -> bool {
+        self.done.is_none()
+            && self.snooze.is_none()
+            && self.rang.last().is_some_and(|r| (0..RINGS_MS).contains(&(now_ms - r.at_ms)))
     }
 
     fn epochs(&self) -> Vec<Epoch> {

@@ -32,6 +32,7 @@ pub struct Settings {
     pub wake: Option<u32>,
     /// When somebody wants to be in bed, in minutes since midnight.
     pub bed: Option<u32>,
+    pub bedside: Bedside,
     pub water_ml: Option<f64>,
     pub kcal: Option<f64>,
     /// More food on days with much training and less on the others. The week stays the same.
@@ -84,6 +85,23 @@ pub struct Settings {
     pub refused: Vec<(i64, i64)>,
 }
 
+/// What somebody asks of the phone beside the bed.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Bedside {
+    /// Minutes since midnight.
+    pub alarm: Option<u32>,
+    /// It may ring this many minutes earlier.
+    pub window_min: u32,
+    pub sound: bool,
+}
+
+impl Default for Bedside {
+    fn default() -> Bedside {
+        Bedside { alarm: None, window_min: 15, sound: false }
+    }
+}
+
 /// Which short notes the coach writes.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -107,6 +125,7 @@ impl Default for Settings {
             work: vec![Weekday::Mon, Weekday::Tue, Weekday::Wed, Weekday::Thu, Weekday::Fri],
             wake: None,
             bed: None,
+            bedside: Bedside::default(),
             water_ml: None,
             kcal: None,
             food_by_training: true,

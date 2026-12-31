@@ -19,6 +19,8 @@ As with every website, each of them also sees your internet address and that the
 
 Weather data comes from [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It is the value of a weather model for the area and the hour or the day, not a measurement at your place.
 
+The microphone listens only in a night that you begin with "Listen for snoring and noise" on. Each tenth of a second becomes a few numbers and the sound is gone at once: no sound is saved or sent.
+
 Pictures from the camera stay in memory and are gone at once: the app keeps a few numbers of each for the length of a measurement, and no picture is saved or sent.
 
 Other apps on the phone get data in two ways only: through Health Connect or Apple Health when you allow writing there, and when you send a file or a picture yourself. Notifications can be set to say nothing about your values. Private places cut the ends off a route before it is shared.

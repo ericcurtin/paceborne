@@ -140,6 +140,7 @@ fn Main(app: App) -> Element {
     screens::training::advice::follow_readiness(training, use_context());
     let data = screens::data::provide(app, atlas);
     crate::voices::provide();
+    use_hook(|| crate::night::take_in(app));
     let watch = Watch::provide(app);
     watch.follow(data);
     glance::follow(app, use_context::<screens::daily::Daily>(), use_context::<screens::training::Training>());
@@ -275,6 +276,7 @@ async fn listen(
             if resumed {
                 app.phone.set(system::phone());
                 app.reload();
+                crate::night::take_in(app);
                 data.daily.reload();
                 screens::connect::refresh(app);
             }

@@ -196,6 +196,7 @@ pub fn origin_name(origin: &str) -> String {
     match origin {
         "android" | "com.google.android.healthconnect.controller" => "This phone".into(),
         "paceborne" => "Paceborne".into(),
+        sleep::phone::ORIGIN => "This phone beside the bed".into(),
         "sample" => "Sample data".into(),
         // Followed by a number for each phone and watch.
         _ if origin.starts_with("com.apple.health") => "Health on the iPhone".into(),

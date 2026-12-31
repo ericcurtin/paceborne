@@ -12,7 +12,15 @@ use paceborne_drive::{
     What,
 };
 use paceborne_formats::course::Course;
-use paceborne_health::{connect::Batch, Kind};
+use paceborne_health::{
+    connect::Batch,
+    sleep::{
+        alarm, phone,
+        session::{Part, Rang, Room},
+        snore,
+    },
+    Kind, Sleep, Stage, StageKind,
+};
 use paceborne_session::Plan;
 use paceborne_store::{
     profile::{Sensor, Sex},
@@ -80,7 +88,17 @@ fn daily(store: &mut Store) -> Result<(), StoreError> {
     // The heart rate of every minute is much and nothing looks at more than six weeks of it.
     let keep = now - 43 * DAY;
     let readings = sample.readings.into_iter().filter(|r| r.kind != Kind::Heart || r.start_ms > keep).collect();
-    store.save_batch(&Batch { readings, sleeps: sample.sleeps, ..Batch::default() })?;
+    let mut sleeps = sample.sleeps;
+    sleeps.sort_by_key(|s| s.start_ms);
+    let from = sleeps.len().saturating_sub(6);
+    for (n, sleep) in sleeps[from..].iter_mut().enumerate() {
+        store.keep(&bedroom(sleep, n))?;
+        // One night without the tracker.
+        if n == 3 {
+            guess(sleep);
+        }
+    }
+    store.save_batch(&Batch { readings, sleeps, ..Batch::default() })?;
     for e in &sample.entries {
         store.save_entry(e)?;
     }
@@ -112,6 +130,68 @@ fn daily(store: &mut Store) -> Result<(), StoreError> {
         ..Settings::default()
     };
     store.put(crate::screens::daily::data::KEY, &settings)
+}
+
+/// What a phone beside the bed would have found in this night.
+fn bedroom(sleep: &Sleep, n: usize) -> Room {
+    const MIN: i64 = 60_000;
+    let start_ms = sleep.start_ms - 12 * MIN;
+    let wave = |i: i64, k: f64| ((i as f64 * k + n as f64 * 2.3).sin() + 1.0) / 2.0;
+    let parts: Vec<Part> = (0..(sleep.end_ms - start_ms) / (10 * MIN))
+        .map(|i| {
+            let evening = if i == 0 { 9.0 } else { 0.1 };
+            let noise = 24.0 + 5.0 * wave(i, 0.9) + if i % 11 == 4 { 7.0 } else { 0.0 };
+            Part {
+                from_ms: start_ms + i * 10 * MIN,
+                lux: Some((evening + 0.4 * wave(i, 0.3)) as f32),
+                noise: Some(noise as f32),
+                peak: Some((noise + 8.0 + 9.0 * wave(i, 2.1)) as f32),
+            }
+        })
+        .collect();
+    let episodes: Vec<snore::Episode> = (0..(n as i64 * 5 + 2) % 4)
+        .map(|k| {
+            let from_ms = sleep.start_ms + (55 + 105 * k) * MIN;
+            snore::Episode { from_ms, to_ms: from_ms + (6 + 7 * k) * MIN, snores: 70 + 80 * k as u32 }
+        })
+        .collect();
+    let snoring_min = episodes.iter().map(|e| (e.to_ms - e.from_ms) as f64 / MIN as f64).sum();
+    let why = if n % 2 == 1 { alarm::Why::Light } else { alarm::Why::Time };
+    let early = if why == alarm::Why::Light { 11 } else { 0 };
+    Room {
+        id: format!("night-{start_ms}"),
+        start_ms,
+        end_ms: sleep.end_ms,
+        offset_min: sleep.offset_min,
+        lux: Some(0.3),
+        noise: Some(28.0 + n as f32),
+        peak: parts.iter().filter_map(|p| p.peak).reduce(f32::max),
+        parts,
+        snoring: Some(snore::Night {
+            loudest: if episodes.is_empty() { 0.0 } else { 19.0 },
+            episodes,
+            snoring_min,
+            measured_min: (sleep.end_ms - start_ms) as f64 / MIN as f64,
+            other: 14,
+        }),
+        wanted_ms: Some(sleep.end_ms + early * MIN),
+        rang: Some(Rang { at_ms: sleep.end_ms, why }),
+        no_sleep: None,
+    }
+}
+
+/// Turns the night of a tracker into what a phone can tell: asleep or not.
+fn guess(sleep: &mut Sleep) {
+    let mut stages: Vec<Stage> = Vec::new();
+    for s in &sleep.stages {
+        let kind = if s.kind == StageKind::Awake { StageKind::Awake } else { StageKind::Asleep };
+        match stages.last_mut() {
+            Some(last) if last.kind == kind => last.to_ms = s.to_ms,
+            _ => stages.push(Stage { kind, ..*s }),
+        }
+    }
+    sleep.stages = stages;
+    sleep.origin = phone::ORIGIN.into();
 }
 
 /// Starts a run in this process. In the sample mode somebody made up runs it.

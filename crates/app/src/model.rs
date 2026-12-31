@@ -133,6 +133,7 @@ impl Screen {
             "health-privacy" => Screen::HealthPrivacy,
             "allowed" => Screen::Allowed,
             "sleep" => Screen::Sleep,
+            "night" => Screen::Daily(crate::screens::daily::Page::Bedside),
             "data" => Screen::Data,
             "add" => Screen::NewActivity,
             "deleted" => Screen::Bin,
