@@ -8,10 +8,10 @@ use crate::{
     system,
     ui::{
         icons::{Glyph, Icon},
-        parts::{Head, Row, Sheet, Switch},
+        parts::{Head, Row, Segments, Sheet, Switch},
     },
 };
-use chrono::{Days, NaiveDate};
+use chrono::{Datelike as _, Days, NaiveDate};
 use dioxus::core::spawn_forever;
 use dioxus::prelude::*;
 use paceborne_files::{
@@ -19,6 +19,7 @@ use paceborne_files::{
     take::{take, Report},
     Error,
 };
+use paceborne_report::web;
 use paceborne_store::{Part, Span, Store, Take};
 use paceborne_tracker::link::now_ms;
 use serde_json::json;
@@ -294,6 +295,63 @@ impl Data {
         });
     }
 
+    /// All of it as one page for a web browser. The text is made here and goes nowhere.
+    fn as_page(self, from: Option<NaiveDate>, ways: bool, values: bool) {
+        let zones = if ways { crate::screens::private::to_leave_out(self.app, true) } else { Some(Vec::new()) };
+        let Some(zones) = zones else { return };
+        let known = self.daily.known.peek();
+        let known = known.as_ref().filter(|_| values);
+        let histories: Vec<_> = known.map_or(Vec::new(), |k| k.histories.values().cloned().collect());
+        let nights = known.map_or(Vec::new(), |k| k.nights.clone());
+        let (person, units) = {
+            let p = self.app.profile.peek();
+            (p.name.clone(), p.units)
+        };
+        let (made, sample) = (today(), *self.app.sample.peek());
+        self.run("Writing", move |store, tell| {
+            let day = |a: &paceborne_core::track::Activity| {
+                let ms = a.start_ms + i64::from(a.offset_min) * 60_000;
+                chrono::DateTime::from_timestamp_millis(ms).unwrap_or_default().date_naive()
+            };
+            let all: Vec<_> =
+                store.activities()?.into_iter().filter(|a| from.is_none_or(|from| day(a) >= from)).collect();
+            let of = all.len();
+            let mut outings = Vec::with_capacity(of);
+            for (i, activity) in all.into_iter().enumerate() {
+                if i % 20 == 0 && !tell(Doing::Busy(format!("Reading activity {} of {of}", i + 1), Some(i as f64 / of as f64))) {
+                    return Err(Error::Stopped);
+                }
+                let mut way = Vec::new();
+                if ways {
+                    let points = paceborne_route::privacy::cut(&store.points(&activity.id)?, &zones);
+                    way = web::fewer(&points.iter().filter_map(|p| p.pos).collect::<Vec<_>>());
+                }
+                outings.push(web::Outing { activity, way });
+            }
+            let oldest = outings.iter().map(|o| day(&o.activity));
+            let oldest = oldest.chain(histories.iter().filter_map(|h| h.days.keys().next().copied())).min();
+            let input = paceborne_report::Input {
+                from: from.or(oldest).unwrap_or(made),
+                to: made,
+                made,
+                person: &person,
+                histories: &histories,
+                nights: &nights,
+                entries: &[],
+                medicines: &[],
+                records: &[],
+                sample,
+            };
+            let name = format!("paceborne-{made}.html");
+            std::fs::write(system::share_dir().join(&name), web::page(&input, &outings, units, values))?;
+            Ok(Doing::Ready {
+                name,
+                media: "text/html",
+                text: "The page is made. It is one file that any browser opens, and that you can put on a server of your own. Whoever has it can read it.".into(),
+            })
+        });
+    }
+
     fn back_up(self, password: String) {
         let work = self.app.dir();
         self.run("Encrypting", move |store, _| {
@@ -378,6 +436,7 @@ pub fn YourData() -> Element {
     let data = use_context::<Data>();
     let app = use_context::<App>();
     let mut backing = use_signal(|| false);
+    let mut paging = use_signal(|| false);
     let busy = data.is_busy();
     // A recording writes to the same data, and a restore would pull it away.
     let running = crate::run::is_on(&app.live.read()) || crate::run::is_waiting(app);
@@ -418,6 +477,11 @@ pub fn YourData() -> Element {
                     }
                     button { class: "button second", disabled: busy, onclick: move |_| data.give_all(!hides && *with_cycle.peek()), Glyph { icon: Icon::Share, size: 20 } "Make an archive" }
                 }
+                section { class: "card data",
+                    h2 { "As a web page" }
+                    p { "Your activities and values on one page to look at on a computer or to put on a server of your own. Notes, the diary and your cycle are not on it." }
+                    button { class: "button second", disabled: busy, onclick: move |_| paging.set(true), "Make a page" }
+                }
             }
             div {
                 section { class: "card data",
@@ -434,8 +498,37 @@ pub fn YourData() -> Element {
                 Forget { off: busy || running, running, onbackup: move |()| backing.set(true) }
             }
         }
+        if *paging.read() { AsPage { onclose: move |()| paging.set(false) } }
         if *backing.read() { NewPassword { onclose: move |()| backing.set(false) } }
         if let Some(file) = data.locked.read().clone() { Unlock { file, running } }
+    }
+}
+
+/// What is on the page, before it is made.
+#[component]
+fn AsPage(onclose: EventHandler<()>) -> Element {
+    let data = use_context::<Data>();
+    let mut time = use_signal(|| 1usize);
+    let mut ways = use_signal(|| false);
+    let mut values = use_signal(|| false);
+    let make = move |_| {
+        let from = match *time.peek() {
+            0 => Some(today() - Days::new(29)),
+            1 => today().with_ordinal(1),
+            _ => None,
+        };
+        data.as_page(from, *ways.peek(), *values.peek());
+        onclose.call(());
+    };
+    rsx! {
+        Sheet { title: "As a web page", onclose,
+            Segments { label: "Time", options: ["30 days", "This year", "All"].map(String::from).to_vec(), chosen: *time.read(), onchange: move |i| time.set(i) }
+            div { class: "rows",
+                Switch { title: "With the ways", text: "As small drawings without a map. Your private places are left out", on: *ways.read(), onchange: move |on| ways.set(on) }
+                Switch { title: "With values and sleep", text: "Such as steps, resting pulse and weight", on: *values.read(), onchange: move |on| values.set(on) }
+            }
+            button { class: "button", onclick: make, "Make the page" }
+        }
     }
 }
 

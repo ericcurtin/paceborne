@@ -7,6 +7,7 @@ mod chart;
 mod diary;
 mod sections;
 mod style;
+pub mod web;
 
 use chrono::NaiveDate;
 use paceborne_diary::{medicine::Medicine, record::Record, Entry};
@@ -86,6 +87,15 @@ pub(crate) fn safe(text: &str) -> String {
     out
 }
 
+/// Up to the body. `title` is safe already.
+pub(crate) fn html_head(title: &str, css: &str) -> String {
+    format!(
+        "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n\
+<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">\n\
+<meta name=\"viewport\" content=\"width=device-width\">\n<title>{title}</title>\n<style>{css}</style>\n</head>\n"
+    )
+}
+
 /// Sections without any data are left out, and the end of the page names them.
 pub fn html(input: &Input, sections: &BTreeSet<Section>) -> String {
     let mut body = String::new();
@@ -103,10 +113,7 @@ pub fn html(input: &Input, sections: &BTreeSet<Section>) -> String {
     let person =
         if input.person.trim().is_empty() { String::new() } else { format!("<p>{}</p>\n", safe(input.person)) };
     format!(
-        "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n\
-<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">\n\
-<meta name=\"viewport\" content=\"width=device-width\">\n<title>Health report {from} to {to}</title>\n\
-<style>{css}</style>\n</head>\n<body>\n<header>\n<h1>Health report</h1>\n{person}<p>{from} to {to}. Made on {made} with \
+        "{head}<body>\n<header>\n<h1>Health report</h1>\n{person}<p>{from} to {to}. Made on {made} with \
 Paceborne.</p>\n{sample}</header>\n{body}<footer>\n<p>The values come from the person, from a phone and from consumer \
 devices. They were not checked by anybody, and this page contains no diagnosis. \"Usual\" is the person's own range from the \
 days shown here and not a range for healthy people. Values marked as estimates were worked out and not measured.</p>\n\
@@ -114,7 +121,10 @@ days shown here and not a range for healthy people. Values marked as estimates w
         from = input.from.format("%-d %B %Y"),
         to = input.to.format("%-d %B %Y"),
         made = input.made.format("%-d %B %Y"),
-        css = style::CSS,
+        head = html_head(
+            &format!("Health report {} to {}", input.from.format("%-d %B %Y"), input.to.format("%-d %B %Y")),
+            style::CSS
+        ),
     )
 }
 

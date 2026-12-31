@@ -19,7 +19,8 @@ dt{color:var(--soft);font-size:14px}dd{margin:0;font-size:24px;font-weight:650;f
 a{color:inherit}";
 
 /// Less space around it, and a drawing that leaves room for the values.
-const FRAMED: &str = "<style>body main{padding:12px}h1{font-size:22px}.card{margin:12px 0}svg{max-height:220px}</style>";
+const FRAMED: &str =
+    "<style>body main{padding:12px}h1{font-size:22px}.card{margin:12px 0}svg{max-height:220px}</style>";
 
 pub fn safe(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
