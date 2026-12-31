@@ -11,7 +11,7 @@ use crate::{
     screens::health::{about, kind_icon, shown},
     ui::{
         icons::{Glyph, Icon},
-        parts::{Empty, Head, Segments, Stat},
+        parts::{Empty, Head, Row, Segments, Stat},
     },
 };
 use chrono::{Days, Weekday};
@@ -128,7 +128,10 @@ pub fn KindPage(kind: Kind) -> Element {
     };
     rsx! {
         Head { title: kind.name() }
-        if kind == Kind::Heart { super::night::HeartDay {} }
+        if kind == Kind::Heart {
+            super::night::HeartDay {}
+            div { class: "rows", Row { icon: Icon::Pulse, tone: "heart", title: super::rhythm::NAME, text: "What your watch recorded and found", onclick: move |()| super::open(app, super::Page::Rhythm) } }
+        }
         Segments { label: "Time", options: SPANS.iter().map(|s| s.0.to_string()).collect::<Vec<_>>(), chosen: *span.read(), onchange: move |i| {
             span.set(i);
             if i == 3 && whole.peek().is_none() {

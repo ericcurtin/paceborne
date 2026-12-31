@@ -65,6 +65,8 @@ pub struct Found {
     pub sleeps: Vec<Sleep>,
     pub meals: Vec<noted::Meal>,
     pub signs: Vec<noted::Sign>,
+    pub notices: Vec<noted::Notice>,
+    pub traces: Vec<noted::Trace>,
     /// What could not be read, in plain words. The rest is still good.
     pub problems: Vec<String>,
 }
@@ -77,6 +79,8 @@ impl Found {
             && self.sleeps.is_empty()
             && self.meals.is_empty()
             && self.signs.is_empty()
+            && self.notices.is_empty()
+            && self.traces.is_empty()
     }
 
     pub fn add(&mut self, other: Found) {
@@ -86,6 +90,8 @@ impl Found {
         self.sleeps.extend(other.sleeps);
         self.meals.extend(other.meals);
         self.signs.extend(other.signs);
+        self.notices.extend(other.notices);
+        self.traces.extend(other.traces);
         self.problems.extend(other.problems);
     }
 

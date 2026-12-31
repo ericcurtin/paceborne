@@ -6,12 +6,13 @@ use crate::{
     town,
 };
 use paceborne_core::{filter::Fix, geo::Pos, track::Activity, Command, Input, Phase, Sport};
+use paceborne_diary::rhythm;
 use paceborne_drive::{
     challenges::Taken,
     goals::{Every, Goal},
     What,
 };
-use paceborne_formats::course::Course;
+use paceborne_formats::{course::Course, noted::Rhythm};
 use paceborne_health::{
     connect::Batch,
     sleep::{
@@ -102,6 +103,9 @@ fn daily(store: &mut Store) -> Result<(), StoreError> {
     for e in &sample.entries {
         store.save_entry(e)?;
     }
+    store.keep(&trace(now - 2 * DAY))?;
+    store.keep(&trace(now - 31 * DAY))?;
+    store.keep(&fast(now - 9 * DAY))?;
     for m in &sample.medicines {
         store.keep(m)?;
     }
@@ -130,6 +134,53 @@ fn daily(store: &mut Store) -> Result<(), StoreError> {
         ..Settings::default()
     };
     store.put(crate::screens::daily::data::KEY, &settings)
+}
+
+/// Thirty seconds of a calm heart as a watch would draw them.
+fn trace(at_ms: i64) -> rhythm::Trace {
+    const HERTZ: f64 = 128.0;
+    // Where in the beat each wave stands, how wide it is and how high.
+    const WAVES: [(f64, f64, f64); 5] = [
+        (0.18, 0.022, 110.0),
+        (0.315, 0.007, -90.0),
+        (0.34, 0.010, 1050.0),
+        (0.367, 0.008, -210.0),
+        (0.60, 0.045, 260.0),
+    ];
+    let mut uv = vec![0.0; 3840];
+    let mut from = 0.1;
+    for beat in 0..40 {
+        for (at, wide, high) in WAVES {
+            let middle = from + at;
+            let first = ((middle - 4.0 * wide) * HERTZ).max(0.0) as usize;
+            let last = (((middle + 4.0 * wide) * HERTZ) as usize).min(uv.len());
+            for (i, v) in uv.iter_mut().enumerate().take(last).skip(first) {
+                *v += high * (-((i as f64 / HERTZ - middle) / wide).powi(2) / 2.0).exp();
+            }
+        }
+        // The breath makes the beats a little quicker and slower.
+        from += 0.93 + 0.05 * (f64::from(beat) * 1.3).sin();
+    }
+    let still = |i: usize| 25.0 * (i as f64 / 410.0).sin() + 6.0 * (i as f64 * 2.4).sin();
+    rhythm::Trace {
+        id: format!("sample-trace-{at_ms}"),
+        at_ms,
+        offset_min: crate::system::offset_min(),
+        class: "Sinus rhythm".into(),
+        device: "Watch".into(),
+        hertz: HERTZ,
+        uv: uv.iter().enumerate().map(|(i, v)| (v + still(i)) as i16).collect(),
+    }
+}
+
+fn fast(at_ms: i64) -> rhythm::Notice {
+    rhythm::Notice {
+        id: format!("sample-notice-{at_ms}"),
+        at_ms,
+        offset_min: crate::system::offset_min(),
+        what: Rhythm::High,
+        origin: "Watch".into(),
+    }
 }
 
 /// What a phone beside the bed would have found in this night.

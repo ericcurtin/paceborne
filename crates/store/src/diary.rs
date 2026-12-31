@@ -146,6 +146,27 @@ impl Store {
         Ok(())
     }
 
+    /// Adds those whose name is new and leaves the others as they are, deleted ones too. Says how many
+    /// were new.
+    pub fn keep_new<T: Keep>(&mut self, things: &[T]) -> Result<usize> {
+        let tx = self.db.transaction()?;
+        let mut new = 0;
+        for thing in things {
+            new += tx.execute(
+                "INSERT OR IGNORE INTO item (kind, id, json) VALUES (?1, ?2, ?3)",
+                params![T::KIND, thing.id(), serde_json::to_string(thing)?],
+            )?;
+        }
+        tx.commit()?;
+        Ok(new)
+    }
+
+    pub fn kept_one<T: Keep>(&self, id: &str) -> Result<Option<T>> {
+        let sql = "SELECT json FROM item WHERE kind = ?1 AND id = ?2 AND deleted = 0";
+        let json: Option<String> = self.db.query_row(sql, [T::KIND, id], |r| r.get(0)).optional()?;
+        Ok(json.and_then(|j| serde_json::from_str(&j).ok()))
+    }
+
     pub fn kept<T: Keep>(&self) -> Result<Vec<T>> {
         let mut query = self.db.prepare_cached("SELECT json FROM item WHERE kind = ?1 AND deleted = 0 ORDER BY id")?;
         let rows = query.query_map([T::KIND], |r| r.get::<_, String>(0))?;

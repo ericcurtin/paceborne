@@ -7,6 +7,7 @@ mod activities;
 mod apple;
 mod buckets;
 mod daily;
+mod ecg;
 mod garmin;
 mod own;
 mod seen;
@@ -15,7 +16,7 @@ mod tracker;
 
 use crate::{
     fit, gpx,
-    noted::{Meal, Sign},
+    noted::{Meal, Notice, Sign, Trace},
     tcx,
     zip::{Entry, Zip},
     Course, Error, Found, Reading, Recording, Result, Sleep,
@@ -31,6 +32,8 @@ pub enum Item {
     Sleep(Sleep),
     Meal(Meal),
     Sign(Sign),
+    Notice(Notice),
+    Trace(Trace),
     /// What could not be read, in plain words. Reading goes on after it.
     Problem(String),
     /// Files done, and files in all.
@@ -90,6 +93,8 @@ pub fn read_all(name: &str, data: &[u8], zone: &Zone) -> Result<Found> {
         Item::Sleep(s) => found.sleeps.push(s),
         Item::Meal(m) => found.meals.push(m),
         Item::Sign(s) => found.signs.push(s),
+        Item::Notice(n) => found.notices.push(n),
+        Item::Trace(t) => found.traces.push(t),
         Item::Problem(p) => found.problems.push(p),
         Item::Progress(..) => {}
     })?;
@@ -114,6 +119,8 @@ pub(crate) fn give(found: Found, sink: &mut Sink) {
     found.sleeps.into_iter().for_each(|s| sink(Item::Sleep(s)));
     found.meals.into_iter().for_each(|m| sink(Item::Meal(m)));
     found.signs.into_iter().for_each(|s| sink(Item::Sign(s)));
+    found.notices.into_iter().for_each(|n| sink(Item::Notice(n)));
+    found.traces.into_iter().for_each(|t| sink(Item::Trace(t)));
     found.problems.into_iter().for_each(|p| sink(Item::Problem(p)));
 }
 
@@ -189,6 +196,10 @@ fn one(name: &str, from: &mut dyn BufRead, zone: &Zone, sink: &mut Sink) -> Resu
             }
         }
         return Err(Error::Unknown);
+    }
+    if let Some(trace) = ecg::read(&data) {
+        sink(Item::Trace(trace));
+        return Ok(());
     }
     if tracker::csv(name, &data, zone, sink)? || daily::csv(name, &data, zone, sink)? {
         return Ok(());

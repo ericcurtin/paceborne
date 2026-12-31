@@ -3,10 +3,10 @@
 //! workouts. It is read as a stream; only heart rates are kept, in few bytes, to give them to the
 //! workouts at the end of the file.
 
-use super::{all_bytes, base, daily::nights, track, Item, Sink};
+use super::{all_bytes, base, daily::nights, ecg, in_folder, track, Item, Sink};
 use crate::{
     names,
-    noted::{Bleeding, Meal, Mucus, Sign, What},
+    noted::{Bleeding, Meal, Mucus, Notice, Rhythm, Sign, What},
     raw::{Build, Raw},
     reading::{Kind, Stage, StageKind},
     time,
@@ -99,6 +99,16 @@ fn kind(name: &str) -> Option<Kind> {
     })
 }
 
+/// The notices that a watch gives on its own.
+fn rhythm(name: &str) -> Option<Rhythm> {
+    Some(match name {
+        "IrregularHeartRhythmEvent" => Rhythm::Irregular,
+        "HighHeartRateEvent" => Rhythm::High,
+        "LowHeartRateEvent" => Rhythm::Low,
+        _ => return None,
+    })
+}
+
 /// What a category record says about the cycle.
 fn sign(name: &str, value: &str) -> Option<What> {
     let value = value.trim_start_matches("HKCategoryValue").trim_start_matches(name);
@@ -156,6 +166,10 @@ impl Reader<'_, '_> {
                     what,
                     origin: origin.into(),
                 }));
+            }
+            if let Some(what) = rhythm(name).filter(|_| time::is_sane(start)) {
+                let origin = origin.into();
+                return (self.sink)(Item::Notice(Notice { start_ms: start, offset_min: offset, what, origin }));
             }
             return self.category(name, value, start, end, origin);
         }
@@ -454,6 +468,15 @@ pub fn read(from: impl std::io::BufRead, sink: &mut Sink) -> Result<()> {
 pub fn read_archive<R: Read + Seek>(zip: &mut Zip<R>, list: &[Entry], xml: &Entry, sink: &mut Sink) -> Result<()> {
     let from = zip.read(xml)?;
     let (workouts, hearts) = values(BufReader::with_capacity(1 << 18, from), sink)?;
+    for e in list.iter().filter(|e| in_folder(&e.name, "electrocardiograms") && e.name.ends_with(".csv")) {
+        match all_bytes(&mut zip.read(e)?) {
+            Ok(data) => match ecg::read(&data) {
+                Some(trace) => sink(Item::Trace(trace)),
+                None => sink(Item::Problem(format!("{}: this heart trace could not be read", base(&e.name)))),
+            },
+            Err(err) => sink(Item::Problem(format!("{}: {err}", base(&e.name)))),
+        }
+    }
     let count = workouts.len();
     for (i, w) in workouts.into_iter().enumerate() {
         sink(Item::Progress(i, count));
@@ -477,11 +500,12 @@ pub fn read_archive<R: Read + Seek>(zip: &mut Zip<R>, list: &[Entry], xml: &Entr
 mod tests {
     use crate::{
         export::{
+            ecg::tests::{file, ENGLISH},
             read_all,
             tests::{zip, UTC},
         },
         gpx,
-        noted::{Bleeding, Mucus, What},
+        noted::{Bleeding, Mucus, Rhythm, What},
         raw,
         reading::Kind,
     };
@@ -513,6 +537,31 @@ mod tests {
             <WorkoutStatistics type=\"HKQuantityTypeIdentifierDistanceWalkingRunning\" sum=\"2.7\" unit=\"km\"/>
             <WorkoutRoute><FileReference path=\"/workout-routes/route_1.gpx\"/></WorkoutRoute></Workout>\n";
         s + "</HealthData>"
+    }
+
+    #[test]
+    fn reads_notices_and_heart_traces() {
+        let mut s = String::from("<HealthData locale=\"en\">");
+        for (name, at) in
+            [("IrregularHeartRhythm", "02:14:00"), ("HighHeartRate", "15:00:00"), ("LowHeartRate", "04:00:00")]
+        {
+            s += &record(&format!("CategoryTypeIdentifier{name}Event"), "", at, at, "HKCategoryValueNotApplicable");
+        }
+        s += "</HealthData>";
+        let trace = file(ENGLISH, 15_360);
+        let data = zip(&[
+            ("apple_health_export/export.xml", s.as_bytes()),
+            ("apple_health_export/electrocardiograms/ecg_2026-05-01.csv", trace.as_bytes()),
+            ("apple_health_export/electrocardiograms/ecg_2026-05-02.csv", b"Name,Tom\n"),
+        ]);
+        let found = read_all("export.zip", &data, UTC).unwrap();
+        let what: Vec<Rhythm> = found.notices.iter().map(|n| n.what).collect();
+        assert_eq!(what, [Rhythm::Irregular, Rhythm::High, Rhythm::Low]);
+        assert_eq!((found.notices[0].offset_min, found.notices[0].origin.as_str()), (Some(120), "Tom's Watch"));
+        assert_eq!((found.traces.len(), found.traces[0].class.as_str()), (1, "Sinus Rhythm"));
+        assert_eq!(found.problems, ["ecg_2026-05-02.csv: this heart trace could not be read"]);
+        // One of them alone.
+        assert_eq!(read_all("ecg_2026-05-01.csv", trace.as_bytes(), UTC).unwrap().traces, found.traces);
     }
 
     #[test]

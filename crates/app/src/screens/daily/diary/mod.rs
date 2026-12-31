@@ -231,6 +231,7 @@ pub fn DiaryPage() -> Element {
                     Row { icon: Icon::Check, tone: "move", title: "Medicines", onclick: go(Page::Medicines) }
                     Row { icon: Icon::Heart, tone: "heart", title: "Blood pressure", onclick: go(Page::Pressure) }
                     Row { icon: Icon::Water, tone: "heart", title: "Blood glucose", onclick: go(Page::Glucose) }
+                    Row { icon: Icon::Pulse, tone: "heart", title: "Heart traces and notices", text: "What your watch recorded and found", onclick: go(Page::Rhythm) }
                     Row { icon: Icon::Pulse, tone: "heart", title: "Other values", text: "Resting heart rate, oxygen, temperature and more", onclick: go(Page::Vitals) }
                     Row { icon: Icon::Book, title: "Health records", text: if due > 0 { format!("{due} due soon") } else { "Vaccinations, allergies, visits, emergency card".to_string() }, onclick: go(Page::Records) }
                 }

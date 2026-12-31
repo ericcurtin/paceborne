@@ -235,7 +235,7 @@ activities/        the activities second by second, as FIT files
 photos/            photos of the activities and of the body, with the day in the name
 health/            measured values by kind, one line for each, as CSV; sleep.csv has the nights
 diary.json         what was entered by hand: water, meals, weight, moods and so on
-lists.json         medicines, foods, recipes, workouts, gear and other lists
+lists.json         medicines, foods, recipes, workouts, gear, heart traces and other lists
 settings.json      the settings and the progress in the story
 
 Times are in UTC. Metres, seconds, kilograms and litres are used everywhere.

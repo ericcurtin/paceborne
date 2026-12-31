@@ -16,6 +16,7 @@ pub mod mood;
 pub mod other;
 pub mod pressure;
 pub mod record;
+pub mod rhythm;
 pub mod sheet;
 pub mod water;
 

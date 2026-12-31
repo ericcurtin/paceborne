@@ -4,7 +4,7 @@
 
 use crate::Result;
 use paceborne_core::{edit::made_from, track::Activity};
-use paceborne_diary::{other, Entry, Item as Noted};
+use paceborne_diary::{other, rhythm, Entry, Item as Noted};
 use paceborne_formats::{
     export::{self, Item, Zone},
     noted,
@@ -21,6 +21,8 @@ use std::{
 /// `source` of what came from a file.
 pub const SOURCE: &str = "file";
 const AT_ONCE: usize = 4000;
+/// Each has thousands of values.
+const TRACES_AT_ONCE: usize = 50;
 /// More of these help nobody.
 const MOST_PROBLEMS: usize = 200;
 
@@ -41,6 +43,9 @@ pub struct Report {
     pub calm: usize,
     /// Days with signs of the cycle.
     pub cycle: usize,
+    /// Notices of the watch about the rhythm of the heart.
+    pub notices: usize,
+    pub traces: usize,
     pub courses: Vec<Course>,
     pub first_ms: Option<i64>,
     pub last_ms: Option<i64>,
@@ -51,7 +56,7 @@ pub struct Report {
 
 impl Report {
     pub fn is_empty(&self) -> bool {
-        let diary = self.meals + self.calm + self.cycle;
+        let diary = self.meals + self.calm + self.cycle + self.notices + self.traces;
         self.activities + self.known + self.fuller + self.readings + self.nights + diary + self.courses.len() == 0
     }
 
@@ -65,6 +70,8 @@ impl Report {
         self.meals += r.meals;
         self.calm += r.calm;
         self.cycle += r.cycle;
+        self.notices += r.notices;
+        self.traces += r.traces;
         self.courses.extend(r.courses);
         if let (Some(from), Some(to)) = (r.first_ms, r.last_ms) {
             self.span(from, to);
@@ -177,6 +184,8 @@ struct Taking<'a> {
     batch: Batch,
     entries: Vec<Entry>,
     signs: Vec<(noted::Sign, i32)>,
+    notices: Vec<rhythm::Notice>,
+    traces: Vec<rhythm::Trace>,
     report: Report,
     failed: Option<StoreError>,
     /// What was here before an own archive came in: second, value and origin.
@@ -198,6 +207,16 @@ impl Taking<'_> {
                 self.report.span(s.start_ms, s.start_ms);
                 let offset_min = s.offset_min.unwrap_or_else(|| (self.zone)(s.start_ms));
                 self.signs.push((s, offset_min));
+            }
+            Item::Notice(n) => {
+                self.report.span(n.start_ms, n.start_ms);
+                let offset_min = n.offset_min.unwrap_or_else(|| (self.zone)(n.start_ms));
+                self.notices.push(rhythm::Notice::of_file(&n, offset_min));
+            }
+            Item::Trace(t) => {
+                self.report.span(t.start_ms, t.start_ms);
+                let offset_min = t.offset_min.unwrap_or_else(|| (self.zone)(t.start_ms));
+                self.traces.push(rhythm::Trace::of_file(t, offset_min));
             }
             Item::Reading(r) if r.kind == From::Mindful && r.value >= 0.5 => {
                 self.report.span(r.start_ms, r.end_ms);
@@ -224,7 +243,8 @@ impl Taking<'_> {
             Item::Problem(_) => {}
             Item::Progress(done, of) => (self.report.done, self.report.of) = (done, of),
         }
-        if self.batch.readings.len() + self.batch.sleeps.len() + self.entries.len() >= AT_ONCE {
+        let many = self.batch.readings.len() + self.batch.sleeps.len() + self.entries.len() + self.notices.len();
+        if many >= AT_ONCE || self.traces.len() >= TRACES_AT_ONCE {
             self.write()?;
         }
         Ok(())
@@ -253,6 +273,8 @@ impl Taking<'_> {
             std::mem::take(&mut self.entries).into_iter().partition(|e| matches!(e.item, Noted::Meal(_)));
         self.report.meals += self.store.add_new_entries(&meals)?;
         self.report.calm += self.store.add_new_entries(&calm)?;
+        self.report.notices += self.store.keep_new(&std::mem::take(&mut self.notices))?;
+        self.report.traces += self.store.keep_new(&std::mem::take(&mut self.traces))?;
         Ok(())
     }
 
@@ -357,6 +379,8 @@ pub fn take(
         batch: Batch::default(),
         entries: Vec::new(),
         signs: Vec::new(),
+        notices: Vec::new(),
+        traces: Vec::new(),
         report: Report::default(),
         failed: None,
         here: HashMap::new(),
@@ -402,6 +426,34 @@ mod tests {
 
     fn bring(store: &mut Store, name: &str, data: &[u8]) -> Result<Report> {
         take(store, name, Cursor::new(data.to_vec()), &|_| 60, &mut |_| true)
+    }
+
+    #[test]
+    fn heart_traces_and_notices_come_in_once_and_stay_deleted() {
+        let at = "2026-05-01 02:14:00 +0200";
+        let xml = format!("<HealthData><Record type=\"HKCategoryTypeIdentifierIrregularHeartRhythmEvent\" sourceName=\"Watch\" startDate=\"{at}\" endDate=\"{at}\" value=\"HKCategoryValueNotApplicable\"/></HealthData>");
+        let mut csv = format!(
+            "Name,Tom\nRecorded Date,{at}\nClassification,Sinus Rhythm\nDevice,Watch\nSample Rate,512 hertz\n\n"
+        );
+        csv.extend((0..15_360).map(|i| format!("{}\n", i % 100)));
+        let mut zip = ZipWriter::new();
+        zip.add("export/export.xml", xml.as_bytes()).unwrap();
+        zip.add("export/electrocardiograms/ecg_1.csv", csv.as_bytes()).unwrap();
+        let data = zip.close().unwrap();
+        let mut store = Store::in_memory().unwrap();
+        let report = bring(&mut store, "export.zip", &data).unwrap();
+        assert_eq!((report.notices, report.traces, report.problems.len()), (1, 1, 0));
+        let list = store.kept::<rhythm::Title>().unwrap();
+        assert_eq!((list[0].class.as_str(), list[0].offset_min), ("Sinus Rhythm", 120));
+        let trace = store.kept_one::<rhythm::Trace>(&list[0].id).unwrap().unwrap();
+        assert_eq!(trace.uv.len(), 3840);
+        let notice = store.kept::<rhythm::Notice>().unwrap().remove(0);
+        store.unkeep::<rhythm::Notice>(&notice.id).unwrap();
+        assert!(bring(&mut store, "export.zip", &data).unwrap().is_empty());
+        assert!(store.kept::<rhythm::Notice>().unwrap().is_empty());
+        assert_eq!(store.count(paceborne_store::wipe::Part::Medical).unwrap(), 2);
+        store.forget(paceborne_store::wipe::Part::Medical).unwrap();
+        assert!(store.kept::<rhythm::Title>().unwrap().is_empty());
     }
 
     fn run() -> Recording {

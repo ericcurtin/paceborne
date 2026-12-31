@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-//! What people note in other programs: meals and the signs of the cycle.
+//! What people and their watches note in other programs: meals, the signs of the cycle, and the
+//! rhythm of the heart.
 
 use serde::{Deserialize, Serialize};
 
@@ -64,6 +65,36 @@ pub enum What {
     Mucus(Mucus),
     /// Whether an ovulation test was positive.
     Ovulation(bool),
+}
+
+/// What a watch says about the beat of the heart on its own.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Rhythm {
+    Irregular,
+    /// Above the limit in the watch, without exercise.
+    High,
+    Low,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Notice {
+    pub start_ms: i64,
+    pub offset_min: Option<i32>,
+    pub what: Rhythm,
+    pub origin: String,
+}
+
+/// A heart trace of one lead. `uv` has `hertz` values a second, in microvolts.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Trace {
+    pub start_ms: i64,
+    pub offset_min: Option<i32>,
+    /// What the maker found, in its own words.
+    pub class: String,
+    pub hertz: f64,
+    pub uv: Vec<i16>,
+    pub device: String,
 }
 
 /// One sign of the cycle.

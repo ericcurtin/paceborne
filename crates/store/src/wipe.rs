@@ -41,13 +41,15 @@ impl Part {
             Part::Diary => {
                 "Food, water, weight and photos of the body, mood, cycle, glucose, blood pressure and doses taken"
             }
-            Part::Medical => "The list of medicines, and vaccinations, results and other records",
+            Part::Medical => {
+                "The list of medicines, vaccinations, results and other records, heart traces and notices of the watch"
+            }
             Part::Story => "Missions done, supplies and the base. Your own missions stay",
         }
     }
 }
 
-const MEDICAL: [&str; 2] = ["medicine", "record"];
+const MEDICAL: [&str; 4] = ["medicine", "record", "rhythm", "trace"];
 
 fn count(db: &Connection, sql: &str) -> Result<u64> {
     Ok(db.query_row(sql, [], |r| r.get::<_, i64>(0))?.unsigned_abs())
@@ -62,7 +64,9 @@ impl Store {
             Part::Photos => count(db, "SELECT count(*) FROM photo"),
             Part::Measured => count(db, "SELECT (SELECT count(*) FROM reading) + (SELECT count(*) FROM sleep)"),
             Part::Diary => count(db, "SELECT count(*) FROM entry"),
-            Part::Medical => count(db, "SELECT count(*) FROM item WHERE kind IN ('medicine', 'record')"),
+            Part::Medical => {
+                count(db, "SELECT count(*) FROM item WHERE kind IN ('medicine', 'record', 'rhythm', 'trace')")
+            }
             Part::Story => Ok(self.story()?.missions.len() as u64),
         }
     }
@@ -78,7 +82,7 @@ impl Store {
             Part::Measured => tx.execute_batch("DELETE FROM reading; DELETE FROM sleep;")?,
             Part::Diary => tx.execute_batch("DELETE FROM entry; DELETE FROM photo WHERE activity = 'body';")?,
             Part::Medical => {
-                tx.execute("DELETE FROM item WHERE kind IN (?1, ?2)", params_from_iter(MEDICAL))?;
+                tx.execute("DELETE FROM item WHERE kind IN (?1, ?2, ?3, ?4)", params_from_iter(MEDICAL))?;
             }
             Part::Story => tx.execute_batch("DELETE FROM kv WHERE key = 'story';")?,
         }

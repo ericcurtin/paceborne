@@ -432,3 +432,10 @@ textarea { resize: vertical; line-height: 1.45; }
 @keyframes scene-sway { from { transform: skewX(4deg); } to { transform: skewX(-9deg); } }
 @keyframes scene-drift { from { transform: translateX(-130%); } to { transform: translateX(300%); } }
 @keyframes scene-glow { from { opacity: .35; } to { opacity: 1; } }
+.ecg { display: grid; gap: .375rem; }
+.ecg svg { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; }
+.ecg path { fill: none; vector-effect: non-scaling-stroke; }
+.ecg-grid { stroke: var(--line); stroke-width: 1; }
+.ecg-line { stroke: var(--heart); stroke-width: 1.5; stroke-linejoin: round; }
+.ecg-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+@media (min-width: 64rem) { .ecg { grid-template-columns: 1fr 1fr; } }

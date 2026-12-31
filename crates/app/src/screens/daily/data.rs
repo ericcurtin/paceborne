@@ -8,7 +8,7 @@ use super::{
 use crate::model::{midnight, today, App};
 use chrono::{NaiveDate, Timelike as _};
 use dioxus::prelude::*;
-use paceborne_diary::{food, medicine, record, Entry, Item, Keep};
+use paceborne_diary::{food, medicine, record, rhythm, Entry, Item, Keep};
 use paceborne_gym::{log::Log, programme, workout::Workout};
 use paceborne_health::{sleep::session::Room, Sleep};
 use paceborne_store::{Profile, Store};
@@ -288,6 +288,8 @@ pub fn restore(store: &mut Store, name: &str) -> bool {
         || back::<Workout>(store, kind, id)
         || back::<programme::Taken>(store, kind, id)
         || back::<Room>(store, kind, id)
+        || back::<rhythm::Notice>(store, kind, id)
+        || back::<rhythm::Title>(store, kind, id)
 }
 
 /// The name of a day inside a sentence: `today`, `Friday`, `3 May`.

@@ -28,6 +28,7 @@ mod pairs;
 pub mod parts;
 pub mod remind;
 mod report;
+mod rhythm;
 mod scene;
 pub mod scores;
 pub mod settings;
@@ -52,6 +53,8 @@ pub enum Page {
     SleepSettings,
     /// The phone beside the bed: alarm, snoring, light and noise.
     Bedside,
+    /// Heart traces and what the watch said about the rhythm.
+    Rhythm,
     Diary,
     /// Everything of one day on the same hours.
     DayLine,
@@ -131,6 +134,7 @@ impl Page {
             Page::Sources => "Sources",
             Page::SleepSettings => "Your sleep",
             Page::Bedside => bedside::NAME,
+            Page::Rhythm => rhythm::NAME,
             Page::Diary => "Diary",
             Page::DayLine => "One day",
             Page::Water => "Water",
@@ -199,6 +203,7 @@ impl Page {
             "sources" => Page::Sources,
             "sleep-settings" => Page::SleepSettings,
             "night" => Page::Bedside,
+            "rhythm" => Page::Rhythm,
             "diary" => Page::Diary,
             "day" => Page::DayLine,
             "water" => Page::Water,
@@ -273,6 +278,7 @@ pub fn DailyPage(page: Page) -> Element {
         Page::Sources => rsx! { sources::SourcesPage {} },
         Page::SleepSettings => rsx! { sleep::SleepSettings {} },
         Page::Bedside => rsx! { bedside::BedsidePage {} },
+        Page::Rhythm => rsx! { rhythm::RhythmPage {} },
         Page::Diary => rsx! { diary::DiaryPage {} },
         Page::DayLine => rsx! { dayline::DayLinePage {} },
         Page::Water => rsx! { diary::water::WaterPage {} },
