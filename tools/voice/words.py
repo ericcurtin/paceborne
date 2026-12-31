@@ -8,13 +8,13 @@ from transformers.models.whisper.english_normalizer import EnglishTextNormalizer
 
 # Different spelling, same sound.
 SAME = [
-    "ok okay", "aye i eye", "hm hmm hmmm mm mmm", "ha hah", "ah aah ahh", "oh o", "for four", "to two too",
+    "ok okay", "aye i eye", "hm hmm hmmm mm mmm", "ha hah", "ah aah ahh", "oh o", "for four fore", "to two too",
     "one won", "there their theyre theyare", "its it is", "your youre", "were we are", "no know", "right write", "here hear", "by buy bye", "road rode rowed",
     "sea see c", "new knew", "whole hole", "way weigh", "wait weight", "past passed", "tide tied", "week weak", "meter metre", "shh sh shhh",
     "er uh", "whos whose", "pier peer", "break brake", "tail tale", "sail sale", "bow bough", "plane plain", "steel steal", "key quay",
     "stile style", "jem gem", "j jay", "pole poll", "owt out", "nought not", "hour our", "on en",
     "clipher clipper", "queueing queuing", "queue cue", "bare bear", "please pleas", "in inn", "tenor tenner", "rotas rotors", "lift lyft", "alphabetised alphabetized", "stair stare", "laid layed", "sum some", "reel real", "fenn fen", "mam maam madam", "jems gems", "would had", "root route", "roots routes", "d do", "through thru", "gray grey", "dr doctor", "mr mister", "mum mom", "goodbye good bye", "someone some one", "cupful cup full",
-    "flour flower", "mike mic", "coal cole", "soled sold", "hiya haya", "clarted clarded", "wee wii we", "an and", "wants once", "marr ma mar",
+    "flour flower", "mike mic", "coal cole", "soled sold", "sole soul", "hiya haya", "clarted clarded", "wee wii we", "an and", "wants once", "marr ma mar",
     "teas tease tees", "brae bray", "beech beach", "mussel muscle", "pane pain", "dues dews", "bonny bonnie", "bee b be", "ninth 9th", "fella fellow fellah",
     "youse yous use yousay", "whisht wisht wished", "toerag towrag towarag", "summat summit someit", "wind wined", "posts post", "fine find",
     "caulked corked", "hail hale", "ewe you", "pedlar peddler", "tea t", "fines finds", "winds wines", "worse worst", "alto auto alter",

@@ -66,3 +66,27 @@ release = "assets-8"
 sha256 = "740d4c7d7e608bd885695035015b3aae8da7e1092db7efe9f8215b021e4fd71c"
 size = 7736746
 missions = ["radio"]
+
+[[asset]]
+name = "voices-interval.pack"
+what = "The voices of the interval missions"
+release = "assets-9"
+sha256 = "5a42bf5a5347bbc95b2a0876e56c02aecdd19f9e5c93b6bb94e4af8a9af9b267"
+size = 3022859
+missions = ["interval"]
+
+[[asset]]
+name = "voices-race.pack"
+what = "The voices of the race missions"
+release = "assets-10"
+sha256 = "dae49594fa58325516d24c5f7ad524e8d198229f8319666ffbc23c6f21cb5442"
+size = 2031125
+missions = ["race"]
+
+[[asset]]
+name = "voices-b.pack"
+what = "The voices of the beginner course"
+release = "assets-11"
+sha256 = "4483b6977f3b875bffd2ceadfb54febe0d307289eed5bdf74cbafbbec8f227cb"
+size = 5306007
+missions = ["b"]
