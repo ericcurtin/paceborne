@@ -329,7 +329,7 @@ pub fn RoutePage(id: String) -> Element {
                     if let Some(start) = way_there.clone().filter(|_| system::IS_ANDROID) {
                         Row { icon: Icon::Here, title: "Find the way to its start", text: "Your navigation app gets the place", onclick: move |()| { more.set(false); system::ask(serde_json::json!({ "do": "navigate", "place": start })); } }
                     }
-                    Row { icon: Icon::Share, title: "Share as a file", text: "GPX, TCX or FIT", onclick: move |()| { more.set(false); send.set(true); } }
+                    Row { icon: Icon::Share, title: "Share", text: "In a message or as a file", onclick: move |()| { more.set(false); send.set(true); } }
                     Row { icon: Icon::Trash, tone: "heart", title: "Delete", onclick: move |()| {
                         more.set(false);
                         app.back();

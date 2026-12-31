@@ -171,7 +171,7 @@ pub fn SendRoute(course: Course, onclose: EventHandler<()>) -> Element {
     let mut words = use_signal(String::new);
     let name = course.name.clone();
     let all = view(threads).and_then(|threads| {
-        let groups = threads.iter().filter(|t| t.people.len() != 2 || !t.title.is_empty());
+        let groups = threads.iter().filter(|t| t.people.len() != 1 || !t.title.is_empty());
         let mut all: Vec<(To, String)> = groups.map(|t| (To::Thread(t.id.clone()), title(t))).collect();
         all.extend(known(people)?.into_iter().map(|p| (To::Person(p.name), p.shown)));
         Ok(all)

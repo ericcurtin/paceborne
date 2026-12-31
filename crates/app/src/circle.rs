@@ -11,6 +11,7 @@ use crate::{
 };
 use chrono::{Datelike, Days};
 use paceborne_core::Sport;
+use paceborne_formats::course::Course;
 use paceborne_social::*;
 use paceborne_tracker::link::now_ms;
 use std::time::Duration;
@@ -242,12 +243,15 @@ fn settle(address: &str, code: &str) -> Res<()> {
         one.ask(SetWeek { monday: monday.clone(), week })?;
     }
     let thread = mika.ask(NewThread { names: vec!["robin".into()], title: String::new() })?;
-    for (one, text) in [
-        (mika, "Are you in for the long way round on Sunday?"),
-        (robin, "Yes, if we start after nine."),
-        (mika, "Nine thirty at the clock then."),
+    let way = town::loop_for(8000.0, true);
+    let ground = (0..400).map(|i| town::walk(f64::from(i) * 20.0, way, 0.0)).map(|(pos, alt)| (pos, Some(alt as f32)));
+    let round = Course::new("Round by the wood", Sport::Run, ground);
+    for (one, text, route) in [
+        (mika, "Are you in for this one on Sunday?", Some(round)),
+        (robin, "Yes, if we start after nine.", None),
+        (mika, "Nine thirty at the clock then.", None),
     ] {
-        one.ask(Write { thread: thread.id.clone(), text: text.into(), item: None, route: None })?;
+        one.ask(Write { thread: thread.id.clone(), text: text.into(), item: None, route })?;
     }
     pim.ask(SetFollow { name: "robin".into(), on: true })?;
 

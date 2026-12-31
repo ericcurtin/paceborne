@@ -25,7 +25,8 @@ use std::fmt::Write as _;
 const STYLE: &str = "@page{margin:14mm}body{margin:0 auto;max-width:45rem;padding:1rem;font:17px/1.5 system-ui,sans-serif;color:#171c23;background:#fff}\
 @media print{body{padding:0}}h1{font-size:2.6rem;line-height:1.1;margin:0 0 .5rem;overflow-wrap:anywhere}p{margin:0 0 1rem;white-space:pre-line;overflow-wrap:anywhere}\
 .when{font-size:1.5rem;font-weight:600;margin-bottom:.25rem}.map svg{display:block;width:100%;height:auto;border-radius:8px}ul{margin:0 0 1rem;padding-left:1.2rem}\
-h2{font-size:1.1rem;margin:1.25rem 0 .25rem}.small{font-size:.9rem;color:#4b5560;margin-top:1.5rem}";
+h2{font-size:1.1rem;margin:1.25rem 0 .25rem}.small{font-size:.9rem;color:#4b5560;margin-top:1.5rem}\
+@media print{.map svg{width:auto;max-width:100%;max-height:13.5cm}}";
 
 /// How often it comes again, in words, or nothing.
 fn again(e: &Event) -> Option<String> {

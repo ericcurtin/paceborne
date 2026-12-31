@@ -526,6 +526,7 @@ impl Director {
                 if *left <= 0.0 {
                     self.doing = Doing::Nothing;
                     out.push(Action::MoveEnded);
+                    self.find(out);
                 }
             }
         }
@@ -794,7 +795,10 @@ scene end
         assert!(d.is_finished() && (d.progress() - 1.0).abs() < 1e-6);
         let begun = |a: &&Action| matches!(a, Action::MoveStarted { .. });
         assert_eq!(all.iter().filter(begun).count(), 3);
-        assert!(!all.iter().any(|a| matches!(a, Action::Found { .. })));
+        // One thing is found, and only when an exercise is over.
+        let found = all.iter().position(|a| matches!(a, Action::Found { .. })).unwrap();
+        assert!(matches!(all[found - 1], Action::MoveEnded), "{all:?}");
+        assert_eq!(d.outcome().items.values().sum::<u32>(), 1);
 
         // One that is left out ends at once and counts as done.
         let mut d = run();

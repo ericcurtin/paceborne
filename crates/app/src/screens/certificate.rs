@@ -29,7 +29,7 @@ const STYLE: &str = "@page{size:A4 portrait;margin:12mm}*{box-sizing:border-box}
 body{font:17px/1.5 Georgia,'Noto Serif',serif;color:#171c23;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}\
 main{max-width:44rem;min-height:60rem;margin:0 auto;padding:2.5rem 1.5rem;border:3px solid #1d3a4a;outline:1px solid #1d3a4a;outline-offset:-10px;\
 display:flex;flex-direction:column;justify-content:space-between;gap:1.25rem}\
-@media print{main{height:271mm;min-height:0}}@media screen{body{padding:1rem}}\
+@media print{main{height:236mm;min-height:0;break-inside:avoid}}@media screen{body{padding:1rem}}@media screen and (max-width:30rem){main{min-height:44rem}}\
 svg{display:block;width:100%;max-width:34rem;margin:0 auto}h1{font-size:2.6rem;line-height:1.1;font-weight:400;letter-spacing:.04em;margin:0}\
 h2{font-size:2rem;line-height:1.2;margin:0;overflow-wrap:anywhere}p{margin:0}.name{font-size:2.4rem;line-height:1.2;overflow-wrap:anywhere;\
 border-bottom:1px solid #1d3a4a;margin:0 auto;padding:0 1.5rem .4rem;min-width:min(24rem,100%);min-height:3.4rem}\
