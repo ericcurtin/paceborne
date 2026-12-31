@@ -304,6 +304,7 @@ table.plain th small { display: block; font-weight: 400; }
 .mission-number.next { background: var(--lamp); color: var(--lamp-ink); }
 .row.locked { color: var(--soft); }
 .prose { user-select: text; -webkit-user-select: text; display: flex; flex-direction: column; gap: .75rem; line-height: 1.55; }
+.prose p { white-space: pre-line; }
 .items { display: flex; flex-wrap: wrap; gap: .5rem; }
 .item { background: var(--sunk); border-radius: 11px; padding: .375rem .75rem; font-size: .9375rem; }
 .item.short { color: var(--bad); }

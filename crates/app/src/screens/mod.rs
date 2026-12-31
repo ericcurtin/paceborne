@@ -5,6 +5,7 @@ pub mod builder;
 pub mod certificate;
 pub mod compare;
 pub mod connect;
+pub mod crossings;
 pub mod daily;
 pub mod data;
 pub mod edit;

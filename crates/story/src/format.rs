@@ -14,16 +14,19 @@ pub enum Kind {
     Race,
     Beginner,
     Radio,
+    /// Calm, and without a fixed end.
+    Supply,
 }
 
 impl Kind {
-    pub const ALL: [(Kind, &'static str); 6] = [
+    pub const ALL: [(Kind, &'static str); 7] = [
         (Kind::Story, "story"),
         (Kind::Side, "side"),
         (Kind::Interval, "interval"),
         (Kind::Race, "race"),
         (Kind::Beginner, "beginner"),
         (Kind::Radio, "radio"),
+        (Kind::Supply, "supply"),
     ];
 
     pub fn name(self) -> &'static str {
@@ -137,6 +140,9 @@ pub struct Mission {
     /// Times of the day that a radio programme is best for. Without any: all of them.
     #[serde(default)]
     pub fits: Vec<String>,
+    /// Exercises to do before setting off, each with how many times.
+    #[serde(default)]
+    pub drills: Vec<(String, u32)>,
     pub scenes: Vec<Scene>,
 }
 
@@ -365,6 +371,15 @@ pub fn parse(text: &str) -> Result<Mission, ParseError> {
                     return fail(n, format!("\"{time}\" is not a time of the day"));
                 }
             }
+            "drills" => {
+                for part in rest.split(',') {
+                    let (name, times) = part.trim().rsplit_once(' ').unwrap_or((part.trim(), ""));
+                    match times.parse() {
+                        Ok(times @ 1..=100) => mission.drills.push((id(n, name.trim(), "an exercise")?, times)),
+                        _ => return fail(n, "a drill is an exercise and how many times, 1 to 100"),
+                    }
+                }
+            }
             "scene" => {
                 let when = match rest {
                     "start" => When::Start,
@@ -470,6 +485,10 @@ impl Mission {
         if !self.fits.is_empty() {
             let _ = writeln!(out, "fits {}", self.fits.join(", "));
         }
+        if !self.drills.is_empty() {
+            let list: Vec<String> = self.drills.iter().map(|(name, times)| format!("{name} {times}")).collect();
+            let _ = writeln!(out, "drills {}", list.join(", "));
+        }
         for scene in &self.scenes {
             let _ = match scene.when {
                 When::Start => writeln!(out, "\nscene start"),
@@ -483,6 +502,11 @@ impl Mission {
 
     /// Every beat, inner ones included, in the order of the text.
     pub fn walk<'a>(&'a self, visit: &mut dyn FnMut(&'a Beat)) {
+        self.walk_scenes(&mut |_, beat| visit(beat));
+    }
+
+    /// The same, with the number of the scene, from 0.
+    pub fn walk_scenes<'a>(&'a self, visit: &mut dyn FnMut(usize, &'a Beat)) {
         fn go<'a>(beats: &'a [Beat], visit: &mut dyn FnMut(&'a Beat)) {
             for beat in beats {
                 visit(beat);
@@ -497,8 +521,8 @@ impl Mission {
                 }
             }
         }
-        for scene in &self.scenes {
-            go(&scene.beats, visit);
+        for (n, scene) in self.scenes.iter().enumerate() {
+            go(&scene.beats, &mut |beat| visit(n, beat));
         }
     }
 
@@ -571,6 +595,7 @@ scene end
             ("mission a\ntitle T\nscene 40%\n  IONA: Hi\nscene 20%\n  IONA: Hi\n", 5, "order"),
             ("mission a\ntitle T\nscene start\n  chase x 60\n  win\n  lose\n", 6, "missing"),
             ("mission a\ntitle T\n", 2, "no scene"),
+            ("mission a\ntitle T\ndrills squat\n", 3, "how many times"),
             ("mission a\ntitle T\nscene start\n  IONA:\n", 4, "says nothing"),
             ("mission a\ntitle T\nscene start\n  chase x 5\n  win\n  lose\n  end\n", 4, "20 to 240"),
         ] {

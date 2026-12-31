@@ -131,6 +131,7 @@ pub fn plan(app: App, choice: &Choice) -> Plan {
             .map(|g| g.id.clone()),
         course: choice.sport.is_outdoor().then(|| consume_context::<Atlas>().book.course()).flatten(),
         races: consume_context::<Atlas>().segments.races(choice.sport),
+        crossings: crate::screens::crossings::crossings(app),
     }
 }
 

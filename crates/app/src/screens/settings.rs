@@ -161,6 +161,8 @@ pub fn SettingsPage() -> Element {
                 }
                 div { class: "rows",
                     Switch { title: "A higher pulse counts too", text: "In a chase, with a heart-rate sensor", on: p.chase.heart, onchange: move |on| app.set(|p| p.chase.heart = on) }
+                    Switch { title: "Quicker steps count too", text: "In a chase, for a treadmill or a room", on: p.chase.steps, onchange: move |on| app.set(|p| p.chase.steps = on) }
+                    Row { icon: Icon::Alert, title: "Crossings", text: "No chase begins near them", onclick: move |()| app.open(Screen::Map(super::maps::Page::Crossings)) }
                     Switch { title: "Words on the screen", text: "Read along with what is said", on: p.captions, onchange: move |on| app.set(|p| p.captions = on) }
                 }
                 div { class: "rows",

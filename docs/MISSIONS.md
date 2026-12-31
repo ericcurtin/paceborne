@@ -59,7 +59,7 @@ scene end
 |---|---|
 | `mission night-bread` | A short name for the file. Small letters, digits and dashes. Always the first line. |
 | `title Night Bread` | What people see. |
-| `kind side` | `story`, `side`, `interval`, `race`, `beginner` or `radio`. Without it: `story`. |
+| `kind side` | `story`, `side`, `interval`, `race`, `beginner`, `radio` or `supply`. Without it: `story`. |
 | `season 1` and `number 3` | The place in a series. Leave them out for a single mission. |
 | `minutes 15` | The planned length, 5 to 240. The runner can change it. |
 | `place home` | It is done on the spot, in a room. There is no distance, there are no chases, and the length cannot be changed. |
@@ -67,6 +67,9 @@ scene end
 | `summary ...` | One or two sentences for the list. |
 | `want tins, rope` | What is found more often on the way. |
 | `fits evening, night` | For the radio: when it is best. `morning`, `afternoon`, `evening` or `night`. Without it: always. |
+| `drills chair-squat 6, march 20` | Exercises to do before setting off, each with how many times. The start page shows them with the moving figure. The names are those of the exercise library, such as `chair-squat`, `squat`, `calf-raise`, `march`, `high-knees` and `leg-swing`. |
+
+**A supply run** (`kind supply`) has no length: it goes on until the runner stops. It begins with `scene start`. The scenes in the middle go round, one every four minutes, so each must make sense at any time and more than once. `scene end` is heard when the runner stops. Things are found twice as often as in other missions, and nobody chases anybody. Two are in `story/supply`.
 
 **Scenes** come next. `scene start` is the first, `scene end` the last, and between them `scene 40%` begins when 40 % of the planned time or distance is done. They must be in order. Between scenes the runner hears their own music.
 

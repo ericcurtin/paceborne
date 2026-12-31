@@ -18,7 +18,7 @@ use paceborne_route::{
 use paceborne_story::{
     chase::{ChaseEnd, ChaseSettings},
     director::{Action, Director, Outcome, Plan as Length, Setup, Sound, Tick},
-    format::Mission,
+    format::{Kind, Mission},
 };
 use paceborne_train::{
     athlete::Athlete,
@@ -80,6 +80,8 @@ pub struct Plan {
     pub course: Option<Course>,
     /// The segments that count when the runner comes over them.
     pub races: Vec<Race>,
+    /// Places to cross a road. Nobody is chased there.
+    pub crossings: Vec<Pos>,
 }
 
 /// A segment, the best time on it so far, and the one to race when that is another.
@@ -112,6 +114,7 @@ impl Default for Plan {
             gear: None,
             course: None,
             races: Vec::new(),
+            crossings: Vec::new(),
         }
     }
 }
@@ -243,6 +246,7 @@ fn direct(m: &MissionPlan, flags: BTreeSet<String>) -> (Director, MissionState) 
         title: m.mission.title.clone(),
         scenes: m.mission.scenes.len(),
         scene: m.from_scene,
+        open: m.mission.kind == Kind::Supply,
         ..MissionState::default()
     };
     (Director::new(m.mission.clone(), setup), state)
@@ -327,6 +331,7 @@ pub enum Notice {
     Escaped,
     Caught,
     Unseen,
+    CalledOff,
     Codex(String),
     Lap(usize, f64, f64),
     /// Half of a way there and back.
@@ -343,6 +348,8 @@ pub struct MissionState {
     pub scenes: usize,
     pub speaking: bool,
     pub finished: bool,
+    /// It has no fixed end, and goes on until the runner stops.
+    pub open: bool,
     /// The mission that begins after this one.
     pub then: Option<String>,
     pub chase: Option<ChaseState>,
@@ -775,6 +782,10 @@ impl Session {
             meters: live.meters - self.base.1,
             speed: live.speed.map(|s| s as f32),
             heart: live.heart.map(f32::from),
+            steps: live.cadence.map(f32::from),
+            crossing: live
+                .pos
+                .and_then(|here| self.plan.crossings.iter().map(|c| c.distance(here) as f32).min_by(f32::total_cmp)),
         };
         let actions = self.director.as_mut().map_or_else(Vec::new, |d| d.tick(tick));
         if let Some(d) = &self.director {
@@ -922,6 +933,7 @@ impl Session {
                         ChaseEnd::Escaped => Notice::Escaped,
                         ChaseEnd::Caught => Notice::Caught,
                         ChaseEnd::Unseen => Notice::Unseen,
+                        ChaseEnd::CalledOff => Notice::CalledOff,
                     });
                     out.push(Effect::Near(None));
                     out.push(Effect::Buzz(if end == ChaseEnd::Caught { Buzz::Long } else { Buzz::Short }));

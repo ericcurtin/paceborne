@@ -1,0 +1,101 @@
+mission supply01
+title What the Shelf Says
+kind supply
+season 1
+number 1
+minutes 30
+summary Nuala is counting the stores, and everything is one short. Nobody is in danger and nothing is urgent. Stay out for as long as you like, and go home when you have had enough.
+want tins, lamp-oil, cloth, seeds
+
+scene start
+  sfx door
+  sfx radio-on
+  NUALA: Courier, it's me, I'm in the stores with a pencil. Don't be frightened. Nothing's happened.
+  NUALA: I'm counting, that's all. And everything I count is one short. So if you happen to be going for a walk, or whatever it is you do, keep an eye on the hedges for me.
+  IONA: There's no tide near the road today. No hurry, no plan. Bring what you see, and turn for home when you feel like it. We'll be here.
+  NUALA: She'll be here. I'll be up a ladder.
+  sfx radio-off
+
+scene 9%
+  sfx radio-on
+  NUALA: Top shelf. Jars. I've eleven jars and twelve lids. Now, who loses a jar and keeps the lid?
+  IONA: Somebody who dropped a jar, Nuala.
+  NUALA: And said nothing? In my kitchen? Well, courier, a jar if you see one. Any jar. I've a lid for it.
+  give tins
+  sfx radio-off
+
+scene 18%
+  sfx radio-on
+  ROZ: Hey, it's Roz. I heard there's shopping. I need a washer about as big as a thumbnail. Copper's good.
+  ROZ: You find 'em on old gates, down at the bottom, where nobody looks. No gate, no problem. I've been fixing this pump with a coat button since Tuesday, and the pump hasn't noticed.
+  give copper
+  sfx radio-off
+
+scene 27%
+  sfx radio-on
+  PILLAI: This is Doctor Pillai. Clean cloth, please. Sheets are best. A curtain will do, if it isn't velvet. Velvet is of no use to anybody.
+  NUALA: I have a velvet curtain!
+  PILLAI: I know. I have seen it. That is why I mention it.
+  give cloth
+  sfx radio-off
+
+scene 36%
+  sfx wind
+  sfx radio-on
+  TAM: Tam here. If you're passing anywhere with a shed, there's often a drop of oil left in the bottom of a can. Folk always think it's empty. It never is.
+  TAM: Hold it to your ear and tip it. You'll hear it think about it.
+  TAM: That's all. I like to hear of a can being finished. It's tidy.
+  give lamp-oil
+  sfx radio-off
+
+scene 45%
+  sfx radio-on
+  BEE: It's Bee. I'm doing the list, because Nuala can't read her own writing. There's a thing here that says either "candles" or "camels".
+  NUALA: Candles!
+  BEE: I've put both. If you see a camel, you don't have to bring it. Just tell us where it is.
+  sfx radio-off
+
+scene 54%
+  sfx radio-on
+  IONA: Only me. Nothing to report, so I thought I'd report it.
+  IONA: The kettle's on. Tam's asleep and says he isn't. Somebody's put a jar on the step with one flower in it, and nobody'll own up.
+  pause 1.5
+  IONA: It's a good sort of day, this. I'm writing it in the log. "Nothing happened, and we were all in it."
+  sfx radio-off
+
+scene 63%
+  sfx radio-on
+  NUALA: Seeds! I forgot the seeds. If there's a garden gone wild, have a look for anything with a dry head on it, and give it a shake. If it rattles, put it in your pocket.
+  NUALA: I don't care what it is. That's half the fun. Last year I planted what I thought was onions, and we'd hollyhocks up to the window.
+  give seeds
+  sfx radio-off
+
+scene 72%
+  sfx radio-on
+  PILLAI: Doctor Pillai again. I'm told that you're still out. Good. Drink something, if you have it with you.
+  PILLAI: And drop your shoulders. People carry their shoulders about as if somebody were going to ask for them back.
+  PILLAI: Better. Carry on.
+  sfx radio-off
+
+scene 81%
+  sfx radio-on
+  ROZ: Me again. You know what I like about going round slow? You see how stuff's held together. Every wall out there, somebody stood there with a stone in his hand and thought, no, the other way up.
+  ROZ: Anyway. If you see a hinge that's lonely, I've got a door.
+  give tools
+  sfx radio-off
+
+scene 90%
+  sfx radio-on
+  NUALA: Bottom shelf. I'm nearly there. It's all tins down here, and the labels have come off, so it's peaches or it's dog food, and you only find out at the table.
+  IONA: It was peaches on Sunday.
+  NUALA: It was. God, wasn't it lovely? Everybody went quiet. If you see a tin with no name on it, courier, take the chance.
+  give tins
+  sfx radio-off
+
+scene end
+  sfx gate
+  sfx door
+  NUALA: There you are! Put it down there. No, there. Let me see.
+  NUALA: Would you look at that. That's the shelf full, and that's the other one, and I'm not one short of anything.
+  BEE: You're one over. I counted.
+  NUALA: One over! Well. Then that one's yours. Sit down and eat it before I count again.

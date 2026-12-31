@@ -137,6 +137,38 @@ fn a_walk_through_a_mission() {
 }
 
 #[test]
+fn nobody_is_chased_near_a_crossing() {
+    let mut plan = story_plan();
+    let start = Pos::new(46.0, 7.0);
+    plan.crossings = (0..20).map(|n| start.moved(200.0, f64::from(n) * 100.0)).collect();
+    let mut host = Host::new(plan);
+    host.command(Command::Start);
+    host.go(1300, 1.4);
+    assert_eq!(host.said(), ["Hello.", "They are close.", "Well done.", "Right.", "Home."]);
+    assert_eq!(host.session.recording().outcomes[0].caught, 0);
+}
+
+#[test]
+fn a_supply_run_ends_when_the_runner_does() {
+    let mut plan = story_plan();
+    let text =
+        "mission shelf\ntitle The Shelf\nkind supply\nscene start\n  NUALA: One short.\nscene 50%\n  ROZ: A washer.\n\
+                scene end\n  NUALA: All there.\n";
+    plan.mission.as_mut().unwrap().mission = paceborne_story::parse(text).unwrap();
+    let mut host = Host::new(plan);
+    host.command(Command::Start);
+    host.go(3000, 1.4);
+    let state = host.session.state().mission.unwrap();
+    assert!(state.open && !state.finished && state.items > 10, "{state:?}");
+    host.command(Command::Finish);
+    host.go(20, 0.0);
+    let said = host.said();
+    assert_eq!((said[0].as_str(), said.last().unwrap().as_str()), ("One short.", "All there."));
+    assert!(said.iter().filter(|s| *s == "A washer.").count() > 5, "{said:?}");
+    assert!(host.session.recording().outcomes[0].finished);
+}
+
+#[test]
 fn missions_follow_one_another() {
     let dir = std::env::temp_dir().join(format!("paceborne-row-{}", std::process::id()));
     let path = dir.join("run.journal");

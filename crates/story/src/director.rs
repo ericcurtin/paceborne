@@ -4,8 +4,8 @@
 //! so a whole run can be played in a test within a moment.
 
 use crate::{
-    chase::{Chase, ChaseEnd, ChaseSettings, HowMany},
-    format::{clip_id, Beat, Effort, Mission},
+    chase::{Chase, ChaseEnd, ChaseSettings, HowMany, Signs},
+    format::{clip_id, Beat, Effort, Kind, Mission},
 };
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -35,6 +35,10 @@ pub struct Tick {
     pub meters: f64,
     pub speed: Option<f32>,
     pub heart: Option<f32>,
+    /// Steps in a minute.
+    pub steps: Option<f32>,
+    /// Metres to the nearest crossing that the runner has marked.
+    pub crossing: Option<f32>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -138,6 +142,11 @@ const FIND: f64 = 150.0;
 const STRAY: f64 = 300.0;
 /// How long one of them lasts.
 const STRAY_LONG: u32 = 45;
+/// No chase begins this close to a marked crossing, in metres, and one that is on ends at half of it.
+const CROSSING: f32 = 150.0;
+/// Seconds between two parts of a mission that has no fixed end, and between its finds.
+const SUPPLY_REST: f64 = 240.0;
+const SUPPLY_FIND: f64 = 75.0;
 
 pub struct Director {
     mission: Mission,
@@ -147,7 +156,7 @@ pub struct Director {
     scene: usize,
     quiet_since: f64,
     last: Tick,
-    recent: VecDeque<(f32, Option<f32>)>,
+    recent: VecDeque<Signs>,
     next_find: f64,
     /// Chases of the mission that have come up.
     met: usize,
@@ -171,7 +180,9 @@ fn median(values: impl Iterator<Item = f32>) -> Option<f32> {
 
 impl Director {
     pub fn new(mission: Mission, setup: Setup) -> Director {
-        let scene = setup.from_scene.min(mission.scenes.len());
+        // A mission without a fixed end begins anew each time.
+        let from = if mission.kind == Kind::Supply { 0 } else { setup.from_scene };
+        let scene = from.min(mission.scenes.len());
         Director {
             outcome: Outcome { mission: mission.id.clone(), next_scene: scene, ..Outcome::default() },
             random: setup.seed | 1,
@@ -211,8 +222,16 @@ impl Director {
         self.number = number;
     }
 
-    /// The part of the planned run that is done.
+    /// It goes on until the runner stops.
+    pub fn is_open(&self) -> bool {
+        self.mission.kind == Kind::Supply
+    }
+
+    /// The part of the planned run that is done. One without a fixed end is never done.
     pub fn progress(&self) -> f64 {
+        if self.is_open() {
+            return 0.0;
+        }
         match self.setup.plan {
             Plan::Seconds(all) => self.last.seconds / all.max(1.0),
             Plan::Meters(all) => self.last.meters / all.max(1.0),
@@ -249,7 +268,7 @@ impl Director {
         self.last = tick;
         let mut out = Vec::new();
         if !self.is_chasing() {
-            self.recent.push_back((tick.speed.unwrap_or(f32::NAN), tick.heart));
+            self.recent.push_back(Signs { speed: tick.speed, heart: tick.heart, steps: tick.steps });
             if self.recent.len() > 180 {
                 self.recent.pop_front();
             }
@@ -292,7 +311,8 @@ impl Director {
         let mut out = Vec::new();
         // A mission with one long scene is not heard while that scene is still going on.
         let last_is_next = self.scene + 1 >= self.mission.scenes.len();
-        let heard = (last_is_next && !self.is_busy()) || self.progress() >= 0.75;
+        let enough = self.is_open() && self.last.seconds >= 60.0;
+        let heard = (last_is_next && !self.is_busy()) || self.progress() >= 0.75 || enough;
         if !self.outcome.finished && !self.ending && heard {
             self.queue.clear();
             self.doing = Doing::Nothing;
@@ -330,8 +350,21 @@ impl Director {
     }
 
     fn start_scene(&mut self, now: bool, out: &mut Vec<Action>) {
+        let last = self.mission.scenes.len().saturating_sub(1);
+        if self.is_open() && !now && self.scene > 0 {
+            if self.last.seconds - self.quiet_since < SUPPLY_REST {
+                return;
+            }
+            // The parts between the first and the last go round until the runner has had enough.
+            if self.scene >= last {
+                self.scene = 1;
+            }
+            if self.scene >= last {
+                return;
+            }
+        }
         let Some(scene) = self.mission.scenes.get(self.scene) else { return };
-        let due = self.progress() >= f64::from(scene.when.share());
+        let due = self.is_open() || self.progress() >= f64::from(scene.when.share());
         let rested = self.last.seconds - self.quiet_since >= REST;
         if now || (due && rested) {
             self.queue.extend(scene.beats.iter().cloned());
@@ -348,7 +381,8 @@ impl Director {
         let rested = self.last.seconds - self.quiet_since >= REST;
         // Nobody comes any more once the last scene has begun, however long the run goes on.
         let ended = self.scene >= self.mission.scenes.len();
-        if !wanted || !rested || ended || self.last.seconds < self.next_stray {
+        let near = self.last.crossing.is_some_and(|m| m < CROSSING);
+        if !wanted || !rested || ended || near || self.is_open() || self.last.seconds < self.next_stray {
             return;
         }
         self.next_stray = self.last.seconds + STRAY + self.next_random(120) as f64;
@@ -369,7 +403,7 @@ impl Director {
             return;
         }
         let more = self.next_random(60) as f64;
-        self.next_find = self.last.seconds + FIND - 30.0 + more;
+        self.next_find = self.last.seconds + if self.is_open() { SUPPLY_FIND } else { FIND } - 30.0 + more;
         let common = crate::base::ITEMS;
         let wanted = self.mission.want.len();
         // Half of the finds are what the mission is after.
@@ -394,7 +428,9 @@ impl Director {
                 }
             }
             Doing::Chasing { chase, name, win, lose } => {
-                let end = chase.step(dt, self.last.speed, self.last.heart);
+                let Tick { speed, heart, steps, crossing, .. } = self.last;
+                let near = crossing.is_some_and(|m| m < CROSSING / 2.0);
+                let end = if near { Some(ChaseEnd::CalledOff) } else { chase.step(dt, Signs { speed, heart, steps }) };
                 out.push(Action::ChaseMoved { closeness: chase.closeness(), gap: chase.gap(), left: chase.left() });
                 let Some(end) = end else { return };
                 let (name, next) = (name.clone(), if end == ChaseEnd::Caught { lose } else { win });
@@ -440,6 +476,10 @@ impl Director {
                 }
             }
         }
+    }
+
+    fn usual_speed(&self) -> Option<f32> {
+        median(self.recent.iter().filter_map(|r| r.speed).filter(|s| *s > 0.3))
     }
 
     fn close_choice(&mut self, option: usize, out: &mut Vec<Action>) {
@@ -503,7 +543,11 @@ impl Director {
                     }
                     None
                 }
-                Beat::Chase { win, .. } if self.over || (sounds.is_empty() && self.left_out()) => {
+                Beat::Chase { win, .. }
+                    if self.over
+                        || (sounds.is_empty() && self.last.crossing.is_some_and(|m| m < CROSSING))
+                        || (sounds.is_empty() && self.left_out()) =>
+                {
                     for beat in win.into_iter().rev() {
                         self.queue.push_front(beat);
                     }
@@ -521,15 +565,18 @@ impl Director {
                     break;
                 }
                 Beat::Chase { name, seconds, win, lose } => {
-                    let usual = median(self.recent.iter().map(|r| r.0).filter(|s| s.is_finite() && *s > 0.3));
-                    let heart = median(self.recent.iter().filter_map(|r| r.1));
-                    let chase = Chase::new(seconds, usual, heart, self.setup.chase);
+                    let before = Signs {
+                        speed: self.usual_speed(),
+                        heart: median(self.recent.iter().filter_map(|r| r.heart)),
+                        steps: median(self.recent.iter().filter_map(|r| r.steps)),
+                    };
+                    let chase = Chase::new(seconds, before, self.setup.chase);
                     out.push(Action::ChaseStarted { name: name.clone(), seconds, target: chase.target() });
                     self.doing = Doing::Chasing { chase, name, win, lose };
                     return;
                 }
                 Beat::Choice { id, seconds, options, a, b } => {
-                    let usual = median(self.recent.iter().map(|r| r.0).filter(|s| s.is_finite() && *s > 0.3));
+                    let usual = self.usual_speed();
                     out.push(Action::ChoiceOpened { id: id.clone(), options, seconds });
                     self.doing = Doing::Choosing { id, left: seconds as f32, usual, quick: 0.0, a, b };
                     return;
@@ -643,7 +690,7 @@ scene end
         for s in 0..seconds {
             let v = speed(s, d.is_chasing());
             meters += f64::from(v);
-            let mut actions = d.tick(Tick { seconds: f64::from(s), meters, speed: Some(v), heart: None });
+            let mut actions = d.tick(Tick { seconds: f64::from(s), meters, speed: Some(v), ..Tick::default() });
             if let Some((number, until)) = sounding {
                 if s >= until {
                     sounding = None;
@@ -744,6 +791,46 @@ scene end
         let mut d = Director::new(parse(text).unwrap(), setup(12.0));
         play(&mut d, 640, |_, _| 2.0);
         assert!(matches!(&d.finish()[1], Action::Play { .. }));
+    }
+
+    #[test]
+    fn nobody_is_chased_over_a_marked_crossing() {
+        let run = |far: fn(bool) -> f32| {
+            let mut d = Director::new(mission(), setup(20.0));
+            let mut all = Vec::new();
+            for s in 0..1300 {
+                let crossing = Some(far(d.is_chasing()));
+                let actions = d.tick(Tick { seconds: f64::from(s), speed: Some(2.5), crossing, ..Tick::default() });
+                for a in &actions {
+                    if let Action::Play { number, .. } = a {
+                        all.extend(d.played(*number));
+                    }
+                }
+                all.extend(actions);
+            }
+            assert!(d.is_finished() && d.outcome().flags.contains("clean") && d.outcome().caught == 0);
+            let ended = all.iter().find_map(|a| match a {
+                Action::ChaseEnded { end, .. } => Some(*end),
+                _ => None,
+            });
+            (all.iter().filter(|a| matches!(a, Action::ChaseStarted { .. })).count(), ended)
+        };
+        assert_eq!(run(|_| 100.0), (0, None));
+        assert_eq!(run(|on| if on { 60.0 } else { 900.0 }), (1, Some(ChaseEnd::CalledOff)));
+    }
+
+    #[test]
+    fn a_supply_mission_goes_on_until_the_runner_stops() {
+        let text = "mission t\ntitle T\nkind supply\nscene start\n  IONA: Go.\nscene 30%\n  IONA: One.\nscene 60%\n  IONA: Two.\nscene end\n  IONA: Home.\n";
+        let mut d = Director::new(parse(text).unwrap(), setup(20.0));
+        let (said, all) = play(&mut d, 1500, |_, _| 1.3);
+        assert_eq!(said, ["Go.", "One.", "Two.", "One.", "Two.", "One."]);
+        assert!(all.iter().filter(|a| matches!(a, Action::Found { .. })).count() > 14);
+        assert!(!d.is_finished() && d.progress() == 0.0);
+        let last = d.finish();
+        let Some(Action::Play { number, sounds }) = last.last() else { panic!("{last:?}") };
+        assert!(matches!(&sounds[..], [Sound::Voice { text, .. }] if text == "Home."));
+        assert_eq!(d.played(*number), [Action::Finished]);
     }
 
     #[test]

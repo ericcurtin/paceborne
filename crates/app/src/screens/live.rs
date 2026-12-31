@@ -350,6 +350,7 @@ fn notice(n: &Notice, units: Units) -> Option<String> {
         Notice::Escaped => "You got away".into(),
         Notice::Caught => "They caught up".into(),
         Notice::Unseen => "Nobody saw how fast you were".into(),
+        Notice::CalledOff => "They turned back. Mind the road.".into(),
         Notice::Codex(page) => {
             format!("New page: {}", library().codex.iter().find(|p| p.id == *page).map_or(page.as_str(), |p| &p.title))
         }
@@ -389,12 +390,12 @@ fn MissionPanel(mission: MissionState, line: Option<usize>, state: State) -> Ele
         state.notices.iter().filter(|n| state.live.moving_s - n.0 < 25.0).filter_map(|n| notice(&n.1, units)).collect();
     rsx! {
         div { class: "live-story",
-            header { b { if mission.finished { "Mission finished" } else { "Part {mission.scene.max(1)} of {mission.scenes}" } } span { "{mission.items} found" }
+            header { b { if mission.finished { "Mission finished" } else if mission.open { "On until you stop" } else { "Part {mission.scene.max(1)} of {mission.scenes}" } } span { "{mission.items} found" }
                 if mission.speaking && !mission.finished {
                     button { class: "text-button", onclick: move |_| run::tell(app, Ask::Skip), "Skip this scene" }
                 }
             }
-            div { class: "meter", i { style: "width:{mission.progress * 100.0:.0}%" } }
+            if !mission.open { div { class: "meter", i { style: "width:{mission.progress * 100.0:.0}%" } } }
             div { key: "{line:?}", class: "caption",
                 if let Some((who, text)) = said {
                     b { "{library().person(&who).map_or(who.as_str(), |p| p.name.as_str())}" }

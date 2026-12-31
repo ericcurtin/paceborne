@@ -281,6 +281,8 @@ pub fn run(host: Host, sensors: &[Sensor], sample: bool) -> Arc<Host> {
     let connected = (connected, (!sample).then(|| crate::ios::sensors(&host)));
     let _ = std::thread::Builder::new().name("track".into()).spawn(move || {
         let mut meters = 0.0;
+        // Whether something is behind the runner now, and how often it was. Every third time it is too fast.
+        let (mut behind, mut chases) = (false, 0);
         let way = town::loop_for(5000.0, false);
         let mut next = Instant::now();
         let mixer = given.clone();
@@ -296,7 +298,10 @@ pub fn run(host: Host, sensors: &[Sensor], sample: bool) -> Arc<Host> {
             if sample && status.state.live.phase != Phase::Paused {
                 let walks = status.state.live.sport.is_walk();
                 let chased = status.state.mission.as_ref().is_some_and(|m| m.chase.is_some());
-                let speed = if walks { 1.4 } else { 2.8 } * if chased { 1.22 } else { 1.0 };
+                chases += u32::from(chased && !behind);
+                behind = chased;
+                let quick = chased && chases % 3 != 0;
+                let speed = if walks { 1.4 } else { 2.8 } * if quick { 1.22 } else { 1.0 };
                 meters += speed;
                 let (pos, alt) = match &course {
                     Some(course) => {
@@ -311,7 +316,7 @@ pub fn run(host: Host, sensors: &[Sensor], sample: bool) -> Arc<Host> {
                     Input::Fix(Fix { pos, alt: Some(alt as f32), accuracy: 4.0, speed: Some(speed as f32) }),
                 );
                 given.sensor(ms, Input::Steps(if walks { 2 } else { 3 }));
-                given.sensor(ms, Input::Heart(if chased { 162 } else { 138 + (meters / 90.0).sin() as u8 }));
+                given.sensor(ms, Input::Heart(if quick { 162 } else { 138 + (meters / 90.0).sin() as u8 }));
             }
             let orders = given.tick(ms);
             #[cfg(target_os = "ios")]

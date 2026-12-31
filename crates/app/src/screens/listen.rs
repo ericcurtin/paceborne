@@ -81,15 +81,19 @@ impl Now {
 }
 
 /// A player for a programme of the radio, and for every mission that was heard on a run.
+/// With `only` it plays that one scene.
 #[component]
-pub fn Listen(mission: Mission) -> Element {
+pub fn Listen(mission: Mission, #[props(default)] only: Option<usize>) -> Element {
     let app = use_context::<App>();
     let mut now = use_signal(|| Now::Quiet);
     let mut work = use_signal(|| None::<Task>);
     use_drop(|| {
         WANTED.fetch_add(1, Ordering::Relaxed);
     });
-    let (scenes, _) = listen(&mission, &run::marks(app));
+    let (mut scenes, _) = listen(&mission, &run::marks(app));
+    if let Some(n) = only {
+        scenes = scenes.into_iter().skip(n).take(1).collect();
+    }
     let titles: Vec<String> = (1..=scenes.len()).map(|n| format!("Part {n}")).collect();
     let mute = {
         let voices = paceborne_tracker::voices(&app.dir());
@@ -105,7 +109,7 @@ pub fn Listen(mission: Mission) -> Element {
             }
             work.set(Some(spawn(async move {
                 let (scenes, outcome) = listen(&mission, &run::marks(app));
-                for (n, sounds) in scenes.into_iter().enumerate().skip(from) {
+                for (n, sounds) in scenes.into_iter().enumerate().skip(from).take(only.map_or(usize::MAX, |_| 1)) {
                     now.set(Now::Making(n));
                     let turn = WANTED.fetch_add(1, Ordering::Relaxed) + 1;
                     let dir = app.dir();
@@ -123,7 +127,7 @@ pub fn Listen(mission: Mission) -> Element {
                 }
                 now.set(Now::Over);
                 // What a programme leaves behind counts once. A mission is only won on a run.
-                if mission.kind == Kind::Radio && !app.story.peek().is_done(&mission.id) {
+                if only.is_none() && mission.kind == Kind::Radio && !app.story.peek().is_done(&mission.id) {
                     app.set_story(|s| s.add(&outcome, chrono::Utc::now().timestamp_millis()));
                 }
             })));
@@ -134,9 +138,9 @@ pub fn Listen(mission: Mission) -> Element {
     let first = play.clone();
     rsx! {
         section { class: "card",
-            h2 { "Listen" }
+            h2 { if only.is_some() { "{mission.title}" } else { "Listen" } }
             p { class: "muted",
-                {if mission.kind == Kind::Radio { "Without a run, wherever you are." } else { "Hear it again without a run. Every chase is won, and your choices stay as they were." }}
+                {if let Some(n) = only { format!("Part {} of {}, where you found it.", n + 1, mission.scenes.len()) } else if mission.kind == Kind::Radio { "Without a run, wherever you are.".into() } else { "Hear it again without a run. Every chase is won, and your choices stay as they were.".into() }}
             }
             if mute > 0 { p { class: "muted", {if mute == 1 { "One line has no voice on this device and stays silent.".to_string() } else { format!("{mute} lines have no voice on this device and stay silent.") }} } }
             audio { id: "listen", controls: true, hidden: !matches!(state, Now::Playing(_)), style: "width:100%", "aria-label": mission.title.clone() }
@@ -149,7 +153,7 @@ pub fn Listen(mission: Mission) -> Element {
                 }
             }
             if part.is_none() {
-                button { class: "button second", onclick: move |_| first.clone()(0), Glyph { icon: Icon::Go, size: 20 } if state == Now::Over { "From the beginning" } else { "Listen" } }
+                button { class: "button second", onclick: move |_| first.clone()(only.unwrap_or(0)), Glyph { icon: Icon::Go, size: 20 } if state == Now::Over { "From the beginning" } else { "Listen" } }
             } else if titles.len() > 1 {
                 div { class: "chips",
                     for (n, title) in titles.into_iter().enumerate() {

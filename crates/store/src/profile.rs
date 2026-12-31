@@ -115,6 +115,8 @@ pub struct Profile {
     pub plain_notices: bool,
     /// The radio show plays on after the last mission of a run.
     pub radio_after: bool,
+    /// The word about traffic was read, before the first run with a story.
+    pub minds_traffic: bool,
     /// The values on the screen during a recording.
     pub fields: Vec<Field>,
     /// Indoor sports whose speed is set by hand, with the last one in metres per second.
@@ -217,6 +219,7 @@ impl Default for Profile {
             lock: false,
             plain_notices: false,
             radio_after: false,
+            minds_traffic: false,
             fields: field::USUAL.to_vec(),
             by_hand: BTreeMap::new(),
             pool_m: 25.0,

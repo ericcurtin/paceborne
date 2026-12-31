@@ -14,7 +14,7 @@ use paceborne_store::StoryProgress;
 use paceborne_story::{
     base::{item_name, Cannot, Need, BUILDINGS},
     format::{Beat, Kind, Mission},
-    library::{library, SEASONS},
+    library::{library, Page, Puzzle, SEASONS},
     time_of_day,
 };
 use std::collections::BTreeSet;
@@ -26,7 +26,7 @@ pub fn next_mission(story: &StoryProgress) -> Option<(&'static Mission, usize)> 
     let left = story
         .missions
         .iter()
-        .filter(|(_, d)| d.next_scene > 0)
+        .filter(|(id, d)| d.next_scene > 0 && all.mission(id).is_some_and(|m| m.kind != Kind::Supply))
         .max_by_key(|(_, d)| d.last_ms)
         .and_then(|(id, d)| Some((all.mission(id)?, d.next_scene)));
     left.or_else(|| all.missions.iter().find(|m| m.kind == Kind::Story && !story.is_done(&m.id)).map(|m| (m, 0)))
@@ -90,6 +90,7 @@ pub fn Story() -> Element {
     let heard = all.missions.iter().filter(|m| story.is_done(&m.id)).count();
     let mut extra: Vec<(&str, Vec<&'static Mission>)> = [
         ("Side missions", Kind::Side),
+        ("Supply runs, as long as you like", Kind::Supply),
         ("With intervals", Kind::Interval),
         ("Race day", Kind::Race),
         ("Eight weeks to half an hour", Kind::Beginner),
@@ -196,7 +197,7 @@ fn MissionRow(mission: Mission) -> Element {
                 if done { Glyph { icon: Icon::Check, size: 20 } } else if open { "{mission.number}" } else { Glyph { icon: Icon::Lock, size: 18 } }
             }
             span { class: "row-text", b { "{mission.title}" }
-                span { if open { "{mission.minutes} min" } else { "Opens after \u{201c}{before}\u{201d}" } }
+                span { if open && mission.kind == Kind::Supply { "Until you stop" } else if open { "{mission.minutes} min" } else { "Opens after \u{201c}{before}\u{201d}" } }
             }
             Glyph { icon: Icon::Next, size: 18 }
         }
@@ -244,7 +245,7 @@ pub fn MissionPage(id: String) -> Element {
         }
         section { class: "card",
             dl { class: "stats",
-                Stat { name: "Planned", value: "{mission.minutes}", unit: "min" }
+                if mission.kind != Kind::Supply { Stat { name: "Planned", value: "{mission.minutes}", unit: "min" } }
                 Stat { name: "Parts", value: "{mission.scenes.len()}" }
                 if !mission.home { Stat { name: "Chases", value: "{mission.chases()}" } }
                 if choices > 0 { Stat { name: "Choices", value: "{choices}" } }
@@ -512,16 +513,139 @@ pub fn CodexPage() -> Element {
     let app = use_context::<App>();
     let story = app.story.read();
     let all = &library().codex;
-    let known: Vec<_> = all.iter().filter(|p| story.codex.contains(&p.id)).collect();
+    let (letters, pages): (Vec<_>, Vec<_>) =
+        all.iter().filter(|p| story.codex.contains(&p.id)).partition(|p| p.is_letter());
+    let known = letters.len() + pages.len();
+    let mut heard: Vec<&Mission> = library().missions.iter().filter(|m| story.is_done(&m.id)).collect();
+    heard.sort_by_key(|m| std::cmp::Reverse(story.missions.get(&m.id).map(|d| d.last_ms)));
+    let mut puzzles = library().puzzles.iter().filter(|p| story.is_done(&p.needs)).peekable();
+    let mut extras = library().extras.iter().filter(|e| story.is_done(&e.needs)).peekable();
+    // The page whose recording is wanted. There is one player.
+    let hear = use_signal(|| None::<String>);
     rsx! {
-        Head { title: "Codex", sub: format!("{} of {} pages", known.len(), all.len()) }
-        if known.is_empty() {
+        Head { title: "Codex", sub: format!("{known} of {} pages", all.len()) }
+        if known == 0 {
             p { class: "muted", "Pages open while you run the missions." }
         }
-        for page in known {
-            details { key: "{page.id}", class: "card",
-                summary { b { "{page.title}" } }
-                Prose { text: page.text.clone() }
+        if !letters.is_empty() {
+            h2 { "Letters" }
+            for page in letters { CodexEntry { key: "{page.id}", page, hear } }
+            if !pages.is_empty() { h2 { "People, places and finds" } }
+        }
+        for page in pages { CodexEntry { key: "{page.id}", page, hear } }
+        if puzzles.peek().is_some() {
+            h2 { "Puzzles" }
+            for puzzle in puzzles { PuzzleEntry { key: "{puzzle.page.id}", puzzle } }
+        }
+        if extras.peek().is_some() {
+            h2 { "Extras" }
+            for e in extras { CodexEntry { key: "{e.page.id}", page: &e.page, hear } }
+        }
+        if !heard.is_empty() {
+            h2 { "Recordings" }
+            p { class: "muted", "Everything you heard on a run is kept. Listen to it again, or read it." }
+            div { class: "rows",
+                for m in heard.into_iter().take(5) {
+                    Row { key: "{m.id}", icon: Icon::Go, title: m.title.clone(), text: "{m.minutes} min", onclick: move |()| app.open(Screen::Mission(m.id.clone())) }
+                }
+            }
+        }
+    }
+}
+
+/// One page, and the recording of the moment when it was found.
+#[component]
+fn CodexEntry(page: &'static Page, hear: Signal<Option<String>>) -> Element {
+    let app = use_context::<App>();
+    let mut hear = hear;
+    let from = use_hook(|| library().opened_in(&page.id)).filter(|(m, _)| app.story.read().is_done(&m.id));
+    let wanted = hear.read().as_deref() == Some(page.id.as_str());
+    rsx! {
+        details { class: "card",
+            summary { b { "{page.title}" } }
+            div { class: "prose", for (i, part) in page.text.split("\n\n").enumerate() { p { key: "{i}", {rich(part)} } } }
+            if let Some((mission, scene)) = from {
+                if wanted {
+                    div { class: "in-card", super::listen::Listen { mission: mission.clone(), only: scene } }
+                } else {
+                    button { class: "text-button", onclick: move |_| hear.set(Some(page.id.clone())), "Hear where you found it" }
+                }
+            }
+        }
+    }
+}
+
+/// The parts of a text with `**strong**` and `*slanted*` words: the text, strong, slanted.
+fn runs(text: &str) -> Vec<(&str, bool, bool)> {
+    let (mut out, mut strong, mut slanted, mut rest) = (Vec::new(), false, false, text);
+    while !rest.is_empty() {
+        let (part, after) = rest.split_once('*').unwrap_or((rest, ""));
+        if !part.is_empty() {
+            out.push((part, strong, slanted));
+        }
+        if part.len() == rest.len() {
+            break;
+        }
+        rest = match after.strip_prefix('*') {
+            Some(after) => {
+                strong = !strong;
+                after
+            }
+            None => {
+                slanted = !slanted;
+                after
+            }
+        };
+    }
+    out
+}
+
+fn rich(text: &str) -> Element {
+    rsx! {
+        for (part, strong, slanted) in runs(text) {
+            match (strong, slanted) {
+                (false, false) => rsx! { "{part}" },
+                (true, false) => rsx! { b { "{part}" } },
+                (false, true) => rsx! { i { "{part}" } },
+                (true, true) => rsx! { b { i { "{part}" } } },
+            }
+        }
+    }
+}
+
+/// A puzzle that stays until somebody has the answer. Nothing in the story waits for it.
+#[component]
+fn PuzzleEntry(puzzle: &'static Puzzle) -> Element {
+    let app = use_context::<App>();
+    let mut answer = use_signal(String::new);
+    let mut wrong = use_signal(|| false);
+    let mut hint = use_signal(|| false);
+    let solved = app.story.read().flags.contains(&puzzle.flag());
+    let page = &puzzle.page;
+    let look = move |e: FormEvent| {
+        e.prevent_default();
+        let right = puzzle.is_right(&answer.read());
+        wrong.set(!right);
+        if right {
+            app.set_story(|s| drop(s.flags.insert(puzzle.flag())));
+        }
+    };
+    rsx! {
+        details { class: "card",
+            summary { b { "{page.title}" } if solved { span { class: "muted", " solved" } } }
+            div { class: "prose", for (i, part) in page.text.split("\n\n").enumerate() { p { key: "{i}", {rich(part)} } } }
+            if solved {
+                p { class: "prose", role: "status", {rich(&puzzle.found)} }
+            } else {
+                form { class: "form", onsubmit: look,
+                    label { class: "field", span { "Your answer" } input { maxlength: "60", autocomplete: "off", value: "{answer}", oninput: move |e| { wrong.set(false); answer.set(e.value()); } } }
+                    if *wrong.read() { p { class: "muted", role: "status", "Not that. There is no hurry." } }
+                    if *hint.read() { p { class: "muted", role: "status", "{puzzle.hint}" } }
+                    div { class: "pair",
+                        button { class: "button second", r#type: "submit", "Try it" }
+                        if !*hint.read() { button { class: "text-button", r#type: "button", onclick: move |_| hint.set(true), "A hint" } }
+                    }
+                }
             }
         }
     }
@@ -530,6 +654,19 @@ pub fn CodexPage() -> Element {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn strong_and_slanted_words() {
+        assert_eq!(
+            runs("**03:10.** T. Orrock. *It had turned.*"),
+            [("03:10.", true, false), (" T. Orrock. ", false, false), ("It had turned.", false, true)]
+        );
+        let whole = |t: &str| runs(t).iter().map(|r| r.0).collect::<String>();
+        assert!(library().codex.iter().all(|p| p.text.split("\n\n").all(|part| {
+            // Every mark that is opened in a part is closed in it.
+            part.matches('*').count() % 2 == 0 && whole(part) == part.replace('*', "")
+        })));
+    }
 
     #[test]
     fn a_mission_knows_what_led_to_it() {

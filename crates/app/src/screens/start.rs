@@ -2,6 +2,7 @@
 //! Choose what to record, then one large button.
 
 use super::{
+    daily::gym::figure::Figure,
     story::next_mission,
     training::{session::Steps, Training},
     workouts,
@@ -20,7 +21,7 @@ use chrono::Timelike as _;
 use dioxus::prelude::*;
 use paceborne_core::{sport::Rate, units::Units, workout::Goal as Limits, Sport};
 use paceborne_session::{in_words, Target};
-use paceborne_story::{director::Plan as Length, library::library, time_of_day};
+use paceborne_story::{director::Plan as Length, format::Kind, library::library, time_of_day};
 use paceborne_train::zones::Zones;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -111,15 +112,19 @@ pub fn Start(mission: Option<String>) -> Element {
     let mut row = use_signal(|| 1i32);
     let mut all = use_signal(|| false);
     let mut asking = use_signal(|| None::<Choice>);
+    let mut caution = use_signal(|| false);
     let mut modes = vec![(Mode::Free, "Free"), (Mode::Story, "Story"), (Mode::Intervals, "Intervals")];
     if session.is_some() {
         modes.insert(0, (Mode::Plan, "Workout"));
     }
+    // A supply run goes on until the runner stops, so it has no length and nothing after it.
+    let endless = of_story.as_ref().is_some_and(|m| m.kind == Kind::Supply);
     let from_scene =
         of_story.as_ref().and_then(|m| app.story.read().missions.get(&m.id).map(|d| d.next_scene)).unwrap_or(0);
 
     // What can follow on the same run. Those that were heard are left out, unless this one was too.
-    let after: Vec<(String, String)> = of_story.as_ref().map_or_else(Vec::new, |m| {
+    let fixed = of_story.as_ref().filter(|_| !endless);
+    let after: Vec<(String, String)> = fixed.map_or_else(Vec::new, |m| {
         let story = app.story.read();
         let again = story.is_done(&m.id);
         let mut before = vec![m.id.as_str()];
@@ -133,7 +138,7 @@ pub fn Start(mission: Option<String>) -> Element {
     });
 
     // What the radio has for the rest of the run, the missions of this run counted as done.
-    let programmes: Vec<String> = of_story.as_ref().map_or_else(Vec::new, |m| {
+    let programmes: Vec<String> = fixed.map_or_else(Vec::new, |m| {
         let story = app.story.read();
         let told = |id: &str| m.id == id || after.iter().take(*row.read() as usize - 1).any(|a| a.0 == id);
         let time = time_of_day(chrono::Local::now().hour());
@@ -195,14 +200,18 @@ pub fn Start(mission: Option<String>) -> Element {
     };
     let mut go = move || {
         let choice = choice();
-        let may = run::missing(app, choice.sport).is_empty();
-        if may {
+        let told = choice.mission.is_none() || app.profile.peek().minds_traffic;
+        let may = told && run::missing(app, choice.sport).is_empty();
+        if !told {
+            caution.set(true);
+        } else if may {
             run::begin(app, &choice);
         } else {
             asking.set(Some(choice));
         }
         may
     };
+    let mut agreed = go.clone();
     let what = match (*mode.read(), &of_story, &session) {
         (Mode::Story, Some(m), _) => m.title.clone(),
         (Mode::Plan, _, Some((_, workout))) => workout.name.clone(),
@@ -291,12 +300,10 @@ pub fn Start(mission: Option<String>) -> Element {
                         p { class: "over", if from_scene > 0 { "Goes on at part {from_scene + 1} of {m.scenes.len()}" } else { "Mission" } }
                         h2 { style: "font-size:1.375rem", "{m.title}" }
                         p { class: "muted", "{m.summary}" }
-                        if at_home {
-                            p { class: "fine", "It lasts about {m.minutes} minutes. The voices tell you what to do, how long, and when to rest. Lay the phone where you can hear it. Nothing measures a distance." }
-                        } else if let Some(meters) = way() {
+                        if let Some(meters) = way().filter(|_| !endless) {
                             div { class: "in-card", Switch { title: "As long as the route", text: "It ends with your way of {units.distance_named(meters)}.", on: *whole_way.read(), onchange: move |on| whole_way.set(on) } }
                         }
-                        if way().is_none() || !*whole_way.read() { Stepper { label: "Minutes", text: "{planned} min", onstep: move |d: i32| planned.with_mut(|t| *t = (*t + d * 5).clamp(10, 240)) } }
+                        if !endless && (way().is_none() || !*whole_way.read()) { Stepper { label: "Minutes", text: "{planned} min", onstep: move |d: i32| planned.with_mut(|t| *t = (*t + d * 5).clamp(10, 240)) } }
                         if !after.is_empty() {
                             Stepper {
                                 label: "Missions",
@@ -310,14 +317,17 @@ pub fn Start(mission: Option<String>) -> Element {
                                 if way().is_none() || !*whole_way.read() { "That makes {*planned.read() * *row.read()} minutes." } else { "They share the route." }
                             }
                         }
-                        p { class: "fine", "The story spreads over all of it. Between its parts you hear your own music: start it now in your usual player." }
+                        p { class: "fine", if endless { "Somebody speaks every few minutes, for as long as you are out. " } else { "The story spreads over all of it. " } "Between its parts you hear your own music: start it now in your usual player." }
                     }
+                    if !m.drills.is_empty() { Drills { list: m.drills.clone() } }
                     div { class: "rows",
-                        if !at_home { Switch {
-                            title: "Chases",
-                            text: "Now and then, go a little faster for about a minute. Works at walking pace.",
-                            on: app.profile.read().chase.on,
-                            onchange: move |on| app.set(|p| p.chase.on = on),
+                        if !endless {
+                            Switch {
+                                title: "Chases",
+                                text: "Now and then, go a little faster for about a minute. Works at walking pace.",
+                                on: app.profile.read().chase.on,
+                                onchange: move |on| app.set(|p| p.chase.on = on),
+                            }
                         }
                         Switch {
                             title: "With intervals",
@@ -371,6 +381,17 @@ pub fn Start(mission: Option<String>) -> Element {
                             Glyph { icon: sport_icon(s), size: 20 } "{s.name()}"
                         }
                     }
+                }
+            }
+        }
+        if *caution.read() {
+            Sheet { title: "Before you go", onclose: move |()| caution.set(false),
+                p { "The chases are made up. The traffic is real." }
+                p { class: "muted", "Never run into a road because somebody in the story says so. Slow down or stop whenever you need to: the story goes on, and nobody minds. Keep the sound low enough to hear what comes up behind you." }
+                p { class: "muted", "You can mark the crossings on your usual ways. No chase begins near them. Settings has the map for it." }
+                div { class: "actions",
+                    button { class: "button second", onclick: move |_| { caution.set(false); app.open(Screen::Map(super::maps::Page::Crossings)); }, "Mark crossings" }
+                    button { class: "button lamp", onclick: move |_| { app.set(|p| p.minds_traffic = true); caution.set(false); agreed(); }, "Start" }
                 }
             }
         }
@@ -645,9 +666,35 @@ fn Keep(sport: Sport, chosen: Signal<Option<Range>>) -> Element {
     }
 }
 
+/// What to do on the spot before a mission.
+#[component]
+fn Drills(list: Vec<(String, u32)>) -> Element {
+    let app = use_context::<App>();
+    let list: Vec<_> = list.iter().filter_map(|(key, times)| Some((paceborne_gym::find(key)?, *times))).collect();
+    rsx! {
+        section { class: "card",
+            h2 { "Before you set off" }
+            p { class: "muted", "Two minutes on the spot make the first steps easier. Leave out what hurts." }
+            for (e, times) in list {
+                button { key: "{e.key}", class: "row gym", onclick: move |_| super::daily::open(app, super::daily::Page::Exercise(e.key.into())),
+                    Figure { exercise: e.key, height: 84 }
+                    span { class: "row-text", b { "{e.name}" } span { "{times} times" if e.sides { " on each side" } } }
+                    Glyph { icon: Icon::Next, size: 18 }
+                }
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_drill_has_a_figure() {
+        let drills: Vec<_> = library().missions.iter().flat_map(|m| &m.drills).collect();
+        assert!(!drills.is_empty() && drills.iter().all(|d| paceborne_gym::find(&d.0).is_some()));
+    }
 
     #[test]
     fn the_speed_of_a_machine_goes_in_halves() {

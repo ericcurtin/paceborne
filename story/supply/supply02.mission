@@ -1,0 +1,111 @@
+mission supply02
+title Lost Property
+kind supply
+season 1
+number 2
+minutes 30
+needs s01m15
+summary Bee has cleared a shelf in the net loft for things that people dropped on the road, and Dilys is reading out the descriptions. A calm way out with no end to it. Come home when you like.
+want books, cloth, batteries, rope
+
+scene start
+  sfx radio-on
+  BEE: It's Bee. I've made a shelf. It's for things that belong to somebody. You find them, and I write a label.
+  DILYS: And I read the labels out, darling, because I have experience. Nineteen years of "would the owner of a small brown suitcase". Nobody ever came for the suitcase.
+  IONA: The road's quiet, courier. Go as far as you like, at whatever speed you like. This one's finished when you say it is.
+  sfx radio-off
+
+scene 9%
+  sfx bell
+  sfx radio-on
+  DILYS: Attention, please. A glove has been handed in. Left hand, green wool, darned at the thumb by somebody who was cross at the time.
+  BEE: How do you know they were cross?
+  DILYS: Look at the stitches, dear. That's a woman who'd told him twice.
+  BEE: I'm writing "green". If you see the other one, please bring it. It'll be a right hand.
+  give cloth
+  sfx radio-off
+
+scene 18%
+  sfx radio-on
+  FEMI: Colleague! A word about umbrellas. On this coast nobody has ever lost one. They've been taken, by the wind, by force. An umbrella in a hedge is a prisoner.
+  FEMI: So if you should see one, set it free. Bring me the handle. I'm making a hat stand. I have no hats. It's a question of hope.
+  give timber
+  sfx radio-off
+
+scene 27%
+  sfx bell
+  sfx radio-on
+  DILYS: Attention, please. One book, found on a wall, open, face down. That's a sin, but we don't judge. Somebody had got as far as page ninety.
+  BEE: I read page ninety-one. It was the gardener.
+  DILYS: Beatrice! They might be listening!
+  give books
+  sfx radio-off
+
+scene 36%
+  sfx radio-on
+  ROZ: Bee, honey, put me down for anything with a battery in it. Toys are best. Folks lose 'em in the grass, and they're still in there, waiting to say "moo".
+  BEE: If it says moo, it goes on the shelf first. It might be somebody's.
+  ROZ: Sure. I'll just borrow the moo.
+  give batteries
+  sfx radio-off
+
+scene 45%
+  sfx bell
+  sfx radio-on
+  DILYS: Attention, please. One key. No door.
+  pause 1.5
+  DILYS: That's the whole announcement. I did think of adding something, but it seemed to me that it was all there.
+  BEE: I've hung it by the window, so they can see it from outside.
+  sfx radio-off
+
+scene 54%
+  sfx wind
+  sfx radio-on
+  CRANE: Cold Ness. I hear that there's a shelf. I've lost a scarf. Grey. It left in a north-westerly, so it'll have reached you by now.
+  BEE: What does it look like?
+  CRANE: Grey. Longer than it used to be.
+  BEE: I'll keep a hook for it, Mister Crane.
+  CRANE: Would you? That's very good of you. I don't expect it'll come.
+  sfx radio-off
+
+scene 63%
+  sfx radio-on
+  IONA: Only Iona. I came up to look at the shelf. It's a good shelf. It's a funny thing, there's not one bit of it that's worth anything, and I couldn't throw out a single piece.
+  IONA: There's a wee shoe here with the lace still tied in a bow. Somebody was proud of that bow.
+  pause 1.5
+  IONA: Right. Back to work. You're doing fine out there. Look about you.
+  sfx radio-off
+
+scene 72%
+  sfx bell
+  sfx radio-on
+  DILYS: Attention, please. A length of rope, with a knot in it that nobody here can undo. Tam has been at it since breakfast.
+  TAM: It's not a knot. It's a mistake somebody pulled tight.
+  DILYS: Would the owner please come and explain himself?
+  give rope
+  sfx radio-off
+
+scene 81%
+  sfx radio-on
+  BEE: Question. If you find a thing, and you look after it for longer than the person had it, is it yours?
+  DILYS: What does Iona say?
+  BEE: She says ask you.
+  DILYS: Then I'd say it's yours to look after, and theirs to come for. You can be both for years.
+  BEE: That won't fit on a label.
+  sfx radio-off
+
+scene 90%
+  sfx bell
+  sfx radio-on
+  DILYS: Attention, please. Would the courier on the coast road kindly note that the courier is not lost. We know exactly who you belong to.
+  FEMI: That was beautiful, Dilys. Was that in the old recordings?
+  DILYS: Certainly not. They'd have charged extra.
+  sfx radio-off
+
+scene end
+  sfx gate
+  sfx footsteps
+  BEE: You're back. Put everything on the table, and don't mix it up. I need to ask you where each one was. One click for the road, two for the hedge.
+  DILYS: Let them sit down first, dear.
+  BEE: They can sit down and click.
+  DILYS: Attention, please. One courier, handed in at the gate, in good condition, slightly damp. Claimed immediately.

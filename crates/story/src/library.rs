@@ -53,12 +53,81 @@ pub struct Page {
     pub text: String,
 }
 
+impl Page {
+    /// Somebody wrote it to somebody.
+    pub fn is_letter(&self) -> bool {
+        self.text.split("\n\n").any(|p| p.trim_start_matches('*').starts_with("Dear "))
+    }
+}
+
+/// A page from behind the story, open once the mission `needs` is done.
+pub struct Extra {
+    pub needs: String,
+    pub page: Page,
+}
+
+pub struct Puzzle {
+    pub needs: String,
+    answers: Vec<String>,
+    pub hint: String,
+    /// What somebody says when it is solved.
+    pub found: String,
+    pub page: Page,
+}
+
+impl Puzzle {
+    pub fn is_right(&self, answer: &str) -> bool {
+        self.answers.contains(&bare(answer))
+    }
+
+    /// The flag in the progress of a person who solved it.
+    pub fn flag(&self) -> String {
+        format!("solved-{}", self.page.id)
+    }
+}
+
+/// Only what counts in an answer: small letters and digits.
+fn bare(text: &str) -> String {
+    text.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect()
+}
+
+/// Takes the lines with these keys off the head of a page.
+fn take_keys<const N: usize>(page: &mut Page, keys: [&str; N]) -> [String; N] {
+    let (head, body) = page.text.split_once("\n\n").unwrap_or((&page.text, ""));
+    let found = keys.map(|key| {
+        let line = head.lines().find_map(|l| l.strip_prefix(key)?.strip_prefix(' '));
+        line.unwrap_or_default().trim().to_string()
+    });
+    page.text = body.trim().into();
+    found
+}
+
+fn extras(text: &str) -> Vec<Extra> {
+    pages(text)
+        .into_iter()
+        .map(|mut page| {
+            let [needs] = take_keys(&mut page, ["needs"]);
+            Extra { needs, page }
+        })
+        .collect()
+}
+
+fn puzzles(text: &str) -> Vec<Puzzle> {
+    pages(text)
+        .into_iter()
+        .map(|mut page| {
+            let [needs, answer, hint, found] = take_keys(&mut page, ["needs", "answer", "hint", "found"]);
+            Puzzle { needs, answers: answer.split('|').map(bare).collect(), hint, found, page }
+        })
+        .collect()
+}
+
 pub struct Library {
     pub missions: Vec<Mission>,
     pub cast: Vec<Person>,
     pub codex: Vec<Page>,
-    /// The parts of the slow story that goes on with the steps of the day.
-    pub walk: Vec<Page>,
+    pub extras: Vec<Extra>,
+    pub puzzles: Vec<Puzzle>,
 }
 
 impl Library {
@@ -85,6 +154,19 @@ impl Library {
         };
         all.sort_by_key(|m| (done(&m.id), fits(m)));
         all
+    }
+
+    /// The mission that opens a page of the codex, and the number of the scene.
+    pub fn opened_in(&self, page: &str) -> Option<(&Mission, usize)> {
+        self.missions.iter().find_map(|m| {
+            let mut scene = None;
+            m.walk_scenes(&mut |n, beat| {
+                if matches!(beat, Beat::Codex(p) if p == page) {
+                    scene = scene.or(Some(n));
+                }
+            });
+            Some((m, scene?))
+        })
     }
 
     pub fn person(&self, id: &str) -> Option<&Person> {
@@ -135,7 +217,7 @@ pub fn library() -> &'static Library {
     LIBRARY.get_or_init(|| {
         let mut missions: Vec<Mission> = MISSIONS.iter().filter_map(|(_, text)| parse(text).ok()).collect();
         missions.sort_by(|a, b| (a.season, a.number, &a.id).cmp(&(b.season, b.number, &b.id)));
-        Library { missions, cast: cast(CAST), codex: pages(CODEX), walk: pages(WALK) }
+        Library { missions, cast: cast(CAST), codex: pages(CODEX), extras: extras(EXTRAS), puzzles: puzzles(PUZZLES) }
     })
 }
 
@@ -186,6 +268,25 @@ pub fn problems(mission: &Mission, library: &Library) -> Vec<String> {
 mod tests {
     use super::*;
     use crate::format::TIMES;
+
+    #[test]
+    fn extras_and_puzzles_open_with_missions_that_exist() {
+        let l = library();
+        let needs = l.extras.iter().map(|e| (&e.needs, &e.page)).chain(l.puzzles.iter().map(|p| (&p.needs, &p.page)));
+        for (needs, page) in needs {
+            assert!(l.mission(needs).is_some() && !page.text.is_empty(), "{}: {needs}", page.id);
+        }
+        for p in &l.puzzles {
+            assert!(!p.hint.is_empty() && !p.found.is_empty(), "{}", p.page.id);
+            assert!(p.answers.iter().all(|a| !a.is_empty()) && !p.is_right(""), "{}", p.page.id);
+        }
+        let puzzle = |id: &str| l.puzzles.iter().find(|p| p.page.id == id).unwrap();
+        assert!(puzzle("one-along").is_right(" Keep talking! ") && !puzzle("one-along").is_right("keep"));
+        assert!(puzzle("when-they-pass").is_right("17:20"));
+        // The code really says it.
+        let read: String = "LFFQ UBMLJOH".chars().map(|c| if c == ' ' { c } else { (c as u8 - 1) as char }).collect();
+        assert!(puzzle("one-along").is_right(&read));
+    }
 
     #[test]
     fn all_missions_are_sound() {
@@ -252,7 +353,7 @@ mod tests {
         let library = library();
         let mut bad = Vec::new();
         for quick in [true, false] {
-            for m in &library.missions {
+            for m in library.missions.iter().filter(|m| m.kind != Kind::Supply) {
                 match play(m, BTreeSet::new(), quick) {
                     Some(second) if second <= m.minutes * 60 + 240 => {}
                     end => bad.push(format!("{} of {} minutes ends at {end:?}", m.id, m.minutes)),
@@ -287,6 +388,15 @@ mod tests {
         assert_eq!(ids("evening", &["s01m05", "s01m08"]), ["radio-01", "radio-03"]);
         assert_eq!(ids("morning", &["s01m05", "s01m08"]), ["radio-03", "radio-01"]);
         assert_eq!(ids("morning", &["s01m05", "s01m08", "radio-03"]), ["radio-01", "radio-03"]);
+    }
+
+    #[test]
+    fn every_page_is_opened_somewhere() {
+        let library = library();
+        let lost: Vec<_> = library.codex.iter().filter(|p| library.opened_in(&p.id).is_none()).map(|p| &p.id).collect();
+        assert!(lost.is_empty(), "{lost:?}");
+        let letters = library.codex.iter().filter(|p| p.is_letter()).count();
+        assert!(letters >= 5, "{letters}");
     }
 
     #[test]
