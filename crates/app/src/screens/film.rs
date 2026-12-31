@@ -32,6 +32,23 @@ const OLD_MS: i64 = 10_000;
 /// The speed is the mean of this time before and after.
 const AROUND_MS: i64 = 3_000;
 
+/// Lets a player open the video. Players on Linux fail at it now and then, and open it when asked again.
+const OPEN: &str = "
+const open = async (v, src) => {
+    for (let n = 1; ; n++) {
+        const well = await new Promise(ok => {
+            v.onloadeddata = () => ok(true);
+            v.onerror = () => ok(false);
+            setTimeout(() => ok(false), 2000 + 1000 * n);
+            v.src = src; v.load();
+        });
+        // Some players show the first picture only after a move.
+        if (well) { v.currentTime = 0.01; return; }
+        if (n === 9) throw 0;
+    }
+};
+";
+
 /// Fetches the video piece by piece and gives it to the player of the page.
 const LOAD: &str = "
 try {
@@ -43,12 +60,15 @@ try {
         if (!b.size) break;
         parts.push(b); from += b.size;
     }
-    if (v.src) URL.revokeObjectURL(v.src);
-    await new Promise((ok, no) => {
-        v.onloadeddata = ok; v.onerror = no;
-        v.src = URL.createObjectURL(new Blob(parts, { type: KIND }));
-        v.load();
-    });
+    if (v.src.startsWith('blob:')) URL.revokeObjectURL(v.src);
+    const whole = new Blob(parts, { type: KIND });
+    // The player on Linux opens an MP4 from a blob but does not play it.
+    const src = IN_URL && whole.size < 2e8 ? await new Promise((ok, no) => {
+        const r = new FileReader();
+        r.onload = () => ok(r.result); r.onerror = no;
+        r.readAsDataURL(whole);
+    }) : URL.createObjectURL(whole);
+    await open(v, src);
     return [Number.isFinite(v.duration) ? v.duration : 0, v.videoWidth, v.videoHeight];
 } catch (_) { return null; }
 ";
@@ -62,7 +82,7 @@ const v = document.createElement('video');
 let sound = null, seen = null;
 try {
     c.width = WIDE; c.height = HIGH; delete c.dataset.stop;
-    const kinds = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'];
+    const kinds = ['video/mp4;codecs=avc1.42E028,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'];
     const kind = window.MediaRecorder && c.captureStream && kinds.find(k => MediaRecorder.isTypeSupported(k));
     if (!kind) { say('cannot'); return; }
     const asked = new Map();
@@ -73,7 +93,7 @@ try {
     };
     let image = await drawing(0), shown = 0, asking = false;
     v.playsInline = true;
-    await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = no; v.src = document.getElementById('film').src; v.load(); });
+    await open(v, document.getElementById('film').src);
     const stream = c.captureStream(30);
     if (SOUND) {
         sound = new AudioContext();
@@ -225,7 +245,7 @@ pub fn Film(id: String) -> Element {
     let mut chosen = use_signal(|| false);
     let mut loaded = use_signal(|| None::<f64>);
     let mut begin = use_signal(|| 0i64);
-    let mut known = use_signal(|| false);
+    let mut hint = use_signal(|| "");
     let mut shape = use_signal(Shape::default);
     let mut way = use_signal(|| true);
     let mut sound = use_signal(|| true);
@@ -255,14 +275,23 @@ pub fn Film(id: String) -> Element {
             let about = File::open(&path).ok().and_then(|mut f| film::read(&mut f));
             let webm = path.extension().is_some_and(|e| e.eq_ignore_ascii_case("webm"));
             let kind = if webm { "'video/webm'" } else { "'video/mp4'" };
-            let got = document::eval(&LOAD.replace("KIND", kind)).join::<Option<(f64, f64, f64)>>().await;
+            let in_url = if cfg!(target_os = "linux") { "true" } else { "false" };
+            let got = document::eval(&(OPEN.to_owned() + &LOAD.replace("KIND", kind).replace("IN_URL", in_url)))
+                .join::<Option<(f64, f64, f64)>>()
+                .await;
             let Some((seconds, wide, high)) = got.ok().flatten().filter(|(_, w, h)| *w > 0.0 && *h > 0.0) else {
                 chosen.set(false);
                 return app.warn("This video could not be read.");
             };
             let seconds = if seconds > 0.0 { seconds } else { about.map_or(0.0, |f| f.seconds) };
             let when = begins(about, start_ms, last_s);
-            known.set(when.is_some());
+            hint.set(match (when, about.and_then(|f| f.at_ms)) {
+                (Some(_), _) => "As the camera wrote it down. Move it when the values come too early or too late.",
+                (None, Some(_)) => {
+                    "By the clock of the camera this was filmed at another time. Move it until the values fit."
+                }
+                (None, None) => "The video does not say when it was filmed. Move it until the values fit.",
+            });
             begin.set(when.unwrap_or(0));
             shape.set(match wide / high {
                 r if r > 1.2 => Shape::Wide,
@@ -299,7 +328,7 @@ pub fn Film(id: String) -> Element {
         let (draw, id) = (draw.clone(), a.id.clone());
         move |_| {
             let (wide, high) = shape.peek().size();
-            let script = MAKE
+            let script = (OPEN.to_owned() + MAKE)
                 .replace("WIDE", &wide.to_string())
                 .replace("HIGH", &high.to_string())
                 .replace("SOUND", if *sound.peek() { "true" } else { "false" });
@@ -376,9 +405,9 @@ pub fn Film(id: String) -> Element {
                             input { r#type: "range", min: "0", max: "{last_s}", step: "1", value: "{begin()}", "aria-valuetext": "{when(begin())}",
                                 oninput: move |e| if let Ok(v) = e.value().parse() { begin.set(v) } }
                         }
-                        Stepper { label: "Second by second", text: if begin() < 0 { format!("{} before the start", clock(-begin() as f64)) } else { format!("{} after the start", clock(begin() as f64)) },
+                        Stepper { label: "Second by second", text: if begin() == 0 { "At the start".into() } else if begin() < 0 { format!("{} before the start", clock(-begin() as f64)) } else { format!("{} after the start", clock(begin() as f64)) },
                             onstep: move |by: i32| { let next = (begin() + i64::from(by)).clamp(-86_400, last_s); begin.set(next) } }
-                        p { class: "fine", if known() { "As the camera wrote it down. Move it when the values come too early or too late." } else { "The video does not say when it was filmed. Move it until the values fit." } }
+                        p { class: "fine", "{hint}" }
                         div { class: "field", span { "Size" }
                             Segments { label: "Size", options: SHAPES.map(|s| s.1.into()).to_vec(), chosen: SHAPES.iter().position(|s| s.0 == shape()).unwrap_or(0), onchange: move |i: usize| shape.set(SHAPES[i].0) }
                         }
