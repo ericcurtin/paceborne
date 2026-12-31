@@ -3567,7 +3567,6 @@ dependencies = [
  "paceborne-story",
  "paceborne-tracker",
  "paceborne-train",
- "png 0.18.1",
  "rfd",
  "rustls",
  "serde",

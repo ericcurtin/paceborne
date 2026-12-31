@@ -110,7 +110,6 @@ object Bridge {
                 out.put("name", Symbol.chosen(activity))
             }
             "bars" -> bars(ask.getBoolean("dark"))
-            "symbol" -> symbol(activity, ask.getJSONArray("all"), ask.getString("chosen"))
             "awake" -> activity.runOnUiThread { activity.window.decorView.keepScreenOn = ask.getBoolean("on") }
             "say" -> Speech.say(activity, ask.getString("text"))
             "remind" -> Remind.set(activity.applicationContext, ask.getJSONArray("list"))
@@ -128,16 +127,6 @@ object Bridge {
             else -> error("unknown request $what")
         }
         return out
-    }
-
-    /** The home screen shows the one entry that is on. The new one comes first, so that there is always one. */
-    private fun symbol(context: Context, all: JSONArray, chosen: String) {
-        val names = List(all.length()) { all.getString(it) }
-        for (name in names.sortedByDescending { it == chosen }) {
-            val state = if (name == chosen) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-            val entry = ComponentName(context.packageName, "io.github.ericcurtin.paceborne.symbol.$name")
-            context.packageManager.setComponentEnabledSetting(entry, state, PackageManager.DONT_KILL_APP)
-        }
     }
 
     /** Light or dark icons in the status bar. */

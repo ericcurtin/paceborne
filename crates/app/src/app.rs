@@ -81,7 +81,7 @@ pub fn launch(options: Options) {
         config = config.with_window(
             shell::WindowBuilder::new()
                 .with_title("Paceborne")
-                .with_window_icon(crate::looks::window_icon(""))
+                .with_window_icon(icon())
                 .with_maximized(options.full)
                 .with_inner_size(shell::LogicalSize::new(w, h))
                 .with_min_inner_size(shell::LogicalSize::new(320.0, 480.0)),
@@ -92,6 +92,12 @@ pub fn launch(options: Options) {
         }
     }
     LaunchBuilder::new().with_cfg(config).with_context(options).launch(Root);
+}
+
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+fn icon() -> Option<shell::tao::window::Icon> {
+    let pixels = include_bytes!(concat!(env!("OUT_DIR"), "/icon.rgba"));
+    shell::tao::window::Icon::from_rgba(pixels.to_vec(), 128, 128).ok()
 }
 
 fn theme_name(theme: Theme) -> &'static str {
@@ -146,7 +152,6 @@ fn Main(app: App) -> Element {
     let lock = Lock::provide(app);
     use_future(move || listen(app, atlas, data, training, watch, meet, lock));
     use_future(move || run::follow(app));
-    crate::looks::follow(app);
     #[cfg(debug_assertions)]
     use_future(crate::steps::follow);
     use_future(move || async move {

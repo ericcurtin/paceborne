@@ -3,9 +3,8 @@
 //! the project in `android/` around it.
 
 use crate::{
-    assets, copy, copy_all, dist, fresh,
-    icon::{Shape, LOOKS},
-    images, make_dir, notices, root, run, target_dir, version, write, Result,
+    assets, copy, copy_all, dist, fresh, icon::Shape, images, make_dir, notices, root, run, target_dir, version, write,
+    Result,
 };
 use std::{
     env,
@@ -109,16 +108,6 @@ pub fn package(emulator: bool) -> Result<PathBuf> {
         for app in [&main, &watch] {
             write(&app.join(format!("res/mipmap-{density}/art.png")), &images::png(size, Shape::Masked))?;
         }
-        for look in &LOOKS[1..] {
-            let name = format!("res/mipmap-{density}/art_{}.png", look.key);
-            write(&main.join(name), &images::picture(look, size, Shape::Masked))?;
-        }
-    }
-    let drawing = main.join("res/mipmap-anydpi-v26/icon.xml");
-    let drawing = fs::read_to_string(&drawing).map_err(|e| format!("{}: {e}", drawing.display()))?;
-    for look in &LOOKS[1..] {
-        let own = drawing.replace("@mipmap/art", &format!("@mipmap/art_{}", look.key));
-        write(&main.join(format!("res/mipmap-anydpi-v26/icon_{}.xml", look.key)), own.as_bytes())?;
     }
     // One size is enough for the symbols that few people choose: the system scales it.
     for look in icon::OTHERS {
