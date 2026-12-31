@@ -8,6 +8,7 @@ pub mod phone;
 pub mod regular;
 pub mod rhythm;
 pub mod score;
+pub mod session;
 pub mod snore;
 
 use crate::{Sleep, Stage, StageKind};

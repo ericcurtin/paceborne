@@ -51,6 +51,10 @@ impl Watch {
         Watch { alarm, moves: VecDeque::new(), rang: false }
     }
 
+    pub fn at_ms(&self) -> i64 {
+        self.alarm.at_ms
+    }
+
     /// The first time at which somebody has to look. The system alarm belongs on `alarm.at_ms`, set
     /// beforehand, so that it also rings when this program was stopped.
     pub fn opens_ms(&self) -> i64 {
