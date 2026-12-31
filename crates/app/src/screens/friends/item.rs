@@ -300,6 +300,11 @@ fn Menu(item: Item, onclose: EventHandler<()>, ontell: EventHandler<()>, oncopy:
     let mut sure = use_signal(|| false);
     let (id, seen_id, gone, mute) = (item.id.clone(), item.id.clone(), item.id.clone(), !item.muted);
     let link = format!("{}/a/{}", friends.kept.read().address, item.id);
+    let frame = format!(
+        r#"<iframe src="{}/embed/{}" title="Activity" width="100%" height="560" style="border:0"></iframe>"#,
+        friends.kept.read().address,
+        item.id
+    );
     let chosen = Seen::ALL.iter().position(|s| *s == item.seen).unwrap_or(0);
     rsx! {
         Sheet { title: "This one", onclose,
@@ -312,6 +317,7 @@ fn Menu(item: Item, onclose: EventHandler<()>, ontell: EventHandler<()>, oncopy:
                         }
                     }
                     if item.seen == Seen::All { LinkField { label: "Whoever has this link sees it, also without an account", link } }
+                    if item.seen == Seen::All && item.activity.is_some() { LinkField { label: "For a web page of your own: put this where it should be seen", link: frame } }
                     if *sure.read() {
                         button { class: "button bad", onclick: move |_| { friends.send(Unshare { id: gone.clone() }, "Taken back."); onclose.call(()); app.back(); }, "Yes, take it from the server" }
                     } else {

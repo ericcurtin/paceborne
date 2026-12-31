@@ -18,6 +18,9 @@ circle{fill:var(--line)}dl{display:grid;grid-template-columns:repeat(auto-fit,mi
 dt{color:var(--soft);font-size:14px}dd{margin:0;font-size:24px;font-weight:650;font-variant-numeric:tabular-nums}
 a{color:inherit}";
 
+/// Less space around it, and a drawing that leaves room for the values.
+const FRAMED: &str = "<style>body main{padding:12px}h1{font-size:22px}.card{margin:12px 0}svg{max-height:220px}</style>";
+
 pub fn safe(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for c in text.chars() {
@@ -119,12 +122,27 @@ impl Server {
 
     /// Only what is shown to everybody: a stranger asks without a pass.
     pub fn activity_page(&self, id: &str) -> Res<String> {
+        self.activity_body(id).map(|(title, body)| page(&title, "", &body))
+    }
+
+    /// The same for a frame in another web page, where a click opens the whole page beside it.
+    pub fn embed_page(&self, id: &str) -> Res<String> {
+        let (title, body) = self.activity_body(id)?;
+        let link = format!(
+            "<p class=\"soft\"><a href=\"/a/{}\" target=\"_blank\" rel=\"noreferrer\">Open on {}</a></p>",
+            safe(id),
+            safe(&self.conf.name)
+        );
+        Ok(page(&title, FRAMED, &(body + &link)))
+    }
+
+    fn activity_body(&self, id: &str) -> Res<(String, String)> {
         let item = self.with_ask(None, |ask| ask.item(id))?;
         let by = safe(&item.by.shown);
         let Some(a) = item.activity else {
             let title = format!("{} on {}", item.by.shown, self.conf.name);
             let words = safe(&item.text).replace('\n', "<br>");
-            return Ok(page(&title, "", &format!("<p class=\"soft\">{by}</p><div class=\"card\">{words}</div>")));
+            return Ok((title, format!("<p class=\"soft\">{by}</p><div class=\"card\">{words}</div>")));
         };
         let name = if a.name.is_empty() { a.sport.name() } else { &a.name };
         let day = when(a.start_ms, a.offset_min, if a.hour_hidden { "%-d %B %Y" } else { "%-d %B %Y, %H:%M" });
@@ -143,16 +161,13 @@ impl Server {
         };
         let note =
             if a.note.is_empty() { String::new() } else { format!("<p>{}</p>", safe(&a.note).replace('\n', "<br>")) };
-        Ok(page(
-            name,
-            "",
-            &format!(
-                "<p class=\"soft\">{by}, {}, {day}</p><h1>{}</h1>{note}{way}{}",
-                safe(a.sport.name()),
-                safe(name),
-                facts(&rows)
-            ),
-        ))
+        let body = format!(
+            "<p class=\"soft\">{by}, {}, {day}</p><h1>{}</h1>{note}{way}{}",
+            safe(a.sport.name()),
+            safe(name),
+            facts(&rows)
+        );
+        Ok((name.into(), body))
     }
 
     /// For those who have the link. It asks again by itself while somebody is out.

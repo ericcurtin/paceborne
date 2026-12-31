@@ -59,6 +59,8 @@ It writes no address and no question to its log, loads nothing from other places
 
 - An activity is shown to nobody until its owner says to whom: followers, a club, or everybody. *Everybody* means the
   people on the server and whoever has the link.
+- An activity for everybody can be shown inside another web page: its menu gives the line to put there. The frame shows
+  what the public page shows, loads nothing else and sets no cookie.
 - Followers have to be let in, unless somebody switches that off.
 - A block works in both directions and before all else.
 - The shared heatmap shows a place only when at least three people who allowed it were there.

@@ -202,6 +202,9 @@ fn only_the_chosen_people_see_an_activity() {
     assert!(!cat.sees(&close.id));
     // A page for strangers shows what is for everybody and nothing else.
     assert!(w.server.activity_page(&open.id).unwrap().contains("Run of ann"));
+    let framed = w.server.embed_page(&open.id).unwrap();
+    assert!(framed.contains("Run of ann") && framed.contains(&format!("href=\"/a/{}\"", open.id)));
+    assert!(w.server.embed_page(&close.id).is_err());
     assert!(w.server.activity_page(&close.id).is_err() && w.server.activity_page(&mine.id).is_err());
     // The sums on a profile hold only what I may see.
     let count = |who: &Who| who.ask(GetProfile { name: "ann".into() }).unwrap().ever.count;

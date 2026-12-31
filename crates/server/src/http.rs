@@ -82,6 +82,11 @@ async fn api(State(server): State<Arc<Server>>, At(path): At<String>, head: Head
 }
 
 fn shown(done: Res<String>, kind: &'static str) -> Response {
+    sent(done, kind, "'none'")
+}
+
+/// `frames` are the web pages that may show this inside of them.
+fn sent(done: Res<String>, kind: &'static str, frames: &str) -> Response {
     let (code, kind, text) = match done {
         Ok(text) => (StatusCode::OK, kind, text),
         Err(e) => {
@@ -89,14 +94,15 @@ fn shown(done: Res<String>, kind: &'static str) -> Response {
             (status(e.why), "text/html; charset=utf-8", pages::page("Not here", "", &body))
         }
     };
-    let safety =
-        "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+    let safety = format!(
+        "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors {frames}"
+    );
     let head = [
-        (header::CONTENT_TYPE, kind),
+        (header::CONTENT_TYPE, kind.into()),
         (header::CONTENT_SECURITY_POLICY, safety),
-        (header::REFERRER_POLICY, "no-referrer"),
-        (header::X_CONTENT_TYPE_OPTIONS, "nosniff"),
-        (header::CACHE_CONTROL, "no-store"),
+        (header::REFERRER_POLICY, "no-referrer".into()),
+        (header::X_CONTENT_TYPE_OPTIONS, "nosniff".into()),
+        (header::CACHE_CONTROL, "no-store".into()),
     ];
     (code, head, text).into_response()
 }
@@ -109,6 +115,11 @@ async fn home(State(s): State<Arc<Server>>) -> Response {
 
 async fn activity(State(s): State<Arc<Server>>, At(id): At<String>) -> Response {
     shown(work(s, move |s| s.activity_page(&id)).await, HTML)
+}
+
+/// The same for a frame in the web page of somebody else.
+async fn embed(State(s): State<Arc<Server>>, At(id): At<String>) -> Response {
+    sent(work(s, move |s| s.embed_page(&id)).await, HTML, "*")
 }
 
 async fn live(State(s): State<Arc<Server>>, At(token): At<String>) -> Response {
@@ -124,6 +135,7 @@ pub fn routes(server: Arc<Server>) -> Router {
     Router::new()
         .route("/", get(home))
         .route("/a/{id}", get(activity))
+        .route("/embed/{id}", get(embed))
         .route("/live/{token}", get(live))
         .route("/event/{id}", get(event))
         .route("/robots.txt", get(|| async { "User-agent: *\nDisallow: /\n" }))
