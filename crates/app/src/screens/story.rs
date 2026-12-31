@@ -143,6 +143,7 @@ pub fn Story() -> Element {
                 div { class: "rows",
                     TaleRow {}
                     Row { icon: Icon::Book, title: "Codex", text: "People, places and what is known", value: format!("{}", all.codex.iter().filter(|p| story.codex.contains(&p.id)).count()), onclick: move |()| app.open(Screen::Codex) }
+                    super::stepbook::StepRow {}
                     Row { icon: Icon::Edit, title: "Your missions", text: "Write one, or open one from a friend", onclick: move |()| app.open(Screen::Builder(builder::Page::List)) }
                 }
                 for (name, list) in extra {
@@ -600,7 +601,7 @@ fn runs(text: &str) -> Vec<(&str, bool, bool)> {
     out
 }
 
-fn rich(text: &str) -> Element {
+pub fn rich(text: &str) -> Element {
     rsx! {
         for (part, strong, slanted) in runs(text) {
             match (strong, slanted) {

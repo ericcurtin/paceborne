@@ -123,12 +123,32 @@ fn puzzles(text: &str) -> Vec<Puzzle> {
         .collect()
 }
 
+/// A page of the walking story.
+pub struct Stretch {
+    /// The steps of all days since the beginning that open it.
+    pub at: u32,
+    pub page: Page,
+}
+
+fn walk(text: &str) -> Vec<Stretch> {
+    let mut at = 0;
+    let mut out = Vec::new();
+    for mut page in pages(text) {
+        let [steps] = take_keys(&mut page, ["steps"]);
+        at += steps.parse().unwrap_or(5000);
+        out.push(Stretch { at, page });
+    }
+    out
+}
+
 pub struct Library {
     pub missions: Vec<Mission>,
     pub cast: Vec<Person>,
     pub codex: Vec<Page>,
     pub extras: Vec<Extra>,
     pub puzzles: Vec<Puzzle>,
+    /// The slow story that goes on with the steps of every day.
+    pub walk: Vec<Stretch>,
 }
 
 impl Library {
@@ -168,6 +188,11 @@ impl Library {
             });
             Some((m, scene?))
         })
+    }
+
+    /// How many pages of the walking story are open after so many steps.
+    pub fn pages_after(&self, steps: f64) -> usize {
+        self.walk.iter().take_while(|s| f64::from(s.at) <= steps).count()
     }
 
     pub fn person(&self, id: &str) -> Option<&Person> {
@@ -218,7 +243,14 @@ pub fn library() -> &'static Library {
     LIBRARY.get_or_init(|| {
         let mut missions: Vec<Mission> = MISSIONS.iter().filter_map(|(_, text)| parse(text).ok()).collect();
         missions.sort_by(|a, b| (a.season, a.number, &a.id).cmp(&(b.season, b.number, &b.id)));
-        Library { missions, cast: cast(CAST), codex: pages(CODEX), extras: extras(EXTRAS), puzzles: puzzles(PUZZLES) }
+        Library {
+            missions,
+            cast: cast(CAST),
+            codex: pages(CODEX),
+            extras: extras(EXTRAS),
+            puzzles: puzzles(PUZZLES),
+            walk: walk(STEPS),
+        }
     })
 }
 
@@ -287,6 +319,22 @@ mod tests {
         // The code really says it.
         let read: String = "LFFQ UBMLJOH".chars().map(|c| if c == ' ' { c } else { (c as u8 - 1) as char }).collect();
         assert!(puzzle("one-along").is_right(&read));
+    }
+
+    #[test]
+    fn the_walking_story_goes_on_with_the_steps() {
+        let l = library();
+        assert!(l.walk.len() >= 20 && l.walk[0].at == 0);
+        for pair in l.walk.windows(2) {
+            let more = pair[1].at - pair[0].at;
+            assert!(
+                (2000..=8000).contains(&more) && !pair[1].page.text.contains("steps \n"),
+                "{}: {more}",
+                pair[1].page.id
+            );
+        }
+        let last = l.walk.last().unwrap().at;
+        assert_eq!([0.0, 2999.0, 3000.0, f64::from(last)].map(|s| l.pages_after(s)), [1, 1, 2, l.walk.len()]);
     }
 
     #[test]

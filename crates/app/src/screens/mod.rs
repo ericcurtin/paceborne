@@ -32,6 +32,7 @@ pub mod segments;
 pub mod sensors;
 pub mod settings;
 pub mod start;
+pub mod stepbook;
 pub mod story;
 pub mod symbol;
 pub mod tags;

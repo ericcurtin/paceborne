@@ -15,7 +15,7 @@ mod wipe;
 pub use copy::Take;
 pub use photos::{Photo, BODY};
 pub use profile::Profile;
-pub use progress::{MissionDone as MissionProgress, StoryProgress};
+pub use progress::{MissionDone as MissionProgress, StoryProgress, Walk};
 pub use wipe::{Part, Span};
 
 use paceborne_core::{

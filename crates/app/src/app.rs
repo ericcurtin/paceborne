@@ -221,6 +221,7 @@ fn Main(app: App) -> Element {
                             Screen::Mission(id) => rsx! { screens::story::MissionPage { id } },
                             Screen::Base => rsx! { screens::story::BasePage {} },
                             Screen::Codex => rsx! { screens::story::CodexPage {} },
+                            Screen::StepBook => rsx! { screens::stepbook::StepBook {} },
                             Screen::Settings => rsx! { screens::settings::SettingsPage {} },
                             Screen::About => rsx! { screens::settings::About {} },
                             Screen::Licences => rsx! { screens::settings::Licences {} },
