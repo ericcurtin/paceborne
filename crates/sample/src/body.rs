@@ -58,6 +58,13 @@ pub fn readings(d: &Today) -> Vec<Reading> {
         out.push(reading(Kind::Distance, run.start, end, run.meters.round()));
         out.push(reading(Kind::ActiveEnergy, run.start, end, (run.meters / 1000.0 * 68.0).round()));
     }
+    // A walk that nobody recorded, two days ago.
+    if d.n as u64 + 3 == DAYS {
+        for m in 0..34 {
+            let at = d.at(14.4) + m * MINUTE;
+            out.push(reading(Kind::Steps, at, at + MINUTE, 104.0 + (m % 7) as f64));
+        }
+    }
     if d.bare {
         return out;
     }

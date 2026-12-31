@@ -155,6 +155,13 @@ impl Segment {
         })
     }
 
+    /// A pass at the same speed all the way, for a time of which only the end is known.
+    pub fn steady(&self, seconds: f64) -> Effort {
+        let last = self.line.len().saturating_sub(1).max(1) as f64;
+        let at = (0..self.line.len()).map(|i| (seconds * i as f64 / last) as f32).collect();
+        Effort { seconds, at, ..Effort::default() }
+    }
+
     /// All passes in the direction of the segment, in order.
     pub fn efforts(&self, points: &[Point]) -> Vec<Effort> {
         self.find(points).unwrap_or_default()

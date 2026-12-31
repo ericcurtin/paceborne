@@ -536,6 +536,10 @@ fn Taken(report: Report) -> Element {
         lines.push(count(report.courses.len(), "route", "routes"));
     }
     let span = day(report.first_ms).zip(day(report.last_ms));
+    let single = (report.activities == 1).then(|| {
+        let all = data.app.activities.read();
+        all.iter().find(|a| Some(a.start_ms) == report.first_ms).map(|a| a.id.clone())
+    });
     rsx! {
         section { class: "card data", role: "status",
             h2 { if report.is_empty() { "Nothing found" } else { "Brought in" } }
@@ -555,6 +559,15 @@ fn Taken(report: Report) -> Element {
                     summary { {count(report.problems.len(), "file with a problem", "problems")} }
                     ul { class: "data-list", for (i, p) in report.problems.iter().enumerate() { li { key: "{i}", "{p}" } } }
                 }
+            }
+            if let Some(id) = single.flatten() {
+                button { class: "button", onclick: move |_| {
+                    let app = data.app;
+                    let mut fresh = app.fresh;
+                    fresh.set(Some(id.clone()));
+                    data.close();
+                    app.open(Screen::Activity(id.clone()));
+                }, "Look at it" }
             }
             button { class: "button second", onclick: move |_| data.close(), "Close" }
         }

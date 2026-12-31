@@ -114,6 +114,10 @@ class MainActivity : WryActivity() {
         }
         val screen = intent?.getStringExtra("open") ?: when (intent?.action) {
             "androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE", Intent.ACTION_VIEW_PERMISSION_USAGE -> "health-privacy"
+            "$packageName.START" -> "said:start:${intent.getStringExtra("sport").orEmpty()}"
+            "$packageName.PAUSE" -> "said:pause"
+            "$packageName.RESUME" -> "said:resume"
+            "$packageName.FINISH" -> "said:finish"
             else -> return
         }
         Native.event(JSONObject().put("open", screen).toString())

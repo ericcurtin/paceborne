@@ -31,7 +31,7 @@ pub fn PacingRow(course: Course) -> Element {
 
 /// What the person can probably do, or else a usual speed. In whole half minutes.
 fn first(app: App, course: &Course) -> f64 {
-    let shown = insight::shown(&use_context::<Training>().all.peek());
+    let shown = insight::shown(&consume_context::<Training>().all.peek());
     let known = race::predict(&shown, course.meters(), today()).filter(|_| course.sport.is_run()).map(|p| p.likely);
     let last = app.activities.peek().iter().find(|a| a.sport == course.sport).and_then(|a| a.summary.avg_speed);
     let speed = last.unwrap_or(if course.sport.is_run() { 2.8 } else { 1.4 });
@@ -65,7 +65,7 @@ fn Pacing(course: Course, onclose: EventHandler<()>) -> Element {
                         span { if i + 1 == last { "End" } else { "{i + 1}" } }
                         span { class: "muted", if hills { {rise(p.rise, units)} } else { "\u{2013}" } }
                         b { "{units.rate(course.sport, Some(p.meters / p.seconds))}" }
-                        span { "{clock(p.at)}" }
+                        span { "{clock(p.at.round())}" }
                     }
                 }
             }

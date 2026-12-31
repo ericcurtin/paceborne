@@ -5,6 +5,7 @@
 use super::{Kind, Plan, Session, State};
 use crate::totals::Entry;
 use chrono::{Days, NaiveDate};
+use paceborne_core::Sport;
 use serde::{Deserialize, Serialize};
 
 /// Below this the readiness of a day is low.
@@ -104,7 +105,13 @@ pub fn adapt(plan: &mut Plan, finished: &[Finished], status: &Status) -> Vec<Cha
 
 fn fits(s: &Session, f: &Finished) -> bool {
     let ride = s.sport.is_ride();
-    let kind = if ride { f.sport.is_ride() } else { f.sport.is_run() || (f.sport.is_walk() && !s.kind.is_key()) };
+    let kind = match s.sport {
+        _ if ride => f.sport.is_ride(),
+        Sport::PoolSwim => matches!(f.sport, Sport::PoolSwim | Sport::OpenSwim),
+        Sport::IndoorRow => matches!(f.sport, Sport::IndoorRow | Sport::Row),
+        Sport::Elliptical | Sport::Stairs => f.sport == s.sport,
+        _ => f.sport.is_run() || (f.sport.is_walk() && !s.kind.is_key()),
+    };
     kind && f.minutes >= s.minutes * 0.6
 }
 
@@ -112,8 +119,10 @@ fn fits(s: &Session, f: &Finished) -> bool {
 fn match_finished(plan: &mut Plan, finished: &[Finished], today: NaiveDate) {
     let mut used: Vec<String> = plan.sessions.iter().filter_map(|s| s.activity.clone()).collect();
     for apart in [0, 1] {
-        for s in
-            plan.sessions.iter_mut().filter(|s| s.day <= today && matches!(s.state, State::Planned | State::Missed))
+        for s in plan
+            .sessions
+            .iter_mut()
+            .filter(|s| s.day <= today && !s.by_hand && matches!(s.state, State::Planned | State::Missed))
         {
             // On another day it has to look like the session and not only be long enough.
             let alike = |f: &Finished| apart == 0 || f.minutes <= s.minutes * 1.6;
@@ -415,7 +424,6 @@ fn weekday(day: NaiveDate) -> String {
 mod tests {
     use super::*;
     use crate::plan::{build, build::tests::setup, Aim};
-    use paceborne_core::Sport;
 
     fn done(s: &Session) -> Finished {
         Finished { activity: format!("a{}", s.id), day: s.day, sport: s.sport, minutes: s.minutes }
@@ -451,6 +459,25 @@ mod tests {
         assert_eq!(p.kept(today), (i, i));
         assert_eq!(p.sessions[i..], before.sessions[i..]);
         assert_eq!(p.next(today).unwrap().id, before.sessions[i].id);
+    }
+
+    #[test]
+    fn the_activity_of_a_session_can_be_set_by_hand() {
+        let (mut p, i, list) = until(Kind::is_hard);
+        let today = p.sessions[i].day;
+        adapt(&mut p, &list, &on(today));
+        let (last, before) = (p.sessions[i - 1].clone(), p.sessions[i - 2].id);
+        assert!(last.state == State::Done && !last.by_hand);
+        // None of them: it is not found again by itself.
+        p.link(last.id, None, today);
+        adapt(&mut p, &list, &on(today));
+        let of = |p: &Plan, id: u32| p.sessions.iter().find(|s| s.id == id).unwrap().clone();
+        assert!(of(&p, last.id).activity.is_none() && of(&p, last.id).state != State::Done);
+        // The activity of another session: that one is open again.
+        let taken = of(&p, before).activity.unwrap();
+        p.link(last.id, Some(&taken), today);
+        assert_eq!((of(&p, last.id).state, of(&p, last.id).activity), (State::Done, Some(taken)));
+        assert_eq!((of(&p, before).state, of(&p, before).activity), (State::Missed, None));
     }
 
     #[test]

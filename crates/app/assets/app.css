@@ -63,7 +63,7 @@ small { font-size: .8125em; }
 .screen { display: flex; flex-direction: column; gap: 1rem; max-width: 46rem; margin: 0 auto; animation: rise .22s ease-out; }
 /* Never from nothing: on a slow phone the first picture may stay for a while. */
 @keyframes rise { from { transform: translateY(6px); } }
-.nav { flex: none; display: grid; grid-template-columns: 1fr 1fr 4.75rem 1fr 1fr; align-items: center; background: var(--card); border-top: 1px solid var(--line); padding: 0 .375rem var(--bottom); }
+.nav { flex: none; position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr 4.75rem 1fr 1fr; align-items: center; background: var(--card); border-top: 1px solid var(--line); padding: 0 .375rem var(--bottom); }
 .brand { display: none; }
 .tab { min-height: var(--nav); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1875rem; font-size: min(.75rem, 3.75vw); font-weight: 550; color: var(--soft); border-radius: 14px; }
 .tab[aria-current] { color: var(--ink); }
@@ -98,6 +98,7 @@ small { font-size: .8125em; }
 .button:active, .row:active, .tile:active, .card.press:active { filter: brightness(.96); }
 .button:disabled { background: var(--sunk); color: var(--faint); cursor: default; }
 .text-button { min-height: 2.75rem; padding: 0 .75rem; font-weight: 600; color: var(--lamp-text); border-radius: 12px; }
+.text-button.flush { margin-left: -.75rem; }
 .icon-button { width: 2.75rem; height: 2.75rem; flex: none; display: grid; place-items: center; border-radius: 14px; }
 .round-button { width: 3rem; height: 3rem; border-radius: 50%; display: grid; place-items: center; background: var(--sunk); flex: none; }
 .actions { display: flex; flex-wrap: wrap; gap: .625rem; }
@@ -257,7 +258,7 @@ table.plain th small { display: block; font-weight: 400; }
 @keyframes up { from { transform: translateY(2rem); opacity: .4; } }
 .sheet h2 { font-size: 1.375rem; }
 .sheet-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .5rem; }
-.sheet-list .chip { width: 100%; }
+.sheet-list .chip { width: 100%; padding-right: .5rem; text-align: start; }
 .toast { position: fixed; z-index: 6; left: 1rem; right: 1rem; bottom: calc(var(--nav) + var(--bottom) + 1.5rem); max-width: 34rem; margin: 0 auto; background: var(--ink); color: var(--page); border-radius: 16px; padding: .375rem .375rem .375rem 1.125rem; display: flex; align-items: center; gap: .25rem; box-shadow: 0 8px 30px rgb(0 0 0 / .25); animation: up .2s ease-out; }
 .toast p { flex: 1; padding: .5rem 0; font-size: .9375rem; }
 .toast .text-button { color: var(--lamp); }
@@ -398,7 +399,7 @@ table.plain th small { display: block; font-weight: 400; }
 /* What scrolls never shows behind the clock of the phone. */
 .shell::after { content: ""; position: fixed; inset: 0 0 auto; height: var(--top); background: var(--page); opacity: .94; pointer-events: none; z-index: 3; }
 /* The main button of a long page stays in reach. */
-.dock { position: sticky; bottom: 0; z-index: 2; margin: 0 -1rem; padding: 1.25rem 1rem .75rem; background: linear-gradient(transparent, var(--page) 1.125rem); }
+.dock { position: sticky; bottom: 0; z-index: 1; margin: 0 -1rem; padding: 1.25rem 1rem 1.25rem; background: linear-gradient(transparent, var(--page) 1.125rem); }
 .page:has(.dock) { padding-bottom: var(--keyboard); }
 
 /* Large text: side by side becomes one below the other. */

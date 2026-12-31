@@ -277,6 +277,9 @@ pub struct Session {
     /// The activity that fulfilled it.
     #[serde(default)]
     pub activity: Option<String>,
+    /// The person said which activity it was, or that it was none.
+    #[serde(default)]
+    pub by_hand: bool,
 }
 
 impl Session {
@@ -332,6 +335,25 @@ impl Session {
         let (workout, purpose) = sessions::steady(kind, self.sport, self.minutes, targets);
         Session { kind, minutes: self.minutes.round(), workout, purpose, ..self.clone() }
     }
+
+    /// What the session could be done with instead. An event stays what it is.
+    pub fn others(&self) -> Vec<Sport> {
+        const ALL: [Sport; 6] =
+            [Sport::Run, Sport::IndoorRide, Sport::Elliptical, Sport::PoolSwim, Sport::IndoorRow, Sport::Stairs];
+        let same = |s: &Sport| s.is_ride() && self.sport.is_ride() || *s == self.sport;
+        if self.kind == Kind::Event {
+            Vec::new()
+        } else {
+            ALL.into_iter().filter(|s| !same(s)).collect()
+        }
+    }
+
+    /// The same time and the same effort with another sport.
+    pub fn with_sport(&self, sport: Sport, targets: &Targets) -> Session {
+        let (kind, workout, purpose) = sessions::exchanged(self, sport, targets);
+        let minutes = sessions::minutes_of(&workout, |_| true);
+        Session { kind, sport, minutes, workout, purpose, ..self.clone() }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -354,6 +376,21 @@ pub struct Plan {
 }
 
 impl Plan {
+    /// Says by hand which activity a session was, or that it was none of them.
+    pub fn link(&mut self, session: u32, activity: Option<&str>, today: NaiveDate) {
+        let missing = |s: &Session| if s.day < today { State::Missed } else { State::Planned };
+        for s in &mut self.sessions {
+            if s.id == session {
+                s.state = if activity.is_some() { State::Done } else { missing(s) };
+                s.activity = activity.map(str::to_string);
+                s.by_hand = true;
+            } else if activity.is_some() && s.activity.as_deref() == activity {
+                // One activity cannot be two sessions.
+                (s.state, s.activity) = (missing(s), None);
+            }
+        }
+    }
+
     pub fn on(&self, day: NaiveDate) -> impl Iterator<Item = &Session> {
         self.sessions.iter().filter(move |s| s.day == day && s.state != State::Dropped)
     }
@@ -400,6 +437,7 @@ mod tests {
         let targets = Targets::default();
         let (workout, purpose) = sessions::steady(Kind::Easy, Sport::Run, 46.0, &targets);
         let easy = Session {
+            by_hand: false,
             id: 1,
             week: 1,
             day: crate::tests::day("2026-05-05"),
@@ -414,6 +452,9 @@ mod tests {
             activity: None,
         };
         assert_eq!(easy.workout.name, "46 min easy");
+        assert!(!easy.others().contains(&Sport::Run) && easy.others().contains(&Sport::PoolSwim));
+        let swim = easy.with_sport(Sport::PoolSwim, &targets);
+        assert_eq!((swim.sport, swim.kind, swim.minutes), (Sport::PoolSwim, Kind::Easy, 46.0));
         let long = easy.scaled(1.2);
         assert_eq!((long.minutes, long.workout.name.as_str()), (55.0, "55 min easy"));
         let name = |name: &str, part| {

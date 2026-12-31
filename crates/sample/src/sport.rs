@@ -79,6 +79,7 @@ pub fn logs(days: &[Today]) -> Vec<Log> {
             note: String::new(),
             rehab: false,
             pain: None,
+            heart: None,
         });
     }
     out

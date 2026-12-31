@@ -88,6 +88,7 @@ pub fn Start(mission: Option<String>) -> Element {
     let of_story = id.as_deref().and_then(|id| super::builder::find(app, id));
     let mut sport = use_signal(|| match &session {
         Some((sport, _)) if mission.is_none() => *sport,
+        _ if mission.is_some() && of_story.as_ref().is_some_and(|m| m.home) => Sport::Strength,
         _ => app.profile.peek().last_sport,
     });
     let mut mode = use_signal(|| match (&mission, &session) {
@@ -124,6 +125,7 @@ pub fn Start(mission: Option<String>) -> Element {
     let from_scene =
         of_story.as_ref().and_then(|m| app.story.read().missions.get(&m.id).map(|d| d.next_scene)).unwrap_or(0);
 
+    let at_home = of_story.as_ref().is_some_and(|m| m.home);
     let choice = {
         let of_story = of_story.clone();
         let session = session.clone();
@@ -134,6 +136,7 @@ pub fn Start(mission: Option<String>) -> Element {
             let length = match mode {
                 // The story lasts as long as the workout.
                 Mode::Plan => session.as_ref().map(|s| Length::Seconds(s.1.seconds(usual_speed(s.0)).max(600.0))),
+                Mode::Story if at_home => of_story.as_ref().map(|m| Length::Seconds(f64::from(m.minutes) * 60.0)),
                 Mode::Story if way().is_some() && *whole_way.read() => way().map(Length::Meters),
                 Mode::Story => Some(Length::Seconds(f64::from(*planned.read()) * 60.0)),
                 _ => None,
@@ -160,7 +163,7 @@ pub fn Start(mission: Option<String>) -> Element {
                 workout: match mode {
                     Mode::Plan => session.as_ref().map(|s| s.1.clone()),
                     Mode::Intervals => Some(intervals()),
-                    Mode::Story if *with_intervals.read() => Some(intervals()),
+                    Mode::Story if *with_intervals.read() && !at_home => Some(intervals()),
                     _ => None,
                 },
                 hold: keep.read().filter(|_| mode == Mode::Free).map(|k| k.goal),
@@ -185,10 +188,21 @@ pub fn Start(mission: Option<String>) -> Element {
     super::wrist::use_early(app, what, go.clone());
     let phone = app.phone.read();
     let outdoor = sport.read().is_outdoor();
+    let mut shown = app.sports();
+    if !shown.contains(&*sport.read()) {
+        shown.insert(0, *sport.read());
+    }
+    // The chosen sport is never outside the edge of its row.
+    use_effect(move || {
+        let _ = sport.read();
+        document::eval(
+            "document.querySelector('.sports [aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'})",
+        );
+    });
     rsx! {
         Head { title: "Start" }
-        div { class: "chips", role: "group", "aria-label": "Sport",
-            for s in app.sports() {
+        div { class: "chips sports", role: "group", "aria-label": "Sport",
+            for s in shown {
                 button { key: "{s.key()}", class: "chip", "aria-pressed": "{*sport.read() == s}", onclick: move |_| sport.set(s),
                     Glyph { icon: sport_icon(s), size: 20 } "{s.name()}"
                 }
@@ -205,7 +219,7 @@ pub fn Start(mission: Option<String>) -> Element {
             Mode::Plan => rsx! {
                 if let Some((sport, workout)) = session.clone() {
                     section { class: "card", h2 { "{workout.name}" } Steps { workout, sport } }
-                    if let Some(m) = &of_story {
+                    if let Some(m) = of_story.as_ref().filter(|_| !at_home) {
                         div { class: "rows",
                             Switch {
                                 title: "With a mission",
@@ -254,14 +268,16 @@ pub fn Start(mission: Option<String>) -> Element {
                         p { class: "over", if from_scene > 0 { "Goes on at part {from_scene + 1} of {m.scenes.len()}" } else { "Mission" } }
                         h2 { style: "font-size:1.375rem", "{m.title}" }
                         p { class: "muted", "{m.summary}" }
-                        if let Some(meters) = way() {
+                        if at_home {
+                            p { class: "fine", "It lasts about {m.minutes} minutes. The voices tell you what to do, how long, and when to rest. Lay the phone where you can hear it. Nothing measures a distance." }
+                        } else if let Some(meters) = way() {
                             div { class: "in-card", Switch { title: "As long as the route", text: "It ends with your way of {units.distance_named(meters)}.", on: *whole_way.read(), onchange: move |on| whole_way.set(on) } }
                         }
-                        if way().is_none() || !*whole_way.read() { Stepper { label: "Minutes", text: "{planned} min", onstep: move |d: i32| planned.with_mut(|t| *t = (*t + d * 5).clamp(10, 240)) } }
-                        p { class: "fine", "The story spreads over all of it. Between its parts you hear your own music: start it now in your usual player." }
+                        if !at_home && (way().is_none() || !*whole_way.read()) { Stepper { label: "Minutes", text: "{planned} min", onstep: move |d: i32| planned.with_mut(|t| *t = (*t + d * 5).clamp(10, 240)) } }
+                        if !at_home { p { class: "fine", "The story spreads over all of it. Between its parts you hear your own music: start it now in your usual player." } }
                     }
                     div { class: "rows",
-                        Switch {
+                        if !at_home { Switch {
                             title: "Chases",
                             text: "Now and then, go a little faster for about a minute. Works at walking pace.",
                             on: app.profile.read().chase.on,
@@ -272,10 +288,10 @@ pub fn Start(mission: Option<String>) -> Element {
                             text: "The voice also leads you through intervals. There are no chases then.",
                             on: *with_intervals.read(),
                             onchange: move |on| with_intervals.set(on),
-                        }
+                        } }
                         Row { title: "Another mission", onclick: move |()| app.open(Screen::Story) }
                     }
-                    if *with_intervals.read() { Intervals { mine: mine.clone(), chosen: *interval.read(), onchange: move |i| interval.set(i) } }
+                    if *with_intervals.read() && !at_home { Intervals { mine: mine.clone(), chosen: *interval.read(), onchange: move |i| interval.set(i) } }
                 },
                 None => rsx! { p { class: "muted", "You have finished every mission." } },
             },

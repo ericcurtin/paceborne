@@ -265,7 +265,9 @@ async fn listen(mut app: App, atlas: crate::atlas::Atlas, data: screens::data::D
             if name == "live" && run::is_waiting(app) {
                 run::resume(app);
             }
-            if let Some(screen) = Screen::from_name(&name) {
+            if let Some(what) = name.strip_prefix("said:") {
+                crate::said::act(app, what);
+            } else if let Some(screen) = Screen::from_name(&name) {
                 if screen != Screen::Live || app.link.peek().is_some() {
                     app.open(screen);
                 }

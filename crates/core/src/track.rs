@@ -148,7 +148,12 @@ impl Activity {
             18..=21 => "Evening",
             _ => "Night",
         };
-        format!("{part} {}", self.sport.name().to_lowercase())
+        let what = match self.sport {
+            Sport::Wheelchair => "wheelchair outing".to_string(),
+            Sport::Handcycle | Sport::Velomobile => format!("{} ride", self.sport.name().to_lowercase()),
+            sport => sport.name().to_lowercase(),
+        };
+        format!("{part} {what}")
     }
 }
 

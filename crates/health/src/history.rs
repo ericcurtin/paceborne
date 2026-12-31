@@ -93,6 +93,11 @@ impl History {
         self.days.iter().map(|(d, v)| (*d, v.value)).collect()
     }
 
+    /// The second value of the days that have one, which is the lower blood pressure.
+    pub fn lower(&self) -> Numbers {
+        self.days.iter().filter_map(|(d, v)| Some((*d, v.value2?))).collect()
+    }
+
     /// Only the days with the same first origin as `day`. Two devices measure the same thing in
     /// different ways, so that a new device must not look like a change of the body.
     pub fn like(&self, day: NaiveDate) -> History {

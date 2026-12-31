@@ -121,6 +121,7 @@ fn Tile(icon: Icon, name: String, value: String, #[props(default)] unit: String,
 
 #[component]
 pub fn Tiles() -> Element {
+    let app = use_context::<App>();
     let training = use_context::<Training>();
     if !training.is_ready() {
         return rsx! {};
@@ -132,7 +133,10 @@ pub fn Tiles() -> Element {
     let state = first.and_then(|f| curve(&loads, &Default::default(), f, now, now).last().copied());
     let load = balance(&loads, now);
     let runs = vo2::of(&all);
-    let oxygen = paceborne_train::vo2::current(&runs, now);
+    let tracked = vo2::given(app);
+    let oxygen = paceborne_train::vo2::current(&runs, now)
+        .map(|v| (v, "Estimate from your runs".to_string()))
+        .or_else(|| vo2::latest(&tracked).map(|g| (g.value, format!("From {}", g.origin))));
     let five = race::predict(&insight::shown(&all), 5000.0, now);
     rsx! {
         div { class: "tiles",
@@ -140,8 +144,8 @@ pub fn Tiles() -> Element {
                 Tile { icon: Icon::Pulse, name: "Form", value: form_word(&d), text: "Fitness {d.fitness:.0}, fatigue {d.fatigue:.0}", page: Page::Fitness }
                 Tile { icon: Icon::Flame, name: "Training load", value: "{load.week:.0}", text: "Usual week: {load.usual:.0}", page: Page::Fitness }
             }
-            if let Some(v) = oxygen {
-                Tile { icon: Icon::Lungs, name: "VO₂ max", value: "{v:.0}", text: "Estimate from your runs", page: Page::Vo2 }
+            if let Some((v, from)) = oxygen {
+                Tile { icon: Icon::Lungs, name: "VO₂ max", value: "{v:.0}", text: from, page: Page::Vo2 }
             }
             if let Some(p) = five {
                 Tile { icon: Icon::Clock, name: "5 km", value: super::races::rough(p.likely), text: "What you could run now", page: Page::Races }
@@ -157,10 +161,12 @@ pub fn Links() -> Element {
     rsx! {
         div { class: "rows",
             Row { icon: Icon::Gym, title: "Workouts", text: "Strength, stretching and yoga with a moving figure", onclick: move |()| app.open(Screen::Daily(crate::screens::daily::Page::Workouts)) }
+            crate::screens::routes::RoutesRow {}
             Row { icon: Icon::Clock, title: "Records", text: "Best times, longest and highest", onclick: move |()| open(Page::Records) }
             Row { icon: Icon::Run, title: "Race times", text: "From 5 km to the marathon", onclick: move |()| open(Page::Races) }
             Row { icon: Icon::Heart, title: "Zones", text: "Heart rate, pace and power", onclick: move |()| open(Page::Zones) }
             Row { icon: Icon::Today, title: "Training log", text: "Weeks, months and years", onclick: move |()| open(Page::Log) }
+            Row { icon: Icon::Ask, title: "Ask about your data", text: "How far, how fast, how you slept, in your own words", onclick: move |()| open(Page::Ask) }
             Row { icon: Icon::Steps, title: "Gear", text: "Shoes and bikes, and how far they went", onclick: move |()| app.open(Screen::Gear) }
         }
     }

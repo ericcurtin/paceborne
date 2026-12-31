@@ -186,6 +186,8 @@ pub struct App {
     /// The run of the moment, or nothing.
     pub live: Signal<Option<Status>>,
     pub link: Signal<Option<Link>>,
+    /// The activity that has just come in. Its page asks how it was.
+    pub fresh: Signal<Option<String>>,
     pub toast: Signal<Option<Toast>>,
     pub insets: Signal<system::Insets>,
     pub phone: Signal<system::Phone>,
@@ -299,6 +301,7 @@ impl App {
             path: Signal::new(path),
             live: Signal::new(None),
             link: Signal::new(None),
+            fresh: Signal::new(None),
             toast: Signal::new(None),
             insets: Signal::new(system::Insets::default()),
             phone: Signal::new(system::phone()),
@@ -507,14 +510,18 @@ impl App {
 }
 
 pub fn scroll_up() {
-    document::eval("document.querySelector('.page')?.scrollTo(0, 0);");
+    document::eval("window.backTo = null; document.querySelector('.page')?.scrollTo(0, 0);");
 }
 
 /// To where the screen below was left. A few frames long, because its content comes a moment later.
 fn scroll_back() {
     document::eval(
-        "const top = (window.tops || []).pop() || 0; let left = 8;
-        const go = () => { document.querySelector('.page')?.scrollTo(0, top); if (left--) requestAnimationFrame(go); };
+        "const way = window.backTo = { top: (window.tops || []).pop() || 0, left: 8 };
+        const go = () => {
+            if (window.backTo !== way) return;
+            document.querySelector('.page')?.scrollTo(0, way.top);
+            if (way.left--) requestAnimationFrame(go);
+        };
         go();",
     );
 }

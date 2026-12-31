@@ -143,6 +143,7 @@ const NAMES: &[(Sport, &[&str])] = &[
             "bodyweight",
         ],
     ),
+    (Sport::Hybrid, &["hybridrace", "hybridtraining"]),
     (
         Sport::Hiit,
         &[

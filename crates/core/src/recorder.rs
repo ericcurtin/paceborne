@@ -188,6 +188,8 @@ pub struct Recorder {
     sensor_speed: Option<Fresh<f64>>,
     recent_steps: VecDeque<(i64, u32)>,
     has_steps: bool,
+    /// Metres that only steps tell of, without any position.
+    stepped: f64,
     pressure: Option<f64>,
     /// Metres to add to the height from pressure.
     offset: Option<(f64, u32)>,
@@ -264,6 +266,7 @@ impl Recorder {
             sensor_speed: None,
             recent_steps: VecDeque::new(),
             has_steps: false,
+            stepped: 0.0,
             pressure: None,
             offset: None,
             alt: None,
@@ -517,8 +520,15 @@ impl Recorder {
             self.dist += way;
             if self.anchor.is_some() {
                 self.bridged += way;
+            } else {
+                self.stepped += way;
             }
         }
+    }
+
+    /// The distance is an estimate from steps, more than anything else.
+    pub fn is_by_steps(&self) -> bool {
+        self.stepped > self.dist * 0.5
     }
 
     fn step_way(&self, n: u32) -> f64 {
@@ -860,6 +870,7 @@ mod tests {
         let live = run.r.live();
         assert!((1000.0..1900.0).contains(&live.meters), "{}", live.meters);
         assert!(live.speed.is_some() && live.pos.is_none() && !live.by_steps);
+        assert!(run.r.is_by_steps());
     }
 
     #[test]

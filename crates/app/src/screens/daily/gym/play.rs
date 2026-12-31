@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 //! A workout while it runs: the figure, the clock, the voice and the list of sets.
 
-use super::{exercises::level_name, figure::Figure, Summary};
+use super::{exercises::level_name, figure::Figure, repeats::Repeats, Summary};
 use crate::{
     model::{today, App},
-    screens::daily::{
-        data::{now, Daily},
-        parts::{Area, Choice},
-        voice,
+    screens::{
+        daily::{
+            data::{now, Daily},
+            parts::{Area, Choice},
+            voice,
+        },
+        meters::listen,
     },
     ui::{
         icons::{Glyph, Icon},
@@ -16,7 +19,8 @@ use crate::{
 };
 use dioxus::prelude::*;
 use paceborne_gym::{
-    log::{Log, Set},
+    log::{Log, Pulse, Set},
+    repeats::{self, Counter},
     timer::{Cue, Kind, Stage, Timer},
     Amount, Gear, Workout,
 };
@@ -37,6 +41,40 @@ struct Run {
     beat: Signal<(usize, i64)>,
     log: Signal<Option<Log>>,
     begun: CopyValue<i64>,
+    /// The heart rate of every second that had one.
+    beats: CopyValue<Vec<u8>>,
+    /// Counts the repetitions of the running set, where that is wanted.
+    counter: CopyValue<Option<Counter>>,
+    /// Shown large, to read from across the room.
+    big: Signal<bool>,
+}
+
+/// The heart rate from a sensor of the person while a workout runs. A recording that runs has the
+/// sensors for itself.
+fn use_heart(app: App) {
+    let mut beat = app.early.beat;
+    let mine = use_hook(|| {
+        let sensors = app.profile.peek().sensors.clone();
+        let mine = !sensors.is_empty() && !*app.sample.peek() && app.live.peek().is_none();
+        beat.set(None);
+        if mine {
+            listen(&sensors);
+        }
+        mine
+    });
+    use_drop(move || {
+        if mine {
+            listen(&[]);
+        }
+        beat.set(None);
+    });
+}
+
+/// A made-up heart rate for the sample data: it climbs in a set and falls in a rest.
+fn made_up(before: Option<u8>, work: bool) -> u8 {
+    let (now, aim) = (f64::from(before.unwrap_or(92)), if work { 146.0 } else { 104.0 });
+    let step = ((aim - now) / 14.0).clamp(-2.0, 3.0);
+    (now + if step.abs() < 0.5 { 0.0 } else { step.signum() * step.abs().max(1.0) }).round() as u8
 }
 
 impl Run {
@@ -54,6 +92,13 @@ impl Run {
                 return;
             }
             set.amount = Amount::Seconds(spent);
+        }
+        if let (Amount::Reps(all), Some(c)) = (set.amount, self.counter.read().as_ref()) {
+            // Less than half is more likely a phone that felt too little.
+            let done = c.count_before(1.0);
+            if done < all && done * 2 >= all {
+                set.amount = Amount::Reps(done);
+            }
         }
         set.kg = self.kg.peek().get(&set.exercise).copied().or(set.kg).filter(|k| *k > 0.0);
         self.sets.write().push((place, set));
@@ -96,6 +141,7 @@ impl Run {
             note: String::new(),
             rehab: w.rehab,
             pain: None,
+            heart: Pulse::of(&self.beats.read()),
         };
         if !log.sets.is_empty() {
             daily.keep(&log);
@@ -119,6 +165,7 @@ pub fn PlayPage(id: String) -> Element {
 
 #[component]
 fn Playing(workout: Workout) -> Element {
+    let app = use_context::<App>();
     let daily = use_context::<Daily>();
     let w = workout;
     let run = Run {
@@ -128,12 +175,17 @@ fn Playing(workout: Workout) -> Element {
         beat: use_signal(|| (0, 10)),
         log: use_signal(|| None),
         begun: use_hook(|| CopyValue::new(now().0)),
+        beats: use_hook(|| CopyValue::new(Vec::new())),
+        counter: use_hook(|| CopyValue::new(None)),
+        big: use_signal(|| false),
     };
+    use_heart(app);
     let kept = w.clone();
     let _ = use_future(move || {
         let (mut run, w) = (run, kept.clone());
         async move {
             voice::awake(true);
+            let mut second = 0;
             while !run.timer.read().finished() {
                 tokio::time::sleep(Duration::from_millis(100)).await;
                 // A timed set ends by itself, so it is written down just before.
@@ -165,6 +217,19 @@ fn Playing(workout: Workout) -> Element {
                     }
                 }
                 run.look();
+                if seconds() as i64 != second {
+                    second = seconds() as i64;
+                    let mut beat = app.early.beat;
+                    if *app.sample.peek() {
+                        let work = run.timer.read().stage().is_some_and(|s| s.kind == Kind::Work);
+                        let next = made_up(*beat.peek(), work);
+                        beat.set(Some(next));
+                    }
+                    let now = *beat.peek();
+                    if let Some(b) = now {
+                        run.beats.write().push(b);
+                    }
+                }
             }
             run.finish(daily, &w);
         }
@@ -186,8 +251,15 @@ fn Playing(workout: Workout) -> Element {
 /// The screen of one stage.
 #[component]
 fn Stand(run: Run, workout: Workout) -> Element {
+    let app = use_context::<App>();
     let daily = use_context::<Daily>();
     let mut sheet = use_signal(|| false);
+    let full = use_callback(move |()| {
+        let mut run = run;
+        // All of them were done, so the number of the plan stands.
+        run.counter.set(None);
+        run.next(true);
+    });
     let _ = run.beat.read();
     let t = run.timer.read();
     let (Some(stage), Some(e)) = (t.stage().cloned(), t.exercise()) else { return rsx! {} };
@@ -225,19 +297,31 @@ fn Stand(run: Run, workout: Workout) -> Element {
         run.look();
     };
     let settings = daily.settings.read();
+    let big = *run.big.read();
+    let heart = *app.early.beat.read();
+    let countable = work && stage.seconds.is_none() && repeats::place(e.key).is_some();
+    let counts = countable && settings.repeats;
     rsx! {
-        div { class: "gym-play",
+        div { class: if big { "gym-play tv" } else { "gym-play" },
             header { class: "play-head",
                 button { class: "icon-button", "aria-label": "Finish", onclick: move |_| sheet.set(true), Glyph { icon: Icon::Close } }
                 div { class: "meter", role: "img", "aria-label": "{place * 100 / all} per cent done", i { style: "width:{place * 100 / all}%" } }
+                if let Some(b) = heart { span { class: "play-heart", "aria-label": "Heart rate {b}", Glyph { icon: Icon::Heart, size: 20 } b { "{b}" } } }
+                button { class: "icon-button", "aria-label": "Large, for a TV or from across the room", "aria-pressed": "{big}", onclick: move |_| { let mut run = run; run.big.set(!big); }, Glyph { icon: if big { Icon::Shrink } else { Icon::Expand } } }
                 button { class: "icon-button", "aria-label": "Voice", "aria-pressed": "{settings.voice}", onclick: move |_| { voice::hush(); daily.set(|s| s.voice = !s.voice); }, Glyph { icon: if settings.voice { Icon::Voice } else { Icon::Mute } } }
             }
             div { class: "play-figure", key: "{e.key}{stage.second_side}", Figure { exercise: e.key, mirror: stage.second_side, height: 260 } }
             div { class: "play-now",
                 p { class: "over", "{over}" }
                 h1 { "aria-live": "polite", "{e.name}" }
-                p { class: "play-count", role: "timer",
-                    if let Some(l) = left { "{clock(l)}" } else if let Amount::Reps(n) = stage.step.amount { "{n} ×" }
+                match (left, stage.step.amount) {
+                    (None, Amount::Reps(all)) if counts => rsx! { Repeats { key: "{place}", name: "{e.key}", all, counter: run.counter, onfull: move |()| full.call(()) } },
+                    (Some(l), _) => rsx! { p { class: "play-count", role: "timer", "{clock(l)}" } },
+                    (None, Amount::Reps(n)) => rsx! { p { class: "play-count", role: "timer", "{n} ×" } },
+                    _ => rsx! {},
+                }
+                if countable {
+                    button { class: "chip", "aria-pressed": "{counts}", onclick: move |_| daily.set(|s| s.repeats = !s.repeats), "Count for me" }
                 }
                 if stage.seconds.is_some() { div { class: "meter", "aria-hidden": "true", i { style: "width:{part:.1}%" } } }
                 p { class: "muted",
@@ -406,6 +490,19 @@ mod tests {
             assert_eq!(kg, *want);
         }
         assert_eq!(heavier(0.0, -1), 0.0);
+    }
+
+    #[test]
+    fn the_made_up_heart_rate_settles() {
+        let mut b = None;
+        for _ in 0..90 {
+            b = Some(made_up(b, true));
+        }
+        assert!((136..=146).contains(&b.unwrap()), "{b:?}");
+        for _ in 0..90 {
+            b = Some(made_up(b, false));
+        }
+        assert!((104..=114).contains(&b.unwrap()), "{b:?}");
     }
 
     #[test]

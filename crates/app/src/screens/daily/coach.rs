@@ -13,7 +13,7 @@ use crate::{
     screens::{training::Training, weather},
     ui::{
         icons::{Glyph, Icon},
-        parts::{Empty, Head, Row, Sheet},
+        parts::{Empty, Head, Row, Sheet, Switch},
     },
 };
 use chrono::Days;
@@ -89,6 +89,8 @@ pub fn CoachPage() -> Element {
         return rsx! { Head { title: "Coach" } Wait {} };
     };
     let forecast = weather::use_forecast();
+    let mut choosing = use_signal(|| false);
+    let wanted = settings.notes;
     let bed = k.bedtime.lights_out.rem_euclid(1440.0) as u32;
     let late = k.minute >= 18 * 60;
     let plan = planned(k.today).map(|s| format!("{}, {}", s.kind.name(), duration(s.minutes * 60.0)));
@@ -106,6 +108,9 @@ pub fn CoachPage() -> Element {
         note.lines.retain(|line| list.iter().all(|a| a.text != *line));
         (note, list)
     });
+    let greets = if late { wanted.evening } else { wanted.morning };
+    let trained = k.facts.entries.iter().rfind(|e| wanted.after && e.day == k.today && e.moving_s >= 300.0);
+    let after = trained.map(|e| (e.id.clone(), e.sport, told(daily, k, |t| notes::after(t, e, units))));
     let forecast = forecast.read();
     let (outside, name) = if late { (k.today + Days::new(1), "Tomorrow") } else { (k.today, "Outside today") };
     let outside = forecast.days.iter().find(|d| d.day == outside);
@@ -114,14 +119,23 @@ pub fn CoachPage() -> Element {
         Head { title: "Coach" }
         div { class: "columns",
             div {
-                section { class: "card",
-                    h2 { "{note.title}" }
-                    ul { class: "plain-list tight", for (i, line) in note.lines.iter().enumerate() { li { key: "{i}", "{line}" } } }
-                    if let Some(d) = outside {
-                        p { "{name}: {d.text(units)}." if let Some(care) = d.care() { " {care}" } }
-                        p { class: "fine", "From a weather model for the area of your last outdoor activity. Weather data by {SOURCE}, CC BY 4.0." }
-                    } else if let Some(why) = forecast.missing {
-                        p { class: "fine", "{why}" }
+                if greets {
+                    section { class: "card",
+                        h2 { "{note.title}" }
+                        ul { class: "plain-list tight", for (i, line) in note.lines.iter().enumerate() { li { key: "{i}", "{line}" } } }
+                        if let Some(d) = outside {
+                            p { "{name}: {d.text(units)}." if let Some(care) = d.care() { " {care}" } }
+                            p { class: "fine", "From a weather model for the area of your last outdoor activity. Weather data by {SOURCE}, CC BY 4.0." }
+                        } else if let Some(why) = forecast.missing {
+                            p { class: "fine", "{why}" }
+                        }
+                    }
+                }
+                if let Some((id, sport, note)) = after {
+                    section { class: "card",
+                        h2 { "{note.title}: {sport.name()}" }
+                        ul { class: "plain-list tight", for (i, line) in note.lines.iter().enumerate() { li { key: "{i}", "{line}" } } }
+                        div { class: "head-actions", button { class: "button small", onclick: move |_| app.open(Screen::Activity(id.clone())), "Look at it" } }
                     }
                 }
                 if list.is_empty() {
@@ -137,10 +151,21 @@ pub fn CoachPage() -> Element {
                 }
                 div { class: "rows",
                     weather::DaySetting {}
+                    Row { icon: Icon::Bell, title: "Notes", text: "In the morning, after a training and in the evening", onclick: move |()| choosing.set(true) }
                     Row { icon: Icon::Info, title: "What the coach should know", text: if settings.memory.talked { "Your wishes, what to be careful with and your gear" } else { "Three questions to start with" }, onclick: move |()| open(app, Page::Talk) }
                     Row { icon: Icon::Link, title: "What goes together", text: "Sleep, training, food and mood", onclick: move |()| open(app, Page::Pairs) }
+                    Row { icon: Icon::Ask, title: "Ask about your data", text: "Training, sleep and health records, answered on this device", onclick: move |()| app.open(Screen::Training(crate::screens::training::Page::Ask)) }
                     Row { icon: Icon::Edit, title: "Ask a language model", text: if settings.chat.on { "On, at an address that you entered" } else { "Off. Only with an address of your own" }, onclick: move |()| open(app, Page::Chat) }
                     Row { icon: Icon::Clock, title: "Reminders", text: "Bed, training, water and more", onclick: move |()| open(app, Page::Reminders) }
+                }
+            }
+        }
+        if *choosing.read() {
+            Sheet { title: "Notes", onclose: move |()| choosing.set(false),
+                div { class: "rows",
+                    Switch { title: "Morning", text: "The night, how ready you are and the plan", on: wanted.morning, onchange: move |on| daily.set(|s| s.notes.morning = on) }
+                    Switch { title: "After a training", text: "What stands out, on the same day", on: wanted.after, onchange: move |on| daily.set(|s| s.notes.after = on) }
+                    Switch { title: "Evening", text: "The day in a few numbers and when to sleep", on: wanted.evening, onchange: move |on| daily.set(|s| s.notes.evening = on) }
                 }
             }
         }

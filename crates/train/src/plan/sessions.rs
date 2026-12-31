@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! The sessions of a plan as workouts with steps.
 
-use super::{Aim, Kind};
+use super::{Aim, Kind, Session};
 use crate::{athlete::Athlete, race};
 use paceborne_core::{
     sport::Sport,
@@ -41,7 +41,11 @@ impl Targets {
             };
             return Some(Goal::Power((watts * low).round() as u16, (watts * high).round() as u16));
         }
-        if let Some(index) = self.index.filter(|i| (15.0..90.0).contains(i)) {
+        // Speeds are known for running only, and in the water the heart beats slower.
+        if matches!(sport, Sport::PoolSwim | Sport::OpenSwim) {
+            return None;
+        }
+        if let Some(index) = self.index.filter(|i| on_foot(sport) && (15.0..90.0).contains(i)) {
             let at = |share: f64| race::speed_at(index * share);
             let (low, high) = match load {
                 Load::Easy => (at(0.58), at(0.72)),
@@ -62,8 +66,12 @@ impl Targets {
     }
 }
 
+fn on_foot(sport: Sport) -> bool {
+    sport.is_run() || sport.is_walk()
+}
+
 fn step(kind: StepKind, seconds: f64, goal: Option<Goal>) -> Step {
-    Step { kind, length: Length::Seconds(seconds), goal }
+    Step { goal, ..Step::new(kind, Length::Seconds(seconds)) }
 }
 
 /// Seconds of all steps for which `wanted` holds, in minutes. Metres are taken at 3 m/s.
@@ -103,6 +111,8 @@ fn round(minutes: f64) -> f64 {
 fn talk(sport: Sport) -> &'static str {
     if sport.is_ride() {
         "Light pressure on the pedals. You can speak in whole sentences."
+    } else if !on_foot(sport) {
+        "So easy that you could go on for much longer. Your breath stays calm."
     } else {
         "So easy that you can speak in whole sentences. Walking up a hill is fine."
     }
@@ -123,6 +133,7 @@ pub fn steady(kind: Kind, sport: Sport, minutes: f64, targets: &Targets) -> (Wor
     let name = format!("{minutes} min {}", if long { "long and easy" } else { "easy" });
     let parts = vec![Part::Once(step(StepKind::Work, seconds, goal))];
     let purpose = match (long, sport.is_ride()) {
+        _ if !sport.is_ride() && !on_foot(sport) => "Builds endurance and spares your legs the impact of running.",
         (true, true) => "Teaches your body to burn fat and your seat to stay in the saddle.",
         (true, false) => "Makes you last longer, the most important run of the week.",
         (false, true) => "Builds endurance while you recover from the harder rides.",
@@ -255,11 +266,62 @@ pub fn walk_run(part: f64) -> (Workout, String) {
     (Workout { name, about, parts }, "Lets bones, tendons and lungs get used to running bit by bit.".into())
 }
 
+/// The same session with another sport. Hard parts keep their times. How fast they are is known only
+/// for running and riding, elsewhere the words have to do.
+pub fn exchanged(s: &Session, sport: Sport, targets: &Targets) -> (Kind, Workout, String) {
+    if !s.kind.is_hard() {
+        let kind = if s.kind.is_long() { Kind::Long } else { Kind::Easy };
+        let (workout, purpose) = steady(kind, sport, s.minutes, targets);
+        return (kind, workout, purpose);
+    }
+    let longest = s
+        .workout
+        .steps()
+        .iter()
+        .filter(|p| p.step.kind == StepKind::Work)
+        .fold(0.0f64, |a, p| a.max(if let Length::Seconds(s) = p.step.length { s } else { 0.0 }));
+    let (kind, load, word) =
+        if longest > 300.0 { (Kind::Tempo, Load::Tempo, "tempo") } else { (Kind::Intervals, Load::Interval, "hard") };
+    let mut workout = s.workout.clone();
+    let aim = |step: &mut Step| {
+        step.goal = match step.kind {
+            StepKind::Work => targets.goal(sport, load),
+            StepKind::WarmUp | StepKind::CoolDown => targets.goal(sport, Load::Easy),
+            _ => None,
+        }
+    };
+    for part in &mut workout.parts {
+        match part {
+            Part::Once(step) => aim(step),
+            Part::Repeat { steps, .. } => steps.iter_mut().for_each(aim),
+        }
+    }
+    for old in ["seated climb", "uphill", "event pace", "tempo", "hard"] {
+        if let Some(start) = workout.name.strip_suffix(old) {
+            workout.name = format!("{start}{word}");
+            break;
+        }
+    }
+    let (about, purpose) = if kind == Kind::Tempo {
+        (
+            "Comfortably hard: a few words are possible, a talk is not.",
+            "Raises the effort that you can hold for a long time.",
+        )
+    } else {
+        (
+            "Hard, but the last one is as quick as the first. Move easily in between.",
+            "Raises how much oxygen your body can use.",
+        )
+    };
+    workout.about = about.into();
+    (kind, workout, purpose.into())
+}
+
 /// The event itself.
 pub fn event(aim: Aim, targets: &Targets) -> (Workout, String) {
     let meters = aim.event().unwrap_or(5000.0);
     let goal = if aim == Aim::FirstFive { None } else { targets.goal(aim.sport(), Load::Event(aim)) };
-    let parts = vec![Part::Once(Step { kind: StepKind::Work, length: Length::Meters(meters), goal })];
+    let parts = vec![Part::Once(Step { goal, ..Step::new(StepKind::Work, Length::Meters(meters)) })];
     let about = "Start slower than you want to. The second half is where the plan pays off.".into();
     (Workout { name: aim.name().into(), about, parts }, "The day you trained for.".into())
 }
@@ -319,6 +381,38 @@ mod tests {
         assert_eq!(heart.goal(Sport::Run, Load::Easy), Some(Goal::Heart(115, 144)));
         assert_eq!(heart.goal(Sport::Run, Load::Interval), None);
         assert_eq!(Targets::default().goal(Sport::Run, Load::Easy), None);
+    }
+
+    #[test]
+    fn another_sport_keeps_the_time_and_drops_what_it_cannot_aim_at() {
+        let t = targets();
+        let (workout, purpose) = hard(Aim::Ten, Kind::Hills, 12.0, &t);
+        let hills = Session {
+            id: 1,
+            week: 1,
+            day: crate::tests::day("2026-05-05"),
+            kind: Kind::Hills,
+            sport: Sport::Run,
+            minutes: minutes_of(&workout, |_| true),
+            workout,
+            purpose,
+            reason: String::new(),
+            state: Default::default(),
+            changed: None,
+            activity: None,
+            by_hand: false,
+        };
+        assert_eq!(hills.workout.name, "6 x 1 min uphill");
+        let goals = |s: &Session| s.workout.steps().iter().filter_map(|p| p.step.goal).collect::<Vec<_>>();
+        let ride = hills.with_sport(Sport::IndoorRide, &t);
+        assert_eq!(
+            (ride.workout.name.as_str(), ride.kind, ride.minutes),
+            ("6 x 1 min hard", Kind::Intervals, hills.minutes)
+        );
+        assert!(goals(&ride).contains(&Goal::Power(212, 236)), "{:?}", goals(&ride));
+        assert_eq!(goals(&hills.with_sport(Sport::PoolSwim, &t)), []);
+        let glide = hills.with_sport(Sport::Elliptical, &t);
+        assert!(goals(&glide).iter().all(|g| matches!(g, Goal::Heart(..))) && !goals(&glide).is_empty());
     }
 
     #[test]

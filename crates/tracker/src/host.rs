@@ -5,7 +5,7 @@ use paceborne_device::{wrist, Load, Reading, Sensors, Wish};
 use paceborne_formats::course::Course;
 use paceborne_session::{Buzz, Effect, Journal, Plan, Session, SessionInput, State};
 use paceborne_store::{
-    profile::{OtherSound, Sensor},
+    profile::{Headset, OtherSound, Sensor},
     Store, StoreError,
 };
 use serde::{Deserialize, Serialize};
@@ -101,6 +101,7 @@ pub struct Launch {
     pub plan: Plan,
     pub devices: Vec<Sensor>,
     pub other_sound: OtherSound,
+    pub headset: Headset,
     /// The notification shows no values.
     pub plain: bool,
 }
@@ -324,6 +325,30 @@ impl Host {
 
     pub fn sensor(&self, ms: i64, input: Input) {
         self.input(ms, SessionInput::Sensor(input));
+    }
+
+    /// The button of the headset has something to do here, and is not left to the music.
+    pub fn wants_button(&self, does: Headset) -> bool {
+        let inner = lock(&self.inner);
+        let on = matches!(inner.session.phase(), Phase::Running | Phase::Paused | Phase::Resting);
+        on && (does != Headset::Music || inner.session.state().mission.is_some_and(|m| m.choice.is_some()))
+    }
+
+    /// The button was pressed, once or more in a row. While the story asks, the number of presses
+    /// is the answer.
+    pub fn pressed(&self, ms: i64, times: usize, does: Headset) {
+        let state = lock(&self.inner).session.state();
+        let still = state.live.phase == Phase::Paused;
+        let pause = if still { Command::Resume } else { Command::Pause };
+        match (state.mission.and_then(|m| m.choice), does, times) {
+            (_, _, 0) => {}
+            (Some(choice), _, n) => {
+                self.input(ms, SessionInput::Choose((n - 1).min(choice.options.len().saturating_sub(1))))
+            }
+            (None, Headset::Music, _) => {}
+            (None, Headset::Lap, 1) | (None, Headset::Pause, 2..) if !still => self.command(ms, Command::Lap),
+            _ => self.command(ms, pause),
+        }
     }
 
     /// What a Bluetooth sensor sent.
@@ -692,6 +717,43 @@ mod tests {
         assert_eq!(host.status().state.live.phase, Phase::Running);
         host.device(device(DeviceState::Lost));
         assert!(told(&host, 10).is_empty());
+        host.discard();
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn the_button_of_a_headset_ends_laps_pauses_and_answers() {
+        let dir = folder("button");
+        let mut ms = 1_760_000_000_000;
+        let text = "mission t\ntitle T\nscene start\n  IONA: Well?\n  choice way 60 \"Left\" \"Right\"\n  a\n    IONA: Left.\n  b\n    IONA: Right.\n  end\nscene end\n  IONA: Home.\n";
+        let mut plan = plan();
+        plan.mission.as_mut().unwrap().mission = paceborne_story::format::parse(text).unwrap();
+        let host = Host::begin(&dir, plan, ms).unwrap();
+        assert!(!host.wants_button(Headset::Lap));
+        host.command(ms, Command::Start);
+        let asks = || host.status().state.mission.is_some_and(|m| m.choice.is_some());
+        while !asks() {
+            assert!(!host.wants_button(Headset::Music));
+            go(&host, &mut ms, 1);
+        }
+        assert!(host.wants_button(Headset::Music));
+        host.pressed(ms, 2, Headset::Music);
+        assert!(!asks() && !host.wants_button(Headset::Music));
+        go(&host, &mut ms, 30);
+        let lap = || host.status().state.live.lap;
+        let phase = || host.status().state.live.phase;
+        let first = lap();
+        host.pressed(ms, 1, Headset::Lap);
+        assert_eq!(lap(), first + 1);
+        go(&host, &mut ms, 30);
+        host.pressed(ms, 2, Headset::Pause);
+        assert_eq!(lap(), first + 2);
+        host.pressed(ms, 2, Headset::Lap);
+        assert_eq!(phase(), Phase::Paused);
+        host.pressed(ms, 1, Headset::Pause);
+        assert_eq!(phase(), Phase::Running);
+        host.pressed(ms, 1, Headset::Music);
+        assert_eq!((lap(), phase()), (first + 2, Phase::Running));
         host.discard();
         std::fs::remove_dir_all(dir).unwrap();
     }

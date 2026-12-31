@@ -197,7 +197,7 @@ fn intervals_are_announced() {
 
 #[test]
 fn steps_ended_by_hand_are_named_once() {
-    let once = |kind, s| workout::Part::Once(workout::Step { kind, length: workout::Length::Seconds(s), goal: None });
+    let once = |kind, s| workout::Part::Once(workout::Step::new(kind, workout::Length::Seconds(s)));
     let parts = vec![once(workout::StepKind::WarmUp, 600.0), once(workout::StepKind::Work, 600.0)];
     let workout = workout::Workout { name: "Two".into(), parts, ..workout::Workout::default() };
     let mut host = Host::new(Plan { workout: Some(workout), ..Plan::default() });
@@ -274,7 +274,7 @@ fn a_segment_is_raced_against_the_best_time() {
     let segment = Segment::cut("a", "Long lane", Sport::Run, &points, 300.0, 900.0).unwrap();
     let best = segment.efforts(&points).pop();
     let race = |best, rival| {
-        let races = vec![Race { segment: segment.clone(), best, rival }];
+        let races = vec![Race { segment: segment.clone(), best, rival, who: None }];
         let mut host = Host::new(Plan { races, ..Plan::default() });
         host.command(Command::Start);
         host.go(60, 3.3);
@@ -291,6 +291,7 @@ fn a_segment_is_raced_against_the_best_time() {
     let said: Vec<String> =
         host.effects.iter().filter_map(|e| if let Effect::Cue(c) = e { Some(c.join(" ")) } else { None }).collect();
     assert!(said.iter().any(|c| c.contains("personal-best time n-3 minutes") && c.contains("ahead-by")), "{said:?}");
+    assert!(said.iter().any(|c| c == "go") && said.iter().any(|c| c.starts_with("halfway ahead-by")), "{said:?}");
     host.go(60, 3.3);
     assert_eq!(host.session.state().race, None, "the result goes away");
     // The first time there is nothing to compare with.
@@ -302,6 +303,23 @@ fn a_segment_is_raced_against_the_best_time() {
     let (end, against_last, _) = race(best, slower);
     assert!(against_last.other && against_last.ahead.unwrap() > on.ahead.unwrap() + 20.0, "{against_last:?}");
     assert!(!end.other && (end.ahead.unwrap() - 18.2).abs() < 4.0, "{end:?}");
+}
+
+#[test]
+fn a_segment_is_raced_against_another_person() {
+    let start = Pos::new(46.0, 7.0);
+    let line = [start, start.moved(200.0, 600.0)];
+    let segment = Segment::from_line("a", "Long lane", Sport::Run, &line).unwrap();
+    let rival = Some(segment.steady(170.0));
+    let races = vec![Race { segment, best: None, rival, who: Some("Mira".into()) }];
+    let mut host = Host::new(Plan { races, ..Plan::default() });
+    host.command(Command::Start);
+    host.go(100, 3.0);
+    let on = host.session.state().race.unwrap();
+    assert!(on.other && on.who.as_deref() == Some("Mira") && on.ahead.unwrap() < -5.0, "{on:?}");
+    host.go(110, 3.0);
+    let end = host.session.state().race.unwrap();
+    assert!(end.finished && end.ahead.is_none() && (end.beat.unwrap() + 30.0).abs() < 4.0, "{end:?}");
 }
 
 #[test]

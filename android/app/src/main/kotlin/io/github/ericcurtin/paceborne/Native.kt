@@ -49,7 +49,7 @@ object Native {
     /** 0 searching, 1 connected, 2 lost. */
     @JvmStatic external fun device(address: String, name: String, state: Int)
 
-    /** pause, resume, lap, finish */
+    /** pause, resume, lap, finish, or press: with how often the button of the headset was pressed */
     @JvmStatic external fun command(name: String)
 
     /** Once a second. Returns what to show and to do, as JSON. */

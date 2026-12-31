@@ -61,6 +61,34 @@ pub struct Step {
     pub length: Length,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub goal: Option<Goal>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub station: Option<Station>,
+}
+
+/// An exercise in a circuit or a hybrid race. It ends when the lap button is pressed.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Station {
+    pub name: String,
+    pub meters: Option<u32>,
+    pub times: Option<u32>,
+    pub kg: Option<f32>,
+}
+
+impl Station {
+    /// Such as "50 m, 100 kg".
+    pub fn load(&self) -> String {
+        let parts = [
+            self.meters.map(|m| format!("{m} m")),
+            self.times.map(|n| format!("{n} times")),
+            self.kg.map(|kg| format!("{kg} kg")),
+        ];
+        parts.into_iter().flatten().collect::<Vec<_>>().join(", ")
+    }
+
+    pub fn is_run(&self) -> bool {
+        self.name.trim().to_lowercase().starts_with("run")
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -78,6 +106,20 @@ pub struct Workout {
     pub parts: Vec<Part>,
 }
 
+impl Step {
+    pub fn new(kind: StepKind, length: Length) -> Step {
+        Step { kind, length, goal: None, station: None }
+    }
+
+    pub fn at(station: Station) -> Step {
+        Step { station: Some(station), ..Step::new(StepKind::Work, Length::Open) }
+    }
+
+    pub fn name(&self) -> &str {
+        self.station.as_ref().map(|s| s.name.trim()).filter(|n| !n.is_empty()).unwrap_or_else(|| self.kind.name())
+    }
+}
+
 /// A step in its place, such as the third of eight.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Placed {
@@ -88,11 +130,18 @@ pub struct Placed {
 
 impl Placed {
     pub fn label(&self) -> String {
+        let name = self.step.name();
         if self.rounds > 1 {
-            format!("{} {} of {}", self.step.kind.name(), self.round, self.rounds)
+            format!("{name} {} of {}", self.round, self.rounds)
         } else {
-            self.step.kind.name().into()
+            name.into()
         }
+    }
+
+    /// The name with what is to do at a station.
+    pub fn full(&self) -> String {
+        let load = self.step.station.as_ref().map(Station::load).filter(|l| !l.is_empty());
+        load.map_or_else(|| self.label(), |load| format!("{}, {load}", self.label()))
     }
 }
 
@@ -126,7 +175,7 @@ impl Workout {
 
     /// `rounds` times hard and easy, between a warm-up and a cool-down.
     pub fn intervals(name: &str, warm: f64, rounds: u32, hard: Length, easy: Length, cool: f64) -> Workout {
-        let step = |kind, length| Step { kind, length, goal: None };
+        let step = Step::new;
         Workout {
             name: name.into(),
             about: String::new(),
@@ -172,7 +221,12 @@ pub struct Position {
     pub left: Option<Length>,
     /// 0 to 1.
     pub done: f64,
+    /// Since the step began.
+    #[serde(default)]
+    pub seconds: f64,
     pub goal: Option<Goal>,
+    #[serde(default)]
+    pub station: Option<Station>,
     pub next: Option<String>,
 }
 
@@ -191,7 +245,11 @@ impl Guide {
         Some(match step.step.length {
             Length::Seconds(all) => (Length::Seconds((all - s).max(0.0)), s / all.max(1.0)),
             Length::Meters(all) => (Length::Meters((all - m).max(0.0)), m / all.max(1.0)),
-            Length::Open => (Length::Open, 0.0),
+            // The end of a run in a circuit is pressed too, but how much of it is done is known.
+            Length::Open => {
+                let run = step.step.station.as_ref().filter(|s| s.is_run()).and_then(|s| s.meters);
+                (Length::Open, run.map_or(0.0, |all| m / f64::from(all.max(1))))
+            }
         })
     }
 
@@ -262,8 +320,10 @@ impl Guide {
             of: self.steps.len(),
             left: (left != Length::Open).then_some(left),
             done: done.clamp(0.0, 1.0),
+            seconds: self.now.0 - self.from.0,
             goal: placed.step.goal,
-            next: self.steps.get(self.at + 1).map(Placed::label),
+            station: placed.step.station.clone(),
+            next: self.steps.get(self.at + 1).map(Placed::full),
         })
     }
 }
@@ -356,7 +416,12 @@ mod tests {
 
     #[test]
     fn says_when_the_goal_is_missed_but_not_all_the_time() {
-        let step = Step { kind: StepKind::Work, length: Length::Seconds(300.0), goal: Some(Goal::Heart(140, 150)) };
+        let step = Step {
+            kind: StepKind::Work,
+            length: Length::Seconds(300.0),
+            goal: Some(Goal::Heart(140, 150)),
+            station: None,
+        };
         let w = Workout { parts: vec![Part::Once(step)], ..Workout::default() };
         let mut guide = Guide::new(&w);
         let mut slow = 0;
@@ -367,5 +432,21 @@ mod tests {
         // Without a heart rate nothing is said about it.
         let mut guide = Guide::new(&w);
         assert!((0..200).all(|s| guide.tick(f64::from(s), 0.0, None, None, None).is_empty()));
+    }
+
+    #[test]
+    fn stations_say_what_is_to_do() {
+        let sled = Station { name: "Sled push".into(), meters: Some(50), kg: Some(102.5), ..Station::default() };
+        let run = Station { name: "Run".into(), meters: Some(1000), ..Station::default() };
+        assert!(run.is_run() && !sled.is_run());
+        let parts = vec![Part::Once(Step::at(run)), Part::Once(Step::at(sled))];
+        let mut guide = Guide::new(&Workout { parts, ..Workout::default() });
+        guide.tick(900.0, 2000.0, None, None, None);
+        let at = guide.position().unwrap();
+        assert_eq!((at.label.as_str(), at.next.as_deref()), ("Run", Some("Sled push, 50 m, 102.5 kg")));
+        assert_eq!((at.seconds, at.done), (900.0, 1.0));
+        guide.skip();
+        assert_eq!(guide.position().unwrap().station.unwrap().meters, Some(50));
+        assert_eq!(guide.skip(), Some(Say::Done));
     }
 }

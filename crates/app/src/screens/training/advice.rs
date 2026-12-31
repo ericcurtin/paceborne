@@ -109,7 +109,7 @@ pub fn AdviceCard() -> Element {
                                 Row { key: "{i}", icon: Icon::Gym, title: "Strength at home or in the gym", text: "Makes you last longer and protects your joints", onclick: move |()| daily::open(app, daily::Page::Workouts) }
                             },
                             Idea::Stretch => rsx! {
-                                Row { key: "{i}", icon: Icon::Gym, title: "Quiet stretches", text: "Ten minutes, on a mat or a carpet", onclick: move |()| daily::open(app, daily::Page::Workout("after-run".into())) }
+                                Row { key: "{i}", icon: Icon::Gym, title: "Quiet stretches", text: "A few minutes, on a mat or a carpet", onclick: move |()| daily::open(app, daily::Page::Workout("after-run".into())) }
                             },
                         }
                     }
@@ -137,7 +137,7 @@ pub fn AdviceCard() -> Element {
                         button { key: "{f.name()}", class: "row", role: "radio", "aria-checked": "{course.focus == f}",
                             onclick: move |_| { choosing.set(false); training.change(move |c| c.focus = f); },
                             span { class: "row-text", b { "{f.name()}" } span { "{f.about()}" } }
-                            if course.focus == f { crate::ui::icons::Glyph { icon: Icon::Check, size: 22 } }
+                            if course.focus == f { span { class: "tone-move", crate::ui::icons::Glyph { icon: Icon::Check, size: 22 } } }
                         }
                     }
                 }

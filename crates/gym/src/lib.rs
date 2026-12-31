@@ -6,6 +6,7 @@ pub mod log;
 pub mod moves;
 pub mod programme;
 pub mod ready;
+pub mod repeats;
 pub mod timer;
 pub mod wish;
 pub mod workout;

@@ -12,6 +12,7 @@ use paceborne_gym::{log::Log, programme::Taken, workout::Workout};
 use paceborne_health::{
     active::{self, Active, Exercise},
     energy,
+    found::{found as unrecorded_in, Found as Unrecorded},
     limits::{self, Beyond},
     readiness::{readiness, together, Inputs, Together},
     sleep::{
@@ -89,6 +90,8 @@ pub struct Known {
     pub loads: Loads,
     pub facts: Facts,
     pub trainings: Vec<(NaiveDate, u32)>,
+    /// Walks and runs of the last days that nobody recorded.
+    pub unrecorded: Vec<Unrecorded>,
     /// The last time today with a heart rate beyond the own limits.
     pub beyond: Option<Beyond>,
 }
@@ -317,11 +320,16 @@ impl Known {
         // Movement
         let mut moved = BTreeMap::new();
         let mut hours = BTreeMap::new();
+        let mut unrecorded = Vec::new();
         let order = order(Kind::Steps.key());
         for span in &spans {
             let mine = within(&steps, span.from_ms, span.to_ms);
             let pulse = within(&heart, span.from_ms, span.to_ms);
             let both: Vec<Reading> = mine.iter().chain(pulse).cloned().collect();
+            if span.day + Days::new(LOOK_BACK) > today {
+                let until = span.to_ms.min(given.now_ms);
+                unrecorded.extend(unrecorded_in(&both, &busy, settings.least, span.from_ms, until, order));
+            }
             moved.insert(span.day, active::active(&who, &both, &exercises, span.from_ms, span.to_ms, order));
             let day = paceborne_health::Day::new(mine, &[], span.from_ms, span.to_ms, order);
             if day.hours.iter().any(|h| *h > 0.0) {
@@ -364,6 +372,7 @@ impl Known {
             loads,
             facts,
             trainings,
+            unrecorded,
             beyond,
         }
     }
@@ -383,6 +392,9 @@ impl Known {
         Some(active::hours(steps, FIRST_HOUR, LAST_HOUR, now))
     }
 }
+
+/// For how many days somebody is asked about a walk or a run that was not recorded.
+const LOOK_BACK: u64 = 7;
 
 /// The hours of the day in which some steps are asked for.
 pub const FIRST_HOUR: u32 = 8;

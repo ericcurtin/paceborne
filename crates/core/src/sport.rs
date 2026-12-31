@@ -83,7 +83,7 @@ sports! {
     Row "row" "Rowing" Speed true false 7.0 8.0;
     IndoorRow "indoor-row" "Indoor rowing" Speed false false 7.0 8.0;
     Kayak "kayak" "Kayaking" Speed true false 5.0 8.0;
-    Paddleboard "paddleboard" "Paddleboarding" Speed true false 6.0 6.0;
+    Paddleboard "paddleboard" "Paddle boarding" Speed true false 6.0 6.0;
     Surf "surf" "Surfing" Speed true false 3.0 16.0;
     Windsurf "windsurf" "Windsurfing" Speed true false 5.0 25.0;
     Kitesurf "kitesurf" "Kitesurfing" Speed true false 6.0 28.0;
@@ -100,6 +100,7 @@ sports! {
     Stairs "stairs" "Stair climber" None false true 9.0 2.0;
     Strength "strength" "Strength training" None false false 5.0 3.0;
     Hiit "hiit" "High intensity" None false false 8.0 6.0;
+    Hybrid "hybrid" "Hybrid race" Pace false true 8.0 8.0;
     Core "core" "Core training" None false false 3.8 2.0;
     Yoga "yoga" "Yoga" None false false 2.5 2.0;
     Pilates "pilates" "Pilates" None false false 3.0 2.0;

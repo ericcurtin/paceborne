@@ -2,11 +2,13 @@
 //! Fitness, records, race times, zones, the training log and plans.
 
 pub mod advice;
+mod ask;
 mod compare;
 pub mod curves;
 mod explain;
 pub mod extra;
 mod fitness;
+pub mod found;
 pub mod home;
 mod log;
 pub mod parts;
@@ -33,6 +35,7 @@ pub enum Page {
     Vo2,
     Zones,
     Log,
+    Ask,
     /// The plan, or the choice of one.
     Plan,
     /// Settings for a new plan.
@@ -51,6 +54,7 @@ impl Page {
             Page::Vo2 => "VO₂ max",
             Page::Zones => "Zones",
             Page::Log => "Training log",
+            Page::Ask => "Ask about your data",
             Page::Plan => "Training plan",
             Page::New(aim) => aim.name(),
             Page::Session(_) => "Session",
@@ -66,6 +70,7 @@ impl Page {
             "vo2" => Page::Vo2,
             "zones" => Page::Zones,
             "log" => Page::Log,
+            "ask" => Page::Ask,
             "plan" => Page::Plan,
             "explain" => Page::Explain(None),
             _ => {
@@ -90,6 +95,7 @@ pub fn TrainingPage(page: Page) -> Element {
         Page::Vo2 => rsx! { vo2::Vo2 {} },
         Page::Zones => rsx! { zones::ZonesPage {} },
         Page::Log => rsx! { log::Log {} },
+        Page::Ask => rsx! { ask::Ask {} },
         Page::Plan => rsx! { plan::PlanPage {} },
         Page::New(aim) => rsx! { plan::New { aim } },
         Page::Session(id) => rsx! { session::SessionPage { id } },

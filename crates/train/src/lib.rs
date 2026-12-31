@@ -2,6 +2,7 @@
 //! What the numbers of an activity and of a history mean, and plans for what comes next. Every
 //! method is public and named in `explain` and in docs/TRAINING.md. Dates come in as arguments.
 
+pub mod ask;
 pub mod athlete;
 pub mod best;
 pub mod courses;

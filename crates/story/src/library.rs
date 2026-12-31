@@ -269,6 +269,16 @@ mod tests {
     }
 
     #[test]
+    fn missions_at_home_have_no_chases() {
+        let home: Vec<_> = library().missions.iter().filter(|m| m.home).collect();
+        assert!(home.len() >= 6);
+        for m in home {
+            assert_eq!(m.chases(), 0, "{}", m.id);
+            assert_eq!(parse(&m.to_text()).as_ref(), Ok(m));
+        }
+    }
+
+    #[test]
     fn every_season_has_a_name_and_missions() {
         let library = library();
         for (i, name) in SEASONS.iter().enumerate() {

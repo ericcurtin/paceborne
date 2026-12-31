@@ -37,6 +37,25 @@ pub struct Log {
     /// Pain afterwards from 0, none, to 10, the worst there is. Only when somebody said it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pain: Option<u8>,
+    /// Only with a sensor.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub heart: Option<Pulse>,
+}
+
+/// The heart rate over one workout, in beats per minute.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Pulse {
+    pub average: u8,
+    pub highest: u8,
+}
+
+impl Pulse {
+    /// From one value for each second. Nothing before half a minute of them.
+    pub fn of(beats: &[u8]) -> Option<Pulse> {
+        let highest = *beats.iter().max()?;
+        let sum: u64 = beats.iter().map(|b| u64::from(*b)).sum();
+        (beats.len() >= 30).then(|| Pulse { average: (sum as f64 / beats.len() as f64).round() as u8, highest })
+    }
 }
 
 impl Keep for Log {
@@ -305,7 +324,15 @@ mod tests {
             note: String::new(),
             rehab: false,
             pain: None,
+            heart: None,
         }
+    }
+
+    #[test]
+    fn the_heart_rate_needs_half_a_minute() {
+        assert_eq!((Pulse::of(&[]), Pulse::of(&[120; 29])), (None, None));
+        let beats: Vec<u8> = (100..160).collect();
+        assert_eq!(Pulse::of(&beats), Some(Pulse { average: 130, highest: 159 }));
     }
 
     #[test]

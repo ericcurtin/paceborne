@@ -8,6 +8,7 @@ use jni::{
     JNIEnv,
 };
 use paceborne_core::{filter::Fix, geo::Pos, Command, Input, Phase};
+use paceborne_store::profile::Headset;
 use paceborne_tracker::{
     link::{now_ms, socket},
     Device, DeviceState, Host, Launch, Order,
@@ -33,10 +34,19 @@ fn text(env: &mut JNIEnv, s: &JString) -> String {
 /// The notification shows no values.
 static PLAIN: AtomicBool = AtomicBool::new(false);
 
+/// What the button of the headset does in this run.
+static HEADSET: Mutex<Headset> = Mutex::new(Headset::Music);
+
+fn headset() -> Headset {
+    *HEADSET.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
 /// Makes this the run that the screen talks to.
 fn set(dir: &Path, host: Host) -> bool {
     static SERVED: OnceLock<bool> = OnceLock::new();
-    PLAIN.store(Launch::read(dir).is_some_and(|l| l.plain), Ordering::Relaxed);
+    let launch = Launch::read(dir).unwrap_or_default();
+    PLAIN.store(launch.plain, Ordering::Relaxed);
+    *HEADSET.lock().unwrap_or_else(PoisonError::into_inner) = launch.headset;
     let host = Arc::new(host);
     paceborne_app::sending::serve(dir, &host);
     *HOST.lock().unwrap_or_else(PoisonError::into_inner) = Some(host);
@@ -179,7 +189,14 @@ extern "system" fn Java_io_github_ericcurtin_paceborne_Native_command<'a>(
     _: JClass<'a>,
     name: JString<'a>,
 ) {
-    let command = match text(&mut env, &name).as_str() {
+    let name = text(&mut env, &name);
+    if let Some(times) = name.strip_prefix("press:") {
+        if let (Some(host), Ok(times)) = (host(), times.parse()) {
+            safe((), || host.pressed(now_ms(), times, headset()));
+        }
+        return;
+    }
+    let command = match name.as_str() {
         "pause" => Command::Pause,
         "resume" => Command::Resume,
         "lap" => Command::Lap,
@@ -205,6 +222,7 @@ extern "system" fn Java_io_github_ericcurtin_paceborne_Native_tick(mut env: JNIE
         serde_json::json!({
             "orders": orders,
             "sound": host.wants_sound(),
+            "button": host.wants_button(headset()),
             "title": note.title,
             "text": note.text,
             "phase": match note.phase { Phase::Paused | Phase::Resting => "paused", _ => "running" },

@@ -3,6 +3,7 @@
 //! that is kept, such as a medicine or a recipe, has a name of its own. All of it can be changed and
 //! deleted.
 
+pub mod ask;
 pub mod body;
 pub mod clinic;
 pub mod cycle;

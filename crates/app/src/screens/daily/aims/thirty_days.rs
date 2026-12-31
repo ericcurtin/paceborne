@@ -118,6 +118,7 @@ pub fn ThirtyPage(kind: String) -> Element {
                 note: String::new(),
                 rehab: false,
                 pain: None,
+                heart: None,
             });
         }
     };

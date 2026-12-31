@@ -38,6 +38,22 @@ pub struct Choice {
     pub hold: Option<Goal>,
 }
 
+impl Choice {
+    /// Just the sport.
+    pub fn free(sport: Sport) -> Choice {
+        Choice {
+            sport,
+            mission: None,
+            from_scene: 0,
+            length: None,
+            goal: None,
+            and_back: false,
+            workout: None,
+            hold: None,
+        }
+    }
+}
+
 /// Sports on a machine that shows a speed, and those that go without positions.
 pub fn by_hand(app: App, sport: Sport) -> bool {
     !uses_gps(app, sport) && sport != Sport::PoolSwim && sport.rate() != Rate::None
@@ -55,8 +71,8 @@ pub fn plan(app: App, choice: &Choice) -> Plan {
         let length = choice.length.unwrap_or(Length::Seconds(f64::from(mission.minutes) * 60.0));
         Some(MissionPlan {
             length,
-            // Intervals are hard enough without chases.
-            chase: ChaseSettings { on: profile.chase.on && choice.workout.is_none(), ..profile.chase },
+            // Intervals are hard enough without chases, and in a room there is nowhere to run to.
+            chase: ChaseSettings { on: profile.chase.on && choice.workout.is_none() && !mission.home, ..profile.chase },
             flags: app.story.peek().flags.clone(),
             from_scene: choice.from_scene,
             seed: now_ms() as u64,
@@ -146,6 +162,7 @@ pub fn begin_plan(mut app: App, plan: Plan) -> bool {
             plan,
             devices: profile.sensors.clone(),
             other_sound: profile.other_sound,
+            headset: profile.headset,
             plain: profile.plain_notices,
         };
         if launch.write(&app.dir()).is_err() {
@@ -283,6 +300,8 @@ fn show_result(app: App, id: &str) {
     app.reload();
     let mut path = app.path;
     path.write().retain(|s| !matches!(s, Screen::Start(_)));
+    let mut fresh = app.fresh;
+    fresh.set(Some(id.into()));
     app.replace(Screen::Activity(id.into()));
 }
 

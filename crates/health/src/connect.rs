@@ -117,6 +117,7 @@ pub fn sport_number(sport: Sport) -> i32 {
         Sport::TrailRun | Sport::TrackRun => Sport::Run,
         Sport::GravelRide | Sport::MountainBike | Sport::EBike | Sport::Handcycle | Sport::Velomobile => Sport::Ride,
         Sport::TreadmillWalk => Sport::Walk,
+        Sport::Hybrid => Sport::Hiit,
         other => other,
     };
     SPORTS.iter().find(|s| s.1 == near).map_or(OTHER, |s| s.0)

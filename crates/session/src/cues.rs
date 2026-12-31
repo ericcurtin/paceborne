@@ -160,6 +160,9 @@ pub fn progress(live: &Live, split: Option<f64>, units: Units, settings: &CueSet
 }
 
 pub fn step(placed: &Placed) -> Clips {
+    if let Some(station) = &placed.step.station {
+        return one(if station.is_run() { "run-now" } else { "go" });
+    }
     let mut out = Clips::new();
     if placed.rounds > 1 && placed.round == placed.rounds && placed.step.kind == StepKind::Work {
         say(&mut out, &["last-one"]);
@@ -184,6 +187,13 @@ pub fn gap(ahead: f64) -> Clips {
         say(&mut out, &[if ahead > 0.0 { "ahead-by" } else { "behind-by" }]);
         time(&mut out, ahead.abs());
     }
+    out
+}
+
+/// In the middle of a segment, with the seconds ahead of the time that is raced.
+pub fn half_of_segment(ahead: Option<f64>) -> Clips {
+    let mut out = one("halfway");
+    out.extend(ahead.map(gap).unwrap_or_default());
     out
 }
 

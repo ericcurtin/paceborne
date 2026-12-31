@@ -16,6 +16,7 @@ mod options;
 #[cfg(target_os = "android")]
 mod pulse;
 mod run;
+mod said;
 mod screens;
 mod segments;
 pub mod sending;

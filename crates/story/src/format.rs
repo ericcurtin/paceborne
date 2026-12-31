@@ -128,6 +128,9 @@ pub struct Mission {
     /// Place in the season's order.
     pub number: u32,
     pub minutes: u32,
+    /// Moves on the spot, in a room: no distance, no chases, and its own length.
+    #[serde(default)]
+    pub home: bool,
     pub needs: Option<String>,
     pub summary: String,
     pub want: Vec<String>,
@@ -333,6 +336,11 @@ pub fn parse(text: &str) -> Result<Mission, ParseError> {
             "season" => mission.season = number(0, 99)?,
             "number" => mission.number = number(0, 999)?,
             "minutes" => mission.minutes = number(5, 240)?,
+            "place" => match rest {
+                "home" => mission.home = true,
+                "way" => mission.home = false,
+                _ => return fail(n, "place is home or way"),
+            },
             "needs" => mission.needs = Some(id(n, rest, "a mission")?),
             "summary" => mission.summary = rest.into(),
             "want" => mission.want = rest.split(',').map(|w| id(n, w.trim(), "an item")).collect::<Result<_, _>>()?,
@@ -426,6 +434,9 @@ impl Mission {
             }
         }
         let _ = writeln!(out, "minutes {}", self.minutes);
+        if self.home {
+            out.push_str("place home\n");
+        }
         if let Some(needs) = &self.needs {
             let _ = writeln!(out, "needs {needs}");
         }

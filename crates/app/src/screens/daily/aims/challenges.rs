@@ -138,6 +138,7 @@ pub fn ChallengesPage() -> Element {
                         }
                     }
                 }
+                super::targets::Beat {}
             }
             div {
                 section {

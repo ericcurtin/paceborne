@@ -17,10 +17,11 @@ use crate::{
 };
 use dioxus::prelude::*;
 use paceborne_core::{
+    edit::BY_STEPS,
     splits::{splits, Split},
     sport::Rate,
     units::{clock, count, Units},
-    workout::{Goal, Workout},
+    workout::{Goal, Station, Step, Workout},
     Activity, Lap, Point, Sport,
 };
 use paceborne_diary::gear::{Gear, Sort};
@@ -125,7 +126,7 @@ pub fn ActivityPage(id: String) -> Element {
                         if let Some(c) = s.avg_cadence { Stat { name: "Cadence", value: "{c.round()}", unit: "/min" } }
                         if let Some(l) = step_length(&a) { Stat { name: "Step length", value: units.step(l) } }
                         if let Some(n) = s.steps { Stat { name: "Steps", value: count(i64::from(n)) } }
-                        if let Some(k) = s.kcal { Stat { name: "Energy, estimate", value: "{k.round()}", unit: "kcal" } }
+                        if let Some(k) = s.kcal { Stat { name: "Energy, estimate", value: count(k.round() as i64), unit: "kcal" } }
                     }
                     tags::Tags { activity: a.clone() }
                     if !a.note.is_empty() { p { class: "prose", "{a.note}" } }
@@ -137,6 +138,10 @@ pub fn ActivityPage(id: String) -> Element {
                     if a.extra.contains_key("pace_by_hand") {
                         p { class: "fine", "The distance comes from the speed that you set by hand." }
                     }
+                    if a.extra.contains_key(BY_STEPS) {
+                        p { class: "fine", "The distance is an estimate from your steps, so it sets no records." }
+                        button { class: "text-button flush", onclick: { let id = a.id.clone(); move |_| app.open(Screen::Change(id.clone())) }, if a.sport.is_outdoor() { "Type in the distance" } else { "Type in what the machine showed" } }
+                    }
                     if let Some(m) = a.extra.get("pool_m").and_then(|m| m.as_f64()).filter(|m| *m > 0.0) {
                         p { class: "fine", "{lengths(s.meters, m)} of {(m * 10.0).round() / 10.0} m, counted by hand." }
                     }
@@ -144,6 +149,7 @@ pub fn ActivityPage(id: String) -> Element {
                         p { class: "fine", "The route of this activity has not arrived yet. Android hands it over only while Paceborne is open." }
                     }
                 }
+                if app.fresh.read().as_ref() == Some(&a.id) { Quick { key: "{a.id}", activity: a.clone(), onmore: move |()| menu.set(true) } }
                 if let Some(view) = race { Race { activity: a.clone(), view } }
                 super::training::extra::InShort { id: a.id.clone(), points: track }
                 if let Some(outcome) = outcome { StoryResult { outcome } }
@@ -183,6 +189,61 @@ pub fn ActivityPage(id: String) -> Element {
             }
         }
         if *menu.read() { Edit { activity: a, onclose: move |()| menu.set(false) } }
+    }
+}
+
+#[component]
+fn Felt(felt: Option<u8>, onchange: EventHandler<u8>) -> Element {
+    rsx! {
+        div { class: "chips",
+            for (i, word) in ["Very easy", "Easy", "Moderate", "Hard", "All out"].iter().enumerate() {
+                button { key: "{word}", class: "chip", style: "padding-left:1rem", "aria-pressed": "{felt == Some(i as u8 * 2 + 2)}",
+                    onclick: move |_| onchange.call(i as u8 * 2 + 2), "{word}" }
+            }
+        }
+    }
+}
+
+/// Asked once, right after the activity has come in. Everything is kept as soon as it is given.
+#[component]
+fn Quick(activity: Activity, onmore: EventHandler<()>) -> Element {
+    let app = use_context::<App>();
+    let mut fresh = app.fresh;
+    let id = activity.id.clone();
+    let keep = use_callback(move |change: Box<dyn FnOnce(&mut Activity)>| {
+        if let Some(mut a) = app.activity(&id) {
+            change(&mut a);
+            app.save_activity(a);
+        }
+    });
+    let things: Vec<Gear> = app.store().borrow().kept().unwrap_or_default();
+    let things: Vec<Gear> = things.into_iter().filter(|g| g.sort != Sort::Part && !g.retired).collect();
+    let used = activity.gear.clone();
+    rsx! {
+        section { class: "card",
+            h2 { "How did it feel?" }
+            Felt { felt: activity.felt, onchange: move |v| keep.call(Box::new(move |a| a.felt = Some(v))) }
+            label { class: "field", span { "Name" }
+                input { initial_value: "{activity.name}", placeholder: "{activity.title()}", maxlength: "80",
+                    onchange: move |e| { let v = e.value().trim().to_string(); keep.call(Box::new(move |a| a.name = v)) } }
+            }
+            label { class: "field", span { "Note" }
+                input { initial_value: "{activity.note}", maxlength: "2000",
+                    onchange: move |e| { let v = e.value().trim().to_string(); keep.call(Box::new(move |a| a.note = v)) } }
+            }
+            if !things.is_empty() {
+                label { class: "field", span { "Gear" }
+                    select { onchange: move |e| { let v = Some(e.value()).filter(|v| !v.is_empty()); keep.call(Box::new(move |a| a.gear = v)) },
+                        option { value: "", selected: used.is_none(), "None" }
+                        for g in things { option { key: "{g.id}", value: "{g.id}", selected: used.as_deref().is_some_and(|n| g.is(n)), "{g.name}" } }
+                    }
+                }
+            }
+            div { class: "actions",
+                button { class: "button small", onclick: move |_| fresh.set(None), "Done" }
+                button { class: "button small second", onclick: move |_| onmore.call(()), "More" }
+            }
+        }
     }
 }
 
@@ -312,7 +373,6 @@ fn Edit(activity: Activity, onclose: EventHandler<()>) -> Element {
     let (drawn, cut, undone, post) =
         (activity.id.clone(), activity.id.clone(), activity.id.clone(), activity.id.clone());
     let friends = use_context::<super::friends::Friends>();
-    let words = ["Very easy", "Easy", "Moderate", "Hard", "All out"];
     rsx! {
         Sheet { title: "This activity", onclose,
             label { class: "field", span { "Name" }
@@ -322,12 +382,7 @@ fn Edit(activity: Activity, onclose: EventHandler<()>) -> Element {
                 textarea { rows: "3", initial_value: "{note}", maxlength: "2000", oninput: move |e| note.set(e.value()) }
             }
             div { class: "field", span { "How did it feel?" }
-                div { class: "chips",
-                    for (i, word) in words.iter().enumerate() {
-                        button { key: "{word}", class: "chip", style: "padding-left:1rem", "aria-pressed": "{*felt.read() == Some(i as u8 * 2 + 2)}",
-                            onclick: move |_| felt.set(Some(i as u8 * 2 + 2)), "{word}" }
-                    }
-                }
+                Felt { felt: *felt.read(), onchange: move |v| felt.set(Some(v)) }
             }
             if !things.is_empty() {
                 label { class: "field", span { "Gear" }
@@ -427,8 +482,8 @@ fn share(app: App, activity: &Activity, format: Format, private: bool) {
     system::ask(serde_json::json!({ "do": what, "name": name, "type": format.media() }));
 }
 
-/// The goals of a workout for the laps that were its steps.
-fn goals(a: &Activity) -> Vec<Option<Goal>> {
+/// The steps of a workout for the laps that were made by them.
+fn steps(a: &Activity) -> Vec<Option<Step>> {
     let workout = a.extra.get("workout").and_then(|w| serde_json::from_value::<Workout>(w.clone()).ok());
     let steps = workout.map(|w| w.steps()).unwrap_or_default();
     let mut left = steps.iter();
@@ -437,23 +492,48 @@ fn goals(a: &Activity) -> Vec<Option<Goal>> {
         .iter()
         .map(|l| {
             let mut ahead = left.clone();
-            let goal = ahead.find(|s| !l.label.is_empty() && s.label() == l.label)?.step.goal;
+            let step = ahead.find(|s| !l.label.is_empty() && s.label() == l.label)?.step.clone();
             left = ahead;
-            goal
+            Some(step)
         })
         .collect()
+}
+
+/// The load of a station, and the pace of a run over a known distance.
+fn station_text(s: &Station, seconds: f64, units: Units) -> String {
+    let load = s.load();
+    match s.meters {
+        // Pressed too early when it would be faster than anybody runs.
+        Some(m) if s.is_run() && f64::from(m) < seconds * 9.0 => {
+            let pace = units.rate(Sport::Run, Some(f64::from(m) / seconds));
+            format!("{load}, {pace} {}", units.rate_name(Sport::Run))
+        }
+        _ => load,
+    }
 }
 
 /// Laps taken by hand and the steps of a workout, these with what was asked.
 #[component]
 fn Laps(activity: Activity, units: Units) -> Element {
     let (laps, sport) = (&activity.laps, activity.sport);
-    let rated = sport.rate() != Rate::None;
+    let steps = steps(&activity);
+    let station = |i: usize| steps.get(i)?.as_ref()?.station.as_ref();
+    let at_stations = (0..laps.len()).any(|i| station(i).is_some());
+    let rated = sport.rate() != Rate::None && !at_stations;
     let hearts = laps.iter().any(|l| l.avg_heart.is_some());
     let watts = laps.iter().any(|l| l.avg_power.is_some());
     let speed = |l: &Lap| (l.moving_s > 1.0 && l.meters > 5.0).then_some(l.meters / l.moving_s);
     let fastest = laps.iter().filter_map(speed).fold(0.1, f64::max);
-    let goals = goals(&activity);
+    let goals: Vec<Option<Goal>> = steps.iter().map(|s| s.as_ref()?.goal).collect();
+    // In a race the clock does not stop for somebody who stands still.
+    let whole = |l: &Lap| f64::from(l.to.saturating_sub(l.from)) / 1000.0;
+    let part = |runs: bool| -> f64 {
+        laps.iter()
+            .enumerate()
+            .filter(|(i, _)| station(*i).is_some_and(|s| s.is_run() == runs))
+            .map(|(_, l)| whole(l))
+            .sum()
+    };
     let asked = goals.iter().any(Option::is_some);
     let verdict = |l: &Lap, goal: Goal| {
         let side = goal.side(speed(l), l.avg_heart.map(|h| h.round() as u8), l.avg_power.map(|p| p.round() as u16));
@@ -469,11 +549,17 @@ fn Laps(activity: Activity, units: Units) -> Element {
     let none = || "\u{2013}".to_string();
     rsx! {
         section { class: "card",
-            h2 { "Laps" }
+            h2 { if at_stations { "Stations" } else { "Laps" } }
+            if at_stations {
+                dl { class: "stats",
+                    if part(true) > 0.0 { Stat { name: "Runs", value: clock(part(true)) } }
+                    Stat { name: "Stations", value: clock(part(false)) }
+                }
+            }
             div { style: "overflow-x:auto",
                 table { class: "plain",
                     thead { tr {
-                        th { scope: "col", "Lap" }
+                        th { scope: "col", if at_stations { "Exercise" } else { "Lap" } }
                         th { scope: "col", "Time" }
                         if rated { th { scope: "col", "{units.long_name()}" } th { scope: "col", "{units.rate_name(sport)}" } }
                         if hearts { th { scope: "col", "bpm" } }
@@ -487,11 +573,12 @@ fn Laps(activity: Activity, units: Units) -> Element {
                                     if let Some(v) = speed(l).filter(|_| rated) {
                                         span { class: "meter lap", i { style: "width:{(v / fastest * 100.0):.0}%" } }
                                     }
+                                    if let Some(s) = station(i) { small { "{station_text(s, whole(l), units)}" } }
                                     if let Some(goal) = goals.get(i).copied().flatten() {
                                         small { "{goal_text(goal, sport, units)}: {verdict(l, goal)}" }
                                     }
                                 }
-                                td { "{clock(l.moving_s)}" }
+                                td { {clock(if at_stations { whole(l) } else { l.moving_s })} }
                                 if rated {
                                     td { "{units.distance(l.meters)}" }
                                     td { "{units.rate(sport, speed(l))}" }
@@ -636,7 +723,10 @@ mod tests {
             ..Activity::default()
         };
         a.extra.insert("workout".into(), serde_json::to_value(&workout).unwrap());
-        assert_eq!(goals(&a).iter().map(Option::is_some).collect::<Vec<_>>(), [false, true, true, false]);
+        assert_eq!(
+            steps(&a).iter().map(|s| s.as_ref().is_some_and(|s| s.goal.is_some())).collect::<Vec<_>>(),
+            [false, true, true, false]
+        );
     }
 
     #[test]

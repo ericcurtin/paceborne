@@ -16,7 +16,7 @@ use dioxus::prelude::*;
 use paceborne_core::{
     sport::Rate,
     units::duration,
-    workout::{Goal, Length, Part, Step, StepKind, Workout},
+    workout::{Goal, Length, Part, Station, Step, StepKind, Workout},
     Sport, Units,
 };
 use serde::{Deserialize, Serialize};
@@ -35,6 +35,69 @@ pub const READY: [(&str, u32, f64, f64); 5] = [
 pub fn ready(i: usize) -> Workout {
     let (name, rounds, hard, easy) = READY[i.min(READY.len() - 1)];
     Workout::intervals(name, 300.0, rounds, Length::Seconds(hard), Length::Seconds(easy), 300.0)
+}
+
+/// (exercise, metres, times, kg)
+type Task = (&'static str, u32, u32, f32);
+
+/// Exercises between runs of so many metres, or without runs when that is 0, for so many rounds.
+/// The loads are common ones for the open class and only a start.
+const CIRCUITS: [(&str, u32, u32, &[Task]); 3] = [
+    ("Eight runs, eight stations", 1000, 1, &EIGHT),
+    ("Half of eight and eight", 500, 1, &HALF),
+    (
+        "Circuit of five",
+        0,
+        4,
+        &[
+            ("Kettlebell swings", 0, 15, 16.0),
+            ("Push-ups", 0, 10, 0.0),
+            ("Goblet squats", 0, 12, 16.0),
+            ("Rowing machine", 250, 0, 0.0),
+            ("Burpees", 0, 10, 0.0),
+        ],
+    ),
+];
+
+const EIGHT: [Task; 8] = [
+    ("Ski machine", 1000, 0, 0.0),
+    ("Sled push", 50, 0, 100.0),
+    ("Sled pull", 50, 0, 75.0),
+    ("Burpee broad jumps", 80, 0, 0.0),
+    ("Rowing machine", 1000, 0, 0.0),
+    ("Farmer's carry", 200, 0, 40.0),
+    ("Sandbag lunges", 100, 0, 15.0),
+    ("Wall balls", 0, 100, 6.0),
+];
+
+const HALF: [Task; 8] = [
+    ("Ski machine", 500, 0, 0.0),
+    ("Sled push", 25, 0, 100.0),
+    ("Sled pull", 25, 0, 75.0),
+    ("Burpee broad jumps", 40, 0, 0.0),
+    ("Rowing machine", 500, 0, 0.0),
+    ("Farmer's carry", 100, 0, 40.0),
+    ("Sandbag lunges", 50, 0, 15.0),
+    ("Wall balls", 0, 50, 6.0),
+];
+
+fn circuit(i: usize) -> Workout {
+    let (name, run, times, tasks) = CIRCUITS[i.min(CIRCUITS.len() - 1)];
+    let mut steps = Vec::new();
+    for &(name, meters, times, kg) in tasks {
+        if run > 0 {
+            steps.push(Step::at(Station { name: "Run".into(), meters: Some(run), ..Station::default() }));
+        }
+        steps.push(Step::at(Station {
+            name: name.into(),
+            meters: (meters > 0).then_some(meters),
+            times: (times > 0).then_some(times),
+            kg: (kg > 0.0).then_some(kg),
+        }));
+    }
+    let parts =
+        if times > 1 { vec![Part::Repeat { times, steps }] } else { steps.into_iter().map(Part::Once).collect() };
+    Workout { name: name.into(), about: String::new(), parts }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -61,6 +124,8 @@ pub enum Page {
     List,
     /// A new one, which begins as one of the ready ones.
     New(usize),
+    /// The same with exercises.
+    Circuit(usize),
     Edit(String),
 }
 
@@ -84,7 +149,17 @@ impl Page {
 /// What a workout asks for, such as `25 min and 3.20 km`.
 pub fn total(workout: &Workout, units: Units) -> String {
     let (mut seconds, mut meters, mut open) = (0.0, 0.0, false);
+    let (mut runs, mut ran, mut stations) = (0, 0, 0);
     for placed in workout.steps() {
+        if let Some(station) = &placed.step.station {
+            if station.is_run() {
+                runs += 1;
+                ran += station.meters.unwrap_or(0);
+            } else {
+                stations += 1;
+            }
+            continue;
+        }
         match placed.step.length {
             Length::Seconds(s) => seconds += s,
             Length::Meters(m) => meters += m,
@@ -92,6 +167,13 @@ pub fn total(workout: &Workout, units: Units) -> String {
         }
     }
     let mut parts = Vec::new();
+    if runs > 0 {
+        let far = if ran > 0 { format!(" ({})", units.distance_named(f64::from(ran))) } else { String::new() };
+        parts.push(format!("{runs} {}{far}", if runs == 1 { "run" } else { "runs" }));
+    }
+    if stations > 0 {
+        parts.push(format!("{stations} {}", if stations == 1 { "station" } else { "stations" }));
+    }
     if seconds > 0.0 {
         parts.push(duration(seconds));
     }
@@ -165,6 +247,9 @@ pub fn Workouts(page: Page) -> Element {
             let sport = use_context::<App>().profile.peek().last_sport;
             rsx! { Editor { first: Own { id: String::new(), sport, workout } } }
         }
+        Page::Circuit(i) => {
+            rsx! { Editor { first: Own { id: String::new(), sport: Sport::Hybrid, workout: circuit(i) } } }
+        }
         Page::Edit(id) => match own(use_context::<App>()).into_iter().find(|o| o.id == id) {
             Some(first) => rsx! { Editor { key: "{first.id}", first } },
             None => rsx! {
@@ -201,6 +286,13 @@ fn List() -> Element {
         div { class: "rows",
             for (i, (name, ..)) in READY.iter().enumerate() {
                 Row { key: "{name}", title: *name, text: total(&ready(i), units), onclick: move |()| app.open(Screen::Workouts(Page::New(i))) }
+            }
+        }
+        h2 { "With exercises" }
+        p { class: "muted", "For a hybrid race or a circuit. Press lap when you leave a station, and every one gets its own time." }
+        div { class: "rows",
+            for (i, (name, ..)) in CIRCUITS.iter().enumerate() {
+                Row { key: "{name}", icon: Icon::Gym, title: *name, text: total(&circuit(i), units), onclick: move |()| app.open(Screen::Workouts(Page::Circuit(i))) }
             }
         }
     }
@@ -245,7 +337,7 @@ fn remove_step(workout: &mut Workout, place: Place) {
 }
 
 fn plain(kind: StepKind, seconds: f64) -> Step {
-    Step { kind, length: Length::Seconds(seconds), goal: None }
+    Step::new(kind, Length::Seconds(seconds))
 }
 
 #[component]
@@ -257,6 +349,10 @@ fn Editor(first: Own) -> Element {
     let mut draft = use_signal(|| first.clone());
     let mut open = use_signal(|| None::<Place>);
     let now = draft.read().clone();
+    let mut sports = app.sports();
+    if !sports.contains(&first.sport) {
+        sports.insert(0, first.sport);
+    }
     let last = now.workout.parts.len().saturating_sub(1);
     let good = !now.workout.parts.is_empty() && !now.workout.name.trim().is_empty();
     let save = move || {
@@ -291,7 +387,7 @@ fn Editor(first: Own) -> Element {
                 input { initial_value: "{now.workout.name}", maxlength: 60, oninput: move |e| draft.write().workout.name = e.value() }
             }
             div { class: "chips", role: "group", "aria-label": "Sport",
-                for s in app.sports() {
+                for s in sports {
                     button { key: "{s.key()}", class: "chip", "aria-pressed": "{now.sport == s}", onclick: move |_| draft.write().sport = s,
                         Glyph { icon: sport_icon(s), size: 20 } "{s.name()}"
                     }
@@ -314,6 +410,10 @@ fn Editor(first: Own) -> Element {
                             }
                             button { class: "text-button", onclick: move |_| {
                                 if let Some(Part::Repeat { steps, .. }) = draft.write().workout.parts.get_mut(i) {
+                                    if steps.last().is_some_and(|s| s.station.is_some()) {
+                                        steps.push(Step::at(some_station()));
+                                        return;
+                                    }
                                     let kind = if steps.last().is_some_and(|s| s.kind == StepKind::Work) { StepKind::Recover } else { StepKind::Work };
                                     steps.push(plain(kind, 60.0));
                                 }
@@ -371,8 +471,8 @@ fn StepButton(step: Step, sport: Sport, onclick: EventHandler<()>) -> Element {
     let units = use_context::<App>().profile.read().units;
     rsx! {
         button { class: "workout-step own-step", onclick: move |_| onclick.call(()),
-            span { "{step.kind.name()}" }
-            b { "{length_text(step.length, units)}" }
+            span { "{step.name()}" }
+            b { {step.station.as_ref().map_or_else(|| length_text(step.length, units), Station::load)} }
             if let Some(goal) = step.goal { span { class: "fine", "{goal_text(goal, sport, units)}" } }
         }
     }
@@ -384,6 +484,40 @@ enum Change {
     Kind(StepKind),
     Length(Length),
     Goal(Option<Goal>),
+    Station(Option<Station>),
+}
+
+fn some_station() -> Station {
+    Station { name: "Burpees".into(), times: Some(10), ..Station::default() }
+}
+
+/// What a station asks for, one more or one less. Below the smallest there is none.
+fn more(now: Option<u32>, by: i32, sizes: [(u32, u32); 2]) -> Option<u32> {
+    let old = now.unwrap_or(0);
+    let near = |edge: u32| if by > 0 { old < edge } else { old <= edge };
+    let step = sizes.iter().find(|s| near(s.0)).map_or(100, |s| s.1);
+    Some(old.saturating_add_signed(by * step as i32).min(20_000)).filter(|n| *n > 0)
+}
+
+#[component]
+fn StationFields(station: Station, onchange: EventHandler<Station>) -> Element {
+    let now = use_memo(use_reactive!(|station| station));
+    rsx! {
+        label { class: "field",
+            span { "Exercise" }
+            input { initial_value: "{now.peek().name}", maxlength: 40, oninput: move |e| onchange.call(Station { name: e.value(), ..now() }) }
+        }
+        Stepper { label: "Repeats", text: now().times.map_or_else(|| "No repeats".into(), |n| format!("{n} times")),
+            onstep: move |d: i32| onchange.call(Station { times: more(now().times, d, [(30, 1), (100, 5)]), ..now() }) }
+        Stepper { label: "Distance", text: now().meters.map_or_else(|| "No distance".into(), |m| format!("{m} m")),
+            onstep: move |d: i32| onchange.call(Station { meters: more(now().meters, d, [(100, 10), (500, 50)]), ..now() }) }
+        Stepper { label: "Weight", text: now().kg.map_or_else(|| "No weight".into(), |kg| format!("{kg} kg")),
+            onstep: move |d: i32| {
+                let kg = (now().kg.unwrap_or(0.0) + d as f32 * 2.5).clamp(0.0, 400.0);
+                onchange.call(Station { kg: Some(kg).filter(|k| *k > 0.0), ..now() });
+            } }
+        p { class: "muted", "The step lasts until you press the lap button." }
+    }
 }
 
 #[component]
@@ -400,7 +534,11 @@ fn StepSheet(
         use_callback(move |new: Change| {
             let mut step = step.clone();
             match new {
-                Change::Kind(kind) => step.kind = kind,
+                Change::Kind(kind) => (step.kind, step.station) = (kind, None),
+                Change::Station(station) => {
+                    (step.kind, step.length, step.goal) = (StepKind::Work, Length::Open, None);
+                    step.station = station;
+                }
                 Change::Length(length) => step.length = length,
                 Change::Goal(goal) => step.goal = goal,
             }
@@ -420,9 +558,13 @@ fn StepSheet(
         Sheet { title: "Step", onclose,
             div { class: "sheet-list", role: "group", "aria-label": "Kind of step",
                 for kind in KINDS {
-                    button { key: "{kind.name()}", class: "chip", "aria-pressed": "{step.kind == kind}", onclick: move |_| set.call(Change::Kind(kind)), "{kind.name()}" }
+                    button { key: "{kind.name()}", class: "chip", "aria-pressed": "{step.kind == kind && step.station.is_none()}", onclick: move |_| set.call(Change::Kind(kind)), "{kind.name()}" }
                 }
+                button { class: "chip", "aria-pressed": "{step.station.is_some()}", onclick: move |_| set.call(Change::Station(Some(some_station()))), "Exercise" }
             }
+            if let Some(station) = step.station.clone() {
+                StationFields { station, onchange: move |new| set.call(Change::Station(Some(new))) }
+            } else {
             Segments {
                 label: "Length",
                 options: vec!["Time".into(), "Distance".into(), "Until lap".into()],
@@ -442,6 +584,7 @@ fn StepSheet(
             }
             if let Some(goal) = goal {
                 Stepper { label: "Goal", text: goal_text(goal, sport, units), onstep: move |d: i32| set.call(Change::Goal(Some(faster(sport, goal, d, units)))) }
+            }
             }
             button { class: "button full", onclick: move |_| onclose.call(()), "Done" }
             button { class: "text-button", onclick: move |_| ondelete.call(()), "Delete this step" }
@@ -494,10 +637,18 @@ mod tests {
     }
 
     #[test]
+    fn a_circuit_has_all_its_stations() {
+        assert_eq!(total(&circuit(0), Units::Metric), "8 runs (8.00 km) and 8 stations");
+        assert_eq!(total(&circuit(2), Units::Metric), "20 stations");
+        assert_eq!(more(Some(1), -1, [(30, 1), (100, 5)]), None);
+        assert_eq!(more(more(Some(100), 1, [(100, 10), (500, 50)]), -1, [(100, 10), (500, 50)]), Some(100));
+    }
+
+    #[test]
     fn totals_name_what_is_known() {
         let mut w = ready(1);
         assert_eq!(total(&w, Units::Metric), duration(600.0 + 8.0 * 150.0));
-        w.parts.push(Part::Once(Step { kind: StepKind::Work, length: Length::Open, goal: None }));
+        w.parts.push(Part::Once(Step::new(StepKind::Work, Length::Open)));
         assert!(total(&w, Units::Metric).ends_with("you end yourself"));
     }
 }

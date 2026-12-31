@@ -7,6 +7,9 @@ use crate::track::{climb, summarize, Activity, Lap, Point};
 /// The ids of the activities that this one was made from, under `Activity::extra`.
 const MADE_FROM: &str = "made_from";
 
+/// The key in `Activity::extra` of an activity whose distance is an estimate from steps.
+pub const BY_STEPS: &str = "by_steps";
+
 pub type Part = (Activity, Vec<Point>);
 
 pub fn made_from(activity: &Activity) -> Vec<String> {
@@ -97,6 +100,9 @@ pub fn correct(activity: &Activity, points: &[Point], meters: Option<f64>, heigh
         lap.meters *= scale;
     }
     out.extra.insert(MADE_FROM.into(), vec![activity.id.clone()].into());
+    if meters.is_some() {
+        out.extra.remove(BY_STEPS);
+    }
     (out, points)
 }
 

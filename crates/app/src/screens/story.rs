@@ -84,7 +84,7 @@ pub fn Story() -> Element {
         .collect();
     let listed_len = listed.len();
     let heard = all.missions.iter().filter(|m| story.is_done(&m.id)).count();
-    let extra: Vec<(&str, Vec<&'static Mission>)> = [
+    let mut extra: Vec<(&str, Vec<&'static Mission>)> = [
         ("Side missions", Kind::Side),
         ("With intervals", Kind::Interval),
         ("Race day", Kind::Race),
@@ -92,9 +92,10 @@ pub fn Story() -> Element {
         ("Slack Water, the radio show", Kind::Radio),
     ]
     .into_iter()
-    .map(|(name, kind)| (name, all.missions.iter().filter(|m| m.kind == kind).collect::<Vec<_>>()))
+    .map(|(name, kind)| (name, all.missions.iter().filter(|m| m.kind == kind && !m.home).collect::<Vec<_>>()))
     .filter(|(_, list)| !list.is_empty())
     .collect();
+    extra.insert(0, ("At home, without distance", all.missions.iter().filter(|m| m.home).collect()));
     rsx! {
         TabHead { title: "Story" }
         div { class: "columns",
@@ -215,7 +216,7 @@ pub fn MissionPage(id: String) -> Element {
             p { "{mission.summary}" }
             if open {
                 div { class: "actions",
-                    button { class: "button lamp", onclick: move |_| app.open(Screen::Start(Some(start.clone()))), Glyph { icon: Icon::Go, size: 20 } if done { "Run it again" } else { "Start" } }
+                    button { class: "button lamp", onclick: move |_| app.open(Screen::Start(Some(start.clone()))), Glyph { icon: Icon::Go, size: 20 } if done && mission.home { "Do it again" } else if done { "Run it again" } else { "Start" } }
                 }
             } else {
                 p { class: "over", "It follows on \u{201c}{before}\u{201d}, which you have not heard." }
@@ -228,7 +229,7 @@ pub fn MissionPage(id: String) -> Element {
             dl { class: "stats",
                 Stat { name: "Planned", value: "{mission.minutes}", unit: "min" }
                 Stat { name: "Parts", value: "{mission.scenes.len()}" }
-                Stat { name: "Chases", value: "{mission.chases()}" }
+                if !mission.home { Stat { name: "Chases", value: "{mission.chases()}" } }
                 if choices > 0 { Stat { name: "Choices", value: "{choices}" } }
             }
             if !mission.want.is_empty() {

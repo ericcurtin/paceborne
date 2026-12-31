@@ -10,7 +10,7 @@ use crate::{
 };
 use dioxus::prelude::*;
 use paceborne_core::{
-    edit::{correct, crop, join, split, Part},
+    edit::{correct, crop, join, split, Part, BY_STEPS},
     geo::Pos,
     units::clock,
     Activity, Point,
@@ -45,7 +45,8 @@ pub fn Change(id: String) -> Element {
     let key = id.clone();
     let points = use_memo(move || app.store().borrow().points(&key).unwrap_or_default());
     let length = points.read().last().map_or(0, |p| p.t / 1000);
-    let mut mode = use_signal(|| 0usize);
+    let mut mode =
+        use_signal(|| if app.activity(&id).is_some_and(|a| a.extra.contains_key(BY_STEPS)) { 3 } else { 0usize });
     let mut from = use_signal(|| 0u32);
     let mut to = use_signal(|| length);
     let mut at = use_signal(|| length / 2);

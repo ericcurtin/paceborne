@@ -33,6 +33,17 @@ pub enum OtherSound {
     Mix,
 }
 
+/// What the button of a headset does during a recording.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Headset {
+    /// It belongs to the music player.
+    #[default]
+    Music,
+    Lap,
+    Pause,
+}
+
 /// What a person tells about themselves, and how the app should behave.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -78,6 +89,7 @@ pub struct Profile {
     pub cues: CueSettings,
     pub chase: ChaseSettings,
     pub other_sound: OtherSound,
+    pub headset: Headset,
     pub captions: bool,
     pub last_sport: Sport,
     /// Learned from runs with good positions, for each sport.
@@ -186,6 +198,7 @@ impl Default for Profile {
             cues: CueSettings::default(),
             chase: ChaseSettings::default(),
             other_sound: OtherSound::Lower,
+            headset: Headset::Music,
             captions: true,
             last_sport: Sport::Run,
             stride: BTreeMap::new(),

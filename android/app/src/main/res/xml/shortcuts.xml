@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the assistant of the phone may ask of the app. The list under the icon is set in Widgets.kt. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <capability android:name="actions.intent.START_EXERCISE">
+        <intent
+            android:action="io.github.ericcurtin.paceborne.START"
+            android:targetClass="io.github.ericcurtin.paceborne.MainActivity"
+            android:targetPackage="io.github.ericcurtin.paceborne">
+            <parameter
+                android:name="exercise.name"
+                android:key="sport" />
+        </intent>
+    </capability>
+    <capability android:name="actions.intent.PAUSE_EXERCISE">
+        <intent
+            android:action="io.github.ericcurtin.paceborne.PAUSE"
+            android:targetClass="io.github.ericcurtin.paceborne.MainActivity"
+            android:targetPackage="io.github.ericcurtin.paceborne" />
+    </capability>
+    <capability android:name="actions.intent.RESUME_EXERCISE">
+        <intent
+            android:action="io.github.ericcurtin.paceborne.RESUME"
+            android:targetClass="io.github.ericcurtin.paceborne.MainActivity"
+            android:targetPackage="io.github.ericcurtin.paceborne" />
+    </capability>
+    <capability android:name="actions.intent.STOP_EXERCISE">
+        <intent
+            android:action="io.github.ericcurtin.paceborne.FINISH"
+            android:targetClass="io.github.ericcurtin.paceborne.MainActivity"
+            android:targetPackage="io.github.ericcurtin.paceborne" />
+    </capability>
+</shortcuts>

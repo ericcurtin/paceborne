@@ -274,7 +274,7 @@ Why a session was moved, made lighter or left out.
 
 **Source.** Our own rules, on the careful side.
 
-**Limits.** The rules see only what was recorded or entered.
+**Limits.** The rules see only what was recorded or entered. An activity counts for the session of its day, or of a day next to it. On the page of the session you can choose another one.
 
 ### Suggestions of the day and the week
 

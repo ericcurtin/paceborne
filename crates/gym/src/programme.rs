@@ -213,6 +213,7 @@ mod tests {
             note: String::new(),
             rehab: false,
             pain: None,
+            heart: None,
         };
         let days = taken.days(&[], &[log(3), log(12)]);
         assert_eq!(days.iter().map(|d| d.done).take(4).collect::<Vec<_>>(), [true, false, false, true]);

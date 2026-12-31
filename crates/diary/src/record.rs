@@ -131,6 +131,29 @@ impl Record {
         }
     }
 
+    /// The day and what is written with it, in a line.
+    pub fn detail(&self) -> String {
+        let written = |d: NaiveDate| d.format("%-d %B %Y").to_string();
+        let own = match &self.what {
+            What::Vaccination { dose, product, again, .. } => {
+                let again = again.map(|d| format!("next {}", written(d))).unwrap_or_default();
+                [dose.clone(), product.clone(), again]
+                    .into_iter()
+                    .filter(|p| !p.is_empty())
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            }
+            What::Allergy { reaction } => reaction.clone(),
+            What::Condition { until: Some(d) } => format!("until {}", written(*d)),
+            What::Visit { with, .. } => with.clone(),
+            What::Lab { .. } => self.lab_text().unwrap_or_default(),
+            What::Contact { phone } => phone.clone(),
+            _ => String::new(),
+        };
+        let day = self.day.map(written).unwrap_or_default();
+        [day, own].into_iter().filter(|p| !p.is_empty()).collect::<Vec<_>>().join(", ")
+    }
+
     /// Where a laboratory value lies in the range on the paper. No judgement of our own.
     pub fn lab_text(&self) -> Option<String> {
         let What::Lab { value, unit, low, high } = &self.what else { return None };

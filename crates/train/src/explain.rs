@@ -216,7 +216,7 @@ pub const TOPICS: &[Topic] = &[
         method: "A missed long or hard session moves when its week has room, and is let go when not. Nothing is done twice. On a day with sore legs or low readiness, hard becomes easy or moves. On a trip, long and hard sessions go to a day at home when the week has one, and become short and easy when not. When you are ill, three days are free and a gentle week follows. After a week or more away, the next two weeks start lower.",
         formula: "after 7, 14 and 28 days away: 80, 60 and 50 % in the first week; after an illness 70 %",
         source: "Our own rules, on the careful side.",
-        limits: "The rules see only what was recorded or entered.",
+        limits: "The rules see only what was recorded or entered. An activity counts for the session of its day, or of a day next to it. On the page of the session you can choose another one.",
     },
     Topic {
         key: "suggestions",

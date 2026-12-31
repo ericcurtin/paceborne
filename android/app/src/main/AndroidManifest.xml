@@ -105,6 +105,17 @@
             <intent-filter>
                 <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
             </intent-filter>
+            <!-- What the assistant of the phone was told. -->
+            <intent-filter>
+                <action android:name="io.github.ericcurtin.paceborne.START" />
+                <action android:name="io.github.ericcurtin.paceborne.PAUSE" />
+                <action android:name="io.github.ericcurtin.paceborne.RESUME" />
+                <action android:name="io.github.ericcurtin.paceborne.FINISH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
             <!-- Activity files, archives and backups that another app opens or sends. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

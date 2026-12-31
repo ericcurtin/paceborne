@@ -34,7 +34,7 @@ pub struct Active {
 
 /// Steps in every minute of the day, from the best source of each quarter of an hour. Records
 /// longer than a quarter of an hour say nothing about how fast somebody walked.
-fn cadence(readings: &[Reading], from_ms: i64, to_ms: i64, order: &[String]) -> Vec<f64> {
+pub(crate) fn cadence(readings: &[Reading], from_ms: i64, to_ms: i64, order: &[String]) -> Vec<f64> {
     let mut out = vec![0.0; ((to_ms - from_ms) / MIN).clamp(0, 3000) as usize];
     let slots = merge::slots(readings, Kind::Steps, from_ms, to_ms, order);
     for r in readings.iter().filter(|r| r.kind == Kind::Steps && r.end_ms - r.start_ms <= merge::SLOT) {

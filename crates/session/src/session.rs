@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 use crate::cues::{self, Clips, CueSettings, Every};
 use paceborne_core::{
+    edit::BY_STEPS,
     geo::Pos,
     recorder::{Command, Event, Input, Live, Phase, Recorder, Settings},
     splits::{calories, Body},
@@ -84,6 +85,8 @@ pub struct Race {
     pub segment: Segment,
     pub best: Option<Effort>,
     pub rival: Option<Effort>,
+    /// The name, when the one to race is another person.
+    pub who: Option<String>,
 }
 
 impl Default for Plan {
@@ -195,6 +198,10 @@ pub struct RaceState {
     pub ahead: Option<f64>,
     /// It is not the best time that is raced.
     pub other: bool,
+    /// The other person that is raced.
+    pub who: Option<String>,
+    /// At the end, the seconds ahead of that person.
+    pub beat: Option<f64>,
     pub finished: bool,
 }
 
@@ -208,6 +215,7 @@ struct Runner {
     racer: Racer,
     best: Option<f64>,
     other: bool,
+    who: Option<(String, f64)>,
     half_said: bool,
     /// What is shown, and when it came.
     now: Option<(f64, RaceState)>,
@@ -219,6 +227,7 @@ impl Runner {
             racer: Racer::new(race.segment.clone(), race.rival.clone().or_else(|| race.best.clone())),
             best: race.best.as_ref().map(|b| b.seconds),
             other: race.rival.is_some(),
+            who: race.who.clone().zip(race.rival.as_ref().map(|r| r.seconds)),
             half_said: false,
             now: None,
         }
@@ -230,25 +239,29 @@ impl Runner {
         let state = |done: f64, seconds, ahead, finished| {
             let s = self.racer.segment();
             let (id, name, other) = (s.id.clone(), s.name.clone(), self.other && !finished);
-            RaceState { id, name, done, left: whole - done, seconds, ahead, other, finished }
+            let who = self.who.as_ref().map(|w| w.0.clone());
+            RaceState { id, name, done, left: whole - done, seconds, ahead, other, who, beat: None, finished }
         };
         let (started, ended) = (state(0.0, 0.0, None, false), state(whole, 0.0, None, true));
         match self.racer.update(t, pos) {
             Some(Pass::Started) => {
                 self.half_said = false;
                 self.now = Some((t, started));
-                (Clips::new(), true)
+                // One that means nothing yet only makes a short buzz.
+                let known = self.best.is_some() || self.racer.segment().starred;
+                (if known { cues::one("go") } else { Clips::new() }, true)
             }
             Some(Pass::On { done, left, seconds, ahead }) => {
                 self.now = Some((t, RaceState { done, left, seconds, ahead, ..started }));
                 // Short ones are over before it is said.
                 let half = !self.half_said && whole >= 400.0 && done >= whole / 2.0;
                 self.half_said |= half;
-                (ahead.filter(|_| half).map(cues::gap).unwrap_or_default(), false)
+                (if half { cues::half_of_segment(ahead) } else { Clips::new() }, false)
             }
             Some(Pass::Finished { seconds, .. }) => {
                 let ahead = self.best.map(|b| b - seconds);
-                self.now = Some((t, RaceState { seconds, ahead, ..ended }));
+                let beat = self.who.as_ref().map(|w| w.1 - seconds);
+                self.now = Some((t, RaceState { seconds, ahead, beat, ..ended }));
                 if self.best.is_none_or(|b| seconds < b) {
                     self.best = Some(seconds);
                 }
@@ -900,6 +913,9 @@ impl Session {
         }
         if self.recorder.settings().pace.is_some() && !self.recorder.settings().by_gps() {
             activity.extra.insert("pace_by_hand".into(), true.into());
+        }
+        if self.recorder.is_by_steps() {
+            activity.extra.insert(BY_STEPS.into(), true.into());
         }
         Recording {
             activity,

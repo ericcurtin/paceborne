@@ -3,7 +3,9 @@
 
 use super::{boards::Board, open, use_ask, view, Friends, Page};
 use crate::{
-    model::{year, App},
+    atlas::Atlas,
+    model::{year, App, Screen},
+    segments::Rival,
     ui::{
         icons::{sport, Glyph, Icon},
         map::{use_chart, Layers, MapView},
@@ -134,6 +136,8 @@ pub fn SegmentView(id: String) -> Element {
     let mut group = use_signal(|| (None::<Sex>, None::<u8>));
     let mut club = use_signal(|| None::<String>);
     let mut menu = use_signal(|| false);
+    let mut races = use_signal(|| false);
+    let atlas = use_context::<Atlas>();
     let key = id.clone();
     let clubs = use_ask(|| Clubs { all: false });
     let got = use_ask(move || {
@@ -157,6 +161,11 @@ pub fn SegmentView(id: String) -> Element {
         Err(wait) => return rsx! { Head { title: "Segment" } {wait} },
     };
     let mine = clubs.read().as_ref().and_then(|c| c.as_ref().ok()).cloned().unwrap_or_default();
+    let others: Vec<Rival> = places
+        .iter()
+        .filter(|p| !p.person.me)
+        .map(|p| Rival { name: p.person.shown.clone(), seconds: p.value })
+        .collect();
     let (warn, calm, end) = (id.clone(), id.clone(), id.clone());
     rsx! {
         Head { title: s.name.clone(), sub: "{s.sport.name()} \u{b7} {units.distance_named(s.meters)}",
@@ -208,8 +217,33 @@ pub fn SegmentView(id: String) -> Element {
                         Board { places: vec![(r.clone(), format!("{:.0} times", r.value))] }
                         h2 { "The fastest" }
                     }
+                    if !others.is_empty() {
+                        button { class: "button small second", onclick: move |_| races.set(true), Glyph { icon: Icon::Flag, size: 20 } "Race one of them" }
+                    }
                     Board { places: places.into_iter().map(|p| { let v = clock(p.value); (p, v) }).collect::<Vec<_>>() }
                     p { class: "fine", "Times that nobody could reach on their own strength are left out. A motor that helps a little is not noticed, so record rides with one as an e-bike ride." }
+                }
+            }
+        }
+        if *races.read() {
+            Sheet { title: "Race one of them", onclose: move |()| races.set(false),
+                p { class: "muted", "Choose somebody. The segment is kept with your own, and in your next recording there you see and hear how far you are ahead or behind." }
+                div { class: "rows flat",
+                    for r in others.clone() {
+                        {
+                            let own = format!("server-{}", s.id);
+                            let made = paceborne_route::Segment::from_line(&own, &s.name, s.sport, &s.line).map(|m| paceborne_route::Segment { up: s.up, ..m });
+                            rsx! {
+                                Row { key: "{r.name}", icon: Icon::People, title: r.name.clone(), value: clock(r.seconds), onclick: move |()| {
+                                    races.set(false);
+                                    let Some(made) = made.clone() else { return app.warn("The way of this segment is too short.") };
+                                    if (atlas.segments.get(&own).is_some() || atlas.segments.keep(made)) && atlas.segments.against(&own, Some(r.clone())) {
+                                        app.open(Screen::Map(crate::screens::maps::Page::Segment(own.clone())));
+                                    }
+                                } }
+                            }
+                        }
+                    }
                 }
             }
         }

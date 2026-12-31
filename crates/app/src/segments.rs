@@ -23,6 +23,14 @@ pub struct Try {
     pub avg_heart: Option<f64>,
 }
 
+/// Another person to race, of whom only the time is known.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Rival {
+    pub name: String,
+    pub seconds: f64,
+}
+
 /// What an activity looked like when its passes were counted. An edited one is counted again.
 type Stamp = (i64, i64);
 
@@ -34,6 +42,8 @@ pub struct Mine {
     pub tries: Vec<Try>,
     /// Race the last time and not the best one.
     pub chase_last: bool,
+    /// Race this person, and not an own time.
+    pub rival: Option<Rival>,
     /// The ground, once the map of the place was here to look it up.
     pub mix: Option<Mix>,
     /// The activity and the start of the one to race, with its seconds at each place of the segment.
@@ -77,8 +87,17 @@ impl Mine {
             at: if (&t.activity, t.from) == (&self.pace.0, self.pace.1) { self.pace.2.clone() } else { vec![] },
             avg_heart: t.avg_heart,
         };
+        if let Some(r) = &self.rival {
+            let rival = Some(self.segment.steady(r.seconds));
+            return Race {
+                segment: self.segment.clone(),
+                best: self.best().map(effort),
+                rival,
+                who: Some(r.name.clone()),
+            };
+        }
         let rival = self.target().filter(|t| Some(*t) != self.best() && !self.is_stale());
-        Race { segment: self.segment.clone(), best: self.best().map(effort), rival: rival.map(effort) }
+        Race { segment: self.segment.clone(), best: self.best().map(effort), rival: rival.map(effort), who: None }
     }
 
     fn wants(&self, a: &Activity) -> bool {
@@ -167,7 +186,7 @@ impl Shelf {
     pub fn keep(self, segment: Segment) -> bool {
         let fine = self.change(|all| match all.iter_mut().find(|m| m.segment.id == segment.id) {
             Some(m) if m.segment.line == segment.line => m.segment = segment,
-            Some(m) => *m = Mine { chase_last: m.chase_last, ..Mine::new(segment) },
+            Some(m) => *m = Mine { chase_last: m.chase_last, rival: m.rival.clone(), ..Mine::new(segment) },
             None => all.insert(0, Mine::new(segment)),
         });
         self.refresh();
@@ -182,6 +201,15 @@ impl Shelf {
             }
         });
         self.refresh();
+    }
+
+    /// Sets the person to race on a segment, or goes back to the own times.
+    pub fn against(self, id: &str, rival: Option<Rival>) -> bool {
+        self.change(|all| {
+            if let Some(m) = all.iter_mut().find(|m| m.segment.id == id) {
+                m.rival = rival;
+            }
+        })
     }
 
     /// What to race on in a sport. The last used ones, because each costs a little all the way.
@@ -317,6 +345,9 @@ mod tests {
         m.pace = ("slow".into(), m.tries[1].from, vec![0.0, 9.0]);
         let race = m.race();
         assert!(race.rival.unwrap().seconds > race.best.unwrap().seconds);
+        m.rival = Some(Rival { name: "Mira".into(), seconds: 120.0 });
+        let race = m.race();
+        assert_eq!((race.who.as_deref(), race.rival.unwrap().seconds), (Some("Mira"), 120.0));
         let mut edited = fast.0.clone();
         edited.summary.meters -= 50.0;
         assert!(m.wants(&edited));

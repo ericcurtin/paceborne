@@ -30,6 +30,7 @@ pub mod builder;
 pub mod exercises;
 pub mod figure;
 pub mod play;
+mod repeats;
 pub mod wish;
 
 pub fn weight(app: App) -> Option<f64> {
@@ -214,7 +215,7 @@ pub fn WorkoutPage(id: String) -> Element {
                     p { "{shown.text}" }
                     dl { class: "stats",
                         Stat { name: "Time", value: "{shown.minutes()}", unit: "min" }
-                        if let Some(k) = energy.value { Stat { name: "Energy, an estimate", value: "{k:.0}", unit: "kcal" } }
+            if let Some(k) = energy.value { Stat { name: "Energy, an estimate", value: "{k:.0}", unit: "kcal" } }
                         Stat { name: "Gear", value: gear_text(&shown) }
                     }
                     button { class: "button lamp full", onclick: move |_| { let mut ready = daily.ready; ready.set(Some(start.clone())); open(app, Page::Play(start.id.clone())); }, Glyph { icon: Icon::Go, size: 22 } "Start" }
@@ -376,6 +377,7 @@ pub fn Summary(log: Log) -> Element {
             Stat { name: "Time", value: "{log.minutes():.0}", unit: "min" }
             Stat { name: "Sets", value: "{log.sets.len()}" }
             if log.volume() > 0.0 { Stat { name: "Lifted in all", value: count(log.volume().round() as i64), unit: "kg" } }
+            if let Some(h) = log.heart { Stat { name: "Heart rate, average", value: "{h.average}", unit: "bpm" } Stat { name: "Highest heart rate", value: "{h.highest}", unit: "bpm" } }
             if let Some(k) = energy.value { Stat { name: "Energy, an estimate", value: "{k:.0}", unit: "kcal" } }
         }
         ul { class: "plain-list sets", for (name, sets) in lines { li { key: "{name}", b { "{name}" } span { "{sets.join(\", \")}" } } } }

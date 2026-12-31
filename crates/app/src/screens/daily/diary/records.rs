@@ -3,7 +3,7 @@
 
 use super::SaveButton;
 use crate::{
-    model::{today, App},
+    model::{today, App, Screen},
     screens::daily::{
         data::{now, number, Daily},
         open,
@@ -42,23 +42,6 @@ fn written(d: NaiveDate) -> String {
     d.format("%-d %B %Y").to_string()
 }
 
-fn detail(r: &Record) -> String {
-    let own = match &r.what {
-        What::Vaccination { dose, product, again, .. } => {
-            let again = again.map(|d| format!("next {}", written(d))).unwrap_or_default();
-            [dose.clone(), product.clone(), again].into_iter().filter(|p| !p.is_empty()).collect::<Vec<_>>().join(", ")
-        }
-        What::Allergy { reaction } => reaction.clone(),
-        What::Condition { until: Some(d) } => format!("until {}", written(*d)),
-        What::Visit { with, .. } => with.clone(),
-        What::Lab { .. } => r.lab_text().unwrap_or_default(),
-        What::Contact { phone } => phone.clone(),
-        _ => String::new(),
-    };
-    let day = r.day.map(written).unwrap_or_default();
-    [day, own].into_iter().filter(|p| !p.is_empty()).collect::<Vec<_>>().join(", ")
-}
-
 #[component]
 pub fn RecordsPage() -> Element {
     let app = use_context::<App>();
@@ -82,6 +65,9 @@ pub fn RecordsPage() -> Element {
         div { class: "rows",
             Row { icon: Icon::Alert, tone: "heart", title: "Emergency card", text: "What helpers should know, on one page", onclick: move |()| open(app, Page::Emergency) }
             Row { icon: Icon::Download, title: "From a clinic", text: "Bring in a file of your records", onclick: move |()| open(app, Page::Clinic) }
+            if !diary.records.is_empty() {
+                Row { icon: Icon::Ask, title: "Ask about your data", text: "Such as when a vaccination was, or which are due", onclick: move |()| app.open(Screen::Training(crate::screens::training::Page::Ask)) }
+            }
         }
         if groups.is_empty() {
             section { class: "card",
@@ -95,7 +81,7 @@ pub fn RecordsPage() -> Element {
                 section { key: "{name}",
                     div { class: "section-head sub", h2 { "{name}" } }
                     div { class: "rows",
-                        for r in list { Row { key: "{r.id}", title: r.title.clone(), text: detail(r), onclick: { let id = r.id.clone(); move |()| open(app, Page::Record(id.clone())) } } }
+                        for r in list { Row { key: "{r.id}", title: r.title.clone(), text: r.detail(), onclick: { let id = r.id.clone(); move |()| open(app, Page::Record(id.clone())) } } }
                     }
                 }
             }
@@ -210,7 +196,7 @@ pub fn EmergencyPage() -> Element {
             .map(|r| {
                 (
                     r.title.clone(),
-                    [detail(r), r.note.clone()].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join(". "),
+                    [r.detail(), r.note.clone()].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join(". "),
                 )
             })
             .collect()

@@ -91,9 +91,7 @@ pub fn RoutesRow() -> Element {
         n => format!("{n} routes"),
     };
     rsx! {
-        div { class: "rows",
-            Row { icon: Icon::Route, title: "Routes", text, onclick: move |()| app.open(Screen::Map(Page::Routes)) }
-        }
+        Row { icon: Icon::Route, title: "Routes", text, onclick: move |()| app.open(Screen::Map(Page::Routes)) }
     }
 }
 

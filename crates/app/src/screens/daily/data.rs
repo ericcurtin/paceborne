@@ -65,7 +65,7 @@ pub fn provide(app: App) {
         let s = daily.settings.read();
         let r = &s.reminders;
         let limits = r.on.contains(&paceborne_drive::reminders::Kind::Pulse).then_some((r.low, r.high));
-        (s.sleep_hours, s.work.clone(), s.wake, limits)
+        (s.sleep_hours, s.work.clone(), s.wake, limits, s.least)
     });
     use_effect(move || {
         // Every reading of the database sets the sources again.

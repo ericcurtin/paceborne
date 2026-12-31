@@ -6,8 +6,7 @@ use crate::{
     Facts, What,
 };
 use chrono::{Days, NaiveDate};
-use paceborne_core::{Sport, Units};
-use paceborne_train::totals::Entry;
+use paceborne_core::Units;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -211,40 +210,10 @@ pub fn won(kept: &[Taken], running: &[Taken], facts: &Facts, today: NaiveDate) -
     out
 }
 
-/// The own best over a distance, as something to beat.
-#[derive(Clone, Debug, PartialEq, Serialize)]
-pub struct Best {
-    pub sport: Sport,
-    pub meters: f64,
-    pub speed: f64,
-    pub day: NaiveDate,
-    pub activity: String,
-}
-
-/// The fastest activity of each round distance for a sport, with half a per cent of leeway for the
-/// satellites. An activity counts for the longest distance that it reached, up to a quarter more.
-pub fn bests(entries: &[Entry], sport: Sport) -> Vec<Best> {
-    let mut out: Vec<Best> = Vec::new();
-    for meters in [1000.0, 3000.0, 5000.0, 10_000.0, 15_000.0, 21_097.5, 42_195.0, 50_000.0, 100_000.0] {
-        let mine = entries
-            .iter()
-            .filter(|e| e.sport == sport && e.moving_s > 0.0 && (meters * 0.995..meters * 1.25).contains(&e.meters));
-        let best = mine.max_by(|a, b| (a.meters / a.moving_s).total_cmp(&(b.meters / b.moving_s)));
-        out.extend(best.map(|e| Best {
-            sport,
-            meters,
-            speed: e.meters / e.moving_s,
-            day: e.day,
-            activity: e.id.clone(),
-        }));
-    }
-    out
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::facts::tests::{date, entry, even};
+    use crate::facts::tests::{date, even};
 
     #[test]
     fn sums_and_counts_days() {
@@ -280,15 +249,5 @@ mod tests {
         let keys: std::collections::BTreeSet<_> = CHALLENGES.iter().map(|c| c.key).collect();
         assert_eq!(keys.len(), CHALLENGES.len());
         assert!(CHALLENGES.iter().all(|c| !matches!(c.rule, Rule::Days(_, _, n) if n > c.days)));
-    }
-
-    #[test]
-    fn finds_what_to_beat() {
-        let mut quick = entry("2026-03-05", 5.1);
-        quick.moving_s = 1500.0;
-        let list = [entry("2026-03-01", 5.0), quick, entry("2026-03-09", 8.0)];
-        let b = bests(&list, Sport::Run);
-        assert_eq!((b.len(), b[0].meters, b[0].day), (1, 5000.0, date("2026-03-05")));
-        assert!(bests(&list, Sport::Ride).is_empty());
     }
 }

@@ -72,6 +72,27 @@ What a maker's app passes on to Health Connect or Apple Health is decided by tha
 
 Sensors that only use ANT+ do not work. Phones and computers rarely have the needed radio.
 
+## Gym equipment by make
+
+One make can have models with and without open Bluetooth. What counts is whether the machine offers one of the services
+above. If it is not in the list of sensors in the app, it does not.
+
+| Make | Bluetooth | File | Open service |
+|---|---|---|---|
+| Concept2 rowers, ski machines and bikes with a PM5 monitor | should work by the standard | should work by the standard | Fitness Machine; an older monitor needs new software from the maker first |
+| Rowers with a water tank and a Bluetooth module, as from WaterRower | should work by the standard | - | Fitness Machine, by the module |
+| Wahoo smart trainers | should work by the standard | - | Fitness Machine and Cycling Power |
+| Garmin Tacx smart trainers | should work by the standard | - | Fitness Machine and Cycling Power on newer models |
+| Elite, Saris, JetBlack and Zwift smart trainers | should work by the standard | - | Fitness Machine and Cycling Power on newer models |
+| Indoor bikes of Schwinn and Bowflex with open Bluetooth | should work by the standard | - | Fitness Machine or Cycling Power, by model |
+| Treadmills of Horizon and others with open Bluetooth | should work by the standard | - | Fitness Machine, by model |
+| Technogym, Life Fitness, Matrix and Precor machines in gyms | should work by the standard | should work by the standard | Fitness Machine only on some models; often only the maker's own app |
+| Keiser bikes | - | - | They send their values in a way of their own |
+| Peloton and NordicTrack machines | - | should work by the standard | No open service known. A heart-rate sensor can be used at the same time |
+
+Any treadmill can be used without a connection: the distance comes from your steps, and you can type in what the
+machine shows.
+
 ## Health devices
 
 | Device family | Bluetooth | Health Connect | Apple Health | File | Watch app | Open service |

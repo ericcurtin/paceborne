@@ -356,6 +356,7 @@ impl Week<'_> {
             state: Default::default(),
             changed: None,
             activity: None,
+            by_hand: false,
         });
     }
 

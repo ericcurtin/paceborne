@@ -30,6 +30,7 @@ use paceborne_drive::{
 pub mod badges;
 pub mod challenges;
 pub mod recap;
+pub mod targets;
 pub mod thirty_days;
 
 /// The app counts weeks from Monday.
@@ -138,6 +139,7 @@ pub fn AimsPage() -> Element {
                         Why { topic: "streak", text: "How days in a row are counted" }
                     }
                 }
+                targets::Targets {}
                 section {
                     div { class: "section-head sub", h2 { "Look back" } }
                     div { class: "rows",

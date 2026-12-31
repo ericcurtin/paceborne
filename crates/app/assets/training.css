@@ -57,7 +57,7 @@
 
 .log-days, .log-dots { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; }
 .log-days { font-size: .75rem; color: var(--soft); }
-.log-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 .75rem; margin-bottom: .25rem; }
+.log-head { display: grid; margin-bottom: .25rem; }
 .log-week { border-top: 1px solid var(--line); padding-top: .75rem; }
 .log-dots { align-items: center; min-height: 3rem; }
 .log-dots > * { width: 100%; height: 2.75rem; display: grid; place-items: center; border-radius: 12px; }
@@ -78,6 +78,9 @@
 .own-part > :first-child { flex: 1; min-width: 0; }
 .own-order { display: flex; flex-direction: column; }
 .own-order :disabled { opacity: .3; }
+.own-part:has(> .own-step) .own-order { flex-direction: row; }
+.own-part:has(> .own-step) .own-order > * { width: 2.25rem; }
+.own-part + .own-part { margin-top: -.375rem; }
 .own-step { width: 100%; min-height: 3.25rem; align-items: center; text-align: left; }
 .own-part > .own-step { background: var(--card); border: 1.5px solid var(--line); }
 .own-dock { display: flex; gap: .625rem; }
@@ -154,3 +157,4 @@ table.plain td small { display: block; color: var(--soft); }
 .week-aim-bar i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--lamp); }
 .week-aim-bar u { position: absolute; top: 0; bottom: 0; box-shadow: inset 2px 0 var(--ink), inset -2px 0 var(--ink); background: rgb(127 127 127 / .22); }
 .split.worked.power { grid-template-columns: 8rem 1fr 2.5rem; }
+.told { display: grid; gap: 1rem; } .told p { margin: 0; } .told .card { display: grid; gap: .5rem; justify-items: start; }

@@ -149,8 +149,8 @@ impl Units {
         match (sport.rate(), self) {
             (Rate::Pace | Rate::None, Units::Metric) => "/km",
             (Rate::Pace | Rate::None, Units::Imperial) => "/mi",
-            (Rate::SwimPace, Units::Metric) => "/100 m",
-            (Rate::SwimPace, Units::Imperial) => "/100 yd",
+            (Rate::SwimPace, Units::Metric) => "/100\u{a0}m",
+            (Rate::SwimPace, Units::Imperial) => "/100\u{a0}yd",
             (Rate::Speed, Units::Metric) => "km/h",
             (Rate::Speed, Units::Imperial) => "mph",
         }

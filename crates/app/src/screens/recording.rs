@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-//! What happens by itself during a recording: pauses, laps and the screen.
+//! What happens by itself: pauses, laps and the screen during a recording, and what is found when
+//! nobody recorded.
 
 use crate::{
     model::App,
+    system,
     ui::{
         icons::{sport as sport_icon, Glyph},
         parts::{Head, Segments, Stepper, Switch},
@@ -11,6 +13,7 @@ use crate::{
 use dioxus::prelude::*;
 use paceborne_core::{units::Units, Sport};
 use paceborne_session::cues::Every;
+use paceborne_store::profile::Headset;
 
 const LONG: [f64; 7] = [0.2, 0.4, 0.5, 1.0, 2.0, 5.0, 10.0];
 const MINUTES: [f64; 7] = [1.0, 2.0, 3.0, 5.0, 10.0, 15.0, 30.0];
@@ -86,6 +89,23 @@ pub fn Recording() -> Element {
                 div { class: "rows",
                     Switch { title: "Keep the screen on", text: "While the page of a recording is open. It uses more battery.", on: p.keep_screen, onchange: move |on| app.set(|p| p.keep_screen = on) }
                 }
+                if system::IS_ANDROID || *app.sample.read() {
+                    section { class: "card",
+                        h2 { "Button of the headset" }
+                        Segments { label: "Button of the headset", options: vec!["Music".into(), "Lap".into(), "Pause".into()],
+                            chosen: match p.headset { Headset::Music => 0, Headset::Lap => 1, Headset::Pause => 2 },
+                            onchange: move |i: usize| app.set(|p| p.headset = [Headset::Music, Headset::Lap, Headset::Pause][i]) }
+                        p { class: "fine",
+                            match p.headset {
+                                Headset::Music => "It stays with your music player.",
+                                Headset::Lap => "One press ends the lap, two pause the recording or let it go on. Your music player does not get the button meanwhile.",
+                                Headset::Pause => "One press pauses the recording or lets it go on, two end the lap. Your music player does not get the button meanwhile.",
+                            }
+                            " When the story asks you to choose, one press is the first answer and two are the second."
+                        }
+                    }
+                }
+                super::training::found::LeastCard {}
             }
         }
     }

@@ -44,6 +44,7 @@ pub fn Train() -> Element {
     if activities.is_empty() {
         return rsx! {
             TabHead { title: "Train" }
+            training::found::FoundCard {}
             div { class: "card",
                 Empty { icon: Icon::Run, title: "Nothing recorded yet", text: "Your runs, walks and rides will be listed here, week by week.",
                     button { class: "button lamp", onclick: move |_| app.open(Screen::Start(None)), "Record something" }
@@ -75,6 +76,7 @@ pub fn Train() -> Element {
     rsx! {
         TabHead { title: "Train" }
         training::parts::Working {}
+        training::found::FoundCard {}
         for g in super::edit::gear::worn_out(app) {
             Row { key: "{g.id}", icon: Icon::Alert, tone: "lamp", title: "{g.name} has reached its distance", text: "You asked to be reminded of it.", onclick: move |()| app.open(Screen::Gear) }
         }
@@ -96,7 +98,6 @@ pub fn Train() -> Element {
         if more {
             button { class: "button second full", onclick: move |_| shown += 60, "Show older ones" }
         }
-        super::routes::RoutesRow {}
         div { class: "actions",
             button { class: "button small second", onclick: move |_| app.open(Screen::NewActivity), "Add an activity" }
             button { class: "button small second", onclick: move |_| app.open(Screen::Bin), "Deleted activities" }

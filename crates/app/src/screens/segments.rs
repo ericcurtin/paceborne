@@ -8,7 +8,7 @@ use super::{
 use crate::{
     atlas::Atlas,
     model::{local, App, Screen},
-    segments::{same_kind, Mine, Try},
+    segments::{same_kind, Mine, Rival, Try},
     ui::{
         charts::{Beside, RouteShape},
         icons::{Glyph, Icon},
@@ -314,6 +314,7 @@ pub fn SegmentPage(id: String) -> Element {
     let chart = use_chart();
     let mut more = use_signal(|| false);
     let mut renames = use_signal(|| false);
+    let mut rivals = use_signal(|| false);
     let mut goal = use_signal(|| None::<f64>);
     let mut every = use_signal(|| false);
     let mut compares = use_signal(|| false);
@@ -366,6 +367,7 @@ pub fn SegmentPage(id: String) -> Element {
                 if let (Some(g), false) = (s.goal_s, s.dangerous) { Stat { name: "Goal", value: clock(g) } }
             }
             if let Some(mix) = m.mix { Grounds { mix } }
+            if let Some(r) = m.rival.as_ref().filter(|_| !s.dangerous) { p { "You race {r.name} here: {clock(r.seconds)}." } }
             if s.dangerous {
                 p { class: "muted", "Marked as dangerous. Your times are hidden, and nothing races you here." }
             } else if compares() && m.tries.len() > 1 {
@@ -402,7 +404,8 @@ pub fn SegmentPage(id: String) -> Element {
                 div { class: "rows flat",
                     Row { icon: Icon::Edit, title: "Change the name", onclick: move |()| { more.set(false); renames.set(true); } }
                     if !s.dangerous { Row { icon: Icon::Flag, title: "Set a goal", value: s.goal_s.map(clock).unwrap_or_default(), onclick: move |()| { more.set(false); goal.set(Some((start / 5.0).round() * 5.0)); } } }
-                    if !s.dangerous && m.tries.len() > 1 { Switch { title: "Race the last time", text: "And not your best one", on: m.chase_last, onchange: { let id = s.id.clone(); move |on| atlas.segments.chase_last(&id, on) } } }
+                    if !s.dangerous { Row { icon: Icon::People, title: "Race another person", value: m.rival.as_ref().map(|r| r.name.clone()).unwrap_or_default(), onclick: move |()| { more.set(false); rivals.set(true); } } }
+                    if !s.dangerous && m.rival.is_none() && m.tries.len() > 1 { Switch { title: "Race the last time", text: "And not your best one", on: m.chase_last, onchange: { let id = s.id.clone(); move |on| atlas.segments.chase_last(&id, on) } } }
                     Switch { title: "Dangerous", text: "Hides the times and stops the race there", on: s.dangerous, onchange: move |on| danger(&|s| s.dangerous = on) }
                     Row { icon: Icon::Trash, tone: "heart", title: "Delete", onclick: move |()| {
                         more.set(false);
@@ -416,6 +419,9 @@ pub fn SegmentPage(id: String) -> Element {
             NameSheet { title: "Name of the segment", name: s.name.clone(), onclose: move |()| renames.set(false),
                 onsave: move |text: String| { renames.set(false); named(&|s| s.name.clone_from(&text)); } }
         }
+        if *rivals.read() {
+            RivalSheet { id: s.id.clone(), rival: m.rival.clone(), onclose: move |()| rivals.set(false) }
+        }
         if let Some(seconds) = goal() {
             Sheet { title: "Goal", onclose: move |()| goal.set(None),
                 if best > 0.0 { p { class: "muted", "Your best time is {clock(best)}." } }
@@ -423,6 +429,43 @@ pub fn SegmentPage(id: String) -> Element {
                 div { class: "actions",
                     if s.goal_s.is_some() { button { class: "button second", onclick: { let aim = aim.clone(); move |_| { goal.set(None); aim(&|s| s.goal_s = None); } }, "No goal" } }
                     button { class: "button", onclick: move |_| { goal.set(None); aim(&|s| s.goal_s = Some(seconds)); }, "Save" }
+                }
+            }
+        }
+    }
+}
+
+/// Who to race on a segment. Only the time is known, so that person goes at one speed.
+#[component]
+fn RivalSheet(id: String, rival: Option<Rival>, onclose: EventHandler<()>) -> Element {
+    let atlas = use_context::<Atlas>();
+    let old = rival.is_some();
+    let rival = rival.unwrap_or_default();
+    let whole = rival.seconds.round() as u32;
+    let mut name = use_signal(|| rival.name.clone());
+    let mut minutes = use_signal(|| if old { (whole / 60).to_string() } else { String::new() });
+    let mut rest = use_signal(|| if old { format!("{:02}", whole % 60) } else { String::new() });
+    let number = |s: &str| if s.trim().is_empty() { Some(0u32) } else { s.trim().parse().ok() };
+    let seconds =
+        number(&minutes.read()).zip(number(&rest.read()).filter(|s| *s < 60)).map(|(m, s)| f64::from(m * 60 + s));
+    let ready = seconds.filter(|s| (5.0..36_000.0).contains(s)).filter(|_| !name.read().trim().is_empty());
+    let (keep, none) = (id.clone(), id);
+    rsx! {
+        Sheet { title: "Race another person", onclose,
+            div { class: "form",
+                label { class: "field", span { "Name" } input { maxlength: "40", initial_value: "{name}", oninput: move |e| name.set(e.value()) } }
+                div { class: "pair",
+                    label { class: "field", span { "Minutes" } input { inputmode: "numeric", maxlength: "3", initial_value: "{minutes}", oninput: move |e| minutes.set(e.value()) } }
+                    label { class: "field", span { "Seconds" } input { inputmode: "numeric", maxlength: "2", initial_value: "{rest}", oninput: move |e| rest.set(e.value()) } }
+                }
+                p { class: "fine", "While you record, you see and hear how far you are ahead or behind. The other one is taken to go at one speed all the way." }
+                div { class: "actions",
+                    if old { button { class: "button second", onclick: move |_| { atlas.segments.against(&none, None); onclose.call(()); }, "Race my own time" } }
+                    button { class: "button", disabled: ready.is_none(), onclick: move |_| {
+                        let Some(seconds) = ready else { return };
+                        atlas.segments.against(&keep, Some(Rival { name: name.peek().trim().into(), seconds }));
+                        onclose.call(());
+                    }, "Save" }
                 }
             }
         }
@@ -571,7 +614,7 @@ fn versus(ahead: f64) -> (&'static str, String) {
     }
 }
 
-/// The race with the best or the last time on a segment, while recording.
+/// The race with an own time or another person on a segment, while recording.
 #[component]
 pub fn RaceStrip(race: RaceState, units: Units) -> Element {
     let part = race.done / (race.done + race.left).max(1.0) * 100.0;
@@ -593,13 +636,15 @@ pub fn RaceStrip(race: RaceState, units: Units) -> Element {
             div { class: "duel-line muted",
                 span { "{clock(race.seconds)}" }
                 span {
-                    if race.finished {
+                    if let (Some(beat), Some(who)) = (race.beat, race.who.as_ref()) {
+                        "{versus(beat).1} of {who}"
+                    } else if race.finished {
                         match race.ahead {
                             Some(a) if a > 0.0 => format!("{} faster than before", versus(a).1.trim_end_matches(" ahead")),
                             Some(_) => format!("Against your best time, {}", units.distance_named(race.done)),
                             None => units.distance_named(race.done),
                         }
-                    } else if first { "No time to beat yet" } else if race.other { "Your last time, {units.distance_named(race.left)} left" } else { "{units.distance_named(race.left)} left" }
+                    } else if first { "No time to beat yet" } else if let Some(who) = &race.who { "Against {who}, {units.distance_named(race.left)} left" } else if race.other { "Your last time, {units.distance_named(race.left)} left" } else { "{units.distance_named(race.left)} left" }
                 }
             }
         }

@@ -3,8 +3,13 @@
 
 use chrono::Weekday;
 use paceborne_diary::{body, cycle, glucose};
-use paceborne_drive::{challenges, goals::Goal, reminders};
+use paceborne_drive::{
+    challenges,
+    goals::{Goal, Target},
+    reminders,
+};
 use paceborne_gym::Gear;
+use paceborne_health::found::Least;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -33,6 +38,8 @@ pub struct Settings {
     /// What the meal ideas are without.
     pub leave_out: Vec<paceborne_food::ideas::Holds>,
     pub goals: Vec<Goal>,
+    /// What to reach once, by a day.
+    pub targets: Vec<Target>,
     pub challenges: Vec<challenges::Taken>,
     /// Finished challenges that were taken off the list, each with the day on which it was done.
     pub won: Vec<challenges::Taken>,
@@ -47,11 +54,33 @@ pub struct Settings {
     pub breath: [f64; 4],
     pub voice: bool,
     pub bells: bool,
+    /// Repetitions are counted from the movement of the phone.
+    pub repeats: bool,
     /// Vibration at every change of a breathing exercise.
     pub buzz: bool,
     pub tools: super::tools::Tools,
     pub tiles: super::tiles::Tiles,
     pub memory: super::talk::Memory,
+    pub notes: Notes,
+    /// The fewest minutes of a walk or a run that is suggested when nobody recorded it.
+    pub least: Least,
+    /// Walks and runs that somebody did not want to keep.
+    pub refused: Vec<(i64, i64)>,
+}
+
+/// Which short notes the coach writes.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Notes {
+    pub morning: bool,
+    pub after: bool,
+    pub evening: bool,
+}
+
+impl Default for Notes {
+    fn default() -> Notes {
+        Notes { morning: true, after: true, evening: true }
+    }
 }
 
 impl Default for Settings {
@@ -72,6 +101,7 @@ impl Default for Settings {
             lookup: paceborne_food::lookup::Settings::default(),
             leave_out: Vec::new(),
             goals: Vec::new(),
+            targets: Vec::new(),
             challenges: Vec::new(),
             won: Vec::new(),
             journey: None,
@@ -83,10 +113,14 @@ impl Default for Settings {
             breath: [4.0, 0.0, 6.0, 0.0],
             voice: true,
             bells: true,
+            repeats: false,
             buzz: true,
             tools: super::tools::Tools::default(),
             tiles: super::tiles::Tiles::default(),
             memory: super::talk::Memory::default(),
+            notes: Notes::default(),
+            least: Least::default(),
+            refused: Vec::new(),
         }
     }
 }

@@ -16,6 +16,7 @@ use crate::{
 };
 use chrono::NaiveDate;
 use paceborne_core::{
+    edit::BY_STEPS,
     sport::Sport,
     track::{Activity, Point},
 };
@@ -81,10 +82,10 @@ pub fn stamp(a: &Activity, who: &Athlete) -> String {
 /// The key in `Activity::extra` of an activity that sets no records.
 pub const NO_RECORDS: &str = "no_records";
 
-/// The person left it out, or its speed was typed in and not measured.
+/// The person left it out, or its speed was typed in or estimated from steps, and not measured.
 pub fn is_left_out(a: &Activity) -> bool {
     let has = |key: &str| a.extra.get(key).and_then(|v| v.as_bool()) == Some(true);
-    has(NO_RECORDS) || has("pace_by_hand")
+    has(NO_RECORDS) || has("pace_by_hand") || has(BY_STEPS)
 }
 
 /// The key in `Activity::extra` of the metres and seconds in the list of results of a race.

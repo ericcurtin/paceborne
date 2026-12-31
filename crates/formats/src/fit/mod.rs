@@ -66,6 +66,7 @@ const SPORTS: &[(Sport, u8, u8)] = &[
     (Sport::Tennis, 8, 0),
     (Sport::Golf, 25, 0),
     (Sport::Hiit, 62, 0),
+    (Sport::Hybrid, 62, 0),
     (Sport::Other, 0, 0),
 ];
 
@@ -461,7 +462,8 @@ mod tests {
 
     #[test]
     fn every_sport_has_its_number() {
-        for (sport, ..) in SPORTS {
+        // The format has no number for a hybrid race, it comes back as intervals.
+        for (sport, ..) in SPORTS.iter().filter(|s| s.0 != Sport::Hybrid) {
             let (a, b) = sport_numbers(*sport);
             assert_eq!(sport_of(Some(a.into()), Some(b.into())), *sport, "{sport:?}");
         }
@@ -486,9 +488,20 @@ mod tests {
 
     #[test]
     fn a_workout_has_its_steps_and_repeats() {
-        let hard = Step { kind: StepKind::Work, length: Length::Seconds(180.0), goal: Some(Goal::Speed(3.5, 3.8)) };
-        let easy = Step { kind: StepKind::Recover, length: Length::Meters(400.0), goal: Some(Goal::Heart(110, 140)) };
-        let warm = Step { kind: StepKind::WarmUp, length: Length::Open, goal: Some(Goal::Power(100, 150)) };
+        let hard = Step {
+            kind: StepKind::Work,
+            length: Length::Seconds(180.0),
+            goal: Some(Goal::Speed(3.5, 3.8)),
+            station: None,
+        };
+        let easy = Step {
+            kind: StepKind::Recover,
+            length: Length::Meters(400.0),
+            goal: Some(Goal::Heart(110, 140)),
+            station: None,
+        };
+        let warm =
+            Step { kind: StepKind::WarmUp, length: Length::Open, goal: Some(Goal::Power(100, 150)), station: None };
         let parts = vec![Part::Once(warm), Part::Repeat { times: 5, steps: vec![hard, easy] }];
         let data = write_workout(
             &Workout { name: "5 x 3 min".into(), about: String::new(), parts },

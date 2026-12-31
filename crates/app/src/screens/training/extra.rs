@@ -5,11 +5,15 @@ use super::{
     parts::Why,
     records::text_of,
     zones::{ranges, ZoneBars},
-    Training,
+    Page, Training,
 };
 use crate::{
     model::{day_name, App, Screen},
-    ui::{charts::Dots, parts::Stat},
+    ui::{
+        charts::Dots,
+        icons::Icon,
+        parts::{Row, Stat},
+    },
 };
 use chrono::Datelike;
 use dioxus::prelude::*;
@@ -105,9 +109,18 @@ pub fn Extra(id: String) -> Element {
         .map(|i| (i.entry.day, i.entry.meters / i.entry.moving_s))
         .collect();
     let trend = courses::trend(&speeds);
-    let quickest = same.iter().map(|i| i.entry.moving_s).fold(f64::MAX, f64::min);
+    let quickest = same.iter().map(|i| i.entry.moving_s.round()).fold(f64::MAX, f64::min);
+    let first = same.iter().find(|i| i.entry.moving_s.round() <= quickest).map(|i| i.id.clone());
     let flat = i.flat_speed.filter(|_| sport.rate() == Rate::Pace && i.entry.ascent > 30.0);
+    let course = training.course.read();
+    let planned = course.plan.iter().flat_map(|p| &p.sessions).find(|s| s.activity.as_deref() == Some(id.as_str()));
+    let planned = planned.map(|s| (s.id, format!("{} \u{b7} {}", s.kind.name(), day_name(s.day))));
     rsx! {
+        if let Some((session, text)) = planned {
+            div { class: "rows",
+                Row { icon: Icon::Check, title: "Part of your plan", text, onclick: move |()| app.open(Screen::Training(Page::Session(session))) }
+            }
+        }
         if !reached.is_empty() {
             section { class: "card",
                 h2 { if reached.iter().any(|r| r.2 == 1) { "A record" } else { "Among your best" } }
@@ -150,11 +163,17 @@ pub fn Extra(id: String) -> Element {
                 for other in same.iter().rev().take(6) {
                     {
                         let (key, here) = (other.id.clone(), other.id == id);
+                        let behind = other.entry.moving_s.round() - quickest;
+                        let place = match behind {
+                            _ if first.as_ref() == Some(&key) => "quickest".into(),
+                            0.0 => "the same".into(),
+                            _ => format!("+{}", clock(behind)),
+                        };
                         rsx! {
                             button { key: "{key}", class: if here { "reached here" } else { "reached" }, disabled: here, onclick: move |_| app.open(Screen::Activity(key.clone())),
                                 span { "{day_name(other.entry.day)}" }
                                 b { "{clock(other.entry.moving_s)}" }
-                                span { if other.entry.moving_s <= quickest { "quickest" } else { "+{clock(other.entry.moving_s - quickest)}" } }
+                                span { "{place}" }
                             }
                         }
                     }
