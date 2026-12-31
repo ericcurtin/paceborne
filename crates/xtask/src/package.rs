@@ -2,7 +2,9 @@
 //! Release packages for everything but Android. Nothing here needs a signing account.
 
 use crate::{
-    assets, copy, dist, fresh, icon::{self, Shape}, images, notices, output, root, target_dir, version, write, Result, ID,
+    assets, copy, dist, fresh,
+    icon::{self, Shape},
+    images, notices, output, root, target_dir, version, write, Result, ID,
 };
 use std::{
     env::consts::ARCH,
@@ -203,7 +205,10 @@ pub fn ios_app(simulator: bool) -> Result<PathBuf> {
         for (name, size) in [("@2x", 120), ("@3x", 180), ("@2x~ipad", 152)] {
             write(&app.join(format!("{}{name}.png", look.name)), &images::png_of(size, Shape::Full, &look))?;
         }
-        others += &format!("<key>{0}</key><dict><key>CFBundleIconFiles</key><array><string>{0}</string></array></dict>", look.name);
+        others += &format!(
+            "<key>{0}</key><dict><key>CFBundleIconFiles</key><array><string>{0}</string></array></dict>",
+            look.name
+        );
     }
     let others = format!("<key>CFBundleAlternateIcons</key><dict>{others}</dict>");
     let platform = if simulator { "iPhoneSimulator" } else { "iPhoneOS" };

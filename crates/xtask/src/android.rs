@@ -5,8 +5,7 @@
 use crate::{
     assets, copy, copy_all, dist, fresh,
     icon::{self, Shape},
-    images, make_dir, notices, root, run, target_dir, version, write,
-    Result,
+    images, make_dir, notices, root, run, target_dir, version, write, Result,
 };
 use std::{
     env,
