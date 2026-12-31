@@ -163,7 +163,7 @@ fn Files(mixed: bool) -> Element {
                     for file in list {
                         div { key: "{file.path:?}", class: "row",
                             span { class: "row-text", b { "{songs::name(&file.path)}" }
-                                span { if let Some(s) = file.seconds { "{paceborne_core::units::duration(s)} \u{b7} " } "{bytes(file.size)}" }
+                                span { if let Some(s) = file.seconds { "{paceborne_core::units::clock(s)} \u{b7} " } "{bytes(file.size)}" }
                             }
                             button { class: "icon-button", disabled: used, "aria-label": "Remove {songs::name(&file.path)}", onclick: { let path = file.path.clone(); move |_| remove(path.clone()) }, Glyph { icon: Icon::Trash, size: 20 } }
                         }
