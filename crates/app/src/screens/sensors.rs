@@ -100,7 +100,9 @@ pub fn SensorsPage() -> Element {
                 }
             }
         } else if *searching.read() {
-            p { class: "muted", role: "status", "Nothing found yet. Put the strap on, or start the broadcast on your watch." }
+            p { class: "muted", role: "status",
+                if app.profile.read().sensors.is_empty() { "Nothing found yet. Put the strap on, or start the broadcast on your watch." } else { "Nothing else found yet." }
+            }
         }
         Broadcast {}
     }

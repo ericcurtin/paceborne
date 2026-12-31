@@ -221,7 +221,7 @@ pub fn MetersPage() -> Element {
                 }
             }
         } else if *searching.read() {
-            p { class: "muted", role: "status", "Nothing found yet. Step on the scale, or take the measurement." }
+            p { class: "muted", role: "status", if app.profile.read().meters.is_empty() { "Nothing found yet. Step on the scale, or take the measurement." } else { "Nothing else found yet." } }
         }
     }
 }
