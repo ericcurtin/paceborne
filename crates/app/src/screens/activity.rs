@@ -370,8 +370,8 @@ fn Edit(activity: Activity, onclose: EventHandler<()>) -> Element {
     let races: &[(f64, &str)] = if activity.sport.is_ride() { RIDES } else { RUNS };
     let things: Vec<Gear> = app.store().borrow().kept().unwrap_or_default();
     let changed = !paceborne_core::edit::made_from(&activity).is_empty();
-    let (drawn, cut, undone, post) =
-        (activity.id.clone(), activity.id.clone(), activity.id.clone(), activity.id.clone());
+    let (drawn, filmed, cut, undone, post) =
+        (activity.id.clone(), activity.id.clone(), activity.id.clone(), activity.id.clone(), activity.id.clone());
     let friends = use_context::<super::friends::Friends>();
     rsx! {
         Sheet { title: "This activity", onclose,
@@ -442,6 +442,7 @@ fn Edit(activity: Activity, onclose: EventHandler<()>) -> Element {
                     button { class: "button second", onclick: move |_| { onclose.call(()); app.open(Screen::Friends(super::friends::Page::Share(post.clone()))); }, Glyph { icon: Icon::People, size: 20 } "Share with friends" }
                 }
                 button { class: "button second", onclick: move |_| { onclose.call(()); app.open(Screen::Picture(drawn.clone())); }, Glyph { icon: Icon::Share, size: 20 } "Make a picture" }
+                button { class: "button second", onclick: move |_| { onclose.call(()); app.open(Screen::Film(filmed.clone())); }, Glyph { icon: Icon::Go, size: 20 } "Values on a video" }
                 button { class: "button second", onclick: move |_| { onclose.call(()); app.open(Screen::Change(cut.clone())); }, Glyph { icon: Icon::Edit, size: 20 } "Crop, divide, join or correct" }
                 if changed {
                     button { class: "button second", onclick: move |_| { onclose.call(()); app.undo(&undone); }, "Bring back the original" }

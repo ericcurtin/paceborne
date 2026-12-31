@@ -5,8 +5,6 @@
 use paceborne_core::geo::Pos;
 use std::fmt::Write as _;
 
-pub const WIDE: u32 = 1080;
-
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Ground {
     #[default]
@@ -25,6 +23,25 @@ pub struct Value {
     pub unit: String,
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum Shape {
+    #[default]
+    Post,
+    /// The full height of a phone.
+    Tall,
+    Wide,
+}
+
+impl Shape {
+    pub fn size(self) -> (u32, u32) {
+        match self {
+            Shape::Post => (1080, 1350),
+            Shape::Tall => (1080, 1920),
+            Shape::Wide => (1920, 1080),
+        }
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Card {
     pub title: String,
@@ -33,9 +50,12 @@ pub struct Card {
     pub values: Vec<Value>,
     /// Pieces, because a private place can lie in the middle.
     pub way: Vec<Vec<Pos>>,
+    /// A dot on the way.
+    pub at: Option<Pos>,
+    /// The way in a corner, so that what is below can be seen.
+    pub small: bool,
     pub ground: Ground,
-    /// For the full height of a phone.
-    pub tall: bool,
+    pub shape: Shape,
 }
 
 fn escape(text: &str) -> String {
@@ -75,25 +95,33 @@ fn wrap(text: &str, most: usize, lines: usize) -> Vec<String> {
     out
 }
 
-/// The way inside a box, north up, as large as it goes.
-fn shape(way: &[Vec<Pos>], (left, top, wide, high): (f64, f64, f64, f64)) -> Vec<Vec<(f64, f64)>> {
-    let all = || way.iter().flatten();
-    let Some(first) = all().next() else { return Vec::new() };
+type Spot = (f64, f64);
+
+/// How a place becomes a spot in a box that holds the whole way, north up, as large as it goes.
+fn fit(way: &[Vec<Pos>], (left, top, wide, high): (f64, f64, f64, f64)) -> Option<impl Fn(&Pos) -> Spot> {
+    let first = *way.iter().flatten().next()?;
     // Around the world on the short side.
-    let east = |p: &Pos| (p.lon - first.lon + 540.0).rem_euclid(360.0) - 180.0;
+    let east = move |p: &Pos| (p.lon - first.lon + 540.0).rem_euclid(360.0) - 180.0;
     let narrow = first.lat.to_radians().cos().max(0.01);
-    let flat = |p: &Pos| (east(p) * narrow, first.lat - p.lat);
+    let flat = move |p: &Pos| (east(p) * narrow, first.lat - p.lat);
     let (mut a, mut b) = ((0.0f64, 0.0f64), (0.0f64, 0.0f64));
-    for (x, y) in all().map(flat) {
+    for (x, y) in way.iter().flatten().map(flat) {
         (a, b) = ((a.0.min(x), a.1.min(y)), (b.0.max(x), b.1.max(y)));
     }
     let scale = (wide / (b.0 - a.0).max(1e-7)).min(high / (b.1 - a.1).max(1e-7));
     let (dx, dy) = (left + (wide - (b.0 - a.0) * scale) / 2.0, top + (high - (b.1 - a.1) * scale) / 2.0);
+    Some(move |p: &Pos| {
+        let (x, y) = flat(p);
+        (dx + (x - a.0) * scale, dy + (y - a.1) * scale)
+    })
+}
+
+/// The pieces of the way as lines, without spots that lie too close to be seen.
+fn shape(way: &[Vec<Pos>], place: impl Fn(&Pos) -> Spot) -> Vec<Vec<Spot>> {
     way.iter()
         .map(|piece| {
-            let mut out: Vec<(f64, f64)> = Vec::new();
-            for (x, y) in piece.iter().map(flat) {
-                let at = (dx + (x - a.0) * scale, dy + (y - a.1) * scale);
+            let mut out: Vec<Spot> = Vec::new();
+            for at in piece.iter().map(&place) {
                 if out.last().is_none_or(|l| (l.0 - at.0).hypot(l.1 - at.1) > 1.5) {
                     out.push(at);
                 }
@@ -105,16 +133,9 @@ fn shape(way: &[Vec<Pos>], (left, top, wide, high): (f64, f64, f64, f64)) -> Vec
 }
 
 impl Card {
-    pub fn high(&self) -> u32 {
-        if self.tall {
-            1920
-        } else {
-            1350
-        }
-    }
-
     pub fn svg(&self) -> String {
-        let (wide, high) = (f64::from(WIDE), f64::from(self.high()));
+        let (w, h) = self.shape.size();
+        let (wide, high) = (f64::from(w), f64::from(h));
         let (ink, soft, line) = match self.ground {
             Ground::Light => ("#171c23", "#545c66", "#c26a00"),
             _ => ("#ffffff", "#d5dbe1", "#f5ad4b"),
@@ -127,10 +148,8 @@ impl Card {
             ""
         };
         let mut out = format!(
-            "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{WIDE}\" height=\"{}\" viewBox=\"0 0 {WIDE} {}\" \
-             font-family=\"Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif\">",
-            self.high(),
-            self.high()
+            "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"{w}\" height=\"{h}\" viewBox=\"0 0 {w} {h}\" \
+             font-family=\"Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif\">"
         );
         match self.ground {
             Ground::Dark => out += "<rect width=\"100%\" height=\"100%\" fill=\"#0e1217\"/>",
@@ -144,7 +163,7 @@ impl Card {
             Ground::Clear => {}
         }
         // Room for the bars that apps lay over a full-height picture.
-        let (margin, rim) = (80.0, if self.tall { 230.0 } else { 80.0 });
+        let (margin, rim) = (80.0, if self.shape == Shape::Tall { 230.0 } else { 80.0 });
         let mut text = |x: f64, y: f64, size: f64, weight: u16, color: &str, words: &str| {
             let _ = write!(
                 out,
@@ -152,7 +171,7 @@ impl Card {
             );
         };
         let mut y = rim;
-        for part in wrap(&self.title, 26, 2) {
+        for part in wrap(&self.title, if self.shape == Shape::Wide { 32 } else { 26 }, 2) {
             y += 68.0;
             text(margin, y, 64.0, 700, ink, &escape(&part));
         }
@@ -163,10 +182,11 @@ impl Card {
         let foot = high - rim;
         text(margin, foot, 32.0, 600, soft, "Paceborne");
         let values = &self.values[..self.values.len().min(6)];
-        let rows = values.len().div_ceil(2);
+        let across = if self.shape == Shape::Wide { 4 } else { 2 };
+        let rows = values.len().div_ceil(across);
         let first = foot - 90.0 - (rows as f64) * 170.0;
         for (i, v) in values.iter().enumerate() {
-            let (x, y) = (margin + (i % 2) as f64 * 480.0, first + (i / 2) as f64 * 170.0 + 40.0);
+            let (x, y) = (margin + (i % across) as f64 * 480.0, first + (i / across) as f64 * 170.0 + 40.0);
             text(x, y, 34.0, 500, soft, &escape(&v.name));
             let unit = if v.unit.is_empty() {
                 String::new()
@@ -176,8 +196,14 @@ impl Card {
             text(x, y + 94.0, 96.0, 700, ink, &format!("{}{unit}", escape(&v.text)));
         }
         let (top, bottom) = (y + 70.0, first - 40.0);
-        if bottom - top > 150.0 {
-            let pieces = shape(&self.way, (margin + 20.0, top + 20.0, wide - 2.0 * margin - 40.0, bottom - top - 40.0));
+        let room = match (self.shape, self.small) {
+            (Shape::Wide, true) => (wide - margin - 340.0, rim + 20.0, 320.0, 320.0),
+            (Shape::Wide, false) => (1100.0, rim + 20.0, wide - margin - 1120.0, bottom - rim - 20.0),
+            (_, true) => (margin + 20.0, bottom - 340.0, 320.0, 320.0),
+            (_, false) => (margin + 20.0, top + 20.0, wide - 2.0 * margin - 40.0, bottom - top - 40.0),
+        };
+        if let Some(place) = fit(&self.way, room).filter(|_| bottom - top > 150.0) {
+            let pieces = shape(&self.way, &place);
             let mut d = String::new();
             for piece in &pieces {
                 for (i, (x, y)) in piece.iter().enumerate() {
@@ -192,6 +218,12 @@ impl Card {
                     out += &draw("#0e1217", 22, " stroke-opacity=\".55\"");
                 }
                 out += &draw(line, 12, "");
+            }
+            if let Some((x, y)) = self.at.as_ref().map(&place) {
+                let _ = write!(
+                    out,
+                    "<circle cx=\"{x:.1}\" cy=\"{y:.1}\" r=\"20\" fill=\"{line}\" stroke=\"#ffffff\" stroke-width=\"8\"/>"
+                );
             }
         }
         out + "</svg>"
@@ -221,8 +253,11 @@ mod tests {
     #[test]
     fn draws_a_card() {
         for ground in [Ground::Dark, Ground::Light, Ground::Clear, Ground::Photo] {
-            for tall in [false, true] {
-                let svg = Card { ground, tall, ..card() }.svg();
+            for (shape, small) in [(Shape::Post, false), (Shape::Tall, true), (Shape::Wide, false), (Shape::Wide, true)]
+            {
+                let at = small.then(|| card().way[0][1]);
+                let svg = Card { ground, shape, small, at, ..card() }.svg();
+                assert_eq!(svg.contains("<circle"), small);
                 assert!(svg.starts_with("<svg") && svg.ends_with("</svg>") && svg.contains("<path"));
                 assert!(svg.contains("12.40") && svg.contains("Hills &amp; &lt;wind&gt;") && !svg.contains("<wind>"));
                 assert_eq!(svg.matches("<text").count(), svg.matches("</text>").count());
@@ -236,7 +271,8 @@ mod tests {
     #[test]
     fn the_way_stays_in_its_box_and_says_no_place() {
         let card = card();
-        let line = &shape(&card.way, (100.0, 200.0, 800.0, 400.0))[0];
+        let place = fit(&card.way, (100.0, 200.0, 800.0, 400.0)).expect("a way");
+        let line = &shape(&card.way, place)[0];
         assert!(line.iter().all(|(x, y)| (99.9..=900.1).contains(x) && (199.9..=600.1).contains(y)), "{line:?}");
         // Over the date line it is short, and north is up.
         assert!(line[0].1 < line[2].1 && (line[0].0 - line[2].0).abs() < 1.0);

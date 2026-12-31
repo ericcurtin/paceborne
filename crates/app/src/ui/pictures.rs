@@ -10,7 +10,9 @@ use dioxus::mobile as shell;
 use dioxus::prelude::*;
 use serde::de::DeserializeOwned;
 use std::{
-    path::Path,
+    fs::File,
+    io::{Read, Seek, SeekFrom},
+    path::{Path, PathBuf},
     sync::{
         atomic::{AtomicU32, Ordering},
         Mutex, MutexGuard, PoisonError,
@@ -23,6 +25,9 @@ type Files = Vec<Option<String>>;
 
 static WAITS: Mutex<Option<Sender<Files>>> = Mutex::new(None);
 static SHOWN: Mutex<Vec<u8>> = Mutex::new(Vec::new());
+static FILM: Mutex<Option<PathBuf>> = Mutex::new(None);
+/// A video goes to the page in pieces, because it can be larger than the memory of an app.
+const PIECE: u64 = 4 << 20;
 
 pub struct Picture {
     pub bytes: Vec<u8>,
@@ -47,6 +52,27 @@ pub fn use_pictures() {
             responder.respond(response);
         }
     });
+    shell::use_asset_handler("film", |request, responder| {
+        let from = request.uri().path().rsplit('/').next().and_then(|n| n.parse().ok()).unwrap_or(0);
+        let body = lock(&FILM).as_deref().and_then(|path| piece(path, from));
+        let response = shell::wry::http::Response::builder()
+            .status(if body.is_some() { 200 } else { 404 })
+            .header("Content-Type", "application/octet-stream")
+            .header("Cache-Control", "no-store")
+            .body(body.unwrap_or_default());
+        if let Ok(response) = response {
+            responder.respond(response);
+        }
+    });
+}
+
+/// Empty behind the end.
+fn piece(path: &Path, from: u64) -> Option<Vec<u8>> {
+    let mut file = File::open(path).ok()?;
+    file.seek(SeekFrom::Start(from)).ok()?;
+    let mut body = Vec::new();
+    file.take(PIECE).read_to_end(&mut body).ok()?;
+    Some(body)
 }
 
 /// Lets the user choose, or take one with the camera where that can be asked for. What cannot be
@@ -56,6 +82,23 @@ pub async fn choose(camera: bool) -> Vec<Option<Picture>> {
     *lock(&WAITS) = Some(send);
     system::act(if camera && system::IS_ANDROID { "photo" } else { "pick" });
     files.await.unwrap_or_default().into_iter().map(|path| read(Path::new(&path?))).collect()
+}
+
+/// Lets the user choose a video. The page then gets it at `/film/…`. `None` when nothing was chosen.
+pub async fn choose_film() -> Option<PathBuf> {
+    let (send, files) = channel();
+    *lock(&WAITS) = Some(send);
+    system::act("pick");
+    let path = PathBuf::from(files.await.unwrap_or_default().into_iter().flatten().next()?);
+    *lock(&FILM) = Some(path.clone());
+    Some(path)
+}
+
+/// The video is not needed any more. On a phone it was a copy.
+pub fn drop_film() {
+    if let Some(path) = lock(&FILM).take().filter(|_| system::IS_PHONE) {
+        let _ = std::fs::remove_file(path);
+    }
 }
 
 /// Files that the system handed over. They come back when no picture was asked for.
@@ -94,6 +137,16 @@ pub async fn draw<T: DeserializeOwned + 'static>(picture: &[u8], script: &str) -
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_video_goes_over_in_pieces() {
+        let path = std::env::temp_dir().join(format!("paceborne-film-{}", std::process::id()));
+        std::fs::write(&path, vec![7u8; PIECE as usize + 3]).expect("a file");
+        let lengths = [0, PIECE, PIECE + 3].map(|from| piece(&path, from).map(|b| b.len()));
+        assert_eq!(lengths, [Some(PIECE as usize), Some(3), Some(0)]);
+        std::fs::remove_file(&path).expect("gone");
+        assert!(piece(&path, 0).is_none());
+    }
 
     #[test]
     fn files_go_to_the_one_who_waits() {

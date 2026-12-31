@@ -5,6 +5,7 @@
 pub mod course;
 pub mod exif;
 pub mod export;
+pub mod film;
 pub mod fit;
 pub mod gpx;
 pub mod names;

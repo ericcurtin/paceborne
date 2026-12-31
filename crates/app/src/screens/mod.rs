@@ -7,6 +7,7 @@ pub mod connect;
 pub mod daily;
 pub mod data;
 pub mod edit;
+pub mod film;
 pub mod fly;
 pub mod friends;
 pub mod health;

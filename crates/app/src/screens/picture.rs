@@ -13,7 +13,7 @@ use crate::{
 use base64::{engine::general_purpose::STANDARD, Engine as _};
 use dioxus::prelude::*;
 use paceborne_core::{geo::Pos, sport::Rate, units::clock, Activity, Point};
-use paceborne_report::card::{Card, Ground, Value, WIDE};
+use paceborne_report::card::{Card, Ground, Shape, Value};
 
 /// Lays the drawing over the photo, if there is one, and hands the picture over in base64.
 const PAINT: &str = "
@@ -31,6 +31,16 @@ try {
     dioxus.send(c.toDataURL(PHOTO ? 'image/jpeg' : 'image/png', 0.92).split(',')[1]);
 } catch (_) { dioxus.send(null); }
 ";
+
+pub const SHAPES: [(Shape, &str); 3] = [(Shape::Post, "Post"), (Shape::Tall, "Full height"), (Shape::Wide, "Wide")];
+
+pub fn frame(shape: Shape) -> &'static str {
+    match shape {
+        Shape::Post => "card-picture",
+        Shape::Tall => "card-picture tall",
+        Shape::Wide => "card-picture wide",
+    }
+}
 
 /// What can be on it, with what is on it at first. The heart is a matter for each to decide.
 fn values(app: App, a: &Activity) -> Vec<(Value, bool)> {
@@ -68,7 +78,7 @@ fn values(app: App, a: &Activity) -> Vec<(Value, bool)> {
 }
 
 /// The way in pieces, with a gap where something was left out.
-fn pieces(points: &[Point]) -> Vec<Vec<Pos>> {
+pub fn pieces(points: &[Point]) -> Vec<Vec<Pos>> {
     let mut out: Vec<Vec<Pos>> = vec![Vec::new()];
     for p in points {
         match (p.pos, out.last_mut()) {
@@ -84,7 +94,7 @@ fn pieces(points: &[Point]) -> Vec<Vec<Pos>> {
 pub fn Picture(id: String) -> Element {
     let app = use_context::<App>();
     let mut ground = use_signal(|| 0usize);
-    let mut tall = use_signal(|| false);
+    let mut shape = use_signal(Shape::default);
     let mut way = use_signal(|| true);
     let mut busy = use_signal(|| false);
     let mut flipped = use_signal(Vec::<String>::new);
@@ -118,7 +128,8 @@ pub fn Picture(id: String) -> Element {
         values: all.iter().filter(|v| on(v)).map(|v| v.0.clone()).collect(),
         way: lines,
         ground: grounds[ground()],
-        tall: tall(),
+        shape: shape(),
+        ..Card::default()
     };
     let drawing = format!("data:image/svg+xml;base64,{}", STANDARD.encode(card.svg()));
     let below = photos
@@ -126,12 +137,12 @@ pub fn Picture(id: String) -> Element {
         .filter(|_| card.ground == Ground::Photo)
         .and_then(|p| app.store().borrow().photo(&p.id).ok().flatten());
     let below = below.map(|data| format!("data:image/jpeg;base64,{}", STANDARD.encode(data)));
-    let high = card.high();
+    let (wide, high) = card.shape.size();
     let paint = {
         let (drawing, below, id) = (drawing.clone(), below.clone(), a.id.clone());
         move |_| {
             let script = PAINT
-                .replace("WIDE", &WIDE.to_string())
+                .replace("WIDE", &wide.to_string())
                 .replace("HIGH", &high.to_string())
                 .replace("DRAWING", &serde_json::json!(drawing).to_string())
                 .replace("PHOTO", &serde_json::json!(below).to_string());
@@ -156,7 +167,7 @@ pub fn Picture(id: String) -> Element {
     rsx! {
         Head { title: "Picture", sub: "To send to others or to keep" }
         div { class: "columns",
-            div { class: if tall() { "card-picture tall" } else { "card-picture" },
+            div { class: "{frame(shape())}",
                 if let Some(photo) = below { img { class: "below", src: "{photo}", alt: "" } }
                 img { src: "{drawing}", alt: "{card.title}, {card.sub}" }
             }
@@ -176,7 +187,7 @@ pub fn Picture(id: String) -> Element {
                         }
                     }
                     div { class: "field", span { "Size" }
-                        Segments { label: "Size", options: vec!["Post".into(), "Full height".into()], chosen: usize::from(tall()), onchange: move |i| tall.set(i == 1) }
+                        Segments { label: "Size", options: SHAPES.map(|s| s.1.into()).to_vec(), chosen: SHAPES.iter().position(|s| s.0 == shape()).unwrap_or(0), onchange: move |i: usize| shape.set(SHAPES[i].0) }
                     }
                 }
                 div { class: "rows",
