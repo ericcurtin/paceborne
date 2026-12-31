@@ -223,7 +223,7 @@ table.plain th small { display: block; font-weight: 400; }
 .split .meter { height: 1.125rem; border-radius: .375rem; }
 .split .meter i { background: var(--hold); }
 .split.best .meter i { background: var(--lamp); }
-.card-picture { position: relative; width: 100%; max-width: 22rem; margin: 0 auto 1rem; aspect-ratio: 1080 / 1350; border-radius: var(--r); overflow: hidden; background: repeating-conic-gradient(var(--hold) 0 25%, var(--sunk) 0 50%) 0 0 / 24px 24px; }
+.card-picture { position: relative; width: 100%; max-width: 22rem; margin: 0 auto 1rem; aspect-ratio: 1080 / 1350; border-radius: var(--r); overflow: hidden; box-shadow: 0 0 0 1px var(--line); background: repeating-conic-gradient(var(--hold) 0 25%, var(--sunk) 0 50%) 0 0 / 24px 24px; }
 .card-picture.tall { max-width: 16rem; aspect-ratio: 1080 / 1920; }
 .columns[hidden] { display: none; }
 .card-picture.broad { max-width: 40rem; aspect-ratio: 1920 / 1080; }

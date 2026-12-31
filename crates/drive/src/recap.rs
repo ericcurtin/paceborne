@@ -162,7 +162,7 @@ pub fn figures(r: &Recap, units: Units) -> Vec<(What, String, String, String)> {
         .into_iter()
         .map(|l| {
             let text = l.what.text(l.value, units);
-            let (number, unit) = text.split_once(' ').unwrap_or((&text, ""));
+            let (number, unit) = text.split_once([' ', '\u{a0}']).unwrap_or((&text, ""));
             let (name, number, unit) = match l.what {
                 What::Sleep => ("Sleep a night".into(), text, String::new()),
                 What::Minutes if l.value >= 600.0 => (l.what.name().into(), number.into(), "hours".into()),
