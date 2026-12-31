@@ -236,6 +236,7 @@ fn Main(app: App) -> Element {
                             Screen::Bin => rsx! { screens::edit::Bin {} },
                             Screen::Gear => rsx! { screens::edit::gear::GearPage {} },
                             Screen::Training(page) => rsx! { screens::training::TrainingPage { page } },
+                            Screen::Music => rsx! { screens::music::MusicPage {} },
                             Screen::Voices => rsx! { screens::voices::VoicesPage {} },
                             Screen::Map(page) => rsx! { screens::maps::MapScreen { page } },
                             Screen::Kind(kind) => rsx! { screens::daily::kind::KindPage { kind } },

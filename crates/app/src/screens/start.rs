@@ -20,7 +20,7 @@ use crate::{
 use chrono::Timelike as _;
 use dioxus::prelude::*;
 use paceborne_core::{sport::Rate, units::Units, workout::Goal as Limits, Sport};
-use paceborne_session::{in_words, Target};
+use paceborne_session::{in_words, Music, Target};
 use paceborne_story::{director::Plan as Length, format::Kind, library::library, time_of_day};
 use paceborne_train::zones::Zones;
 
@@ -317,7 +317,7 @@ pub fn Start(mission: Option<String>) -> Element {
                                 if way().is_none() || !*whole_way.read() { "That makes {*planned.read() * *row.read()} minutes." } else { "They share the route." }
                             }
                         }
-                        p { class: "fine", if endless { "Somebody speaks every few minutes, for as long as you are out. " } else { "The story spreads over all of it. " } "Between its parts you hear your own music: start it now in your usual player." }
+                        p { class: "fine", if endless { "Somebody speaks every few minutes, for as long as you are out. " } else { "The story spreads over all of it. " } if app.profile.read().cues.music == Music::None { "Between its parts you hear your own music: start it now in your usual player." } else { "Between its parts you hear the music that you chose in the settings." } }
                     }
                     if !m.drills.is_empty() { Drills { list: m.drills.clone() } }
                     div { class: "rows",

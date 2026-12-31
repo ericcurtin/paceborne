@@ -59,6 +59,8 @@ pub enum Screen {
     Bin,
     Gear,
     Voices,
+    /// Music for the whole run.
+    Music,
     Map(crate::screens::maps::Page),
     Daily(crate::screens::daily::Page),
     Friends(crate::screens::friends::Page),
@@ -103,6 +105,7 @@ impl Screen {
             Screen::Bin => "deleted",
             Screen::Gear => "gear",
             Screen::Voices => "voices",
+            Screen::Music => "music",
             Screen::Map(page) => page.name(),
             Screen::Daily(page) => page.name(),
             Screen::Friends(page) => page.name(),
@@ -139,6 +142,7 @@ impl Screen {
             "deleted" => Screen::Bin,
             "gear" => Screen::Gear,
             "voices" => Screen::Voices,
+            "music" => Screen::Music,
             _ => {
                 if let Some(id) = name.strip_prefix("mission:") {
                     return Some(Screen::Mission(id.into()));
@@ -608,6 +612,7 @@ mod tests {
             "today",
             "settings",
             "voices",
+            "music",
             "mission:s01m01",
             "kind:steps",
             "connect",

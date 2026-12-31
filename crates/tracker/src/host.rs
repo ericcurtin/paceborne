@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
-use crate::wrist::Shown;
-use paceborne_audio::{Pack, Player, Voices};
-use paceborne_core::{geo::Pos, track::way_live, Command, Input, Phase};
+use crate::link::{now_ms, MusicAsk};
+use paceborne_audio::{songs, Beat, Own, Pack, Player, Playing, Songs, Voices};
+use paceborne_core::{geo::Pos, sport::Rate, track::way_live, Command, Input, Phase};
 use paceborne_device::{wrist, Load, Reading, Sensors, Wish};
 use paceborne_formats::course::Course;
-use paceborne_session::{cues, Buzz, Effect, Journal, Plan, Session, SessionInput, State};
+use paceborne_session::{Buzz, Effect, Journal, Music, Plan, Session, SessionInput, State};
 use paceborne_store::{
     profile::{Headset, OtherSound, Sensor},
     Store, StoreError,
@@ -78,6 +78,9 @@ pub struct Status {
     pub way: Option<Way>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub course: Option<Course>,
+    /// Music for the whole run.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub music: Option<Playing>,
 }
 
 /// A part of the way so far.
@@ -108,8 +111,7 @@ pub struct Launch {
     pub headset: Headset,
     /// The notification shows no values.
     pub plain: bool,
-    /// Gym machines nearby can read the heart rate.
-    pub share_heart: bool,
+    pub headset: Headset,
 }
 
 const LAUNCH: &str = "launch.json";
@@ -252,6 +254,10 @@ pub fn voices(dir: &Path) -> Voices {
     voices
 }
 
+fn files(dir: &Path, mixed: bool) -> Own {
+    Own::Songs(Songs::new(songs::list(dir), mixed.then(|| now_ms() as u32)))
+}
+
 impl Host {
     /// A new run. Nothing is recorded before `Command::Start`.
     pub fn begin(dir: &Path, mut plan: Plan, now_ms: i64) -> io::Result<Host> {
@@ -316,6 +322,12 @@ impl Host {
         let part = |percent: u8| f32::from(percent.min(100)) / 100.0;
         (player.story_gain, player.cue_gain) = (part(loud.story), part(loud.cues));
         (player.effect_gain, player.music_gain) = (part(loud.effects), part(loud.effects));
+        player.own_gain = part(loud.music);
+        match session.plan().cues.music {
+            Music::None => {}
+            Music::Beat { rate } => player.own(Own::Beat(Box::new(Beat::new(rate)))),
+            Music::Files { mixed } => player.own(files(dir, mixed)),
+        }
         Host {
             dir: dir.into(),
             player: Mutex::new(player),
@@ -341,6 +353,27 @@ impl Host {
 
     pub fn add_voices(&self, pack: Pack) {
         lock(&self.player).voices().add(pack);
+    }
+
+    /// The listener's own files are in another folder than the recording.
+    pub fn files_from(&self, dir: &Path) {
+        let music = lock(&self.inner).session.plan().cues.music;
+        if let Music::Files { mixed } = music {
+            lock(&self.player).own(files(dir, mixed));
+        }
+    }
+
+    pub fn playing(&self) -> Option<Playing> {
+        lock(&self.player).playing()
+    }
+
+    pub fn music(&self, ask: MusicAsk) {
+        let mut player = lock(&self.player);
+        match ask {
+            MusicAsk::Stop => player.stop_own(true),
+            MusicAsk::Go => player.stop_own(false),
+            MusicAsk::Next => player.skip_own(),
+        }
     }
 
     /// What the voice packs do not have.
@@ -492,6 +525,13 @@ impl Host {
             self.input(ms, SessionInput::Played(number));
         }
         self.sensor(ms, Input::Tick);
+        let (runs, steps) = {
+            let inner = lock(&self.inner);
+            let live = &inner.session.state().live;
+            let on_foot = live.sport.rate() == Rate::Pace;
+            (live.phase == Phase::Running, live.cadence.filter(|_| on_foot))
+        };
+        lock(&self.player).go(runs, steps);
         let ended = lock(&self.inner).ended_ms;
         if let Some(ended) = ended {
             if !lock(&self.inner).saved && self.save().is_ok() {
@@ -632,7 +672,10 @@ impl Host {
 
     pub fn status(&self) -> Status {
         // One lock at a time, always.
-        let line = lock(&self.player).now();
+        let (line, music) = {
+            let player = lock(&self.player);
+            (player.now(), player.playing())
+        };
         let inner = lock(&self.inner);
         let saved = inner.saved.then(|| inner.session.plan().id.clone());
         Status {
@@ -646,6 +689,7 @@ impl Host {
             load: inner.load,
             way: None,
             course: None,
+            music,
         }
     }
 }

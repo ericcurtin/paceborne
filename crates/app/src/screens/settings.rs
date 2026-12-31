@@ -133,7 +133,7 @@ pub fn SettingsPage() -> Element {
                 }
                 section { class: "card",
                     h2 { "Story" }
-                    div { class: "field", span { "Your music, while somebody speaks" }
+                    div { class: "field", span { "Your music player, while somebody speaks" }
                         Segments { label: "Music", options: vec!["Quieter".into(), "Pauses".into(), "Unchanged".into()],
                             chosen: match p.other_sound { OtherSound::Lower => 0, OtherSound::Pause => 1, OtherSound::Mix => 2 },
                             onchange: move |i| app.set(|p| p.other_sound = [OtherSound::Lower, OtherSound::Pause, OtherSound::Mix][i]) }
@@ -157,6 +157,7 @@ pub fn SettingsPage() -> Element {
                     }
                 }
                 div { class: "rows",
+                    Row { icon: Icon::Song, title: "Music for the whole run", text: "A beat at your steps, or your own files", value: super::music::name(cues.music), onclick: move |()| app.open(Screen::Music) }
                     Row { icon: Icon::Voice, title: "Voices", text: "Load the voices of more missions", onclick: move |()| app.open(Screen::Voices) }
                 }
                 div { class: "rows",
@@ -177,7 +178,7 @@ pub fn SettingsPage() -> Element {
 }
 
 #[component]
-fn Loudness(name: String, value: u8, onchange: EventHandler<u8>) -> Element {
+pub fn Loudness(name: String, value: u8, onchange: EventHandler<u8>) -> Element {
     rsx! {
         label { class: "field",
             span { "{name} " b { "{value} %" } }
@@ -200,7 +201,7 @@ pub fn About() -> Element {
         }
         section { class: "card prose",
             h2 { "Made with" }
-            p { "Dioxus, wry and tao (MIT or Apache-2.0), SQLite (public domain), rusqlite (MIT), chrono, serde and tokio (MIT or Apache-2.0), opus-decoder (MIT or Apache-2.0), and the smaller libraries they use." }
+            p { "Dioxus, wry and tao (MIT or Apache-2.0), SQLite (public domain), rusqlite (MIT), chrono, serde and tokio (MIT or Apache-2.0), opus-decoder (MIT or Apache-2.0), Symphonia (MPL-2.0), and the smaller libraries they use." }
             button { class: "button second", onclick: move |_| app.open(Screen::Licences), "Their licences" }
         }
     }

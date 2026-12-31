@@ -33,15 +33,16 @@ pub enum OtherSound {
     Mix,
 }
 
-/// What the button of a headset does during a recording.
+/// What the buttons of a headset do during a recording.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Headset {
-    /// It belongs to the music player.
+    /// They stop the app's own music, let it go on, and take the next song.
     #[default]
     Music,
-    Lap,
-    Pause,
+    /// They pause the recording, let it go on, and end a lap.
+    Recording,
+    Nothing,
 }
 
 /// What a person tells about themselves, and how the app should behave.

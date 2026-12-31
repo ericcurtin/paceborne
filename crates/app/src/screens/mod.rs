@@ -19,6 +19,7 @@ pub mod live;
 pub mod live_map;
 pub mod maps;
 pub mod meters;
+pub mod music;
 pub mod offline;
 pub mod pacing;
 pub mod paper;

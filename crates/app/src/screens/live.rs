@@ -107,6 +107,7 @@ pub fn Live() -> Element {
             if let Some(way) = &state.way { super::live_map::NextTurn { way: way.clone(), units } }
             if state.mission.is_none() && turns(state) { super::live_map::TurnRound {} }
             if let Some(mission) = &state.mission { MissionPanel { mission: mission.clone(), line: status.line, state: state.clone() } }
+            if let Some(playing) = status.music.clone().filter(|_| !ended) { super::music::Strip { playing } }
             if run::uses_gps(app, live.sport) && state.mission.is_none() && state.workout.is_none() { super::live_map::LiveCard {} }
             if locked() && !ended { Unlock { onopen: move |()| locked.set(false) } } else { Controls { phase: live.phase, ended, parts: state.workout.is_some(), lengths: live.lengths, onlock: move |()| locked.set(true) } }
         }

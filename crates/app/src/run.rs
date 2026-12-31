@@ -172,6 +172,16 @@ pub fn begin(app: App, choice: &Choice) {
     begin_plan(app, plan(app, choice));
 }
 
+/// Two pieces of music at once are no good.
+#[cfg(target_os = "ios")]
+fn others(app: App) -> paceborne_store::profile::OtherSound {
+    let profile = app.profile.peek();
+    match profile.cues.music {
+        paceborne_session::Music::None => profile.other_sound,
+        _ => paceborne_store::profile::OtherSound::Pause,
+    }
+}
+
 /// True when the recording began.
 pub fn begin_plan(mut app: App, plan: Plan) -> bool {
     let sample = *app.sample.peek();
@@ -183,7 +193,7 @@ pub fn begin_plan(mut app: App, plan: Plan) -> bool {
             other_sound: profile.other_sound,
             headset: profile.headset,
             plain: profile.plain_notices,
-            share_heart: profile.share_heart,
+            headset: profile.headset,
         };
         if launch.write(&app.dir()).is_err() {
             app.warn("The recording could not start. Is the storage full?");
@@ -205,12 +215,13 @@ pub fn begin_plan(mut app: App, plan: Plan) -> bool {
             app.dir()
         };
         #[cfg(target_os = "ios")]
-        crate::ios::choose(&app.profile.peek());
+        crate::ios::others(others(app));
         match crate::sim::start(&dir, plan, &app.profile.peek().sensors, sample) {
             Ok(host) => {
                 if sample {
                     // The recording lives in a folder of its own, the voices do not.
                     paceborne_tracker::packs(&app.dir()).into_iter().for_each(|pack| host.add_voices(pack));
+                    host.files_from(&app.dir());
                 }
                 crate::sending::serve(&app.dir(), &host);
                 Link::Here(host)
@@ -245,7 +256,7 @@ pub fn resume(mut app: App) {
         app.link.set(Some(there(app)));
     } else if let Ok(Some(host)) = Host::resume(&app.dir()) {
         #[cfg(target_os = "ios")]
-        crate::ios::choose(&app.profile.peek());
+        crate::ios::others(others(app));
         app.link.set(Some(Link::Here(crate::sim::run(host, &app.profile.peek().sensors, false))));
     }
 }

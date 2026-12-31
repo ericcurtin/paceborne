@@ -16,6 +16,7 @@ pub enum Ask {
     Do(Command),
     Choose(usize),
     Skip,
+    Music(MusicAsk),
     Hold(bool),
     /// How hard the connected trainer is.
     Load(Load),
@@ -26,6 +27,15 @@ pub enum Ask {
     Way(usize),
     /// The route that is followed.
     Course,
+}
+
+/// What the listener does with the music for the whole run.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum MusicAsk {
+    Stop,
+    Go,
+    Next,
 }
 
 pub fn now_ms() -> i64 {
@@ -39,6 +49,7 @@ pub fn answer(host: &Host, ask: &Ask) -> Status {
         Ask::Do(command) => host.input(ms, SessionInput::Sensor(Input::Do(*command))),
         Ask::Choose(option) => host.input(ms, SessionInput::Choose(*option)),
         Ask::Skip => host.input(ms, SessionInput::Skip),
+        Ask::Music(ask) => host.music(*ask),
         Ask::Hold(held) => host.hold(*held),
         Ask::Load(load) => host.load(*load),
         Ask::Pace(v) => host.input(ms, SessionInput::Sensor(Input::Pace(*v))),

@@ -2,8 +2,9 @@
 //! Mixes the story, the coach and the sounds of a chase. The host asks for samples when it is
 //! ready to play them and keeps its sound device closed while there are none.
 
-use crate::{effects, music, synth::RATE, Voices};
+use crate::{effects, music, synth::RATE, Beat, Songs, Voices};
 use paceborne_story::director::Sound;
+use serde::{Deserialize, Serialize};
 use std::{
     collections::{HashMap, VecDeque},
     sync::Arc,
@@ -37,6 +38,51 @@ struct Batch {
     index: usize,
 }
 
+/// Music that goes on for the whole run.
+pub enum Own {
+    Beat(Box<Beat>),
+    Songs(Songs),
+}
+
+impl Own {
+    fn is_empty(&self) -> bool {
+        matches!(self, Own::Songs(songs) if songs.is_empty())
+    }
+
+    fn next(&mut self) -> [f32; 2] {
+        match self {
+            Own::Beat(beat) => beat.next(),
+            Own::Songs(songs) => songs.next().map(|x| x * FILES),
+        }
+    }
+}
+
+/// What the screen can say about it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub struct Playing {
+    /// The name of the file.
+    pub title: Option<String>,
+    /// Steps a minute of the beat.
+    pub rate: Option<u8>,
+    /// Stopped by the listener.
+    pub stopped: bool,
+}
+
+struct Band {
+    own: Own,
+    /// The recording runs.
+    on: bool,
+    stopped: bool,
+    gain: f32,
+}
+
+impl Band {
+    fn plays(&self) -> bool {
+        !self.own.is_empty() && ((self.on && !self.stopped) || self.gain > 0.001)
+    }
+}
+
 pub struct Player {
     voices: Voices,
     batches: VecDeque<Batch>,
@@ -48,13 +94,18 @@ pub struct Player {
     near: Option<f32>,
     near_gain: f32,
     near_at: usize,
+    band: Option<Band>,
     done: Vec<u32>,
     held: bool,
     pub story_gain: f32,
     pub cue_gain: f32,
     pub effect_gain: f32,
     pub music_gain: f32,
+    pub own_gain: f32,
 }
+
+/// Files are mostly as loud as they can be; this leaves room for the voices.
+const FILES: f32 = 0.5;
 
 /// Quiet between two lines of a talk.
 const GAP: f32 = 0.22;
@@ -104,12 +155,14 @@ impl Player {
             near: None,
             near_gain: 0.0,
             near_at: 0,
+            band: None,
             done: Vec::new(),
             held: false,
             story_gain: 1.0,
             cue_gain: 1.0,
             effect_gain: 1.0,
             music_gain: 1.0,
+            own_gain: 1.0,
         }
     }
 
@@ -148,6 +201,41 @@ impl Player {
         self.near = near;
     }
 
+    /// The music for the whole run. It waits for `go`.
+    pub fn own(&mut self, own: Own) {
+        self.band = Some(Band { own, on: false, stopped: false, gain: 0.0 });
+    }
+
+    /// Whether the recording runs, and the runner's steps a minute.
+    pub fn go(&mut self, on: bool, steps: Option<u8>) {
+        if let Some(band) = &mut self.band {
+            band.on = on;
+            if let Own::Beat(beat) = &mut band.own {
+                beat.follow(steps);
+            }
+        }
+    }
+
+    pub fn stop_own(&mut self, stopped: bool) {
+        self.band.iter_mut().for_each(|b| b.stopped = stopped);
+    }
+
+    pub fn skip_own(&mut self) {
+        if let Some(Band { own: Own::Songs(songs), stopped, .. }) = &mut self.band {
+            songs.skip();
+            *stopped = false;
+        }
+    }
+
+    pub fn playing(&self) -> Option<Playing> {
+        let band = self.band.as_ref().filter(|b| !b.own.is_empty())?;
+        let (title, rate) = match &band.own {
+            Own::Beat(beat) => (None, Some(beat.rate())),
+            Own::Songs(songs) => (songs.title(), None),
+        };
+        Some(Playing { title, rate, stopped: band.stopped })
+    }
+
     /// Stands still, for a phone call or pulled headphones.
     pub fn hold(&mut self, held: bool) {
         self.held = held;
@@ -183,6 +271,7 @@ impl Player {
         self.layers.clear();
         self.near = None;
         self.near_gain = 0.0;
+        self.band = None;
     }
 
     pub fn take_done(&mut self) -> Vec<u32> {
@@ -202,7 +291,8 @@ impl Player {
                 || self.voice.is_some()
                 || !self.layers.is_empty()
                 || self.near.is_some()
-                || self.near_gain > 0.001)
+                || self.near_gain > 0.001
+                || self.band.as_ref().is_some_and(Band::plays))
     }
 
     fn effect(&mut self, name: &str) -> Option<(Shared, f32)> {
@@ -318,6 +408,15 @@ impl Player {
                 r += sound[self.near_at + 1] * self.near_gain;
                 self.near_at = (self.near_at + 2) % sound.len();
             }
+            if let Some(band) = self.band.as_mut().filter(|b| b.plays()) {
+                // It stays low for a whole scene and comes back slowly.
+                let under = if self.voice.is_some() || !self.batches.is_empty() { 0.22 } else { 1.0 };
+                let want = if band.on && !band.stopped { self.own_gain * under } else { 0.0 };
+                band.gain += (want - band.gain).clamp(-EASE, EASE * 0.3);
+                let pair = band.own.next();
+                l += pair[0] * band.gain;
+                r += pair[1] * band.gain;
+            }
             // Soft at the top, so that several sounds at once never crackle.
             let soft =
                 |x: f32| if x.abs() < 0.7 { x } else { x.signum() * (0.7 + 0.3 * ((x.abs() - 0.7) / 0.3).tanh()) };
@@ -422,6 +521,30 @@ mod tests {
         p.skip();
         play(&mut p, 0.2);
         assert_eq!((p.take_done(), p.is_active()), (vec![7], false));
+    }
+
+    #[test]
+    fn own_music_steps_back_for_a_voice() {
+        let power = |s: &[i16]| s.iter().map(|x| f64::from(*x).powi(2)).sum::<f64>() / s.len() as f64;
+        let mut p = Player::new(Voices::default());
+        p.own(Own::Beat(Box::new(Beat::new(None))));
+        assert!(!p.is_active(), "nothing is heard before the start");
+        p.go(true, Some(180));
+        play(&mut p, 4.0);
+        let alone = power(&play(&mut p, 4.0));
+        p.story(1, vec![Sound::Pause(6.0)]);
+        play(&mut p, 1.0);
+        let under = power(&play(&mut p, 4.0));
+        assert!(under > 0.0 && alone > under * 8.0, "{alone} {under}");
+        assert_eq!(p.playing(), Some(Playing { title: None, rate: Some(180), stopped: false }));
+        p.stop_own(true);
+        play(&mut p, 5.0);
+        assert!(!p.is_active() && p.playing().unwrap().stopped);
+        p.stop_own(false);
+        assert!(p.is_active());
+        p.go(false, None);
+        play(&mut p, 5.0);
+        assert!(!p.is_active(), "a pause stops it");
     }
 
     #[test]

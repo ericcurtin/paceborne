@@ -26,7 +26,12 @@ class Sound(private val context: Context, private val handler: Handler, private 
 
     // A call holds the story; it goes on where it was when the call ends.
     private val focus = AudioFocusRequest.Builder(
-        if (other == "pause") AudioManager.AUDIOFOCUS_GAIN_TRANSIENT else AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK,
+        when (other) {
+            // The app plays music itself, so the other player ends.
+            "own" -> AudioManager.AUDIOFOCUS_GAIN
+            "pause" -> AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
+            else -> AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
+        },
     ).setAudioAttributes(attributes).setWillPauseWhenDucked(false).setOnAudioFocusChangeListener({ change ->
         when (change) {
             AudioManager.AUDIOFOCUS_GAIN -> {

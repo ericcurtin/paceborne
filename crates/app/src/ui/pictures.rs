@@ -10,8 +10,6 @@ use dioxus::mobile as shell;
 use dioxus::prelude::*;
 use serde::de::DeserializeOwned;
 use std::{
-    fs::File,
-    io::{Read, Seek, SeekFrom},
     path::{Path, PathBuf},
     sync::{
         atomic::{AtomicU32, Ordering},
@@ -79,10 +77,20 @@ fn piece(path: &Path, from: u64) -> Option<Vec<u8>> {
 /// Lets the user choose, or take one with the camera where that can be asked for. What cannot be
 /// read is `None`; nothing chosen is an empty list.
 pub async fn choose(camera: bool) -> Vec<Option<Picture>> {
+    let act = if camera && system::IS_ANDROID { "photo" } else { "pick" };
+    ask(act).await.into_iter().map(|path| read(Path::new(&path?))).collect()
+}
+
+async fn ask(act: &str) -> Files {
     let (send, files) = channel();
     *lock(&WAITS) = Some(send);
-    system::act(if camera && system::IS_ANDROID { "photo" } else { "pick" });
-    files.await.unwrap_or_default().into_iter().map(|path| read(Path::new(&path?))).collect()
+    system::act(act);
+    files.await.unwrap_or_default()
+}
+
+/// Files of any kind. On a phone they are copies, which the caller removes.
+pub async fn files() -> Vec<PathBuf> {
+    ask("pick").await.into_iter().flatten().map(PathBuf::from).collect()
 }
 
 /// Looks for a barcode with the camera. `None` when it was closed without one.

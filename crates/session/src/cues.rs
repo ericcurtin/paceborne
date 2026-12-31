@@ -34,6 +34,19 @@ pub struct CueSettings {
     /// Start, pause, satellites and sensors.
     pub events: bool,
     pub loud: Loud,
+    pub music: Music,
+}
+
+/// Music that the app itself plays for the whole run.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Music {
+    #[default]
+    None,
+    /// Made by the app. Without a rate it follows the steps.
+    Beat { rate: Option<u8> },
+    /// The files that the runner brought.
+    Files { mixed: bool },
 }
 
 /// How loud each part is, in per cent of its full strength.
@@ -44,11 +57,13 @@ pub struct Loud {
     pub cues: u8,
     /// Effects, music and the pursuers.
     pub effects: u8,
+    /// Own music and the beat.
+    pub music: u8,
 }
 
 impl Default for Loud {
     fn default() -> Self {
-        Loud { story: 100, cues: 100, effects: 100 }
+        Loud { story: 100, cues: 100, effects: 100, music: 100 }
     }
 }
 
@@ -63,6 +78,7 @@ impl Default for CueSettings {
             heart: false,
             events: true,
             loud: Loud::default(),
+            music: Music::None,
         }
     }
 }
