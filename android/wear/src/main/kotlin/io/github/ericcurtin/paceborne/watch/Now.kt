@@ -12,6 +12,9 @@ object Now {
         private set
     var values = emptyList<String>()
         private set
+    /** What matters most now: what is left of a step, the next turn, the gap in a race. */
+    var hints = emptyList<String>()
+        private set
     /** Beats per minute, or 0. */
     var heart = 0
     /** Why the watch cannot be found, or empty. */
@@ -28,14 +31,16 @@ object Now {
     /** Longer than a phone is likely to be out of reach. */
     val isLost get() = SystemClock.elapsedRealtime() - heard > 900_000
 
-    /** The first line is the phase, then the seconds of motion, the title and the values. */
+    /** The first line is the phase, then the seconds of motion, the title and the values. One with `>` is a hint. */
     fun take(text: String) {
         val lines = text.split('\n')
         heard = SystemClock.elapsedRealtime()
         phase = lines[0]
         seconds = lines.getOrNull(1)?.toLongOrNull() ?: 0
         title = lines.getOrElse(2) { "" }
-        values = lines.drop(3)
+        val (first, rest) = lines.drop(3).partition { it.startsWith(">") }
+        hints = first.map { it.drop(1) }
+        values = rest
         changed()
     }
 

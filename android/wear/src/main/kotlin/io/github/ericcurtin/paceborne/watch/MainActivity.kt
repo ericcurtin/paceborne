@@ -25,6 +25,7 @@ class MainActivity : Activity() {
     private val main = Handler(Looper.getMainLooper())
     private lateinit var over: TextView
     private lateinit var clock: TextView
+    private lateinit var hint: TextView
     private lateinit var values: TextView
     private lateinit var heart: TextView
     private lateinit var first: Button
@@ -50,6 +51,7 @@ class MainActivity : Activity() {
         }
         over = text(page, 14f, SOFT)
         clock = text(page, 36f, INK).apply { typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }
+        hint = text(page, 20f, LAMP).apply { typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }
         values = text(page, 18f, INK)
         heart = text(page, 18f, ROSE)
         first = button(page, LAMP, LAMP_INK)
@@ -143,6 +145,7 @@ class MainActivity : Activity() {
         if (Now.phase == "ready") window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         val away = Now.isAway
+        set(hint, if (Now.isOn && mayTalk && !away) Now.hints.joinToString("\n") else "")
         when {
             !mayTalk -> {
                 set(over, "Paceborne sends your heart rate to your phone and to nothing else. It needs the sensor and Bluetooth for that.")
