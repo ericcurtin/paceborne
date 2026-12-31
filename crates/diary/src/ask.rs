@@ -3,6 +3,7 @@
 //! is there, never a word about what it means.
 
 use crate::{
+    lab,
     medicine::Medicine,
     record::{due, Record, What},
 };
@@ -25,6 +26,8 @@ pub enum Value {
     /// Minutes asleep.
     Sleep,
     Of(Kind),
+    /// One of `food::NAMES`, from the meals.
+    Eaten(usize),
 }
 
 impl Value {
@@ -32,11 +35,16 @@ impl Value {
         match self {
             Value::Sleep => "sleep",
             Value::Of(kind) => kind.name(),
+            Value::Eaten(i) => EATEN[i],
         }
     }
 
     fn is_sum(self) -> bool {
-        matches!(self, Value::Of(kind) if kind.is_sum())
+        match self {
+            Value::Sleep => false,
+            Value::Of(kind) => kind.is_sum(),
+            Value::Eaten(_) => true,
+        }
     }
 
     /// Columns begin at nothing, so they suit only what can be nothing.
@@ -44,6 +52,9 @@ impl Value {
         self == Value::Sleep || self.is_sum()
     }
 }
+
+/// Names of `food::NAMES` that stand alone.
+const EATEN: [&str; 8] = ["Energy eaten", "Protein", "Fat", "Saturated fat", "Carbohydrate", "Sugar", "Fibre", "Salt"];
 
 pub struct Known<'a> {
     /// The days of the value that the question wants.
@@ -57,7 +68,7 @@ pub struct Known<'a> {
 }
 
 /// Words side by side, and what they stand for. The longer ones first.
-const VALUES: [(&str, Value); 32] = [
+const VALUES: [(&str, Value); 43] = [
     ("resting heart", Value::Of(Kind::RestingHeart)),
     ("resting pulse", Value::Of(Kind::RestingHeart)),
     ("heart rate variability", Value::Of(Kind::Hrv)),
@@ -77,6 +88,17 @@ const VALUES: [(&str, Value); 32] = [
     ("breathing", Value::Of(Kind::Breathing)),
     ("breaths", Value::Of(Kind::Breathing)),
     ("body fat", Value::Of(Kind::BodyFat)),
+    ("protein", Value::Eaten(1)),
+    ("saturated fat", Value::Eaten(3)),
+    ("fat", Value::Eaten(2)),
+    ("carbohydrate", Value::Eaten(4)),
+    ("carbohydrates", Value::Eaten(4)),
+    ("carbs", Value::Eaten(4)),
+    ("sugar", Value::Eaten(5)),
+    ("fibre", Value::Eaten(6)),
+    ("fiber", Value::Eaten(6)),
+    ("salt", Value::Eaten(7)),
+    ("calories did i eat", Value::Of(Kind::Food)),
     ("vo2 max", Value::Of(Kind::Vo2Max)),
     ("weigh", Value::Of(Kind::Weight)),
     ("weight", Value::Of(Kind::Weight)),
@@ -112,26 +134,42 @@ fn plain(value: String, lines: Vec<String>, read: String) -> Answer {
 fn value(w: &[String]) -> Option<Value> {
     let text = format!(" {} ", w.join(" "));
     let value = VALUES.iter().find(|(name, _)| text.contains(&format!(" {name} ")))?.1;
+    // `How much iron did I eat` asks for something that the meals do not hold.
+    let of = w.windows(2).find(|p| p[0] == "much").map(|p| p[1].as_str());
+    if value == Value::Of(Kind::Food) && of.is_some_and(|w| !["did", "do", "have", "food", "energy"].contains(&w)) {
+        return None;
+    }
     // The heart rate of a run is a question about training.
     (!names_sport(w) || value == Value::Of(Kind::Steps)).then_some(value)
+}
+
+/// `Last night` belongs to the day of waking up.
+fn time(w: &[String], value: Option<Value>, today: NaiveDate) -> Option<When> {
+    let night = value == Some(Value::Sleep) && w.windows(2).any(|p| p[0] == "last" && p[1] == "night");
+    if night {
+        return Some(When { from: today, to: today + Days::new(1), name: "last night".into(), before: None });
+    }
+    when(w, today)
 }
 
 /// The value that a question is about, and the first day that the answer needs.
 pub fn wants(question: &str, today: NaiveDate) -> Option<(Value, NaiveDate)> {
     let w = words(question);
-    let first = match when(&w, today) {
+    let value = value(&w)?;
+    let first = match time(&w, Some(value), today) {
         Some(t) => t.before.map_or(t.from, |b| b.0.min(t.from)),
         None if is_high(&w) || is_low(&w) => today - Days::new(YEARS),
         None => today - Days::new(90),
     };
-    Some((value(&w)?, first.max(today - Days::new(YEARS))))
+    Some((value, first.max(today - Days::new(YEARS))))
 }
 
 /// None when the question holds nothing that is known here.
 pub fn answer(question: &str, known: &Known, today: NaiveDate) -> Option<Answer> {
     let w = words(question);
-    let when = when(&w, today);
-    match value(&w) {
+    let value = value(&w);
+    let when = time(&w, value, today);
+    match value {
         Some(v) => Some(measured(v, &w, when, known, today)),
         None if names_sport(&w) => None,
         None => written(&w, when, known, today),
@@ -338,7 +376,11 @@ fn written(w: &[String], when: Option<When>, known: &Known, today: NaiveDate) ->
             "laboratory values",
         ),
     ];
-    let (_, group, one, many) = groups.into_iter().find(|g| g.0)?;
+    let Some((_, group, one, many)) = groups.into_iter().find(|g| g.0) else {
+        // A value that is known, but not of this person.
+        let lab = lab::named(w)?;
+        return Some(plain(format!("No {lab} here"), vec![], about("your laboratory values")));
+    };
     let mut list: Vec<&Record> = known.records.iter().filter(|r| r.group() == group).filter(inside).collect();
     list.sort_by_key(|r| std::cmp::Reverse(r.day));
     if group == "Visits" {
@@ -398,6 +440,7 @@ mod tests {
             Some(Value::Of(Kind::RestingHeart)) => days(40, &|i| if i == 5 { 60.0 } else { 50.0 }),
             Some(Value::Of(Kind::Weight)) => Numbers::from([(d("2026-06-01"), 72.5), (d("2026-06-15"), 71.5)]),
             Some(Value::Of(Kind::BloodPressure)) => days(4, &|_| 120.0),
+            Some(Value::Eaten(1)) => days(20, &|_| 90.0),
             Some(Value::Sleep) => days(20, &|i| 7.0 + (i % 2) as f64),
             _ => Numbers::new(),
         };
@@ -443,6 +486,17 @@ mod tests {
         assert_eq!(value("What was my highest resting heart rate this month?"), "60.0");
         assert_eq!(value("What was my body fat last year?"), "No value in this time");
         assert_eq!(told("How did I sleep last week?").unwrap().columns.len(), 7);
+        assert_eq!(value("How did I sleep last night?"), "7.0 h");
+        assert_eq!(value("How much protein did I eat yesterday?"), "90.0");
+        assert_eq!(value("How much protein did I eat this week?"), "270.0");
+        assert_eq!(
+            told("How much iron did I eat?"),
+            Some(plain(
+                "Iron".into(),
+                vec!["Iron, 1 tablet".into(), "Since 1 May 2026.".into()],
+                "your medicines with this name".into()
+            ))
+        );
     }
 
     #[test]
@@ -462,6 +516,7 @@ mod tests {
         assert_eq!(iron.value, "41 ug/l");
         assert_eq!(iron.lines.len(), 2);
         assert_eq!(value("What was my ferritin in May 2025?"), "28 ug/l");
+        assert_eq!(value("How much magnesium did I have?"), "No magnesium here");
         assert_eq!(value("Which lab values do I have?"), "1 laboratory value");
         assert_eq!(value("Which medicines do I take?"), "1 medicine");
         assert_eq!(value("Which operations did I have?"), "No operations here");

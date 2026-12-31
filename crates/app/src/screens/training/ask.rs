@@ -13,7 +13,10 @@ use crate::{
 };
 use chrono::{Days, NaiveDate};
 use dioxus::prelude::*;
-use paceborne_diary::ask::{self as own, Value};
+use paceborne_diary::{
+    ask::{self as own, Value},
+    food,
+};
 use paceborne_health::{sleep::nights, Kind, Numbers, Span};
 use paceborne_store::Store;
 use paceborne_train::ask::{answer, Answer, Column, EXAMPLES};
@@ -23,17 +26,22 @@ const DENSE: Kind = Kind::Heart;
 
 /// The days of a value from `first` on, and the lower blood pressure.
 async fn numbers(app: App, daily: Daily, value: Value, first: NaiveDate) -> (Numbers, Numbers) {
+    if let Value::Eaten(which) = value {
+        return (food::days(&daily.diary.peek().entries, which), Numbers::new());
+    }
     if first > today() - Days::new(DAYS - 1) || value == Value::Of(DENSE) {
         if let Some(k) = daily.known.peek().as_ref() {
             return match value {
                 Value::Sleep => (k.nights.iter().map(|n| (n.day, n.asleep())).collect(), Numbers::new()),
                 Value::Of(kind) => k.histories.get(&kind).map(|h| (h.numbers(), h.lower())).unwrap_or_default(),
+                Value::Eaten(_) => Default::default(),
             };
         }
     }
     let key = match value {
         Value::Sleep => sources::SLEEP,
         Value::Of(kind) => kind.key(),
+        Value::Eaten(_) => return Default::default(),
     };
     let (order, no_sleep) = {
         let settings = daily.settings.peek();
@@ -58,6 +66,7 @@ async fn numbers(app: App, daily: Daily, value: Value, first: NaiveDate) -> (Num
                     .collect();
                 store.history(kind, &spans, &order).map(|h| (h.numbers(), h.lower())).unwrap_or_default()
             }
+            Value::Eaten(_) => Default::default(),
         }
     };
     if *app.sample.peek() {
@@ -81,6 +90,9 @@ async fn find(app: App, daily: Daily, training: Training, q: &str) -> Option<Ans
     let scales = app.profile.peek().scales(daily.settings.peek().mg);
     let write = |value: Value, v: f64, lower: Option<f64>| match value {
         Value::Sleep => hours_text(v),
+        // Salt is a matter of a few grams.
+        Value::Eaten(which) if v < 20.0 => format!("{v:.1} {}", food::NAMES[which].1),
+        Value::Eaten(which) => format!("{v:.0} {}", food::NAMES[which].1),
         Value::Of(kind) => {
             let (value, unit) = shown(kind, v, lower, scales);
             format!("{value} {unit}").trim().to_string()

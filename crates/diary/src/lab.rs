@@ -56,6 +56,20 @@ pub fn about(name: &str) -> Option<&'static str> {
     ABOUT.iter().find(|(parts, _)| parts.iter().any(|p| name.contains(p))).map(|a| a.1)
 }
 
+/// The laboratory value that the words of a question name, if any.
+pub fn named(words: &[String]) -> Option<&str> {
+    // These are words of their own too.
+    let short = ["got", "alt", "ast", "protein", "glucose"];
+    words
+        .iter()
+        .filter(|w| !short.contains(&w.as_str()))
+        .find(|w| {
+            let w = format!(" {w} ");
+            ABOUT.iter().any(|(parts, _)| parts.iter().any(|p| !p.trim().contains(' ') && w.contains(p)))
+        })
+        .map(String::as_str)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -40,6 +40,8 @@ const MONTHS: [&str; 12] = [
     "december",
 ];
 
+const DAYS: [&str; 7] = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Who {
     All,
@@ -350,8 +352,19 @@ pub fn when(w: &[String], today: NaiveDate) -> Option<When> {
     if any(&["today"]) {
         return some(today, end, "today", None);
     }
+    if has("before", "yesterday") {
+        return some(today - Days::new(2), today - Days::new(1), "the day before yesterday", None);
+    }
     if any(&["yesterday"]) {
         return some(today - Days::new(1), today, "yesterday", None);
+    }
+    // `on Saturday` is the latest one, and `last Saturday` never today.
+    if let Some(i) = w.iter().position(|w| DAYS.contains(&w.as_str())) {
+        let wanted = DAYS.iter().position(|d| *d == w[i]).unwrap_or(0) as u64;
+        let back = (u64::from(today.weekday().num_days_from_monday()) + 7 - wanted) % 7;
+        let back = if back == 0 && i > 0 && w[i - 1] == "last" { 7 } else { back };
+        let day = today - Days::new(back);
+        return some(day, day + Days::new(1), &day.format("%A, %-d %B").to_string(), None);
     }
     // `last 4 weeks`, `past ten days`, and `the last weeks` without a number
     let span = w.iter().position(|w| matches!(w.as_str(), "last" | "past" | "previous")).and_then(|i| {
@@ -448,20 +461,14 @@ fn what(w: &[String]) -> Option<What> {
         || (has("how", "many") && any(&["runs", "rides", "walks", "swims", "hikes"]))
     {
         What::Count
-    } else if any(&["time", "hours", "minutes"]) || (has("how", "long") && !any(&["distance"])) {
+    } else if any(&["time", "hours", "minutes"])
+        || (has("how", "long") && !any(&["distance"]))
+        || (any(&["much"]) && any(&["train", "trained", "training", "exercise", "exercised"]) && !names_sport(w))
+    {
         What::Time
-    } else if any(&[
-        "far",
-        "distance",
-        "km",
-        "kilometres",
-        "kilometers",
-        "miles",
-        "longest",
-        "furthest",
-        "farthest",
-        "much",
-    ]) {
+    } else if any(&["far", "distance", "km", "kilometres", "kilometers", "miles", "longest", "furthest", "farthest"])
+        || (any(&["much"]) && names_sport(w))
+    {
         What::Distance
     } else {
         return None;
@@ -814,6 +821,8 @@ mod tests {
 
     #[test]
     fn looks_back_and_ahead() {
+        assert_eq!(ask("How far did I run last Sunday?").read, "Running, distance, Sunday, 14 June");
+        assert_eq!(ask("How much did I train last week?").read, "All sports, time, last week");
         let a = ask("When did I last swim?");
         assert_eq!((a.value.as_str(), a.activity.as_deref()), ("15 days ago", Some("f")));
         assert_eq!(ask("When was my last trail run").activity.as_deref(), Some("e"));
@@ -849,7 +858,14 @@ mod tests {
             assert!(answer(q, &data(), d("2026-06-17"), Units::Metric).is_some(), "{q}");
             answer(q, &[], d("2026-06-17"), Units::Imperial).unwrap();
         }
-        for q in ["", "What is the weather?", "???", "Should I see a doctor", "\u{e9}\u{4e2d}"] {
+        for q in [
+            "",
+            "What is the weather?",
+            "How much ferritin did I have?",
+            "???",
+            "Should I see a doctor",
+            "\u{e9}\u{4e2d}",
+        ] {
             assert_eq!(answer(q, &data(), d("2026-06-17"), Units::Metric), None, "{q}");
         }
     }

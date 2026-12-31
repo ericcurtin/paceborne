@@ -310,6 +310,18 @@ pub fn day(entries: &[Entry], day: NaiveDate) -> Day {
     out
 }
 
+/// The sum of one of the `NAMES` on every day that has a food which knows it.
+pub fn days(entries: &[Entry], which: usize) -> BTreeMap<NaiveDate, f64> {
+    let mut out = BTreeMap::new();
+    for e in entries {
+        let Item::Meal(eaten) = &e.item else { continue };
+        if let Some(v) = eaten.nutrients().list()[which] {
+            *out.entry(e.day()).or_default() += v;
+        }
+    }
+    out
+}
+
 fn eaten_here(e: &Entry) -> Option<&Eaten> {
     match &e.item {
         Item::Meal(eaten) if eaten.app().is_none() => Some(eaten),
