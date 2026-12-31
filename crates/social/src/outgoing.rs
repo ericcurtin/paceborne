@@ -71,9 +71,17 @@ pub fn shared(
         kcal: whole(sum.kcal, hide.energy || is_cut),
         effort: whole(effort, is_cut),
         gear: activity.gear.clone().filter(|_| !hide.gear),
+        missions: finished(activity),
     };
     let spots = if hide.way { Vec::new() } else { spots(&left, hide.heart) };
     (shared, spots)
+}
+
+/// The missions that were finished on it.
+fn finished(activity: &Activity) -> Vec<String> {
+    let more = activity.extra.get("more_missions").and_then(|m| m.as_array()).into_iter().flatten();
+    let all = activity.extra.get("mission").into_iter().chain(more);
+    all.filter(|m| m["finished"] == true).filter_map(|m| Some(m["mission"].as_str()?.to_string())).collect()
 }
 
 /// Every few seconds one place, rounded to what satellites can know.
@@ -144,6 +152,19 @@ mod tests {
             ..Default::default()
         };
         (activity, points)
+    }
+
+    #[test]
+    fn says_which_missions_were_finished() {
+        let (mut activity, points) = run();
+        let told = |a: &Activity| shared(a, &points, &[], Hide::default(), None).0.missions;
+        assert!(told(&activity).is_empty());
+        let outcome = |id: &str, finished: bool| serde_json::json!({ "mission": id, "finished": finished });
+        activity.extra.insert("mission".into(), outcome("one", true));
+        activity
+            .extra
+            .insert("more_missions".into(), serde_json::json!([outcome("two", true), outcome("three", false)]));
+        assert_eq!(told(&activity), ["one", "two"]);
     }
 
     #[test]

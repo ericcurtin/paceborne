@@ -478,6 +478,47 @@ fn a_challenge_counts_only_what_i_may_see() {
 }
 
 #[test]
+fn a_season_is_told_by_many() {
+    let w = World::new();
+    let [ann, ben, cat] = w.people(["ann", "ben", "cat"]);
+    let missions: Vec<String> = ["one", "two", "three"].map(String::from).to_vec();
+    let challenge = Challenge {
+        title: "Season 1 together".into(),
+        aim: Aim::Season,
+        missions: missions.clone(),
+        from_ms: NOW - 24 * HOUR,
+        to_ms: NOW + 24 * HOUR,
+        seen: Seen::All,
+        ..Challenge::default()
+    };
+    let none = Challenge { missions: Vec::new(), ..challenge.clone() };
+    assert_eq!(ann.refused(SetChallenge { challenge: none, club: None }), Why::Wrong);
+    let id = ann.ask(SetChallenge { challenge, club: None }).unwrap().id;
+    ben.ask(JoinChallenge { id: id.clone(), on: true }).unwrap();
+    let run = |who: &Who, key: &str, hours: i64, missions: &[&str], seen| {
+        let activity = Shared {
+            key: key.into(),
+            start_ms: NOW - hours * HOUR,
+            missions: missions.iter().map(|m| m.to_string()).collect(),
+            ..Shared::default()
+        };
+        who.ask(Share { activity, points: Vec::new(), seen, club: None, heat: false }).unwrap()
+    };
+    run(&ann, "1", 9, &["one"], Seen::All);
+    run(&ann, "2", 3, &["one", "another"], Seen::All);
+    run(&ben, "1", 6, &["one", "two"], Seen::All);
+    run(&ben, "2", 2, &["three"], Seen::Me);
+    // Does not take part.
+    run(&cat, "1", 5, &["three"], Seen::All);
+    let told: Vec<(String, String)> =
+        ann.ask(GetTold { id: id.clone() }).unwrap().into_iter().map(|t| (t.mission, t.by.name)).collect();
+    assert_eq!(told, [("one".into(), "ann".into()), ("two".into(), "ben".into())]);
+    let board: Vec<(String, f64)> =
+        ann.ask(GetBoard { id }).unwrap().1.into_iter().map(|p| (p.person.name, p.value)).collect();
+    assert_eq!(board, [("ben".into(), 2.0), ("ann".into(), 1.0)]);
+}
+
+#[test]
 fn weeks_go_to_followers_only() {
     let w = World::new();
     let [ann, ben, cat] = w.people(["ann", "ben", "cat"]);

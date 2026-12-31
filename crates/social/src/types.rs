@@ -38,6 +38,8 @@ choice! {
         Fastest,
         /// All together reach `goal`.
         Together,
+        /// All together finish the `missions` of the story.
+        Season,
     }
     NewsKind { #[default] Comment, Cheer, /** Somebody wrote my name. */ Called, Follows, /** Wants to follow me. */ Asks, }
     About { #[default] Item, Comment, Person, Club, Segment, }
@@ -107,6 +109,8 @@ data! {
         kcal: Option<f64>,
         effort: Option<f64>,
         gear: Option<String>,
+        /// The missions of the story that were finished on it.
+        missions: Vec<String>,
     }
     /// One point of a shared track.
     Spot {
@@ -146,6 +150,8 @@ data! {
     Track { id: String, person: String, start_ms: i64, points: Vec<Spot>, }
     Thread { id: String, title: String, people: Vec<Person>, last: String, last_ms: i64, unread: u32, }
     Message { id: String, by: Person, at_ms: i64, text: String, item: Option<Item>, route: Option<SentRoute>, }
+    /// A mission of a shared season, and who was the first to finish it.
+    Told { mission: String, by: Person, at_ms: i64, item: String, }
     /// A route in a message as it is shown there. All of it has its own question.
     SentRoute { name: String, sport: Sport, meters: f64, line: Vec<Pos>, }
     Club { id: String, name: String, text: String, /** Anybody may come in. */ open: bool, people: u32, role: Option<Role>, }
@@ -187,6 +193,8 @@ data! {
         sports: Vec<Sport>,
         meters: Option<f64>,
         goal: Option<f64>,
+        /// What a season is made of, in order.
+        missions: Vec<String>,
         from_ms: i64,
         to_ms: i64,
         people: u32,

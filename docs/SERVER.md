@@ -47,7 +47,7 @@ Only what people share, or send by a switch that says so:
 
 - the name, the text and the picture of a profile; the password as a slow hash (Argon2id)
 - shared activities with their way. Hidden places are cut out and hidden values left away **on the device**, before
-  anything is sent
+  anything is sent. With them go the numbers of the missions of the story that were finished
 - posts, comments, cheers and messages. Messages are not encrypted end to end: the owner of the server could read them
 - steps, distance and effort of the week, when that is switched on
 - a live position while it is on. It is deleted when it ends

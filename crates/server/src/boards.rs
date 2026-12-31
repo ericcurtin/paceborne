@@ -6,6 +6,9 @@ use paceborne_social::*;
 
 const DAY: i64 = 86_400_000;
 
+/// The missions that were finished on an activity.
+const TOLD: &str = "JOIN json_each(i.activity, '$.missions') t";
+
 impl Ask<'_> {
     /// Rows of person, value, time and maybe item, the best first. Equal values share a rank.
     pub fn places(&self, sql: &str, with: impl rusqlite::Params) -> Res<Vec<Place>> {
@@ -90,6 +93,9 @@ impl Do for SetChallenge {
         if (c.aim == Aim::Fastest && !good(c.meters)) || (c.aim == Aim::Together && !good(c.goal)) {
             return no(Why::Wrong, "The distance or the goal is missing.");
         }
+        if (c.aim == Aim::Season) != (1..=100).contains(&c.missions.len()) {
+            return no(Why::Wrong, "The missions of the season are missing.");
+        }
         let body = Challenge {
             title: needed(&c.title, SHORT)?,
             text: text(&c.text, LONG)?,
@@ -97,6 +103,7 @@ impl Do for SetChallenge {
             sports: c.sports,
             meters: c.meters,
             goal: c.goal,
+            missions: c.missions.iter().map(|m| needed(m, SHORT)).collect::<Res<_>>()?,
             from_ms: c.from_ms,
             to_ms: c.to_ms,
             ..Challenge::default()
@@ -145,17 +152,45 @@ impl Do for GetBoard {
             Aim::Longest => ("MAX(i.meters)", "DESC"),
             // The whole activity at its own speed over the distance.
             Aim::Fastest => ("MIN(i.moving*?6/i.meters)", "ASC"),
+            Aim::Season => ("CAST(COUNT(DISTINCT t.value) AS REAL)", "DESC"),
         };
+        // An activity with several missions stands in the list once for each of them.
+        let told = if c.aim == Aim::Season { TOLD } else { "" };
         let enough = if c.aim == Aim::Fastest { "AND i.meters>=?6" } else { "AND ?6=?6" };
+        let counts =
+            if c.aim == Aim::Season { "AND t.value IN (SELECT value FROM json_each(?7))" } else { "AND ?7=?7" };
         let sql = format!(
-            "SELECT i.person, {value}, MAX(i.start) FROM items i JOIN challengers m ON m.challenge=?2 AND m.person=i.person
+            "SELECT i.person, {value}, MAX(i.start) FROM items i JOIN challengers m ON m.challenge=?2 AND m.person=i.person {told}
              WHERE i.start BETWEEN ?3 AND ?4 AND i.activity IS NOT NULL AND (?5='[]' OR EXISTS(SELECT 1 FROM json_each(?5) s WHERE s.value=i.sport))
-             {enough} AND {VISIBLE} GROUP BY i.person ORDER BY 2 {order}, 3 LIMIT 500"
+             {enough} AND {VISIBLE} {counts} GROUP BY i.person ORDER BY 2 {order}, 3 LIMIT 500"
         );
         let sports: Vec<&str> = c.sports.iter().map(|s| s.key()).collect();
-        let places =
-            ask.places(&sql, params![me, self.id, c.from_ms, c.to_ms, json(&sports), c.meters.unwrap_or(0.0)])?;
+        let places = ask.places(
+            &sql,
+            params![me, self.id, c.from_ms, c.to_ms, json(&sports), c.meters.unwrap_or(0.0), json(&c.missions)],
+        )?;
         Ok((c, places))
+    }
+}
+
+impl Do for GetTold {
+    fn run(self, ask: &Ask) -> Res<Vec<Told>> {
+        let me = ask.me()?;
+        let c = ask.challenge(&self.id)?;
+        let sql = format!(
+            "SELECT t.value, i.person, i.start, i.id FROM items i JOIN challengers m ON m.challenge=?2 AND m.person=i.person {TOLD}
+             WHERE i.start BETWEEN ?3 AND ?4 AND {VISIBLE} AND t.value IN (SELECT value FROM json_each(?5)) ORDER BY i.start"
+        );
+        let rows = ask.all(&sql, params![me, self.id, c.from_ms, c.to_ms, json(&c.missions)], |r| {
+            Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?, r.get::<_, i64>(2)?, r.get::<_, String>(3)?))
+        })?;
+        let mut all: Vec<Told> = Vec::new();
+        for (mission, person, at_ms, item) in rows {
+            if all.iter().all(|t| t.mission != mission) {
+                all.push(Told { mission, by: ask.person(person)?, at_ms, item });
+            }
+        }
+        Ok(all)
     }
 }
 

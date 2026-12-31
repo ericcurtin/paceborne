@@ -13,6 +13,7 @@ use chrono::{Datelike, Days};
 use paceborne_core::Sport;
 use paceborne_formats::course::Course;
 use paceborne_social::*;
+use paceborne_story::library::library;
 use paceborne_tracker::link::now_ms;
 use std::time::Duration;
 
@@ -56,6 +57,21 @@ impl One<'_> {
 
     /// Shares a run or walk on one of the loops of the town.
     fn out(&self, name: &str, sport: Sport, start_ms: i64, meters: f64, pace: f64, seed: f64) -> Res<Item> {
+        self.out_with(name, sport, start_ms, meters, pace, seed, &[])
+    }
+
+    /// The same with missions of the story.
+    #[allow(clippy::too_many_arguments)]
+    fn out_with(
+        &self,
+        name: &str,
+        sport: Sport,
+        start_ms: i64,
+        meters: f64,
+        pace: f64,
+        seed: f64,
+        missions: &[&str],
+    ) -> Res<Item> {
         let way = town::loop_for(meters, false);
         let points = spots(way, meters, pace, seed);
         let climbed = points.windows(2).filter_map(|p| Some(p[1].alt? - p[0].alt?)).filter(|d| *d > 0.0).sum::<f32>();
@@ -70,6 +86,7 @@ impl One<'_> {
             elapsed_s: seconds + 40.0,
             ascent: Some(f64::from(climbed).round()),
             effort: Some((seconds / 60.0 * if sport.is_walk() { 0.5 } else { 1.3 }).round()),
+            missions: missions.iter().map(|m| (*m).into()).collect(),
             ..Shared::default()
         };
         self.ask(Share { activity, points, seen: Seen::All, club: None, heat: true })
@@ -169,10 +186,10 @@ fn settle(address: &str, code: &str) -> Res<()> {
     let line: Vec<_> = (0..60).map(|i| town::walk(1200.0 + f64::from(i) * 15.0, hill, 0.0).0).collect();
     tove.ask(AddSegment { name: "Up from the harbour".into(), sport: Sport::Run, line, up: None })?;
 
-    mika.out("Long one before the rain", Sport::Run, at(4, 7), 11_000.0, 322.0, 0.2)?;
-    ines.out("First five again", Sport::Run, at(3, 18), 5000.0, 402.0, 0.5)?;
+    mika.out_with("Long one before the rain", Sport::Run, at(4, 7), 11_000.0, 322.0, 0.2, &["s01m01"])?;
+    ines.out_with("First five again", Sport::Run, at(3, 18), 5000.0, 402.0, 0.5, &["s01m02"])?;
     jonas.out("To the lighthouse and back", Sport::Walk, at(2, 15), 5000.0, 690.0, 0.7)?;
-    tove.out("Hills", Sport::Run, at(2, 7), 5000.0, 312.0, 0.9)?;
+    tove.out_with("Hills", Sport::Run, at(2, 7), 5000.0, 312.0, 0.9, &["s01m03", "s01m04"])?;
     let morning = at(1, 8);
     let ours = robin.out("Harbour lap", Sport::Run, morning, 5000.0, 345.0, 0.1)?;
     mika.out("With Robin and Tove", Sport::Run, morning + 4000, 5000.0, 341.0, 0.3)?;
@@ -225,6 +242,13 @@ fn settle(address: &str, code: &str) -> Res<()> {
     for (one, challenge) in [
         (mika, challenge("100 km together", Aim::Together, Some(100_000.0), &[])),
         (tove, challenge("Most metres up", Aim::MostAscent, None, &[Sport::Run])),
+        (
+            ines,
+            Challenge {
+                missions: library().season(1).map(|m| m.id.clone()).collect(),
+                ..challenge("The first season together", Aim::Season, None, &[])
+            },
+        ),
     ] {
         let made = one.ask(SetChallenge { challenge, club: Some(club.id.clone()) })?;
         for (one, _) in friends {

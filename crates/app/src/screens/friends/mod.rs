@@ -13,6 +13,7 @@ mod live;
 pub mod net;
 mod owner;
 mod people;
+mod season;
 mod segments;
 pub mod share;
 mod sheet;

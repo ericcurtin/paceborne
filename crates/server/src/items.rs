@@ -173,6 +173,10 @@ impl Do for Share {
         a.key = needed(&a.key, SHORT)?;
         a.name = text(&a.name, SHORT)?;
         a.note = text(&a.note, LONG)?;
+        a.missions.truncate(10);
+        for id in &mut a.missions {
+            *id = text(id, SHORT)?;
+        }
         a.gear = a.gear.map(|g| text(&g, SHORT)).transpose()?;
         let known: Option<String> = ask
             .db

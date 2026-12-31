@@ -26,6 +26,8 @@ pub struct StoryProgress {
     pub escaped: u32,
     pub caught: u32,
     pub walk: Option<Walk>,
+    /// Missions of a shared season that somebody else ran.
+    pub told: BTreeSet<String>,
 }
 
 /// The story that goes on with the steps of every day.
@@ -66,6 +68,11 @@ impl Walk {
 impl StoryProgress {
     pub fn is_done(&self, mission: &str) -> bool {
         self.missions.get(mission).is_some_and(|m| m.times > 0)
+    }
+
+    /// Heard on a run, or told by somebody who takes part in the same season.
+    pub fn knows(&self, mission: &str) -> bool {
+        self.is_done(mission) || self.told.contains(mission)
     }
 
     pub fn add(&mut self, outcome: &Outcome, now_ms: i64) {
@@ -115,6 +122,8 @@ mod tests {
         o.flags = ["road-b".to_string()].into();
         p.add(&o, 20);
         assert!(p.is_done("m") && p.missions["m"].next_scene == 0);
+        p.told.insert("n".into());
+        assert!(p.knows("m") && p.knows("n") && !p.is_done("n") && !p.knows("o"));
         assert_eq!(p.flags.iter().map(String::as_str).collect::<Vec<_>>(), ["road-b"]);
     }
 }

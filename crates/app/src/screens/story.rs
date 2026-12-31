@@ -33,7 +33,7 @@ pub fn next_mission(story: &StoryProgress) -> Option<(&'static Mission, usize)> 
 }
 
 fn is_open(mission: &Mission, story: &StoryProgress) -> bool {
-    mission.needs.as_ref().is_none_or(|n| story.is_done(n))
+    mission.needs.as_ref().is_none_or(|n| story.knows(n))
 }
 
 /// The headland with its light, drawn for the head of the story.
@@ -211,6 +211,7 @@ pub fn MissionPage(id: String) -> Element {
     let Some(mission) = builder::find(app, &id) else { return rsx! { Head { title: "Mission" } } };
     let story = app.story.read();
     let (done, open) = (story.is_done(&id), is_open(&mission, &story));
+    let known = done || story.knows(&id);
     let before =
         mission.needs.as_deref().and_then(|n| library().mission(n)).map(|m| m.title.clone()).unwrap_or_default();
     let choices = {
@@ -258,9 +259,9 @@ pub fn MissionPage(id: String) -> Element {
             Before { id: id.clone() }
         }
         if !builder::is_own(&id) { super::voices::Unvoiced { mission: id.clone() } }
-        if done || (open && mission.kind == Kind::Radio) { super::listen::Listen { key: "{id}", mission: mission.clone() } }
+        if known || (open && mission.kind == Kind::Radio) { super::listen::Listen { key: "{id}", mission: mission.clone() } }
         if builder::is_own(&id) { builder::OwnActions { id: id.clone() } }
-        if done || builder::is_own(&id) { Script { mission: mission.clone() } }
+        if known || builder::is_own(&id) { Script { mission: mission.clone() } }
     }
 }
 
@@ -276,7 +277,7 @@ fn led_to(id: &str) -> Vec<&'static Mission> {
 fn Before(id: String) -> Element {
     let app = use_context::<App>();
     let story = app.story.read();
-    let list: Vec<&Mission> = led_to(&id).into_iter().filter(|m| story.is_done(&m.id)).rev().collect();
+    let list: Vec<&Mission> = led_to(&id).into_iter().filter(|m| story.knows(&m.id)).rev().collect();
     rsx! {
         if !list.is_empty() {
             details { class: "fold",

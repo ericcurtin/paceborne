@@ -120,6 +120,7 @@ calls! {
     SetChallenge "set-challenge" { challenge: Challenge, club: Option<String>, } -> Challenge;
     JoinChallenge "join-challenge" { id: String, on: bool, } -> ();
     GetBoard "board" { id: String, } -> (Challenge, Vec<Place>);
+    GetTold "told" { id: String, } -> Vec<Told>;
     EndChallenge "end-challenge" { id: String, } -> ();
     /// Monday of the week as a date, and what I want to show of it.
     SetWeek "set-week" { monday: String, week: Week, } -> ();
