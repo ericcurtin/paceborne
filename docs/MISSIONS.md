@@ -59,10 +59,9 @@ scene end
 |---|---|
 | `mission night-bread` | A short name for the file. Small letters, digits and dashes. Always the first line. |
 | `title Night Bread` | What people see. |
-| `kind side` | `story`, `side`, `interval`, `race`, `beginner`, `radio` or `supply`. Without it: `story`. |
+| `kind side` | `story`, `side`, `interval`, `race`, `beginner`, `radio`, `supply` or `home`. Without it: `story`. |
 | `season 1` and `number 3` | The place in a series. Leave them out for a single mission. |
 | `minutes 15` | The planned length, 5 to 240. The runner can change it. |
-| `place home` | It is done on the spot, in a room. There is no distance, there are no chases, and the length cannot be changed. |
 | `needs other-mission` | Opens only when that mission has been finished. |
 | `summary ...` | One or two sentences for the list. |
 | `want tins, rope` | What is found more often on the way. |

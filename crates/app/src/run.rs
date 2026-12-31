@@ -193,7 +193,6 @@ pub fn begin_plan(mut app: App, plan: Plan) -> bool {
             other_sound: profile.other_sound,
             headset: profile.headset,
             plain: profile.plain_notices,
-            headset: profile.headset,
         };
         if launch.write(&app.dir()).is_err() {
             app.warn("The recording could not start. Is the storage full?");

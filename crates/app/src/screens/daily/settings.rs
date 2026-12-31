@@ -48,7 +48,7 @@ pub struct Settings {
     /// What the meal ideas are without.
     pub leave_out: Vec<paceborne_food::ideas::Holds>,
     pub goals: Vec<Goal>,
-    /// Own bests to beat by a date.
+    /// What to reach once, by a day, and own bests to beat.
     pub targets: Vec<Target>,
     pub challenges: Vec<challenges::Taken>,
     /// Finished challenges that were taken off the list, each with the day on which it was done.

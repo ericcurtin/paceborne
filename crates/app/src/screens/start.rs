@@ -83,7 +83,6 @@ pub fn Start(mission: Option<String>) -> Element {
     let mut sport = use_signal(|| match &session {
         _ if home && mission.is_some() => Sport::Strength,
         Some((sport, _)) if mission.is_none() => *sport,
-        _ if mission.is_some() && of_story.as_ref().is_some_and(|m| m.home) => Sport::Strength,
         _ => app.profile.peek().last_sport,
     });
     let mut mode = use_signal(|| match (&mission, &session) {
@@ -225,11 +224,22 @@ pub fn Start(mission: Option<String>) -> Element {
     let phone = app.phone.read();
     let at_home = home && *mode.read() == Mode::Story;
     let outdoor = sport.read().is_outdoor() && !at_home;
+    let mut shown = app.sports();
+    if !shown.contains(&*sport.read()) {
+        shown.insert(0, *sport.read());
+    }
+    // The chosen sport is never outside the edge of its row.
+    use_effect(move || {
+        let _ = sport.read();
+        document::eval(
+            "document.querySelector('.sports [aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'})",
+        );
+    });
     rsx! {
         Head { title: "Start" }
         if !at_home {
-            div { class: "chips", role: "group", "aria-label": "Sport",
-                for s in app.sports() {
+            div { class: "chips sports", role: "group", "aria-label": "Sport",
+                for s in shown {
                     button { key: "{s.key()}", class: "chip", "aria-pressed": "{*sport.read() == s}", onclick: move |_| sport.set(s),
                         Glyph { icon: sport_icon(s), size: 20 } "{s.name()}"
                     }

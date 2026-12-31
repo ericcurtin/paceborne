@@ -107,7 +107,7 @@ pub fn Recording() -> Element {
                             onchange: move |i: usize| app.set(|p| p.headset = [Headset::Music, Headset::Lap, Headset::Pause][i]) }
                         p { class: "fine",
                             match p.headset {
-                                Headset::Music => "It stays with your music player.",
+                                Headset::Music => "It stays with your music player. With music from this app, one press stops it or lets it go on, and two take the next song.",
                                 Headset::Lap => "One press ends the lap, two pause the recording or let it go on. Your music player does not get the button meanwhile.",
                                 Headset::Pause => "One press pauses the recording or lets it go on, two end the lap. Your music player does not get the button meanwhile.",
                             }

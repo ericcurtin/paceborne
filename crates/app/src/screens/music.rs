@@ -106,19 +106,11 @@ pub fn MusicPage() -> Element {
             }
         }
         if let Music::Files { mixed } = music { Files { mixed } }
-        if system::IS_ANDROID {
-            section { class: "card",
-                div { class: "field", span { "The buttons of your headset" }
-                    Segments { label: "Buttons of the headset", options: vec!["Music".into(), "Recording".into(), "Nothing".into()],
-                        chosen: match headset { Headset::Music => 0, Headset::Recording => 1, Headset::Nothing => 2 },
-                        onchange: move |i: usize| app.set(|p| p.headset = [Headset::Music, Headset::Recording, Headset::Nothing][i]) }
-                }
-                p { class: "fine",
-                    match headset {
-                        Headset::Music => "One press stops this music or lets it go on. Two presses take the next song.",
-                        Headset::Recording => "One press pauses the recording or lets it go on. Two presses end a lap. While another player plays, the buttons belong to that one.",
-                        Headset::Nothing => "The buttons do nothing here.",
-                    }
+        if system::IS_ANDROID && music != Music::None {
+            p { class: "fine",
+                match headset {
+                    Headset::Music => "One press on the button of your headset stops this music or lets it go on. Two presses take the next song.",
+                    Headset::Lap | Headset::Pause => "The button of your headset is for laps and pauses. The settings of the recording can give it to the music.",
                 }
             }
         }

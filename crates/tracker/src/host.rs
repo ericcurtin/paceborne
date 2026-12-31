@@ -409,7 +409,9 @@ impl Host {
     pub fn wants_button(&self, does: Headset) -> bool {
         let inner = lock(&self.inner);
         let on = matches!(inner.session.phase(), Phase::Running | Phase::Paused | Phase::Resting);
-        on && (does != Headset::Music || inner.session.state().mission.is_some_and(|m| m.choice.is_some()))
+        let asks = inner.session.state().mission.is_some_and(|m| m.choice.is_some());
+        drop(inner);
+        on && (does != Headset::Music || asks || self.playing().is_some())
     }
 
     /// The button was pressed, once or more in a row. While the story asks, the number of presses
@@ -423,7 +425,11 @@ impl Host {
             (Some(choice), _, n) => {
                 self.input(ms, SessionInput::Choose((n - 1).min(choice.options.len().saturating_sub(1))))
             }
-            (None, Headset::Music, _) => {}
+            (None, Headset::Music, n) => match self.playing() {
+                Some(_) if n > 1 => self.music(MusicAsk::Next),
+                Some(own) => self.music(if own.stopped { MusicAsk::Go } else { MusicAsk::Stop }),
+                None => {}
+            },
             (None, Headset::Lap, 1) | (None, Headset::Pause, 2..) if !still => self.command(ms, Command::Lap),
             _ => self.command(ms, pause),
         }
@@ -863,6 +869,29 @@ mod tests {
         assert_eq!(phase(), Phase::Running);
         host.pressed(ms, 1, Headset::Music);
         assert_eq!((lap(), phase()), (first + 2, Phase::Running));
+        host.discard();
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn the_button_of_a_headset_is_for_the_music_of_the_app() {
+        let dir = folder("button-music");
+        let mut ms = 1_760_000_000_000;
+        let mut plan = plan();
+        plan.cues.music = paceborne_session::Music::Beat { rate: Some(170) };
+        let host = Host::begin(&dir, plan, ms).unwrap();
+        host.command(ms, Command::Start);
+        go(&host, &mut ms, 5);
+        assert!(host.wants_button(Headset::Music));
+        let stopped = || host.playing().map(|p| p.stopped);
+        assert_eq!(stopped(), Some(false));
+        host.pressed(ms, 1, Headset::Music);
+        assert_eq!(stopped(), Some(true));
+        assert!(host.wants_button(Headset::Music));
+        host.pressed(ms, 1, Headset::Music);
+        assert_eq!(stopped(), Some(false));
+        host.pressed(ms, 2, Headset::Music);
+        assert_eq!(stopped(), Some(false));
         host.discard();
         std::fs::remove_dir_all(dir).unwrap();
     }

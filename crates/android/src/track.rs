@@ -11,7 +11,7 @@ use paceborne_core::{filter::Fix, geo::Pos, Command, Input, Phase};
 use paceborne_session::Music;
 use paceborne_store::profile::Headset;
 use paceborne_tracker::{
-    link::{now_ms, socket, MusicAsk},
+    link::{now_ms, socket},
     Device, DeviceState, Host, Launch, Order,
 };
 use std::{
@@ -104,11 +104,6 @@ extern "system" fn Java_io_github_ericcurtin_paceborne_Native_launch<'a>(
         "gps": launch.plan.settings.by_gps(),
         "devices": launch.devices,
         "other_sound": if own { serde_json::json!("own") } else { serde_json::json!(launch.other_sound) },
-        "headset": match launch.headset {
-            Headset::Music if own => "music",
-            Headset::Recording => "recording",
-            _ => "",
-        },
     });
     give(&mut env, &json.to_string())
 }
@@ -194,22 +189,20 @@ extern "system" fn Java_io_github_ericcurtin_paceborne_Native_device<'a>(
     }
 }
 
-fn music(ask: MusicAsk) {
-    if let Some(host) = host() {
-        safe((), || host.music(ask));
-    }
-}
-
 #[no_mangle]
 extern "system" fn Java_io_github_ericcurtin_paceborne_Native_command<'a>(
     mut env: JNIEnv<'a>,
     _: JClass<'a>,
     name: JString<'a>,
 ) {
-    let command = match text(&mut env, &name).as_str() {
-        "music-stop" => return music(MusicAsk::Stop),
-        "music-go" => return music(MusicAsk::Go),
-        "music-next" => return music(MusicAsk::Next),
+    let name = text(&mut env, &name);
+    if let Some(times) = name.strip_prefix("press:") {
+        if let (Some(host), Ok(times)) = (host(), times.parse()) {
+            safe((), || host.pressed(now_ms(), times, headset()));
+        }
+        return;
+    }
+    let command = match name.as_str() {
         "pause" => Command::Pause,
         "resume" => Command::Resume,
         "lap" => Command::Lap,
@@ -239,7 +232,6 @@ extern "system" fn Java_io_github_ericcurtin_paceborne_Native_tick(mut env: JNIE
             "heart": host.heart(),
             "title": note.title,
             "text": note.text,
-            "music": host.playing().is_some_and(|p| !p.stopped),
             "phase": match note.phase { Phase::Paused | Phase::Resting => "paused", _ => "running" },
             // The notification counts by itself from here.
             "since": ms - (note.moving_s * 1000.0) as i64,

@@ -88,7 +88,7 @@ pub fn Story() -> Element {
         .collect();
     let listed_len = listed.len();
     let heard = all.missions.iter().filter(|m| story.is_done(&m.id)).count();
-    let mut extra: Vec<(&str, Vec<&'static Mission>)> = [
+    let extra: Vec<(&str, Vec<&'static Mission>)> = [
         ("Side missions", Kind::Side),
         ("Supply runs, as long as you like", Kind::Supply),
         ("At home, without a run", Kind::Home),
@@ -98,10 +98,9 @@ pub fn Story() -> Element {
         ("Slack Water, the radio show", Kind::Radio),
     ]
     .into_iter()
-    .map(|(name, kind)| (name, all.missions.iter().filter(|m| m.kind == kind && !m.home).collect::<Vec<_>>()))
+    .map(|(name, kind)| (name, all.missions.iter().filter(|m| m.kind == kind).collect::<Vec<_>>()))
     .filter(|(_, list)| !list.is_empty())
     .collect();
-    extra.insert(0, ("At home, without distance", all.missions.iter().filter(|m| m.home).collect()));
     rsx! {
         TabHead { title: "Story" }
         div { class: "columns",

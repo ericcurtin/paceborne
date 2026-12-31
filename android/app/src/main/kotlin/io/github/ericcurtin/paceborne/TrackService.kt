@@ -39,7 +39,7 @@ class TrackService : Service(), LocationListener, SensorEventListener {
     private var sound: Sound? = null
     private var sensors: Sensors? = null
     private var talk: Talk? = null
-    private var headset: Headset? = null
+    private var button: HeadsetButton? = null
     private var running = false
     private var listening = false
     private var shown = ""
@@ -112,7 +112,7 @@ class TrackService : Service(), LocationListener, SensorEventListener {
         getSystemService(NotificationManager::class.java).cancel(ALERT_ID)
         val launch = JSONObject(Native.launch(filesDir.path))
         sound = Sound(this, handler, launch.optString("other_sound", "lower"))
-        headset = launch.optString("headset").takeIf { it.isNotEmpty() }?.let { Headset(this, handler, it == "recording") }
+        button = HeadsetButton(this, handler)
         talk = Talk(this, File(filesDir, "spoken"), JSONArray(Native.unrecorded()))
         sensors = Sensors(this, handler, object : Sensors.Out {
             override fun state(address: String, name: String, state: Int) = Native.device(address, name, state)
@@ -151,7 +151,7 @@ class TrackService : Service(), LocationListener, SensorEventListener {
             handler.postAtTime(this, SystemClock.uptimeMillis() / 1000 * 1000 + 1000)
             val now = JSONObject(Native.tick())
             sound?.want(now.optBoolean("sound"))
-            headset?.show(now.optString("phase") == "running", now.optBoolean("music"))
+            button?.want(now.optBoolean("button"))
             val orders = now.optJSONArray("orders") ?: JSONArray()
             for (i in 0 until orders.length()) {
                 when (val order = orders.get(i)) {
@@ -261,7 +261,7 @@ class TrackService : Service(), LocationListener, SensorEventListener {
         sensors?.close()
         sound?.close()
         talk?.close()
-        headset?.close()
+        button?.close()
         if (wake.isHeld) wake.release()
         listening = false
     }

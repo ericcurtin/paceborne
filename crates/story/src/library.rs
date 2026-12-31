@@ -464,7 +464,7 @@ mod tests {
 
     #[test]
     fn missions_at_home_have_no_chases() {
-        let home: Vec<_> = library().missions.iter().filter(|m| m.home).collect();
+        let home: Vec<_> = library().missions.iter().filter(|m| m.kind == Kind::Home).collect();
         assert!(home.len() >= 6);
         for m in home {
             assert_eq!(m.chases(), 0, "{}", m.id);
