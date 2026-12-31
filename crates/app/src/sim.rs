@@ -327,7 +327,8 @@ pub fn run(host: Host, sensors: &[Sensor], sample: bool) -> Arc<Host> {
                     ms,
                     Input::Fix(Fix { pos, alt: Some(alt as f32), accuracy: 4.0, speed: Some(speed as f32) }),
                 );
-                given.sensor(ms, Input::Steps(if walks { 2 } else { 3 }));
+                let more = u32::from(quick && meters as u64 % 4 == 0);
+                given.sensor(ms, Input::Steps(if walks { 2 } else { 3 } + more));
                 given.sensor(ms, Input::Heart(if quick { 162 } else { 138 + (meters / 90.0).sin() as u8 }));
             }
             let orders = given.tick(ms);
