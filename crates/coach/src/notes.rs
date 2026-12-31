@@ -110,7 +110,12 @@ pub fn evening(k: &Known, goals: &[Goal], bed: Option<u32>, units: Units) -> Not
         lines.push("A quiet day. Those belong to it.".into());
     }
     if let Some(m) = bed {
-        lines.push(format!("Lights out at {:02}:{:02} would give you the sleep you need.", m / 60 % 24, m % 60));
+        let at = format!("{:02}:{:02}", m / 60 % 24, m % 60);
+        lines.push(if m > 720 && k.minute >= m {
+            format!("Lights out at {at} would have given you the sleep you need. Now is the next best time.")
+        } else {
+            format!("Lights out at {at} would give you the sleep you need.")
+        });
     }
     Note { title: "Good evening".into(), lines }
 }
@@ -164,7 +169,11 @@ mod tests {
         assert_eq!(m.title, "Good morning, Mara");
         assert!(m.lines[0].starts_with("You slept 7") && m.lines[1].contains("Easy run"), "{m:?}");
         let e = evening(&known(&facts, &loads), &[], Some(1350), Units::Metric);
-        assert!(e.lines.last().unwrap().contains("22:30"));
+        assert!(e.lines.last().unwrap().contains("22:30 would give"));
+        let late = Known { minute: 1392, ..known(&facts, &loads) };
+        let e = evening(&late, &[], Some(1350), Units::Metric);
+        assert!(e.lines.last().unwrap().contains("22:30 would have given"));
+        assert!(evening(&late, &[], Some(20), Units::Metric).lines.last().unwrap().contains("00:20 would give"));
         let facts = facts.with(What::Water, Numbers::from([(today, 1500.0)]));
         let goal = |what, every, target| Goal { what, every, target };
         let goals = [goal(What::Water, Every::Day, 2000.0), goal(What::Steps, Every::Week, 50_000.0)];
