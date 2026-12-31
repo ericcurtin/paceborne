@@ -33,6 +33,8 @@ pub struct Info {
     pub access: Access,
     pub foot: Access,
     pub bicycle: Access,
+    /// How rough a path is, from 0 to 6, where the map says it.
+    pub grade: Option<u8>,
 }
 
 /// A way between two nodes, with nothing to decide on it.
@@ -176,6 +178,7 @@ fn info(w: &Way) -> Info {
         access: w.access,
         foot: w.foot,
         bicycle: w.bicycle,
+        grade: w.grade,
     }
 }
 
@@ -645,6 +648,7 @@ pub(crate) mod tests {
                     (_, "bridge") => ("brunnel", Value::Text("bridge")),
                     (_, "oneway") => ("oneway", Value::Number(1.0)),
                     (_, "unpaved") => ("surface", Value::Text("unpaved")),
+                    (_, "rough") => ("mtb_scale", Value::Text("3-")),
                     (_, "private") => ("access", Value::Text("no")),
                     (_, other) => ("note", Value::Text(other)),
                 };

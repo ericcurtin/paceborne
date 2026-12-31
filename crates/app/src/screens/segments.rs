@@ -3,7 +3,7 @@
 
 use super::{
     maps::{MapPage, Page},
-    routes::NameSheet,
+    routes::{Grounds, NameSheet},
 };
 use crate::{
     atlas::Atlas,
@@ -35,9 +35,12 @@ use std::sync::Arc;
 
 const LONG: [&str; 4] = ["Any", "Short", "Middle", "Long"];
 const STEEP: [&str; 3] = ["Any", "Flat", "Hilly"];
+const SURFACE: [&str; 3] = ["Any", "Paved", "Unpaved"];
 
-/// Short is under a kilometre, long is over three. Hilly climbs two metres in a hundred.
-fn fits(s: &Segment, long: usize, steep: usize) -> bool {
+/// Short is under a kilometre, long is over three. Hilly climbs two metres in a hundred, and the
+/// surface is that of more than half of it.
+fn fits(m: &Mine, long: usize, steep: usize, surface: usize) -> bool {
+    let s = &m.segment;
     let of_length = match long {
         1 => s.meters < 1000.0,
         2 => (1000.0..=3000.0).contains(&s.meters),
@@ -45,13 +48,17 @@ fn fits(s: &Segment, long: usize, steep: usize) -> bool {
         _ => true,
     };
     let hilly = s.up.map(|up| up / s.meters.max(1.0) >= 0.02);
-    of_length && (steep == 0 || hilly == Some(steep == 2))
+    let paved = m.mix.and_then(|m| m.is_paved());
+    of_length && (steep == 0 || hilly == Some(steep == 2)) && (surface == 0 || paved == Some(surface == 1))
 }
 
 fn facts(m: &Mine, units: Units) -> String {
     let mut text = units.distance_named(m.segment.meters);
     if let Some(up) = m.segment.up.filter(|u| *u >= 5.0) {
         text += &format!("  \u{b7}  {} up", units.height(up));
+    }
+    if let Some(paved) = m.mix.and_then(|m| m.is_paved()) {
+        text += if paved { "  \u{b7}  paved" } else { "  \u{b7}  unpaved" };
     }
     text
 }
@@ -61,11 +68,14 @@ pub fn SegmentList() -> Element {
     let app = use_context::<App>();
     let atlas = use_context::<Atlas>();
     use_hook(|| atlas.segments.refresh());
+    use_hook(|| atlas.segments.survey(atlas.shelf(), atlas.settings.peek().online));
     let units = app.profile.read().units;
     let all = atlas.segments.all.read();
     let mut long = use_signal(|| 0usize);
     let mut steep = use_signal(|| 0usize);
-    let mut order: Vec<&Mine> = all.iter().filter(|m| fits(&m.segment, long(), steep())).collect();
+    let mut surface = use_signal(|| 0usize);
+    let unknown = all.iter().filter(|m| m.mix.and_then(|m| m.is_paved()).is_none()).count();
+    let mut order: Vec<&Mine> = all.iter().filter(|m| fits(m, long(), steep(), surface())).collect();
     order.sort_by_key(|m| !m.segment.starred);
     // The newest way is the likeliest one to take a part of.
     let newest =
@@ -79,6 +89,10 @@ pub fn SegmentList() -> Element {
             div { class: "rows", Row { icon: Icon::Map, title: "All on one map", text: "Touch a line to open it", onclick: move |()| app.open(Screen::Map(Page::SegmentMap)) } }
             div { class: "field", span { "Length" } Segments { label: "Length", options: LONG.map(String::from).to_vec(), chosen: long(), onchange: move |i| long.set(i) } }
             div { class: "field", span { "Ground" } Segments { label: "Ground", options: STEEP.map(String::from).to_vec(), chosen: steep(), onchange: move |i| steep.set(i) } }
+            div { class: "field", span { "Surface" } Segments { label: "Surface", options: SURFACE.map(String::from).to_vec(), chosen: surface(), onchange: move |i| surface.set(i) } }
+            if surface() > 0 && unknown > 0 {
+                p { class: "fine", if unknown == 1 { "The surface of one segment is not known." } else { "The surface of {unknown} segments is not known." } " It is looked up on the map." }
+            }
         }
         if order.is_empty() && !all.is_empty() {
             p { class: "muted", role: "status", "No segment of yours is like that." }
@@ -305,6 +319,7 @@ pub fn SegmentPage(id: String) -> Element {
     let mut compares = use_signal(|| false);
     let over = use_signal(Layers::default);
     use_hook(|| atlas.segments.refresh());
+    use_hook(|| atlas.segments.survey(atlas.shelf(), atlas.settings.peek().online));
     let key = id.clone();
     let layers = use_memo(move || {
         let Some(m) = atlas.segments.get(&key) else { return Layers::default() };
@@ -350,6 +365,7 @@ pub fn SegmentPage(id: String) -> Element {
                 if !s.dangerous && best > 0.0 { Stat { name: "Best", value: clock(best) } }
                 if let (Some(g), false) = (s.goal_s, s.dangerous) { Stat { name: "Goal", value: clock(g) } }
             }
+            if let Some(mix) = m.mix { Grounds { mix } }
             if s.dangerous {
                 p { class: "muted", "Marked as dangerous. Your times are hidden, and nothing races you here." }
             } else if compares() && m.tries.len() > 1 {
@@ -593,6 +609,7 @@ pub fn RaceStrip(race: RaceState, units: Units) -> Element {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use paceborne_route::Mix;
 
     #[test]
     fn shows_where_a_way_leaves_a_segment() {
@@ -607,12 +624,17 @@ mod tests {
 
     #[test]
     fn a_list_can_be_made_shorter() {
-        let of = |meters, up| Segment { meters, up, ..Segment::default() };
-        assert!(fits(&of(400.0, None), 0, 0) && fits(&of(400.0, Some(20.0)), 1, 2));
-        assert!(!fits(&of(400.0, Some(20.0)), 2, 0) && !fits(&of(400.0, Some(20.0)), 1, 1));
-        assert!(fits(&of(5000.0, Some(20.0)), 3, 1));
-        // Without heights nobody knows.
-        assert!(!fits(&of(400.0, None), 0, 1) && !fits(&of(400.0, None), 0, 2));
+        let of = |meters, up| Mine::new(Segment { meters, up, ..Segment::default() });
+        assert!(fits(&of(400.0, None), 0, 0, 0) && fits(&of(400.0, Some(20.0)), 1, 2, 0));
+        assert!(!fits(&of(400.0, Some(20.0)), 2, 0, 0) && !fits(&of(400.0, Some(20.0)), 1, 1, 0));
+        assert!(fits(&of(5000.0, Some(20.0)), 3, 1, 0));
+        // Without heights nobody knows, and without a map the surface stays open.
+        assert!(!fits(&of(400.0, None), 0, 1, 0) && !fits(&of(400.0, None), 0, 2, 0));
+        assert!(!fits(&of(400.0, None), 0, 0, 1) && !fits(&of(400.0, None), 0, 0, 2));
+        let mix = Mix { meters: 400.0, paved: 100.0, unpaved: 300.0, ..Mix::default() };
+        let mut path = of(400.0, None);
+        path.mix = Some(mix);
+        assert!(fits(&path, 0, 0, 2) && !fits(&path, 0, 0, 1));
     }
 
     #[test]

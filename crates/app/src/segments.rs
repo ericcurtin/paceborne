@@ -4,7 +4,7 @@
 use crate::model::App;
 use dioxus::prelude::*;
 use paceborne_core::{Activity, Sport};
-use paceborne_route::{segment::Effort, Segment};
+use paceborne_route::{segment::Effort, Mix, Segment};
 use paceborne_session::Race;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -34,6 +34,8 @@ pub struct Mine {
     pub tries: Vec<Try>,
     /// Race the last time and not the best one.
     pub chase_last: bool,
+    /// The ground, once the map of the place was here to look it up.
+    pub mix: Option<Mix>,
     /// The activity and the start of the one to race, with its seconds at each place of the segment.
     pace: (String, u32, Vec<f32>),
     seen: BTreeMap<String, Stamp>,
@@ -131,6 +133,8 @@ pub struct Shelf {
     pub all: Signal<Vec<Mine>>,
     /// True while activities are looked through.
     pub busy: Signal<bool>,
+    /// The ground was asked for in vain, with the map switched on or off.
+    asked: Signal<Vec<(String, bool)>>,
 }
 
 impl Shelf {
@@ -141,7 +145,7 @@ impl Shelf {
         } else {
             app.store().borrow().get(KEY).unwrap_or_default()
         };
-        Shelf { app, all: Signal::new(all), busy: Signal::new(false) }
+        Shelf { app, all: Signal::new(all), busy: Signal::new(false), asked: Signal::new(vec![]) }
     }
 
     pub fn get(self, id: &str) -> Option<Mine> {
@@ -206,6 +210,27 @@ impl Shelf {
             // A segment that comes in between is taken in the next round.
             while self.round().await {}
             self.busy.set(false);
+        });
+    }
+
+    /// Looks up the ground of segments that have none yet, one after the other.
+    pub fn survey(self, maps: std::sync::Arc<crate::atlas::Shelf>, online: bool) {
+        let mut asked = self.asked;
+        dioxus::core::spawn_forever(async move {
+            loop {
+                let next = self.all.peek().iter().find_map(|m| {
+                    let key = (m.segment.id.clone(), online);
+                    (m.mix.is_none() && !asked.peek().contains(&key)).then(|| (key, m.segment.line.clone()))
+                });
+                let Some((key, line)) = next else { return };
+                asked.write().push(key.clone());
+                let Some(mix) = crate::ways::survey(maps.clone(), line.clone()).await else { continue };
+                self.change(|all| {
+                    if let Some(m) = all.iter_mut().find(|m| m.segment.id == key.0 && m.segment.line == line) {
+                        m.mix = Some(mix);
+                    }
+                });
+            }
         });
     }
 

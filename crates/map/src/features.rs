@@ -146,6 +146,8 @@ pub struct Way {
     pub access: Access,
     pub foot: Access,
     pub bicycle: Access,
+    /// How rough a path is, from 0 to 6: `mtb:scale` of OpenStreetMap. Most ways have none.
+    pub grade: Option<u8>,
     pub parts: Range<u32>,
 }
 
@@ -248,6 +250,7 @@ struct Tags<'a> {
     access: Access,
     foot: Access,
     bicycle: Access,
+    grade: Option<u8>,
 }
 
 /// Countries that are smaller than their name on a map of the continent. Their rank does not say so.
@@ -263,6 +266,15 @@ fn access(v: Value) -> Access {
         v if v.is_set() => Access::Yes,
         _ => Access::No,
     }
+}
+
+/// Also "2+" and "1-", which lie between two grades.
+fn grade(v: Value) -> Option<u8> {
+    let n = match v {
+        Value::Number(n) => n as u8,
+        v => v.text()?.trim_start().bytes().next()?.checked_sub(b'0')?,
+    };
+    (n <= 6).then_some(n)
 }
 
 impl<'a> Tags<'a> {
@@ -303,6 +315,7 @@ impl<'a> Tags<'a> {
                 "access" => t.access = access(value),
                 "foot" => t.foot = access(value),
                 "bicycle" => t.bicycle = access(value),
+                "mtb_scale" => t.grade = grade(value),
                 _ => {
                     if let Some(rest) = key.strip_prefix("name") {
                         if !language.is_empty() && rest.get(1..) == Some(language) {
@@ -359,6 +372,7 @@ impl<'a> Tags<'a> {
             access: self.access,
             foot: self.foot,
             bicycle: self.bicycle,
+            grade: self.grade,
             parts: 0..0,
         }
     }

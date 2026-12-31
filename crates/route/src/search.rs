@@ -6,7 +6,10 @@ use crate::{
     profile::Profile,
 };
 use paceborne_core::geo::Pos;
-use paceborne_map::features::{Road, Surface};
+use paceborne_map::{
+    features::{Road, Surface},
+    tile::between,
+};
 use serde::{Deserialize, Serialize};
 use std::{cmp::Ordering, collections::BinaryHeap};
 
@@ -60,7 +63,85 @@ pub struct Mix {
     pub busy: f64,
     pub paths: f64,
     pub steps: f64,
+    /// Paths by how rough they are, from grade 0 to 6. Most paths have no grade on the map.
+    #[serde(default)]
+    pub graded: [f64; 7],
 }
+
+impl Mix {
+    fn add(&mut self, graph: &Graph, edge: u32, long: f64) {
+        let info = graph.info(edge);
+        self.meters += long;
+        *match info.surface {
+            Surface::Paved => &mut self.paved,
+            Surface::Unpaved => &mut self.unpaved,
+            // Streets are paved unless the map says otherwise.
+            Surface::Unknown if info.road <= Road::Street => &mut self.paved,
+            Surface::Unknown => &mut self.unknown,
+        } += long;
+        if graph.edges[edge as usize].green {
+            self.green += long;
+        }
+        if info.road <= Road::Secondary {
+            self.busy += long;
+        }
+        if info.road.is_path() {
+            self.paths += long;
+        }
+        if info.road == Road::Steps {
+            self.steps += long;
+        }
+        if let Some(sum) = info.grade.and_then(|g| self.graded.get_mut(usize::from(g))) {
+            *sum += long;
+        }
+    }
+
+    /// The ways under a line that was not planned on them. Where none is near, it stays unknown.
+    pub fn under(graph: &Graph, line: &[Pos]) -> Mix {
+        let mut m = Mix::default();
+        for w in line.windows(2) {
+            let long = w[0].distance(w[1]);
+            let n = (long / STRIDE).ceil().max(1.0) as u32;
+            let part = long / f64::from(n);
+            for i in 0..n {
+                let at = between(w[0], w[1], (f64::from(i) + 0.5) / f64::from(n));
+                match graph.snap(at, BESIDE, |e| graph.info(e).road.is_way()) {
+                    Some(s) => m.add(graph, s.edge, part),
+                    None => {
+                        m.meters += part;
+                        m.unknown += part;
+                    }
+                }
+            }
+        }
+        m
+    }
+
+    /// Whether most of it is known to be paved or not. Nothing when the map does not say it.
+    pub fn is_paved(&self) -> Option<bool> {
+        let half = self.meters / 2.0;
+        (self.paved > half).then_some(true).or((self.unpaved > half).then_some(false))
+    }
+
+    /// The roughest grade that goes on for some way, with the metres of it and of all above.
+    pub fn roughest(&self) -> Option<(u8, f64)> {
+        let mut long = 0.0;
+        for (grade, meters) in self.graded.iter().enumerate().rev() {
+            long += meters;
+            if long >= PASSAGE {
+                return Some((grade as u8, long));
+            }
+        }
+        None
+    }
+}
+
+/// Metres between two looks at the ground under a line.
+const STRIDE: f64 = 12.0;
+/// A line from satellites is this near to its way.
+const BESIDE: f64 = 25.0;
+/// Metres of rough ground that matter to a walk.
+const PASSAGE: f64 = 100.0;
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Route {
@@ -369,28 +450,7 @@ impl Route {
     pub fn mix(&self, graph: &Graph) -> Mix {
         let mut m = Mix::default();
         for s in &self.steps {
-            let long = f64::from(s.meters());
-            let info = graph.info(s.edge);
-            m.meters += long;
-            *match info.surface {
-                Surface::Paved => &mut m.paved,
-                Surface::Unpaved => &mut m.unpaved,
-                // Streets are paved unless the map says otherwise.
-                Surface::Unknown if info.road <= Road::Street => &mut m.paved,
-                Surface::Unknown => &mut m.unknown,
-            } += long;
-            if graph.edges[s.edge as usize].green {
-                m.green += long;
-            }
-            if info.road <= Road::Secondary {
-                m.busy += long;
-            }
-            if info.road.is_path() {
-                m.paths += long;
-            }
-            if info.road == Road::Steps {
-                m.steps += long;
-            }
+            m.add(graph, s.edge, f64::from(s.meters()));
         }
         m
     }
@@ -482,6 +542,24 @@ pub(crate) mod tests {
         assert!((way.mix(&g).busy - way.meters()).abs() < 1.0);
         let line = way.line(&g);
         assert!(line[0].distance(at(600, 2200)) < 1.0 && line[line.len() - 1].distance(at(3400, 2200)) < 1.0);
+    }
+
+    #[test]
+    fn the_ground_under_a_line_is_found() {
+        let f = town(&[
+            ("minor", "Mill Lane", &[(200, 1000), (2000, 1000)]),
+            ("path unpaved rough", "", &[(2000, 1000), (3000, 1000)]),
+        ]);
+        let g = Graph::new(&[(T, &f)]);
+        let unit = T.meters() / 4096.0;
+        // Some metres beside the ways, and at the end where nothing is.
+        let m = Mix::under(&g, &[at(1000, 1006), at(3000, 994), at(3800, 994)]);
+        let near = |a: f64, b: f64| (a / unit - b).abs() < 90.0;
+        assert!(near(m.meters, 2800.0) && near(m.paved, 1000.0) && near(m.unpaved, 1000.0), "{m:?}");
+        assert!(near(m.unknown, 800.0) && near(m.graded[3], 1000.0) && m.is_paved().is_none(), "{m:?}");
+        assert_eq!(m.roughest().map(|r| r.0), Some(3));
+        let street = Mix::under(&g, &[at(300, 1000), at(1900, 1000)]);
+        assert_eq!((street.is_paved(), street.roughest()), (Some(true), None));
     }
 
     #[test]

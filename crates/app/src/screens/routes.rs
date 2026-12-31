@@ -206,6 +206,7 @@ pub fn RoutePage(id: String) -> Element {
         all.extend(places.map(|c| Overlay::Pin { pos: c.pos, text: c.name.chars().take(1).collect() }));
         Layers::new(all)
     });
+    use_hook(|| atlas.book.survey(atlas.shelf(), &id));
     let mut spot = use_signal(|| None::<Pos>);
     let key = id.clone();
     let tap = move |tap: Tap| {
@@ -260,7 +261,7 @@ pub fn RoutePage(id: String) -> Element {
             Hillside { values: heights(&route.course), units }
             if let Some(mix) = route.mix { Grounds { mix } }
             if let Some(up) = route.up {
-                p { class: "muted", "Estimated effort: " b { "{Toil::of(route.course.meters(), up).name()}" } }
+                p { class: "muted", "Estimated effort: " b { "{effort(&route, up).name()}" } }
             }
             super::pacing::PacingRow { course: route.course.clone() }
             div { class: "actions",
@@ -658,13 +659,37 @@ pub fn Planner(id: Option<String>, round: bool) -> Element {
     }
 }
 
+/// The effort with what the map says of the ground.
+fn effort(route: &Saved, up: f64) -> Toil {
+    let plain = Toil::of(route.course.meters(), up);
+    route.mix.map_or(plain, |mix| plain.on(&mix))
+}
+
+/// The grades of `mtb:scale` in OpenStreetMap, in short.
+fn rough_name(grade: u8) -> &'static str {
+    match grade {
+        0 => "firm and without obstacles",
+        1 => "small roots and stones",
+        2 => "large stones, loose ground",
+        3 => "large steps and roots, slippery",
+        4 => "very steep, with boulders",
+        5 => "boulders and loose rock",
+        _ => "bare rock or climbing",
+    }
+}
+
 /// How much of the way is paved. What the map does not say stays unknown.
 #[component]
-fn Grounds(mix: Mix) -> Element {
+pub fn Grounds(mix: Mix) -> Element {
     let whole = (mix.paved + mix.unpaved + mix.unknown).max(1.0);
     let part = |v: f64| (v / whole * 100.0).round();
     let parts =
         [("Paved", "paved", mix.paved), ("Unpaved", "unpaved", mix.unpaved), ("Not known", "unknown", mix.unknown)];
+    let units = use_context::<App>().profile.read().units;
+    if mix.unknown >= mix.meters {
+        return rsx! {};
+    }
+    let rough = mix.roughest().filter(|r| r.0 > 0);
     rsx! {
         div { class: "grounds",
             // One colour alone says nothing.
@@ -674,6 +699,7 @@ fn Grounds(mix: Mix) -> Element {
                 }
             }
             ul { for (name, class, v) in parts { if part(v) > 0.0 { li { i { class } "{name} " b { "{part(v)} %" } } } } }
+            if let Some((grade, meters)) = rough { p { "Path grade " b { "{grade} of 6" } " on {units.distance_named(meters)}: {rough_name(grade)}" } }
         }
     }
 }

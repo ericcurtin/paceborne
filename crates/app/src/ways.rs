@@ -31,7 +31,7 @@ pub struct Saved {
     /// The places that were touched, so that it can be changed.
     pub through: Vec<Pos>,
     pub profile: Profile,
-    /// The ground, for a route from the planner.
+    /// The ground: from the planner, or looked up under the line.
     pub mix: Option<Mix>,
     pub starred: bool,
     pub made_ms: i64,
@@ -180,6 +180,20 @@ impl Book {
         fine
     }
 
+    /// Looks up the ground of a route that was not made by the planner.
+    pub fn survey(self, maps: Arc<Shelf>, id: &str) {
+        let Some(route) = self.routes.peek().iter().find(|r| r.id == id && r.mix.is_none()).cloned() else { return };
+        dioxus::core::spawn_forever(async move {
+            let line = route.line();
+            let Some(mix) = survey(maps, line.clone()).await else { return };
+            self.change(|all| {
+                if let Some(r) = all.iter_mut().find(|r| r.id == route.id && r.line() == line) {
+                    r.mix = Some(mix);
+                }
+            });
+        });
+    }
+
     /// Adds a route or replaces the one with the same name tag.
     pub fn keep(self, route: Saved) -> bool {
         self.change(|all| match all.iter_mut().find(|r| r.id == route.id) {
@@ -288,6 +302,32 @@ pub struct Wish {
 /// The network that was used last. Most wishes are about the same area.
 pub type LandShelf = std::sync::Mutex<Option<(Bounds, Arc<Land>)>>;
 
+fn land_of(shelf: &Shelf, area: Bounds) -> Result<Arc<Land>, PlanError> {
+    let corners = [Pos::new(area.south, area.west), Pos::new(area.north, area.east)];
+    let mut last = shelf.land.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    if let Some((_, land)) =
+        last.as_ref().filter(|(known, land)| land.gaps == 0 && corners.iter().all(|c| known.contains(*c)))
+    {
+        return Ok(land.clone());
+    }
+    let land = Arc::new(Land::load(&shelf.maps(), area)?);
+    *last = Some((area, land.clone()));
+    Ok(land)
+}
+
+/// The ground under a line that came from elsewhere. Nothing where the map is not here.
+pub async fn survey(shelf: Arc<Shelf>, line: Vec<Pos>) -> Option<Mix> {
+    let (send, answer) = tokio::sync::oneshot::channel();
+    let work = move || {
+        let land = area_around(&line).and_then(|area| land_of(&shelf, area).ok());
+        let mix = land.map(|land| (land.gaps, Mix::under(&land.graph, &line)));
+        // With a part of the map missing, the unknown may be only that.
+        let _ = send.send(mix.filter(|(gaps, m)| *gaps == 0 || m.unknown < m.meters * 0.1).map(|m| m.1));
+    };
+    std::thread::Builder::new().name("ground".into()).spawn(work).ok()?;
+    answer.await.ok().flatten()
+}
+
 /// Works out routes. Takes a second or more when the area is new.
 pub fn plan(shelf: &Shelf, wish: &Wish) -> Result<Vec<Arc<Plan>>, PlanError> {
     if wish.profile.straight && wish.round.is_none() {
@@ -299,17 +339,7 @@ pub fn plan(shelf: &Shelf, wish: &Wish) -> Result<Vec<Arc<Plan>>, PlanError> {
     }
     .ok_or(PlanError::NoWay(NoWay::Few))?;
     let maps = shelf.maps();
-    let corners = [Pos::new(area.south, area.west), Pos::new(area.north, area.east)];
-    let mut last = shelf.land.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-    let land = match &*last {
-        Some((known, land)) if land.gaps == 0 && corners.iter().all(|c| known.contains(*c)) => land.clone(),
-        _ => {
-            let land = Arc::new(Land::load(&maps, area)?);
-            *last = Some((area, land.clone()));
-            land
-        }
-    };
-    drop(last);
+    let land = land_of(shelf, area)?;
     let mut router = router(&land, wish.profile, None);
     let plans = match wish.round {
         Some(meters) => land.loops(&maps, &mut router, wish.places[0], meters, 3, &wish.pace)?,

@@ -15,9 +15,9 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 258 |
-| partial | 73 |
-| planned | 179 |
+| done | 262 |
+| partial | 72 |
+| planned | 176 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
@@ -211,7 +211,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Suggested round trips by distance and climb | Made on the device from paths | done | Not based on other people's data |
 | Suggested routes by popularity | Own past routes first, server heatmap when used | needs other people | Popularity needs many users |
 | Surface of a route | From OpenStreetMap tags | done | Unknown parts are shown as unknown |
-| Difficulty of a route | From distance, climb and path grade | partial | From distance and climb; the grade of the paths does not count yet |
+| Difficulty of a route | From distance, climb and path grade | done | Distance, climb and the grade of the paths where OpenStreetMap has one |
 | Usual time for a route | From your own pace on such ground | done |  |
 | Best time of day and season of a trail | None without many users | needs other people |  |
 | Trail network pages | Trails near you from open data | planned |  |
@@ -243,7 +243,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 |---|---|---|---|
 | Own segments cut from an activity | Cut on the map, private or shared | done |  |
 | Find segments near a place | Own, imported and server segments on the map | done | Own segments on one map; none from a server |
-| Filter segments by length, climb and surface | Filters in the list | partial | By length and by flat or hilly; not by surface |
+| Filter segments by length, climb and surface | Filters in the list | done | By length, by flat or hilly, and by paved or unpaved ground from the map |
 | Star a segment | Starred ones come first when live | done |  |
 | All own times on a segment with best three | History and trend on the device | done |  |
 | Leaderboard with first ten | On our server, or by exchange of files | done | On a server |

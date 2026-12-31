@@ -653,9 +653,12 @@ fn draw(tile: Tile) -> Vec<u8> {
         let mut tags = tags(s.class, s.detail);
         let rough = s.class == "track" || s.detail == "path";
         tags.push(("surface", Text(if rough { "unpaved" } else { "paved" })));
+        let grade = [("Summit Path", "2"), ("Coast Path", "1-")].iter().find(|g| g.0 == s.name);
+        let plain = tags.len();
+        tags.extend(grade.map(|g| ("mtb_scale", Text(g.1))));
         w.add("transportation", Geometry::Lines, &tags, &parts);
         if !s.name.is_empty() {
-            tags.pop();
+            tags.truncate(plain - 1);
             tags.push(("name", Text(s.name)));
             w.add("transportation_name", Geometry::Lines, &tags, &parts);
         }
