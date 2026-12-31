@@ -213,7 +213,9 @@ fn Together(item: Item) -> Element {
         Ok(tracks) => tracks,
         Err(wait) => return wait,
     };
-    let from = tracks.iter().map(|t| t.start_ms).min().unwrap_or(0);
+    // A hidden start is not part of it.
+    let begin = |t: &Track| Some(t.start_ms + (f64::from(t.points.first()?.t) * 1000.0).ceil() as i64);
+    let from = tracks.iter().filter_map(begin).min().unwrap_or(0);
     let to = tracks.iter().filter_map(|t| Some(t.start_ms + (t.points.last()?.t * 1000.0) as i64)).max().unwrap_or(0);
     // Steps of ten seconds.
     let steps = ((to - from) / 10_000).clamp(1, 20_000) as u32;

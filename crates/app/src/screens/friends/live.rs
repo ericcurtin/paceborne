@@ -47,6 +47,7 @@ pub fn LivesPage() -> Element {
         Err(wait) => return rsx! { Head { title: "On the way now" } {wait} },
     };
     let mine = all.iter().find(|l| l.person.me).cloned();
+    let ends = mine.is_some() && sending::read(&app.dir()).is_some_and(|s| s.with_activity);
     let others: Vec<Live> = all.into_iter().filter(|l| !l.person.me).collect();
     let until =
         mine.as_ref().map(|l| local(l.until_ms, system::offset_min()).format("%H:%M").to_string()).unwrap_or_default();
@@ -54,7 +55,7 @@ pub fn LivesPage() -> Element {
         Head { title: "On the way now" }
         section { class: "card form",
             if let Some(live) = mine {
-                p { b { "Your position is shown." } " It ends by itself at {until}." }
+                p { b { "Your position is shown." } if ends { " It ends with your activity, at {until} at the latest." } else { " It ends by itself at {until}." } }
                 p { class: "muted", if live.spots.is_empty() { "Nothing was sent yet. It begins when you record outside." } else { "Last sent {ago(live.heard_ms)}." } }
                 LinkField { label: "Whoever has this link sees you", link: format!("{}/live/{}", friends.kept.read().address, live.token) }
                 button { class: "button second", onclick: move |_| open(app, Page::Live(live.person.name.clone())), "See what they see" }
@@ -67,7 +68,7 @@ pub fn LivesPage() -> Element {
                     }
                 }, "Stop showing it" }
             } else {
-                p { "Let others see where you are while you are out. It ends by itself, and then the server deletes the way." }
+                p { "Let others see where you are while you are out. It ends with your activity, and then the server deletes the way." }
                 button { class: "button full", onclick: move |_| begin.set(true), Glyph { icon: Icon::Signal, size: 20 } "Show where I am" }
             }
         }
@@ -120,6 +121,7 @@ fn Begin(onclose: EventHandler<()>) -> Element {
     let mut title = use_signal(String::new);
     let mut hours = use_signal(|| 3u8);
     let mut followers = use_signal(|| true);
+    let mut with_activity = use_signal(|| true);
     let mut busy = use_signal(|| false);
     let zones = crate::screens::private::zones(app).unwrap_or_default().len();
     rsx! {
@@ -129,6 +131,7 @@ fn Begin(onclose: EventHandler<()>) -> Element {
                     input { maxlength: "100", placeholder: "Long run by the river", initial_value: "{title}", oninput: move |e| title.set(e.value()) }
                 }
                 Stepper { label: "Ends after", text: if *hours.read() == 1 { "1 hour".to_string() } else { format!("{} hours", hours.read()) }, onstep: move |by: i32| { let h = (i32::from(*hours.peek()) + by).clamp(1, 24); hours.set(h as u8); } }
+                Switch { title: "End it with the activity", text: "Off: it goes on until the time above", on: *with_activity.read(), onchange: move |on| with_activity.set(on) }
                 Switch { title: "My followers see it", text: "Off: only those to whom you give the link", on: *followers.read(), onchange: move |on| followers.set(on) }
                 p { class: "fine", "While you record outside, your position, height and distance go to {friends.kept.read().title} about every 20 seconds. Your heart rate does not. It takes a little more of the battery." }
                 div { class: "rows",
@@ -146,6 +149,7 @@ fn Begin(onclose: EventHandler<()>) -> Element {
                                 live: live.token,
                                 from_ms: paceborne_tracker::link::now_ms(),
                                 until_ms: live.until_ms,
+                                with_activity: *with_activity.peek(),
                             }));
                             drop(kept);
                             friends.again();

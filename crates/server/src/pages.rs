@@ -13,7 +13,7 @@ body{margin:0;background:var(--back);color:var(--ink);font:17px/1.5 system-ui,sa
 main{max-width:640px;margin:0 auto;padding:24px 16px 48px}
 h1{font-size:28px;line-height:1.2;margin:4px 0 12px}p{margin:8px 0}.soft{color:var(--soft)}
 .card{background:var(--card);border-radius:16px;padding:16px;margin:16px 0}
-svg{display:block;width:100%;height:auto}path{fill:none;stroke:var(--line);stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+svg{display:block;width:100%;height:auto;max-height:60vh}path{fill:none;stroke:var(--line);stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
 circle{fill:var(--line)}dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:16px;margin:0}
 dt{color:var(--soft);font-size:14px}dd{margin:0;font-size:24px;font-weight:650;font-variant-numeric:tabular-nums}
 a{color:inherit}";

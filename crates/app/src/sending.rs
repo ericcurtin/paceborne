@@ -35,36 +35,13 @@ pub struct Sending {
     pub live: String,
     pub from_ms: i64,
     pub until_ms: i64,
+    /// Ends when the recording does.
+    #[serde(default)]
+    pub with_activity: bool,
 }
 
-/// What a button on the watch begins.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-pub struct Allowed {
-    pub address: String,
-    pub pass: String,
-    pub hours: u8,
-    pub followers: bool,
-}
-
-fn read<T: DeserializeOwned>(dir: &Path, name: &str) -> Option<T> {
-    serde_json::from_slice(&std::fs::read(dir.join(name)).ok()?).ok()
-}
-
-fn write<T: Serialize>(dir: &Path, name: &str, what: Option<&T>) -> std::io::Result<()> {
-    let path = dir.join(name);
-    match what {
-        Some(s) => std::fs::write(path, serde_json::to_vec(s)?),
-        None if path.exists() => std::fs::remove_file(path),
-        None => Ok(()),
-    }
-}
-
-fn keep<T: Serialize>(app: App, name: &str, what: Option<T>) -> bool {
-    let done = write(&app.dir(), name, what.as_ref()).is_ok();
-    if !done {
-        app.warn("This could not be saved. Is the storage full?");
-    }
-    done
+pub fn read(dir: &Path) -> Option<Sending> {
+    serde_json::from_slice(&std::fs::read(dir.join(FILE)).ok()?).ok()
 }
 
 pub fn set(app: App, sending: Option<Sending>) {
@@ -155,21 +132,16 @@ fn follow(dir: &Path, host: &Weak<Host>) {
     let mut last = (String::new(), -1.0f32);
     let mut waited = Duration::ZERO;
     loop {
-        std::thread::sleep(LOOK);
-        waited += LOOK;
-        let Some(host) = host.upgrade() else { return };
-        let watch: Option<Allowed> = read(dir, WATCH);
-        if let Some(on) = host.show_place(watch.as_ref().map(|_| dir.join(FILE).exists())) {
-            if let Some(to) = &watch {
-                host.tell_watch(wished(dir, to, on));
-                waited = EVERY;
+        std::thread::sleep(EVERY);
+        let Some(host) = host.upgrade() else {
+            // The recording is over.
+            if let Some(to) = read(dir).filter(|to| to.with_activity && to.live == last.0) {
+                let _ = std::fs::remove_file(dir.join(FILE));
+                let _ = post(&to, &EndLive { token: to.live.clone() });
             }
-        }
-        if waited < EVERY {
-            continue;
-        }
-        waited = Duration::ZERO;
-        let Some(to) = read::<Sending>(dir, FILE) else { continue };
+            return;
+        };
+        let Some(to) = read(dir) else { continue };
         if now_ms() > to.until_ms {
             let _ = std::fs::remove_file(dir.join(FILE));
             continue;
