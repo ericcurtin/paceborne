@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 use crate::{
-    icon::{self, Look, Shape},
+    icon::{self, Look, Shape, LOOKS},
     write, Result,
 };
 use std::path::Path;
 
 pub fn png(size: u32, shape: Shape) -> Vec<u8> {
-    png_of(size, shape, &icon::NIGHT)
+    picture(&LOOKS[0], size, shape)
 }
 
-pub fn png_of(size: u32, shape: Shape, look: &Look) -> Vec<u8> {
+pub fn picture(look: &Look, size: u32, shape: Shape) -> Vec<u8> {
     let mut out = Vec::new();
     let mut encoder = png::Encoder::new(&mut out, size, size);
-    let mut pixels = icon::draw(size, shape, look);
+    let mut pixels = icon::draw(look, size, shape);
     if shape != Shape::Rounded {
         // iOS rejects icons with an alpha channel.
         encoder.set_color(png::ColorType::Rgb);
@@ -71,8 +71,8 @@ pub fn write_all(dir: &Path) -> Result {
     for size in [16, 32, 48, 64, 128, 256, 512, 1024] {
         write(&dir.join(format!("icon-{size}.png")), &png(size, Shape::Rounded))?;
     }
-    for look in icon::OTHERS {
-        write(&dir.join(format!("icon-{}-256.png", look.name)), &png_of(256, Shape::Rounded, &look))?;
+    for look in &LOOKS[1..] {
+        write(&dir.join(format!("icon-{}-512.png", look.key)), &picture(look, 512, Shape::Rounded))?;
     }
     write(&dir.join("icon-full-1024.png"), &png(1024, Shape::Full))?;
     write(&dir.join("paceborne.ico"), &ico())?;

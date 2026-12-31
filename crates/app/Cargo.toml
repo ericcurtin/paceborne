@@ -70,5 +70,8 @@ dioxus = { version = "=0.7.10", default-features = false, features = ["desktop"]
 # The same one that dioxus uses.
 rfd = { version = "0.17", default-features = false, features = ["xdg-portal"] }
 
+[build-dependencies]
+png = "0.18"
+
 [target.'cfg(windows)'.build-dependencies]
 winresource = { version = "0.1", default-features = false }

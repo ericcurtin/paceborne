@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-//! Draws the window icon into the build folder, and the Windows program icon when needed. Lists the
-//! recorded voices that go into the program.
+//! Draws the symbols of the app into the build folder, and the Windows program icon when needed. Lists
+//! the recorded voices that go into the program.
 
 #[allow(dead_code)]
 #[path = "../xtask/src/icon.rs"]
@@ -13,11 +13,33 @@ fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-env-changed=PACEBORNE_VERSION");
     let out = PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
-    fs::write(out.join("icon.rgba"), icon::draw(128, icon::Shape::Rounded, &icon::NIGHT)).unwrap();
+    fs::write(out.join("looks.rs"), looks(&out)).unwrap();
     fs::write(out.join("packs.rs"), packs()).unwrap();
     fs::write(out.join("licences.txt"), licences()).unwrap();
     #[cfg(windows)]
     windows_icon(&out);
+}
+
+/// Every symbol twice: as plain pixels for the window, and as a picture for the page where it is chosen.
+fn looks(out: &std::path::Path) -> String {
+    const SIZE: u32 = 128;
+    let mut list = String::from("[");
+    for look in &icon::LOOKS {
+        let pixels = icon::draw(look, SIZE, icon::Shape::Rounded);
+        let (plain, picture) = (out.join(format!("{}.rgba", look.key)), out.join(format!("{}.png", look.key)));
+        fs::write(&plain, &pixels).unwrap();
+        let mut encoder = png::Encoder::new(fs::File::create(&picture).unwrap(), SIZE, SIZE);
+        encoder.set_color(png::ColorType::Rgba);
+        encoder.set_depth(png::BitDepth::Eight);
+        encoder.write_header().unwrap().write_image_data(&pixels).unwrap();
+        let (key, name) = (look.key, look.name);
+        write!(
+            list,
+            "Look {{ key: {key:?}, name: {name:?}, pixels: include_bytes!({plain:?}), picture: include_bytes!({picture:?}) }},"
+        )
+        .unwrap();
+    }
+    list + "]"
 }
 
 /// What `cargo xtask licences` has gathered, beside the packs. A build for development does without.
@@ -65,7 +87,7 @@ fn ico(sizes: &[u32]) -> Vec<u8> {
     let mut head = vec![0, 0, 1, 0, sizes.len() as u8, 0];
     let mut body = Vec::new();
     for &size in sizes {
-        let pixels = icon::draw(size, icon::Shape::Rounded, &icon::NIGHT);
+        let pixels = icon::draw(&icon::LOOKS[0], size, icon::Shape::Rounded);
         let mask = (size.div_ceil(32) * 4 * size) as usize;
         let start = 6 + 16 * sizes.len() + body.len();
         let length = 40 + pixels.len() + mask;

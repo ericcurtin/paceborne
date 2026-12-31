@@ -117,6 +117,8 @@ pub struct Profile {
     pub radio_after: bool,
     /// The word about traffic was read, before the first run with a story.
     pub minds_traffic: bool,
+    /// The symbol of the app that was chosen. Empty is the usual one.
+    pub symbol: String,
     /// The values on the screen during a recording.
     pub fields: Vec<Field>,
     /// Indoor sports whose speed is set by hand, with the last one in metres per second.
@@ -220,6 +222,7 @@ impl Default for Profile {
             plain_notices: false,
             radio_after: false,
             minds_traffic: false,
+            symbol: String::new(),
             fields: field::USUAL.to_vec(),
             by_hand: BTreeMap::new(),
             pool_m: 25.0,
