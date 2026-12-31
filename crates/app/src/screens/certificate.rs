@@ -79,7 +79,8 @@ fn page(a: &Activity, name: &str, told: Option<&str>, units: Units) -> String {
     }
     out += "</dl><p class=\"small\">";
     if let Some(told) = told {
-        let _ = write!(out, "With \u{201c}{}\u{201d} for company, and somebody from the Line at every bend.", escape(told));
+        let _ =
+            write!(out, "With \u{201c}{}\u{201d} for company, and somebody from the Line at every bend.", escape(told));
     }
     out + "</p></main></body></html>"
 }
@@ -118,7 +119,8 @@ mod tests {
     #[test]
     fn the_official_time_goes_before_the_own_one() {
         let summary = Summary { meters: 10_120.0, elapsed_s: 3010.0, ..Summary::default() };
-        let mut a = Activity { name: "Quay & <b>".into(), sport: Sport::Run, race: true, summary, ..Activity::default() };
+        let mut a =
+            Activity { name: "Quay & <b>".into(), sport: Sport::Run, race: true, summary, ..Activity::default() };
         let own = page(&a, "Ada", None, Units::Metric);
         assert!(own.contains("Quay &amp; &lt;b&gt;") && own.contains(">50:10<") && own.contains(">Ada<"), "{own}");
         a.extra.insert(OFFICIAL.into(), serde_json::json!([10_000.0, 2990.0]));

@@ -10,6 +10,12 @@ want tins, cloth, medicine
 
 scene start
   sfx radio-on
+  if morning
+    FEMI: Good morning! Here is last night's programme once more, for everybody who fell asleep in it.
+  end
+  if afternoon
+    FEMI: Good afternoon! Here is last night's programme once more, for everybody who was busy.
+  end
   FEMI: Good evening. This is Slack Water, and I've been asked to keep my voice level, and I'm going to manage it.
   if jem-a
     DILYS: We're coming to you from the big barn at Merrick's, with the door open. There's a chair, and there's a young man who isn't sitting on it. He's standing next to it. We've put the speaker where he can hear.

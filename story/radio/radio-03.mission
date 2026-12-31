@@ -6,10 +6,17 @@ number 3
 minutes 20
 needs s01m08
 summary Tonight's guest is Obadiah Crane. He was booked for two minutes.
+fits morning
 want lamp-oil, batteries, cloth
 
 scene start
   sfx radio-on
+  if morning
+    FEMI: Good morning! Here is last night's programme once more, for everybody who fell asleep in it.
+  end
+  if afternoon
+    FEMI: Good afternoon! Here is last night's programme once more, for everybody who was busy.
+  end
   DILYS: This is Slack Water, and we've got a guest, all the way from the top of the map. He's agreed to come on for two minutes, and tell us how you do a forecast. Good evening, Obadiah.
   CRANE (radio): Is it?
   DILYS: You're the weatherman, lovely.

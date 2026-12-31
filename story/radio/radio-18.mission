@@ -10,6 +10,12 @@ want books, cloth, tins
 
 scene start
   sfx radio-on
+  if morning
+    FEMI: Good morning! Here is last night's programme once more, for everybody who fell asleep in it.
+  end
+  if afternoon
+    FEMI: Good afternoon! Here is last night's programme once more, for everybody who was busy.
+  end
   FEMI: Good evening, and welcome to Lost Property! Here's how it works. If you've come back, and there's something that you haven't got, then you tell us what it is. And if there's anybody at home who has more than they need, then they ring in. First, please!
   MOIRA: Tunes. All of them. I'd like the one off the ice cream van. I don't want it back, I only want to know if it was as bad as I think.
   pause 2

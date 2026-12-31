@@ -6,6 +6,7 @@ use crate::{
     model::{App, Screen},
     system,
 };
+use chrono::Timelike as _;
 use dioxus::prelude::*;
 use paceborne_core::{
     recorder::Settings,
@@ -14,12 +15,12 @@ use paceborne_core::{
     Command, Phase, Sport,
 };
 use paceborne_session::{cues::Every, MissionPlan, Plan, Target};
-use paceborne_story::{chase::ChaseSettings, director::Plan as Length};
+use paceborne_story::{chase::ChaseSettings, director::Plan as Length, time_of_day};
 use paceborne_tracker::{
     link::{now_ms, Ask, Link},
     Host, Launch, Status,
 };
-use std::time::Duration;
+use std::{collections::BTreeSet, time::Duration};
 
 /// What was chosen on the start screen.
 #[derive(Clone, Debug, PartialEq)]
@@ -29,6 +30,8 @@ pub struct Choice {
     pub from_scene: usize,
     /// Missions that follow it, each as long as the first.
     pub then: Vec<String>,
+    /// Programmes of the radio for the rest of the run.
+    pub radio: Vec<String>,
     /// How long the mission is.
     pub length: Option<Length>,
     /// Without a mission.
@@ -66,6 +69,13 @@ pub fn uses_gps(app: App, sport: Sport) -> bool {
     sport.is_outdoor() && !app.profile.read().no_gps.contains(&sport)
 }
 
+/// The marks that a mission can ask about: what was done before, and the time of the day.
+pub fn marks(app: App) -> BTreeSet<String> {
+    let mut marks = app.story.peek().flags.clone();
+    marks.insert(time_of_day(chrono::Local::now().hour()).into());
+    marks
+}
+
 pub fn plan(app: App, choice: &Choice) -> Plan {
     let profile = app.profile.peek();
     let mission = |id: &str, from_scene| {
@@ -73,15 +83,17 @@ pub fn plan(app: App, choice: &Choice) -> Plan {
         let length = choice.length.unwrap_or(Length::Seconds(f64::from(mission.minutes) * 60.0));
         Some(MissionPlan {
             length,
-            // Intervals are hard enough without chases, and in a room there is nowhere to run to.
-            chase: ChaseSettings { on: profile.chase.on && choice.workout.is_none() && !mission.home, ..profile.chase },
-            flags: app.story.peek().flags.clone(),
+            // Intervals are hard enough without chases.
+            chase: ChaseSettings { on: profile.chase.on && choice.workout.is_none(), ..profile.chase },
+            flags: marks(app),
             from_scene,
             seed: now_ms() as u64,
             mission,
         })
     };
     let then = choice.then.iter().filter_map(|id| mission(id, 0)).collect();
+    let own = |m: MissionPlan| MissionPlan { length: Length::Seconds(f64::from(m.mission.minutes) * 60.0), ..m };
+    let radio = choice.radio.iter().filter_map(|id| mission(id, 0)).map(own).collect();
     let mission = choice.mission.as_deref().and_then(|id| mission(id, choice.from_scene));
     Plan {
         id: String::new(),
@@ -112,6 +124,7 @@ pub fn plan(app: App, choice: &Choice) -> Plan {
         and_back: choice.and_back,
         mission,
         then,
+        radio,
         workout: choice.workout.clone(),
         hold: choice.hold,
         gear: paceborne_diary::gear::usual(&app.store().borrow().kept().unwrap_or_default(), choice.sport)

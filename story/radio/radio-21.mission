@@ -10,6 +10,12 @@ want tins, cloth, batteries
 
 scene start
   sfx radio-on
+  if morning
+    FEMI: Good morning! Here is last night's programme once more, for everybody who fell asleep in it.
+  end
+  if afternoon
+    FEMI: Good afternoon! Here is last night's programme once more, for everybody who was busy.
+  end
   KIT: Hello! Hello, Harrow! This is Averay! I'm Kit, and I'm in the wireless room, and there's a queue down the stairs, and it goes out of the door, and round the church! They've all got something to say! I've told them it's one sentence each! Who's first? Mrs Quigg! She says, "Dilys, you cheat at patience, and I've known it since the second winter."
   DILYS (radio): I never did! Who told her?
   KIT: She can hear the cards. She says that you go quiet. Next! It's the minister. He says, "It was the third verse."

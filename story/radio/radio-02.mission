@@ -10,6 +10,12 @@ want tins, seeds, timber
 
 scene start
   sfx radio-on
+  if morning
+    FEMI: Good morning! Here is last night's programme once more, for everybody who fell asleep in it.
+  end
+  if afternoon
+    FEMI: Good afternoon! Here is last night's programme once more, for everybody who was busy.
+  end
   FEMI: Good evening! This is Slack Water, and I'm in excellent spirits. We asked you to write to us with your views on the soup. There are nine letters.
   DILYS: I didn't ask. I want that on the record. I've got to eat here.
   FEMI: "Dear Femi. I had the soup on Monday. On Tuesday I met it again." No name. "Dear Sir. My grandfather was at sea for forty years, and he says he's caulked a boat with less." From the Good Shed. "Dear Slack Water, what is the crunch?"

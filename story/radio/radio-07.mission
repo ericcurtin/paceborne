@@ -6,10 +6,17 @@ number 7
 minutes 20
 needs s01m15
 summary A quiet programme, for people who are finding it hard to sleep.
+fits evening, night
 want lamp-oil, medicine, seeds
 
 scene start
   sfx radio-on
+  if morning
+    FEMI: Good morning! Here is last night's programme once more, for everybody who fell asleep in it.
+  end
+  if afternoon
+    FEMI: Good afternoon! Here is last night's programme once more, for everybody who was busy.
+  end
   DILYS: Good evening. It's Slack Water. I'm going to talk a bit lower tonight, because I know some of you have got it on under the blankets.
   FEMI: There is no quiz. There is no news of the bucket.
   pause 1.5

@@ -11,4 +11,4 @@ pub mod listen;
 
 pub use chase::{Chase, ChaseEnd, ChaseSettings};
 pub use director::{Action, Director, Setup, Sound, Tick};
-pub use format::{clip_id, parse, Beat, Kind, Mission, ParseError, Scene, When};
+pub use format::{clip_id, parse, time_of_day, Beat, Kind, Mission, ParseError, Scene, When};

@@ -10,6 +10,12 @@ want cloth, tins, timber
 
 scene start
   sfx radio-on
+  if morning
+    FEMI: Good morning! Here is last night's programme once more, for everybody who fell asleep in it.
+  end
+  if afternoon
+    FEMI: Good afternoon! Here is last night's programme once more, for everybody who was busy.
+  end
   FEMI: This is Slack Water, and it's a special night. There are twenty-two more of us than there were, and somebody is sleeping in my bath.
   DILYS: That's the cat. She came off the boat with the Hallin people, and she's called Admiralty Chart, because she's always spread out on the table.
   FEMI: She has met the goat.

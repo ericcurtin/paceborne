@@ -10,6 +10,12 @@ want batteries, books, tins
 
 scene start
   sfx radio-on
+  if morning
+    FEMI: Good morning! Here is last night's programme once more, for everybody who fell asleep in it.
+  end
+  if afternoon
+    FEMI: Good afternoon! Here is last night's programme once more, for everybody who was busy.
+  end
   DILYS: Good evening, all lights and all boats. This is Slack Water, with Dilys Parry.
   FEMI: And Femi Okoro. We have been given a full quarter of an hour tonight, Mrs Parry. I've ironed something.
   DILYS: It's radio, dear.

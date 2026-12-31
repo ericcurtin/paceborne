@@ -10,6 +10,12 @@ want books, lamp-oil, tools
 
 scene start
   sfx radio-on
+  if morning
+    FEMI: Good morning! Here is last night's programme once more, for everybody who fell asleep in it.
+  end
+  if afternoon
+    FEMI: Good afternoon! Here is last night's programme once more, for everybody who was busy.
+  end
   FEMI: Good evening, and welcome to the first Slack Water Quiz! On my left, with fifty years of service and his own cushion, Mister Tam Orrock. On my right, with a pencil behind each ear, Miss Bee Nairn. Fingers on your saucepans!
   DILYS: Question one. How many steps are there in Harrow Light?
   sfx crash

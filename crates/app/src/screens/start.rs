@@ -16,10 +16,11 @@ use crate::{
         parts::{Head, Row, Segments, Sheet, Stepper, Switch},
     },
 };
+use chrono::Timelike as _;
 use dioxus::prelude::*;
 use paceborne_core::{sport::Rate, units::Units, workout::Goal as Limits, Sport};
 use paceborne_session::{in_words, Target};
-use paceborne_story::{director::Plan as Length, library::library};
+use paceborne_story::{director::Plan as Length, library::library, time_of_day};
 use paceborne_train::zones::Zones;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -131,8 +132,18 @@ pub fn Start(mission: Option<String>) -> Element {
         before.iter().skip(1).filter_map(|id| library().mission(id)).map(|m| (m.id.clone(), m.title.clone())).collect()
     });
 
+    // What the radio has for the rest of the run, the missions of this run counted as done.
+    let programmes: Vec<String> = of_story.as_ref().map_or_else(Vec::new, |m| {
+        let story = app.story.read();
+        let told = |id: &str| m.id == id || after.iter().take(*row.read() as usize - 1).any(|a| a.0 == id);
+        let time = time_of_day(chrono::Local::now().hour());
+        let open = library().programmes(time, |id| story.is_done(id) || told(id));
+        open.iter().filter(|p| !told(&p.id)).take(6).map(|p| p.id.clone()).collect()
+    });
+
     let choice = {
         let after = after.clone();
+        let programmes = programmes.clone();
         let of_story = of_story.clone();
         let session = session.clone();
         let mine = mine.clone();
@@ -164,6 +175,11 @@ pub fn Start(mission: Option<String>) -> Element {
                 mission: of_story.as_ref().filter(|_| with_story).map(|m| m.id.clone()),
                 from_scene,
                 then: after.iter().take(row - 1).filter(|_| mode == Mode::Story).map(|m| m.0.clone()).collect(),
+                radio: if mode == Mode::Story && app.profile.read().radio_after {
+                    programmes.clone()
+                } else {
+                    Vec::new()
+                },
                 length,
                 goal: target,
                 and_back: mode == Mode::Free && sport.read().is_outdoor() && *and_back.read(),
@@ -308,7 +324,15 @@ pub fn Start(mission: Option<String>) -> Element {
                             text: "The voice also leads you through intervals. There are no chases then.",
                             on: *with_intervals.read(),
                             onchange: move |on| with_intervals.set(on),
-                        } }
+                        }
+                        if !programmes.is_empty() {
+                            Switch {
+                                title: "Radio after it",
+                                text: "Slack Water, the show of the lamp room, plays until you stop.",
+                                on: app.profile.read().radio_after,
+                                onchange: move |on| app.set(|p| p.radio_after = on),
+                            }
+                        }
                         Row { title: "Another mission", onclick: move |()| app.open(Screen::Story) }
                     }
                     if *with_intervals.read() && !at_home { Intervals { choices: workouts::choices(*sport.read(), &mine), chosen: *interval.read(), onchange: move |i| interval.set(i) } }

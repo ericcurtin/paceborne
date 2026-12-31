@@ -10,6 +10,12 @@ want batteries, books, copper
 
 scene start
   sfx radio-on
+  if morning
+    FEMI: Good morning! Here is last night's programme once more, for everybody who fell asleep in it.
+  end
+  if afternoon
+    FEMI: Good afternoon! Here is last night's programme once more, for everybody who was busy.
+  end
   LOWRIE: Hello. This is Quern. I'm doing. The talking. Nobody's cut it. If there's. A gap. It's only me. Thinking.
   pause 2
   LOWRIE: A lady came. From the Long Barn. She wanted. Rain. I said. "It's raining now." She said. "Not that. The rain. On our old roof." It was tin. And I had it. There was a programme. About tin.

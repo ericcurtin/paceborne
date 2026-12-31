@@ -6,10 +6,17 @@ number 3
 minutes 20
 needs s02m12
 summary Tonight's guest used to drive a bus. He would like to hear the timetable again, and he cannot read it himself.
+fits morning, afternoon
 want books, tools, batteries
 
 scene start
   sfx radio-on
+  if morning
+    FEMI: Good morning! Here is last night's programme once more, for everybody who fell asleep in it.
+  end
+  if afternoon
+    FEMI: Good afternoon! Here is last night's programme once more, for everybody who was busy.
+  end
   DILYS: Good evening. This is Slack Water. I've got Bee with me, she's got special leave from her bed, because she's come as somebody's interpreter.
   BEE: He doesn't need one. He's just quiet. He says it to me, and I say it louder.
   DILYS: We've the Captain in the studio. He's got his hat on. Good evening, Captain Moss.

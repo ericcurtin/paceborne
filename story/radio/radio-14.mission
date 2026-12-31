@@ -10,6 +10,12 @@ want tins, seeds, books
 
 scene start
   sfx radio-on
+  if morning
+    FEMI: Good morning! Here is last night's programme once more, for everybody who fell asleep in it.
+  end
+  if afternoon
+    FEMI: Good afternoon! Here is last night's programme once more, for everybody who was busy.
+  end
   FEMI: Good evening! This is Slack Water, and I'm back at Harrow for two nights, I've got my own cushion, and I've brought a guest! Please welcome the finest engineer that I have ever been put on table nine by!
   GRACE: You're still talking about it.
   FEMI: I shall be buried talking about it. Now. As you'll all know, Grace has a small difficulty with faces. People have been very kind. They keep on coming up to her and saying, "It's only me!"

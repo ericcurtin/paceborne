@@ -10,6 +10,12 @@ want medicine, bandage, books
 
 scene start
   sfx radio-on
+  if morning
+    FEMI: Good morning! Here is last night's programme once more, for everybody who fell asleep in it.
+  end
+  if afternoon
+    FEMI: Good afternoon! Here is last night's programme once more, for everybody who was busy.
+  end
   FEMI: Good evening. This is Slack Water, and it's Doctor's Hour. For anybody who has been under a hedge, the doctor has recently mislaid her doubts. So we've borrowed some. On her left is Moira Kell, and on her right is Mister Fintan Rourke. First letter! "Dear Doctor. My guest will only eat beans. Is it harmful?"
   PILLAI: No.
   pause 2

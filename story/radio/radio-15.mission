@@ -10,6 +10,12 @@ want batteries, cloth, lamp-oil
 
 scene start
   sfx radio-on
+  if morning
+    FEMI: Good morning! Here is last night's programme once more, for everybody who fell asleep in it.
+  end
+  if afternoon
+    FEMI: Good afternoon! Here is last night's programme once more, for everybody who was busy.
+  end
   pause 3
   MOIRA: Is it on? There's a light. I'm told that's on.
   pause 2

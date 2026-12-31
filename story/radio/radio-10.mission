@@ -10,6 +10,12 @@ want batteries, books, cloth
 
 scene start
   sfx radio-on
+  if morning
+    FEMI: Good morning! Here is last night's programme once more, for everybody who fell asleep in it.
+  end
+  if afternoon
+    FEMI: Good afternoon! Here is last night's programme once more, for everybody who was busy.
+  end
   FEMI (radio): Good evening. This is Slack Water, and I'm speaking to you from Quern. I am sitting on a box of hymns. My producer is sixteen, and he's making a sign at me, which means "slower".
   pause 1.5
   FEMI (radio): There is an empty chair at the Harrow end. We've left it open. She doesn't have to come.

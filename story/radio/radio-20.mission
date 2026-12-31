@@ -6,10 +6,17 @@ number 1
 minutes 20
 needs s04m07
 summary Femi is at sea, and Dilys can only whisper. So Moira is reading out the notices, exactly as they were handed to her.
+fits morning
 want cloth, tins, seeds
 
 scene start
   sfx radio-on
+  if morning
+    FEMI: Good morning! Here is last night's programme once more, for everybody who fell asleep in it.
+  end
+  if afternoon
+    FEMI: Good afternoon! Here is last night's programme once more, for everybody who was busy.
+  end
   MOIRA: This is Slack Water. I'm Moira Kell. Dilys is here, she's doing the breathing. I've got the notices. I've been asked to read them just as they come, and not to put anything in.
   pause 2
   MOIRA: "Lost, between the mill and the church, one glove, left. Found, in the same place, one glove, right." I'm not going to say a word.

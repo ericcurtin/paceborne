@@ -6,10 +6,17 @@ number 2
 minutes 20
 needs s02m04
 summary Christmas Eve at Harrow. There will be carols. The words are not guaranteed.
+fits evening, night
 want lamp-oil, tins, cloth
 
 scene start
   sfx radio-on
+  if morning
+    FEMI: Good morning! Here is last night's programme once more, for everybody who fell asleep in it.
+  end
+  if afternoon
+    FEMI: Good afternoon! Here is last night's programme once more, for everybody who was busy.
+  end
   FEMI (radio): Good evening, and a merry Christmas from Quern! It's Femi, I'm on the long wire! Lowrie's put a paper hat on the generator!
   DILYS: And good evening from Harrow, where it's trying to snow. This is Slack Water. It's the first Christmas that we've ever done, and I'll be honest with you, the turkey's a turnip.
   NUALA: It's a very good turnip! I've put legs on it!

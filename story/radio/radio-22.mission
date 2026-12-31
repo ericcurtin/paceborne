@@ -10,6 +10,12 @@ want tins, seeds, cloth
 
 scene start
   sfx radio-on
+  if morning
+    FEMI: Good morning! Here is last night's programme once more, for everybody who fell asleep in it.
+  end
+  if afternoon
+    FEMI: Good afternoon! Here is last night's programme once more, for everybody who was busy.
+  end
   HESTER: Good evening. The motion is, "That this house believes that soup is a food." I shall allow two minutes for each side, and there'll be no throwing. Mister Thwaite, for the motion.
   JEM: It's got food in it. That's my whole speech. I've had it every day for four years, and I'm still here.
   HESTER: Thank you. That was eleven seconds. Mister Crane, against.

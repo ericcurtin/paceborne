@@ -66,6 +66,7 @@ scene end
 | `needs other-mission` | Opens only when that mission has been finished. |
 | `summary ...` | One or two sentences for the list. |
 | `want tins, rope` | What is found more often on the way. |
+| `fits evening, night` | For the radio: when it is best. `morning`, `afternoon`, `evening` or `night`. Without it: always. |
 
 **Scenes** come next. `scene start` is the first, `scene end` the last, and between them `scene 40%` begins when 40 % of the planned time or distance is done. They must be in order. Between scenes the runner hears their own music.
 
@@ -141,6 +142,8 @@ end
 ```
 
 `else` can be left out. A mark that was never set counts as no.
+
+Four marks are there by themselves, by the time at which the run began: `morning`, `afternoon`, `evening` and `night`.
 
 ## What you can use
 

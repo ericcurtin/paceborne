@@ -10,6 +10,12 @@ want books, rope, batteries
 
 scene start
   sfx radio-on
+  if morning
+    FEMI: Good morning! Here is last night's programme once more, for everybody who fell asleep in it.
+  end
+  if afternoon
+    FEMI: Good afternoon! Here is last night's programme once more, for everybody who was busy.
+  end
   BEE: This is Slack Water. I'm Bee Nairn. I'm doing Femi's bit, because he's choosing socks.
   DILYS: And I'm Dilys, and I've been told to sit up straight.
   BEE: I've made a list of things that people always say on the radio, and I'm not going to say any of them. This is the news. The potatoes are up. There's a new baby at the Kettle, and it's a boy, and it looks like Tam. The bucket's been seen at Cold Ness.

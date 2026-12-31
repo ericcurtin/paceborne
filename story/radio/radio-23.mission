@@ -10,6 +10,12 @@ want books, cloth, tins
 
 scene start
   sfx radio-on
+  if morning
+    FEMI: Good morning! Here is last night's programme once more, for everybody who fell asleep in it.
+  end
+  if afternoon
+    FEMI: Good afternoon! Here is last night's programme once more, for everybody who was busy.
+  end
   FEMI: Good evening. We've three guests tonight, and they've all been away. A listener has written in, on a cereal packet. "Is it nice in there?" I wouldn't know. Who'd like to begin?
   pause 3
   CATHAL: It was, sometimes. I don't like to say it. People get upset. It was like when you're wee, and you've fallen asleep in a car, and somebody's carrying you in. You're not asleep. You just don't let on.

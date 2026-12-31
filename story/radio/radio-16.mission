@@ -10,6 +10,12 @@ want cloth, tins, bandage
 
 scene start
   sfx radio-on
+  if morning
+    FEMI: Good morning! Here is last night's programme once more, for everybody who fell asleep in it.
+  end
+  if afternoon
+    FEMI: Good afternoon! Here is last night's programme once more, for everybody who was busy.
+  end
   FEMI: Good evening. This is Slack Water, and we have no jokes tonight. We have a list. If you put your name down with Miss Aldridge, and you said "one", or "two", or "how many have you got", this is for you.
   DILYS: Get a pencil, dear hearts. Doctor, off you go.
   PILLAI: Do not make the room hot. This is the first thing, and the second, and the third. No fire. A cool room, out of the wind, with the door open a hand's breadth. One more degree in each hour. If you are comfortable, then it is too warm.

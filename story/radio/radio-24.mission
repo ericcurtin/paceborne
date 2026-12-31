@@ -6,10 +6,17 @@ number 2
 minutes 20
 needs s05m12
 summary There are no jokes tonight, and no letters. Bee has put a microphone next to the light.
+fits evening, night
 want lamp-oil, cloth, tools
 
 scene start
   sfx radio-on
+  if morning
+    FEMI: Good morning! Here is last night's programme once more, for everybody who fell asleep in it.
+  end
+  if afternoon
+    FEMI: Good afternoon! Here is last night's programme once more, for everybody who was busy.
+  end
   DILYS (whisper): Good evening. This is Slack Water. It's Femi here, and it's me, and we didn't know what to do. We'd thought that we'd tell some stories about him. And we found that they were all just him, sitting there.
   pause 3
   FEMI: So we asked the keeper.

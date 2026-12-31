@@ -10,6 +10,12 @@ want tins, books, cloth
 
 scene start
   sfx radio-on
+  if morning
+    FEMI: Good morning! Here is last night's programme once more, for everybody who fell asleep in it.
+  end
+  if afternoon
+    FEMI: Good afternoon! Here is last night's programme once more, for everybody who was busy.
+  end
   KIT: Good evening! This is Slack Water! I'm Kit Bell, and I've got the good chair, and I've got a cushion, and I've got Dilys Parry!
   DILYS (whisper): You've got my cushion, dear.
   pause 2

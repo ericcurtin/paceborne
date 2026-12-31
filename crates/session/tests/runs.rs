@@ -170,6 +170,33 @@ fn missions_follow_one_another() {
 }
 
 #[test]
+fn the_radio_plays_until_the_run_ends() {
+    let mut plan = story_plan();
+    let first = plan.mission.clone().unwrap();
+    let programme = |id: &str| {
+        MissionPlan {
+        mission: paceborne_story::parse(&format!(
+            "mission {id}\ntitle Programme {id}\nkind radio\nscene start\n  DILYS: This is {id}.\nscene end\n  DILYS: Good night.\n"
+        ))
+        .unwrap(),
+        length: Length::Seconds(300.0),
+        ..first.clone()
+    }
+    };
+    plan.radio = vec![programme("one"), programme("two")];
+    let mut host = Host::new(plan);
+    host.command(Command::Start);
+    host.go(1230, 1.4);
+    host.go(480, 1.4);
+    assert_eq!(host.said()[4..], ["Home.", "This is one.", "Good night.", "This is two."]);
+    host.command(Command::Finish);
+    let r = host.session.recording();
+    assert_eq!(r.activity.title(), "The Test Run");
+    let ids: Vec<&str> = r.outcomes.iter().map(|o| &*o.mission).collect();
+    assert_eq!(ids, ["test", "one"]);
+}
+
+#[test]
 fn a_run_that_was_killed_goes_on() {
     let dir = std::env::temp_dir().join(format!("paceborne-journal-{}", std::process::id()));
     let path = dir.join("run.journal");

@@ -3,6 +3,7 @@
 
 use crate::{
     model::App,
+    run,
     ui::icons::{Glyph, Icon},
 };
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
@@ -88,7 +89,7 @@ pub fn Listen(mission: Mission) -> Element {
     use_drop(|| {
         WANTED.fetch_add(1, Ordering::Relaxed);
     });
-    let (scenes, _) = listen(&mission, &app.story.read().flags);
+    let (scenes, _) = listen(&mission, &run::marks(app));
     let titles: Vec<String> = (1..=scenes.len()).map(|n| format!("Part {n}")).collect();
     let mute = {
         let voices = paceborne_tracker::voices(&app.dir());
@@ -103,7 +104,7 @@ pub fn Listen(mission: Mission) -> Element {
                 old.cancel();
             }
             work.set(Some(spawn(async move {
-                let (scenes, outcome) = listen(&mission, &app.story.peek().flags);
+                let (scenes, outcome) = listen(&mission, &run::marks(app));
                 for (n, sounds) in scenes.into_iter().enumerate().skip(from) {
                     now.set(Now::Making(n));
                     let turn = WANTED.fetch_add(1, Ordering::Relaxed) + 1;

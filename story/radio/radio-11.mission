@@ -10,6 +10,12 @@ want books, batteries, tins
 
 scene start
   sfx radio-on
+  if morning
+    FEMI: Good morning! Here is last night's programme once more, for everybody who fell asleep in it.
+  end
+  if afternoon
+    FEMI: Good afternoon! Here is last night's programme once more, for everybody who was busy.
+  end
   DILYS: Good evening, all lights. It's Slack Water, and it's Dilys, and as you'll have noticed, there's nobody interrupting me. Mister Okoro's down at Quern, minding a boy and a machine. He sends his love. He sent four pages of it.
   DILYS: So I've had some people in to sit here. Just for the company. Tam, dear, would you read us the weather?
   TAM: No.

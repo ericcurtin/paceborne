@@ -73,6 +73,20 @@ impl Library {
         self.missions.iter().skip(place.map_or(usize::MAX, |i| i + 1)).filter(move |m| Some(m.kind) == kind)
     }
 
+    /// The radio programmes that can go out now, the best one first: not heard before, and made for
+    /// this time of the day. `done` knows the missions that were finished.
+    pub fn programmes(&self, time: &str, done: impl Fn(&str) -> bool) -> Vec<&Mission> {
+        let open = |m: &&Mission| m.kind == Kind::Radio && m.needs.as_deref().is_none_or(&done);
+        let mut all: Vec<&Mission> = self.missions.iter().filter(open).collect();
+        let fits = |m: &Mission| match m.fits.as_slice() {
+            [] => 1,
+            fits if fits.iter().any(|f| f == time) => 0,
+            _ => 2,
+        };
+        all.sort_by_key(|m| (done(&m.id), fits(m)));
+        all
+    }
+
     pub fn person(&self, id: &str) -> Option<&Person> {
         self.cast.iter().find(|p| p.id == id)
     }
@@ -171,6 +185,7 @@ pub fn problems(mission: &Mission, library: &Library) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::format::TIMES;
 
     #[test]
     fn all_missions_are_sound() {
@@ -250,7 +265,7 @@ mod tests {
     #[test]
     fn missions_ask_only_for_marks_that_exist() {
         let library = library();
-        let (mut left, mut asked) = (BTreeSet::new(), Vec::new());
+        let (mut left, mut asked) = (BTreeSet::from(TIMES.map(String::from)), Vec::new());
         for m in &library.missions {
             m.walk(&mut |beat| match beat {
                 Beat::Set(flag) => drop(left.insert(flag.clone())),
@@ -261,6 +276,17 @@ mod tests {
         }
         let bad: Vec<_> = asked.iter().filter(|(_, flag)| !left.contains(flag)).collect();
         assert!(bad.is_empty(), "{bad:?}");
+    }
+
+    #[test]
+    fn the_radio_fits_the_hour_and_what_was_heard() {
+        let ids = |time, done: &[&str]| -> Vec<String> {
+            library().programmes(time, |id| done.contains(&id)).iter().map(|m| m.id.clone()).collect()
+        };
+        assert!(ids("evening", &[]).is_empty());
+        assert_eq!(ids("evening", &["s01m05", "s01m08"]), ["radio-01", "radio-03"]);
+        assert_eq!(ids("morning", &["s01m05", "s01m08"]), ["radio-03", "radio-01"]);
+        assert_eq!(ids("morning", &["s01m05", "s01m08", "radio-03"]), ["radio-01", "radio-03"]);
     }
 
     #[test]

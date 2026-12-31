@@ -134,7 +134,22 @@ pub struct Mission {
     pub needs: Option<String>,
     pub summary: String,
     pub want: Vec<String>,
+    /// Times of the day that a radio programme is best for. Without any: all of them.
+    #[serde(default)]
+    pub fits: Vec<String>,
     pub scenes: Vec<Scene>,
+}
+
+/// Marks that are there by themselves, by the time at the start of the run.
+pub const TIMES: [&str; 4] = ["morning", "afternoon", "evening", "night"];
+
+pub fn time_of_day(hour: u32) -> &'static str {
+    match hour {
+        5..12 => "morning",
+        12..17 => "afternoon",
+        17..22 => "evening",
+        _ => "night",
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, thiserror::Error)]
@@ -344,6 +359,12 @@ pub fn parse(text: &str) -> Result<Mission, ParseError> {
             "needs" => mission.needs = Some(id(n, rest, "a mission")?),
             "summary" => mission.summary = rest.into(),
             "want" => mission.want = rest.split(',').map(|w| id(n, w.trim(), "an item")).collect::<Result<_, _>>()?,
+            "fits" => {
+                mission.fits = rest.split(',').map(|t| t.trim().to_string()).collect();
+                if let Some(time) = mission.fits.iter().find(|t| !TIMES.contains(&t.as_str())) {
+                    return fail(n, format!("\"{time}\" is not a time of the day"));
+                }
+            }
             "scene" => {
                 let when = match rest {
                     "start" => When::Start,
@@ -445,6 +466,9 @@ impl Mission {
         }
         if !self.want.is_empty() {
             let _ = writeln!(out, "want {}", self.want.join(", "));
+        }
+        if !self.fits.is_empty() {
+            let _ = writeln!(out, "fits {}", self.fits.join(", "));
         }
         for scene in &self.scenes {
             let _ = match scene.when {

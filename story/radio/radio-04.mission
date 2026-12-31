@@ -10,6 +10,12 @@ want tools, cloth, books
 
 scene start
   sfx radio-on
+  if morning
+    FEMI: Good morning! Here is last night's programme once more, for everybody who fell asleep in it.
+  end
+  if afternoon
+    FEMI: Good afternoon! Here is last night's programme once more, for everybody who was busy.
+  end
   DILYS: Slack Water, good evening. We've started a new thing tonight. You've written in with your troubles, and I'm going to solve them. No names. We're very discreet.
   FEMI: The first is from "An Engineer". "Dear Dilys, how do you tell somebody that you'd like them to stop touching your tools?"
   DILYS: You don't, my love. You paint the handles pink.

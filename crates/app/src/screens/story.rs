@@ -8,12 +8,14 @@ use crate::{
         parts::{Head, Prose, Row, Segments, Sheet, Stat, TabHead},
     },
 };
+use chrono::Timelike as _;
 use dioxus::prelude::*;
 use paceborne_store::StoryProgress;
 use paceborne_story::{
     base::{item_name, Cannot, BUILDINGS},
     format::{Beat, Kind, Mission},
     library::{library, SEASONS},
+    time_of_day,
 };
 
 /// The mission to go on with: one that was left, or the first of the story that was not heard.
@@ -158,9 +160,20 @@ fn Few(list: Vec<Mission>) -> Element {
     let app = use_context::<App>();
     let mut every = use_signal(|| false);
     let story = app.story.read();
+    // The radio begins with what goes out at this hour.
+    let now = time_of_day(chrono::Local::now().hour());
+    let on_air = match list.first().map(|m| m.kind) {
+        Some(Kind::Radio) => library().programmes(now, |id| story.is_done(id)),
+        _ => Vec::new(),
+    };
     let from = list.iter().position(|m| !story.is_done(&m.id)).unwrap_or(0);
-    let shown: Vec<Mission> =
-        if *every.read() { list.clone() } else { list.iter().skip(from).take(3).cloned().collect() };
+    let shown: Vec<Mission> = if *every.read() {
+        list.clone()
+    } else if !on_air.is_empty() {
+        on_air.into_iter().take(3).cloned().collect()
+    } else {
+        list.iter().skip(from).take(3).cloned().collect()
+    };
     let more = shown.len() < list.len();
     rsx! {
         div { class: "rows", for m in shown { MissionRow { key: "{m.id}", mission: m } } }
@@ -174,6 +187,7 @@ fn MissionRow(mission: Mission) -> Element {
     let story = app.story.read();
     let (done, open) = (story.is_done(&mission.id), is_open(&mission, &story));
     let next = !done && open;
+    let before = mission.needs.as_deref().and_then(|n| library().mission(n)).map_or("", |m| &m.title);
     let id = mission.id.clone();
     rsx! {
         button { class: if open { "row" } else { "row locked" }, onclick: move |_| app.open(Screen::Mission(id.clone())),
@@ -181,7 +195,7 @@ fn MissionRow(mission: Mission) -> Element {
                 if done { Glyph { icon: Icon::Check, size: 20 } } else if open { "{mission.number}" } else { Glyph { icon: Icon::Lock, size: 18 } }
             }
             span { class: "row-text", b { "{mission.title}" }
-                span { if open { "{mission.minutes} min" } else { "Opens after the one before" } }
+                span { if open { "{mission.minutes} min" } else { "Opens after \u{201c}{before}\u{201d}" } }
             }
             Glyph { icon: Icon::Next, size: 18 }
         }

@@ -66,6 +66,8 @@ pub struct Plan {
     pub mission: Option<MissionPlan>,
     /// Missions that follow it on the same run.
     pub then: Vec<MissionPlan>,
+    /// Programmes for the rest of the run, after the last mission. They keep their own length.
+    pub radio: Vec<MissionPlan>,
     pub workout: Option<Workout>,
     /// What the runner wants to reach.
     pub goal: Option<Target>,
@@ -102,6 +104,7 @@ impl Default for Plan {
             offset_min: 0,
             mission: None,
             then: Vec::new(),
+            radio: Vec::new(),
             workout: None,
             goal: None,
             and_back: false,
@@ -223,6 +226,13 @@ pub fn in_words(names: &[&str]) -> String {
         Some((last, [])) => (*last).into(),
         Some((last, rest)) => format!("{} and {last}", rest.join(", ")),
         None => String::new(),
+    }
+}
+
+impl Plan {
+    /// What comes after the first mission.
+    fn follows(&self, n: usize) -> Option<&MissionPlan> {
+        self.then.iter().chain(&self.radio).nth(n)
     }
 }
 
@@ -409,7 +419,7 @@ impl Session {
             Some((director, state)) => (Some(director), state),
             None => (None, MissionState::default()),
         };
-        state.then = plan.then.first().map(|m| m.mission.title.clone());
+        state.then = plan.follows(0).map(|m| m.mission.title.clone());
         Session {
             // The steps of a workout are its laps.
             recorder: Recorder::new(Settings {
@@ -727,7 +737,7 @@ impl Session {
     fn next_mission(&mut self, live: &Live) {
         let Some(director) = self.director.as_ref().filter(|d| d.is_finished() && !d.is_busy()) else { return };
         let ended = *self.ended.get_or_insert(live.moving_s);
-        let Some(next) = self.plan.then.get(self.told.len()) else { return };
+        let Some(next) = self.plan.follows(self.told.len()) else { return };
         if live.moving_s - ended < BETWEEN_S || director.progress() < 1.0 {
             return;
         }
@@ -736,17 +746,18 @@ impl Session {
         self.told.iter().map(|t| &t.1).chain([&outcome]).for_each(|o| o.flags_into(&mut flags));
         // The missions that are left share what is left of the whole length, so the last one ends on time.
         let all = [self.plan.mission.as_ref()].into_iter().flatten().chain(&self.plan.then);
-        let left = (self.plan.then.len() - self.told.len()) as f64;
+        let left = self.plan.then.len().saturating_sub(self.told.len()) as f64;
         let share = |own: f64, all: f64, done: f64| ((all - done) / left).clamp(own * 0.5, own);
         let mut next = next.clone();
         next.length = match next.length {
+            own if left == 0.0 => own,
             Length::Seconds(own) => Length::Seconds(share(own, own * all.count() as f64, live.moving_s)),
             Length::Meters(own) => Length::Meters(share(own, own * all.count() as f64, live.meters)),
         };
         let (mut director, state) = direct(&next, flags);
         director.count_from(number);
         self.told.push((std::mem::replace(&mut self.state, state).title, outcome));
-        self.state.then = self.plan.then.get(self.told.len()).map(|m| m.mission.title.clone());
+        self.state.then = self.plan.follows(self.told.len()).map(|m| m.mission.title.clone());
         (self.director, self.ended, self.base) = (Some(director), None, (live.moving_s, live.meters));
     }
 
@@ -957,6 +968,10 @@ impl Session {
         ));
         let mut outcomes: Vec<Outcome> = self.told.iter().map(|t| t.1.clone()).collect();
         outcomes.extend(self.director.as_ref().map(|d| d.outcome().clone()));
+        // A programme that was cut off by the end of the run is as good as new.
+        if self.told.len() > self.plan.then.len() && outcomes.last().is_some_and(|o| !o.finished) {
+            outcomes.pop();
+        }
         let mut activity = Activity {
             id: self.plan.id.clone(),
             sport: self.plan.settings.sport,
@@ -969,7 +984,8 @@ impl Session {
             ..Activity::default()
         };
         if let Some((first, more)) = outcomes.split_first() {
-            let titles: Vec<&str> = self.told.iter().map(|t| &*t.0).chain([&*self.state.title]).collect();
+            let own = 1 + self.plan.then.len();
+            let titles: Vec<&str> = self.told.iter().map(|t| &*t.0).chain([&*self.state.title]).take(own).collect();
             activity.name = in_words(&titles);
             activity.extra.insert("mission".into(), serde_json::to_value(first).unwrap_or_default());
             if !more.is_empty() {

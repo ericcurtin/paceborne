@@ -10,6 +10,12 @@ want cloth, batteries, tins
 
 scene start
   sfx radio-on
+  if morning
+    FEMI: Good morning! Here is last night's programme once more, for everybody who fell asleep in it.
+  end
+  if afternoon
+    FEMI: Good afternoon! Here is last night's programme once more, for everybody who was busy.
+  end
   FEMI: Good evening. This is Slack Water. On my left hand I have an empty chair, for my good manners. And on my right I have Mrs Dilys Parry, who isn't allowed to speak until the doctor says so. She has a button. It's one for yes, and it's two for no. Dilys, are you comfortable?
   sfx static
   FEMI: Did you miss us?
