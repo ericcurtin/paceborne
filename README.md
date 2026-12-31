@@ -13,6 +13,11 @@ It is written in Rust for Android, iPhone, macOS, Windows and Linux.
 
 Paceborne is not a medical device.
 
+## See it
+
+The [demo videos](https://github.com/ericcurtin/paceborne/releases/tag/demo-videos) show a tour of the app on each
+platform. Everybody and everything in them is made up.
+
 ## Read more
 
 - [Features](docs/FEATURES.md), one by one, with their state
