@@ -18,6 +18,7 @@
 174899|Bagel|264 10.6 1.3 0.4 52.4 8.4 1.6 1.05|bagel=99; mini bagel=26
 172675|Baguette, white|272 10.8 2.4 0.5 51.9 4.6 2.2 1.5|slice=139
 175182|Baked beans, canned|94 4.8 0.4 0.1 21.1 8 4.1 0.86|cup=254
+169211|Bamboo shoots, boiled|12 1.5 0.2 0.1 1.9 - 1 0.01|cup=120; shoot=144
 173944|Banana|89 1.1 0.3 0.1 22.8 12.2 2.6 0|extra small=81; small=101
 173735|Beans, black, boiled|132 8.9 0.5 0.1 23.7 0.3 8.7 0|cup=172
 175195|Beans, kidney, canned|81 5.2 0.4 0.1 14.8 1.9 4.3 0.64|tbsp=16; cup=256
@@ -39,6 +40,7 @@
 172684|Bread, rye|259 8.5 3.3 0.6 48.3 3.9 5.8 1.51|slice=32
 172818|Bread, white|267 8.2 3.6 0.8 49.6 4.3 2.3 0.74|slice=30; cup=45
 172688|Bread, wholemeal|252 12.4 3.5 0.7 42.7 4.3 6 1.14|slice=32
+171714|Breadfruit, raw|103 1.1 0.2 0 27.1 11 4.9 0.01|cup=220; small fruit=96
 169967|Broccoli, boiled|35 2.4 0.4 0.1 7.2 1.4 3.3 0.1|stalk=280; spear=37
 170379|Broccoli, raw|34 2.8 0.4 0.1 6.6 1.7 2.6 0.08|spear=31; stalk=151
 169971|Brussels sprouts, boiled|36 2.5 0.5 0.1 7.1 1.7 2.6 0.05|sprout=21; cup=156
@@ -52,11 +54,14 @@
 170393|Carrot, raw|41 0.9 0.2 0 9.6 4.7 2.8 0.17|large=72; medium=61
 170394|Carrots, boiled|35 0.8 0.2 0 8.2 3.5 3 0.14|tbsp=9.7; carrot=46
 170162|Cashews|553 18.2 43.9 7.8 30.2 5.9 3.3 0.03|
+169985|Cassava, raw|160 1.4 0.3 0.1 38.1 1.7 1.8 0.04|cup=206; root=408
 170397|Cauliflower, boiled|23 1.8 0.5 0.1 4.1 2.1 2.3 0.04|flowerets=18; cup=124
 169986|Cauliflower, raw|25 1.9 0.3 0.1 5 1.9 2 0.07|floweret=13; cup chopped=107
+170400|Celeriac, raw|42 1.5 0.3 0.1 9.2 1.6 1.8 0.25|cup=156
 169988|Celery|14 0.7 0.2 0 3 1.3 1.6 0.2|tbsp=7.5; stalk=64
 167543|Cereal bar with nuts|495 7.7 25.5 12.5 62 - 4.8 0.64|bar=24
 170401|Chard, boiled|20 1.9 0.1 0 4.1 1.1 2.1 0.45|cup=175
+170402|Chayote, raw|19 0.8 0.1 0 4.5 1.7 1.7 0.01|cup=132; chayote=203
 172175|Cheese, blue|353 21.4 28.7 18.7 2.3 0.5 0 2.87|cup=135
 172177|Cheese, Brie|334 20.8 27.7 17.4 0.5 0.5 0 1.57|cup=144
 172178|Cheese, Camembert|300 19.8 24.3 15.3 0.5 0.5 0 2.1|wedge=38; cup=246
@@ -121,6 +126,7 @@
 172187|Eggs, scrambled|149 10 11 3.3 1.6 1.4 0 0.36|large=61; tbsp=14
 173210|Energy drink|43 0.5 0 0 10.2 10.2 0 0.1|
 172828|English muffin|235 7.7 1.8 0.3 46 - 2.7 1.16|muffin=57
+172455|Falafel|333 13.3 17.8 2.4 31.8 - - 0.74|patty=17
 169385|Fennel|31 1.2 0.2 0.1 7.3 3.9 3.1 0.13|cup=87
 174665|Figs, dried|249 3.3 0.9 0.1 63.9 47.9 9.8 0.03|fig=8.4; cup=149
 174195|Fish fingers|277 11 16.2 3.7 21.7 1.6 1.5 1|piece=57; stick=28
@@ -135,6 +141,7 @@
 173033|Grapefruit|32 0.6 0.1 0 8.1 7 1.1 0|large=332; medium=256
 174683|Grapes|69 0.7 0.2 0.1 18.1 15.5 0.9 0.01|grapes=4.9; cup=151
 169141|Green beans, boiled|35 1.9 0.3 0.1 7.9 3.6 3.2 0|cup=125
+173044|Guava|68 2.6 1 0.3 14.3 8.9 5.4 0.01|cup=165; fruit=55
 174198|Haddock, cooked|90 20 0.6 0.1 0 0 0 0.65|fillet=150
 173864|Ham, sliced|164 16.6 8.8 0.5 3.6 1 1.3 2.04|slice=28
 170581|Hazelnuts|628 14.9 60.8 4.5 16.7 4.3 9.7 0|cup=115; nuts=1.4
@@ -142,12 +149,14 @@
 169640|Honey|304 0.3 0 0 82.4 82.1 0.2 0.01|tbsp=21; packet=14
 174289|Hummus|237 7.8 17.8 2.6 15 0.6 5.5 1.06|tbsp=15; cup=246
 167575|Ice cream, vanilla|207 3.5 11 6.8 23.6 21.2 0.7 0.2|
+174687|Jackfruit, raw|95 1.7 0.6 0.2 23.3 19.1 1.5 0.01|cup=165
 169641|Jam|278 0.4 0.1 0 68.9 48.5 1.1 0.08|tbsp=20; packet=14
 167989|Jelly sweets|396 0 0 0 98.9 59 0.1 0.11|gumdrops=3.6; gummy bears=2.2
 168421|Kale, raw|35 2.9 1.5 0.2 4.4 1 4.1 0.13|cup=21
 170904|Kefir|43 3.8 1 0.7 4.8 4.6 0 0.1|cup=243
 168556|Ketchup|101 1 0.1 0 27.4 21.3 0.3 2.27|tbsp=17; packet=9
 168153|Kiwi|61 1.1 0.5 0 14.7 9 3 0.01|fruit=69; cup=180
+168424|Kohlrabi, raw|27 1.7 0.1 0 6.2 2.6 3.6 0.05|cup=135; slice=16
 172516|Lamb leg, roasted|181 27.7 7 3 0 - 0 0.11|piece=218
 172114|Lasagne with meat|135 7.3 4.9 2.3 15.4 3.1 1.7 0.93|piece side=123; piece corner=114
 169246|Leek, raw|61 1.5 0.3 0 14.2 3.9 1.8 0.05|leek=89; slice=6
@@ -159,6 +168,7 @@
 169247|Lettuce, romaine|17 1.2 0.3 0 3.3 1.2 2.1 0.02|leaf inner=6; leaf outer=28
 169414|Linseed|534 18.3 42.2 3.7 28.9 1.6 27.3 0.07|tbsp=10; tsp=3.4
 168627|Liver, beef, fried|175 26.5 4.7 2.5 5.2 0 0 0.19|slice=81
+169086|Lychee|66 0.8 0.4 0.1 16.5 15.2 1.3 0|cup=190; fruit=9.6
 170178|Macadamia nuts|718 7.9 75.8 12.1 13.8 4.6 8.6 0.01|cup=134
 173325|Macaroni and cheese|82 3.4 2.5 0.9 11.5 0.5 0.5 0.76|
 175120|Mackerel, cooked|262 23.9 17.8 4.2 0 - 0 0.21|fillet=88
@@ -173,6 +183,7 @@
 173432|Milk, skimmed|35 3.4 0.2 0.1 4.9 5.1 0 0.1|cup=245
 172217|Milk, whole|61 3.1 3.3 1.9 4.8 5 0 0.11|tbsp=15; cup=244
 168871|Millet, cooked|119 3.5 1 0.2 23.7 0.1 1.3 0.01|cup=174
+172442|Miso|198 12.8 6 1 25.4 6.2 5.4 9.32|tbsp=17; cup=275
 168599|Mixed nuts, salted|594 17.3 51.5 6.5 25.4 4.8 9 0.86|cup=137
 172765|Muffin, blueberry|375 4.5 16.1 2.8 53 31.5 1.1 0.84|mini=17; small=66
 169253|Mushrooms, fried|26 3.6 0.3 0 4 0 1.8 0.03|cup sliced=108
@@ -181,7 +192,9 @@
 172234|Mustard|60 3.7 3.3 0.2 5.8 0.9 4 2.76|cup=249
 171845|Naan|291 9.6 5.7 1.4 50.4 3.5 2.2 1.16|piece=90
 169914|Nectarine|44 1.1 0.3 0 10.6 7.9 1.7 0|small=129; medium=142
+168571|Nopales, raw|16 1.3 0.1 0 3.3 1.2 2.2 0.05|cup=86
 173904|Oats, dry|379 13.2 6.5 1.1 67.7 1 10.1 0.01|cup=81
+169261|Okra, boiled|22 1.9 0.2 0 4.5 2.4 2.5 0.02|cup=80
 171413|Olive oil|884 0 100 13.8 0 0 0 0.01|tablespoon=14; tsp=4.5
 169094|Olives, black|116 0.8 10.9 2.3 6 0 1.6 1.84|tbsp=8.4; large=4.4
 169096|Olives, green|145 1 15.3 2 3.8 0.5 3.3 3.89|olive=2.7
@@ -191,6 +204,7 @@
 175009|Pancake|227 6.4 9.7 2.1 28.3 - - 1.1|pancake=38
 169926|Papaya|43 0.5 0.3 0.1 10.8 7.8 1.7 0.02|fruit=157; cup=230
 170009|Parsnip, boiled|71 1.3 0.3 0.1 17 4.8 3.6 0.03|parsnip=160; cup slices=156
+169108|Passion fruit|97 2.2 0.7 0.1 23.4 11.2 10.4 0.07|cup=236; fruit=18
 171192|Pasta sauce, tomato|50 1.4 1.6 0.2 7.4 4.9 1.8 1.09|
 169737|Pasta, cooked|158 5.8 0.9 0.2 30.9 0.6 1.8 0|cup spaghetti not packed=124; cup spaghetti packed=151
 168910|Pasta, wholemeal, cooked|149 6 1.7 0.2 30.1 0.8 3.9 0.01|cup spaghetti not packed=117; cup spaghetti packed=151
@@ -205,6 +219,7 @@
 170182|Pecans|691 9.2 72 6.2 13.9 4 9.6 0|cup=109
 170427|Pepper, green|20 0.9 0.2 0.1 4.6 2.4 1.7 0.01|tbsp=9.3; large=164
 170108|Pepper, red|26 1 0.3 0.1 6 4.2 2.1 0.01|tablespoon=9.3; large=164
+169941|Persimmon|70 0.6 0.2 0 18.6 12.5 3.6 0|fruit=168
 171579|Pesto|418 9.8 37.6 7.1 10.1 6.3 1.8 1.51|cup=252
 170591|Pine nuts|673 13.7 68.4 4.9 13.1 3.6 3.7 0.01|cup=135; nuts=0.2
 169124|Pineapple|50 0.5 0.1 0 13.1 9.8 1.4 0|fruit=905; slice=166
@@ -215,6 +230,7 @@
 170317|Pizza with cheese|268 10.4 12.3 4.3 29 3.6 2.2 1.12|
 172096|Pizza with pepperoni|274 14.4 13.1 4.8 24.7 3.4 2 1.48|
 174197|Plaice or sole, cooked|86 15.2 2.4 0.5 0 0 0 0.91|fillet=127
+169130|Plantain, raw|122 1.3 0.4 0 31.9 17.5 1.7 0.01|plantain=270; cup=148
 169949|Plum|46 0.7 0.3 0 11.4 9.9 1.4 0|fruit=66; cup=165
 168867|Polenta, dry|370 7.1 1.8 0.2 79.5 1.6 3.9 0.02|cup=157
 169134|Pomegranate|83 1.7 1.2 0.1 18.7 13.7 4 0.01|pomegranate=282; cup arils=174
@@ -238,6 +254,7 @@
 168165|Raisins|299 3.3 0.2 0.1 79.3 65.2 4.5 0.07|miniature box=14; small box=43
 172336|Rapeseed oil|884 0 100 7.4 0 0 0 0|tbsp=14; tsp=4.5
 167755|Raspberries|52 1.2 0.7 0 11.9 4.4 6.5 0|raspberries=1.9; cup=123
+167758|Rhubarb, raw|21 0.9 0.2 0.1 4.5 1.1 1.8 0.01|cup=122; stalk=51
 170250|Rice cake|387 8.2 2.8 0.6 81.5 0.9 4.2 0.07|cake=9; cakes=9
 171942|Rice milk|47 0.3 1 0 9.2 5.3 0.3 0.1|
 168914|Rice noodles, cooked|108 1.8 0.2 0 24 0 1 0.05|cup=176
@@ -272,6 +289,8 @@
 169999|Sweetcorn, boiled|96 3.4 1.5 0.2 21 4.5 2.4 0|ear small=89; ear medium=103
 169214|Sweetcorn, canned|67 2.3 1.2 0.2 14.3 4.4 2 0.51|cup=164
 170189|Tahini|595 17 53.8 7.5 21.2 0.5 9.3 0.29|tbsp=15
+167763|Tamarind|239 2.8 0.6 0.3 62.5 38.8 5.1 0.07|cup=120; fruit=2
+168486|Taro, boiled|142 0.5 0.1 0 34.6 0.5 5.1 0.04|cup=132
 173227|Tea, black|1 0 0 0 0.3 0 0 0.01|cup=237
 174272|Tempeh|192 20.3 10.8 2.5 7.6 - - 0.02|cup=166
 172475|Tofu, firm|144 17.3 8.7 1.3 2.8 - 2.3 0.04|block=324; cup=252
@@ -297,6 +316,7 @@
 173177|Whey protein powder|359 58.1 1.2 0.6 29.1 1.2 0 0.93|scoop=29
 173190|Wine, red|85 0.1 0 0 2.6 0.6 0 0.01|
 174837|Wine, white|82 0.1 0 0 2.6 1 0 0.01|
+170072|Yam, boiled|116 1.5 0.1 0 27.5 0.5 3.9 0.02|cup=136
 171285|Yogurt, fruit, low fat|102 4.4 1.1 0.7 19.1 19.1 0 0.14|cup=245
 171312|Yogurt, Greek, plain, fat free|54 9.5 0.2 0.1 3.4 - 0.2 0.09|
 171304|Yogurt, Greek, plain, whole milk|97 9 5 2.4 4 4 0 0.09|

@@ -42,7 +42,7 @@ fn line(line: &str) -> Option<Food> {
 }
 
 /// Other words for the same food.
-const WORDS: [(&str, &str); 22] = [
+const WORDS: [(&str, &str); 29] = [
     ("eggplant", "aubergine"),
     ("zucchini", "courgette"),
     ("shrimp", "prawns"),
@@ -65,6 +65,13 @@ const WORDS: [(&str, &str); 22] = [
     ("toast", "bread"),
     ("sausage", "frankfurter"),
     ("candy", "jelly sweets"),
+    ("litchi", "lychee"),
+    ("passionfruit", "passion fruit"),
+    ("felafel", "falafel"),
+    ("yuca", "cassava"),
+    ("manioc", "cassava"),
+    ("cactus", "nopales"),
+    ("dasheen", "taro"),
 ];
 
 /// The grams of one of it, when nothing else is said: a medium piece, else any piece.
