@@ -271,6 +271,12 @@ fn astray(meters: f64) -> f64 {
     (meters - from).min(to - meters).clamp(0.0, 70.0)
 }
 
+/// How many seconds of a sample run go by in one second. For a look at a whole run in a few minutes, without sound.
+fn haste(sample: bool) -> u32 {
+    let given = std::env::var("PACEBORNE_HASTE").ok().filter(|_| sample).and_then(|n| n.parse().ok());
+    given.unwrap_or(1).clamp(1, 60)
+}
+
 /// The second hand of a run in this process.
 pub fn run(host: Host, sensors: &[Sensor], sample: bool) -> Arc<Host> {
     let host = Arc::new(host);
@@ -284,16 +290,22 @@ pub fn run(host: Host, sensors: &[Sensor], sample: bool) -> Arc<Host> {
         // Whether something is behind the runner now, and how often it was. Every third time it is too fast.
         let (mut behind, mut chases) = (false, 0);
         let way = town::loop_for(5000.0, false);
-        let mut next = Instant::now();
+        let haste = haste(sample);
+        let (begun, mut next) = (now_ms(), Instant::now());
         let mixer = given.clone();
         let sound = paceborne_desk::sound::Sound::new(Arc::new(move |out| mixer.fill(out)));
+        let mut unheard = vec![0; if haste > 1 { 96_000 } else { 0 }];
         let _connected = connected;
         #[cfg(target_os = "ios")]
         let (mut heard, mut shown) = (false, crate::shown::Shown::default());
         loop {
-            next += Duration::from_secs(1);
+            next += Duration::from_secs(1) / haste;
             std::thread::sleep(next.saturating_duration_since(Instant::now()));
-            let ms = now_ms();
+            let mut ms = now_ms();
+            if haste > 1 {
+                ms += (ms - begun) * i64::from(haste - 1);
+                given.fill(&mut unheard);
+            }
             let status = given.status();
             if sample && status.state.live.phase != Phase::Paused {
                 let walks = status.state.live.sport.is_walk();
@@ -320,11 +332,8 @@ pub fn run(host: Host, sensors: &[Sensor], sample: bool) -> Arc<Host> {
             }
             let orders = given.tick(ms);
             #[cfg(target_os = "ios")]
-            {
-                crate::ios::sound(&mut heard, given.wants_sound());
-                crate::ios::show(&mut shown, &given, ms);
-            }
-            sound.want(given.wants_sound());
+            crate::ios::sound(&mut heard, given.wants_sound());
+            sound.want(haste == 1 && given.wants_sound());
             for order in &orders {
                 if let Order::Write { address, number, bytes } = order {
                     crate::desktop::write(address.clone(), *number, bytes.clone());
