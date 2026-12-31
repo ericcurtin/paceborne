@@ -296,6 +296,10 @@ fn Top(status: Status) -> Element {
             );
         }
     });
+    // With many sensors saved, those that are not here take one place together.
+    let searching = status.devices.iter().filter(|d| d.state == DeviceState::Searching).count();
+    let away = if searching > 1 { searching } else { 0 };
+    let shown = status.devices.iter().filter(|d| away == 0 || d.state != DeviceState::Searching);
     rsx! {
         div { class: "live-top",
             span { class: "sport", Glyph { icon: sport_icon(live.sport) } "{title}" }
@@ -313,7 +317,7 @@ fn Top(status: Status) -> Element {
             if run::uses_gps(app, live.sport) && (status.state.mission.is_some() || status.state.workout.is_some()) {
                 button { class: "signal press", onclick: move |_| app.open(Screen::Map(Page::Live)), Glyph { icon: Icon::Map, size: 16 } "Map" }
             }
-            for d in &status.devices {
+            for d in shown {
                 span { key: "{d.address}", class: if d.state == DeviceState::Connected { "signal good" } else { "signal poor" },
                     title: "{d.name}",
                     Glyph { icon: device_icon(app, &d.address), size: 16 }
@@ -325,6 +329,9 @@ fn Top(status: Status) -> Element {
                         (DeviceState::Lost, _) => "Lost".into(),
                     }
                 }
+            }
+            if away > 0 {
+                span { class: "signal", Glyph { icon: Icon::Bluetooth, size: 16 } "{away} not found yet" }
             }
         }
     }
