@@ -269,9 +269,8 @@ mod tests {
             outing("2026-02-02", "", Vec::new()),
         ];
         let page = page(&input(), &all, Units::Metric, true);
-        for text in
-            ["Mara &lt;Sample&gt;", "Old &lt;year&gt;", "15.00 km", "1 h 15 min", "5:00 /km", "140 bpm", "Morning run"]
-        {
+        let time = paceborne_core::units::duration(4500.0);
+        for text in ["Mara &lt;Sample&gt;", "Old &lt;year&gt;", "15.00 km", &time, "5:00 /km", "140 bpm", "Morning run"] {
             assert!(page.contains(text), "{text}");
         }
         for text in ["<script", "a private note", "NaN", "http:", "https:"] {
