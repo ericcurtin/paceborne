@@ -88,7 +88,7 @@ small { font-size: .8125em; }
 .card .head-actions { flex-wrap: wrap; }
 .tab-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding-top: .25rem; }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-top: .5rem; }
-.section-head > .muted:last-child { flex: none; }
+.section-head > .muted:last-child, .section-head > .text-button { flex: none; }
 .tally { flex: none; white-space: nowrap; }
 
 /* Buttons */
