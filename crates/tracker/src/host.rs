@@ -111,7 +111,6 @@ pub struct Launch {
     pub headset: Headset,
     /// The notification shows no values.
     pub plain: bool,
-    pub headset: Headset,
 }
 
 const LAUNCH: &str = "launch.json";

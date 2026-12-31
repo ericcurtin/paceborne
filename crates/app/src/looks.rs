@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! The symbol of the app that somebody has chosen: on the home screen of a phone, or on the window.
 
-use crate::{app::App, system};
+use crate::{model::App, system};
 use base64::{engine::general_purpose::STANDARD, Engine};
 use dioxus::prelude::*;
 

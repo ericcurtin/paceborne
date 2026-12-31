@@ -50,6 +50,8 @@ impl Choice {
             sport,
             mission: None,
             from_scene: 0,
+            then: Vec::new(),
+            radio: Vec::new(),
             length: None,
             goal: None,
             and_back: false,
