@@ -70,8 +70,12 @@ impl Glance {
         let steps = day.get(Kind::Steps).map(|v| v.value);
         self.steps = steps.map(|s| count(s.round() as i64));
         self.steps_part = steps.map_or(0, |s| part(s, f64::from(profile.goals.steps)));
-        self.sleep = day.sleep.as_ref().map(|s| duration(s.asleep() * 60.0));
-        self.water = (drunk > 0.0).then(|| format!("{} ml", count(drunk.round() as i64)));
+        // Four values stand beside each other in a widget, so they are short.
+        self.sleep = day.sleep.as_ref().map(|s| {
+            let minutes = s.asleep().round() as i64;
+            format!("{}:{:02} h", minutes / 60, minutes % 60)
+        });
+        self.water = (drunk > 0.0).then(|| format!("{} l", (drunk / 10.0).round() / 100.0));
         self.at = clock();
     }
 
@@ -203,7 +207,7 @@ mod tests {
         let dir = folder("drink");
         assert!(drink(&dir) && drink(&dir));
         let glance = read(&dir).unwrap();
-        assert_eq!((glance.water.as_deref(), glance.day), (Some("500 ml"), today()));
+        assert_eq!((glance.water.as_deref(), glance.day), (Some("0.5 l"), today()));
         // Nobody measured these, so they are not zero.
         assert_eq!((glance.steps, glance.sleep, glance.readiness), (None, None, None));
         let _ = std::fs::remove_dir_all(&dir);

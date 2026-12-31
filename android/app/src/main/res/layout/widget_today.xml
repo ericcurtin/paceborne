@@ -12,8 +12,10 @@
     <LinearLayout
         android:id="@+id/values"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:baselineAligned="false">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:baselineAligned="false"
+        android:gravity="center_vertical">
         <LinearLayout
             android:id="@+id/steps_box"
             android:layout_width="0dp"
@@ -25,7 +27,7 @@
                 style="@style/Big"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="–" />
+                android:text="8,240" />
             <TextView
                 style="@style/Small"
                 android:layout_width="match_parent"
@@ -43,7 +45,7 @@
                 style="@style/Big"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="–" />
+                android:text="7:20 h" />
             <TextView
                 style="@style/Small"
                 android:layout_width="match_parent"
@@ -61,7 +63,7 @@
                 style="@style/Big"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="–" />
+                android:text="74" />
             <TextView
                 style="@style/Small"
                 android:layout_width="match_parent"
@@ -79,7 +81,7 @@
                 style="@style/Big"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="–" />
+                android:text="1.25 l" />
             <TextView
                 style="@style/Small"
                 android:layout_width="match_parent"
@@ -99,7 +101,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="10dp"
-            android:text="This week" />
+            android:text="Week: 96 of 150 min" />
         <ProgressBar
             android:id="@+id/week_bar"
             style="@android:style/Widget.Material.ProgressBar.Horizontal"
@@ -107,13 +109,15 @@
             android:layout_height="8dp"
             android:layout_weight="1"
             android:max="100"
+            android:progress="64"
             android:progressDrawable="@drawable/widget_bar" />
     </LinearLayout>
     <LinearLayout
         android:id="@+id/next_box"
         android:layout_width="match_parent"
         android:layout_height="48dp"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="4dp"
         android:background="@drawable/widget_sunk"
         android:gravity="center_vertical"
         android:paddingHorizontal="12dp">
@@ -127,14 +131,14 @@
                 style="@style/Big"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Paceborne"
+                android:text="Start a recording"
                 android:textSize="14sp" />
             <TextView
                 android:id="@+id/next_text"
                 style="@style/Small"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Open the app" />
+                android:text="Running" />
         </LinearLayout>
         <ImageView
             android:layout_width="24dp"
