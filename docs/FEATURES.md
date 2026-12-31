@@ -15,9 +15,9 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 342 |
-| partial | 63 |
-| planned | 105 |
+| done | 357 |
+| partial | 60 |
+| planned | 93 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
@@ -214,7 +214,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Difficulty of a route | From distance, climb and path grade | done | Distance, climb and the grade of the paths where OpenStreetMap has one |
 | Usual time for a route | From your own pace on such ground | done |  |
 | Best time of day and season of a trail | None without many users | needs other people |  |
-| Trail network pages | Trails near you from open data | planned |  |
+| Trail network pages | Trails near you from open data | done | Named trails of the map near you, each with length, ground and climb, and kept as a route |
 | Way points with name and note | On route, spoken when reached | partial | Shown with a vibration when reached; the name is not spoken yet |
 | Copy, edit, name and star routes | Route library | done |  |
 | Turn cues by voice | Spoken and vibrating turn cues | partial | The sign on the screen works; the spoken cues were not heard yet |
@@ -223,15 +223,15 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Maps and routes offline | Region packs and routes saved on the phone | partial | Any area and the map along a route; no ready packs of regions |
 | Driving directions to the start | Opens the navigation app of the phone | planned |  |
 | Personal heatmap with colour and filter | Drawn on the device | done |  |
-| Photos on the personal heatmap | Photo points on the map | planned |  |
+| Photos on the personal heatmap | Photo points on the map | done | Points for the photos with a place, on the map of where you have been |
 | Heatmap of all users | Shared heatmap of one server with a minimum number of people | needs other people |  |
 | Heatmap of the last seven days and at night | Same server data with time filter | needs other people |  |
 | 3D terrain map | Terrain view drawn from open height data | planned |  |
 | Flight over a route or activity | 3D-style flight with controls | done |  |
 | Route from a file or from an activity | GPX, TCX and FIT in | done |  |
-| Save the route of somebody's activity | From a file or our server | planned |  |
+| Save the route of somebody's activity | From a file or our server | done | From the page of a friend's activity, or from a file |
 | Send routes to a bike computer or watch | GPX, TCX and FIT course files | partial | GPX, TCX and FIT files; direct sending needs contracts with makers |
-| Print or embed a route | Picture and printable page | partial | Page to print, not yet put on paper; nothing to embed |
+| Print or embed a route | Picture and printable page | done | A page to print and one file for a website, which leaves out private places |
 | Name of the start place | Looked up from the offline map | done |  |
 | Maps on the tracker | None | not possible | Closed function of the watch |
 | Run to a chosen place as a mission | Mission lasts as long as the way there | partial | A mission can last as long as the chosen route; not yet heard to its end |
@@ -249,7 +249,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Leaderboard with first ten | On our server, or by exchange of files | done | On a server |
 | Full leaderboard with filters by date, sex, age, weight, club and followed people | Same filters on the server | partial | Date, sex, age, club and followed people; no weight. Sex and age were not seen with people in the list |
 | Best of all time on a segment | Course record of one server | done |  |
-| Most visits in 90 days | Regular of the segment | planned |  |
+| Most visits in 90 days | Regular of the segment | done | From two visits on, shown on the page of a shared segment |
 | Live segment with time ahead or behind | Against own best, last time or a chosen person | done | Against the own best, the last time or a person with a time you enter |
 | Chime or voice at start, half and end of a segment | Part of the audio cues | partial | Not yet tried on a phone |
 | Two efforts compared on map and chart | Own efforts or shared ones | done |  |
@@ -257,7 +257,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Why a segment did not match | Shows the part that is off | done | In words, and drawn with a ring where the way leaves the segment |
 | Mark a segment as dangerous | No times and no live mode there | done |  |
 | Report a false activity | Report and review by the server owner | done | The owner of the server can look at it, keep it or hide it |
-| Automatic check for car or e-bike data | Speed and sport check before ranking | planned |  |
+| Automatic check for car or e-bike data | Speed and sport check before ranking | done | Times that nobody can run or ride are left out of the ranking; slight help of a motor is not found |
 | Reviewed segments on well-known roads | None | needs other people | Needs local experts and many users |
 | Jersey for professionals in big races | None | not possible | Depends on professional riders |
 | Segments on other makers' devices | None | not possible | Needs contracts with makers, our own live segments work on the phone |
@@ -326,7 +326,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Today page with own choice and order of tiles | Editable tiles | done | The choice is on the health page |
 | Charts by day, week, month, quarter and year | Same chart for all values | done | Hours of a day only for movement |
 | Personal range for every value | From your own last weeks | done |  |
-| Morning summary | Sleep, readiness, plan and weather | partial | Sleep and readiness with the advice of the day, without the weather |
+| Morning summary | Sleep, readiness, plan and weather | partial | Sleep, readiness, the plan of the day and the weather; the weather not yet seen with a real forecast |
 | Evening summary | Day against goals | done |  |
 | Weekly report to print | Report page, can be printed | done |  |
 | Exercise days per week | Count and goal | done |  |
@@ -335,8 +335,8 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Stopwatch and countdown | In the tools | done |  |
 | Notes on days and symptoms | Free notes and tags | done |  |
 | Signs of an unusual trend | Several values outside the own range | done | No diagnosis, the page says so |
-| Comparison with other people of the same age | Published reference tables | partial | Resting pulse only |
-| Daily walking story by steps | Slow story that moves with daily steps | planned |  |
+| Comparison with other people of the same age | Published reference tables | partial | Resting pulse and stages of sleep |
+| Daily walking story by steps | Slow story that moves with daily steps | done | 28 parts; 5,000 steps open one, at most one more a day |
 
 ## Sleep
 
@@ -346,7 +346,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Automatic sleep detection by a tracker | Read from Health Connect | planned |  |
 | Sleep estimate with the phone alone | From movement and phone use, labelled estimate | planned |  |
 | Sleep stages | Shown when a tracker provides them | done | The phone alone cannot tell stages |
-| Stages compared with age group | Published ranges | planned |  |
+| Stages compared with age group | Published ranges | done | Deep, REM and awake beside published means for the age |
 | Stages compared with the own 30 days | Own average | done |  |
 | Sleep score | Own open formula with parts shown | done |  |
 | Time to fall asleep | When the source has it | done |  |
@@ -402,7 +402,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 |---|---|---|---|
 | Daily stress or resilience level | Own open level from pulse, sleep and load | done |  |
 | Body response from skin sweat | None from the tracker | needs a sensor | The reading stays on the tracker |
-| Heart-rate check for calm | Before and after a session | planned |  |
+| Heart-rate check for calm | Before and after a session | done | Lowest and mean pulse ten minutes before and after, from stored readings |
 | Mood log | Moods with note and tags | done |  |
 | Timeline of mood and body values | One day line | done |  |
 | Guided breathing | Several rhythms with moving figure and vibration | done | Moving figure, and vibration on Android |
@@ -422,13 +422,13 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Food database | Open food data, kept offline in part | partial | 700 common foods on the device; more through the barcode when the lookup is switched on |
 | Barcode scan | Camera scan with open food data | partial | Digits typed by hand work, the camera is not yet tried on a phone |
 | Own foods, meals and recipes | Own library with portions | done |  |
-| Food from a photo | Optional through a model you connect | planned | Off by default, sends the photo to that address |
+| Food from a photo | Optional through a model you connect | done | Off by default; you see the photo and the whole message before it is sent |
 | Food by voice or text | Text rules on the device | done | Typed; speaking uses the keyboard of the phone |
 | Energy target and what is left | From goal and energy used | done |  |
 | Protein, carbohydrate, fat and fibre targets | Ranges after public advice | done |  |
 | More nutrients such as salt and sugar | When the food entry has them | done |  |
 | Recipes | Own recipes, simple open ones | done |  |
-| Food plan by intensity | Weight goal with safe limits | planned |  |
+| Food plan by intensity | Weight goal with safe limits | done | More on days with training, the same over a week; safe limits stay |
 | Meal ideas | Suggestions by targets and diet | done |  |
 | Water log with goal and quick sizes | Quick buttons and widget | done | Quick buttons, and one tap on the Android widget |
 | Water reminder | Optional | done | Notice shown at its time on Android |
@@ -436,7 +436,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Body fat, lean mass and body mass index | With the limits of each number | done |  |
 | Weight goal and pace | With safe limits | done |  |
 | Several people on one scale | Ask who it was | planned |  |
-| Body measures and photos | Private on the device | partial | Measures, no photos |
+| Body measures and photos | Private on the device | done | Photos stay on this device and are covered until you ask for them |
 | Food imported from other apps | Through Health Connect and Apple Health | planned |  |
 | Fasting timer | Simple timer with a safety text | done |  |
 | Food against sleep and training | Pairs of values with plain wording | done |  |
@@ -468,7 +468,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Records from a clinic | Import of standard health record files | done |  |
 | Records straight from clinic systems | None | not possible | Needs contracts with each provider |
 | Records through Health Connect | Read with its own permission | planned | Only when a clinic app writes them |
-| Lab values from a paper or PDF | Entry by hand, text reading on the device later | partial | Entry by hand, no text reading yet |
+| Lab values from a paper or PDF | Entry by hand, text reading on the device later | done | From a PDF with text on the device, from a photo with a connected model, or by hand |
 | Explanation of a lab value | Range of the lab and a neutral text | done |  |
 | Vaccines, allergies, conditions and visits | Simple lists | done |  |
 | Emergency card | Page that opens without unlocking the app | partial | Opens inside the app only, not from the lock screen |
@@ -542,8 +542,8 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Remember preferences | List you can read and delete | done |  |
 | Tone and length of answers | Setting | done |  |
 | Log by talking or typing | Simple sentences understood on the device | done |  |
-| Log from pictures and PDF files | Only with a connected model | planned | Off by default |
-| Advice that knows weather and place | Weather lookup when allowed | planned |  |
+| Log from pictures and PDF files | Only with a connected model | done | Food and laboratory sheets from a photo with a connected model; PDF files without one |
+| Advice that knows weather and place | Weather lookup when allowed | done | With the switch for the weather of the day; only a rough place is sent |
 | Questions about health records | Lists and trends only | done | Lists and trends only, no medical advice |
 | Help with the app | Help pages with search | done |  |
 | Conversation history with delete | On the device | done |  |
