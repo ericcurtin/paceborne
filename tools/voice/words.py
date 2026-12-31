@@ -17,6 +17,9 @@ SAME = [
     "flour flower", "mike mic", "coal cole", "soled sold", "hiya haya", "clarted clarded", "wee wii we", "an and", "wants once", "marr ma mar",
     "teas tease tees", "brae bray", "beech beach", "mussel muscle", "pane pain", "dues dews", "bonny bonnie", "bee b be", "ninth 9th", "fella fellow fellah",
     "youse yous use yousay", "whisht wisht wished", "toerag towrag towarag", "summat summit someit", "wind wined", "posts post", "fine find",
+    "caulked corked", "hail hale", "ewe you", "pedlar peddler", "tea t", "fines finds", "winds wines", "worse worst", "alto auto alter",
+    # A child who lisps.
+    "ith if is", "thay say",
     # The same in American English, which some of the voices speak.
     "ferry fairy",
 ]
@@ -46,6 +49,7 @@ class Judge:
         text = re.sub(rf"\b({'|'.join(TENS)})[- ]({'|'.join(ORDINALS)})\b", lambda m: f"{TENS[m[1].lower()]}{ORDINALS[m[2].lower()]}", text, flags=re.I)
         text = re.sub(r"\ball right\b", "alright", text.replace("-", " "), flags=re.I)
         text = re.sub(r"\bnought point\b", "zero point", re.sub(r"hundredweight", "hundred weight", text, flags=re.I), flags=re.I)
+        text = re.sub(r"\b(alto|auto|alter|all too) ?cumulus\b", "alto cumulus", text, flags=re.I)
         # The normalizer takes the end of "Stokes's" for "is".
         text = re.sub(r"s's\b", "s'", text)
         # Letters: two "L"s, and the date as the listener writes it.

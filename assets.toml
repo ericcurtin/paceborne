@@ -50,3 +50,19 @@ release = "assets-6"
 sha256 = "74192685171785fe0487a6f90ec5d0a4177f3006efc56f3ff1feb2cd9dadaa5e"
 size = 18690192
 missions = ["s05"]
+
+[[asset]]
+name = "voices-side.pack"
+what = "The voices of the side stories"
+release = "assets-7"
+sha256 = "56fddfacbfb292b9ae1c2e73171cd54b3842464740076165d416e7296b6f6e98"
+size = 13256207
+missions = ["side"]
+
+[[asset]]
+name = "voices-radio.pack"
+what = "The voices of the radio"
+release = "assets-8"
+sha256 = "740d4c7d7e608bd885695035015b3aae8da7e1092db7efe9f8215b021e4fd71c"
+size = 7736746
+missions = ["radio"]
