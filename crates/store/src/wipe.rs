@@ -49,7 +49,21 @@ impl Part {
     }
 }
 
-const MEDICAL: [&str; 4] = ["medicine", "record", "rhythm", "trace"];
+/// Days from midnight to midnight where the user is.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Span {
+    /// The start of the first day.
+    pub from_ms: i64,
+    /// The end of the last day.
+    pub to_ms: i64,
+    /// The same as `2026-12-31`, for what belongs to a day and not to a moment.
+    pub first: String,
+    pub last: String,
+}
+
+const IN_TIME: &str = "(SELECT id FROM activity WHERE start_ms >= ?1 AND start_ms < ?2)";
+
+const MEDICAL: [&str; 2] = ["medicine", "record"];
 
 fn count(db: &Connection, sql: &str) -> Result<u64> {
     Ok(db.query_row(sql, [], |r| r.get::<_, i64>(0))?.unsigned_abs())
@@ -85,6 +99,58 @@ impl Store {
                 tx.execute("DELETE FROM item WHERE kind IN (?1, ?2, ?3, ?4)", params_from_iter(MEDICAL))?;
             }
             Part::Story => tx.execute_batch("DELETE FROM kv WHERE key = 'story';")?,
+        }
+        tx.commit()?;
+        self.tidy()
+    }
+
+    /// How many things of a part lie in a span. Medicines and the story belong to no time: `None`.
+    pub fn count_between(&self, part: Part, span: &Span) -> Result<Option<u64>> {
+        let times = [span.from_ms, span.to_ms];
+        let count =
+            |sql: &str| -> Result<u64> { Ok(self.db.query_row(sql, times, |r| r.get::<_, i64>(0))?.unsigned_abs()) };
+        Ok(Some(match part {
+            Part::Activities => count(&format!("SELECT count(*) FROM {IN_TIME}"))?,
+            Part::Photos => count(&format!("SELECT count(*) FROM photo WHERE activity IN {IN_TIME}"))?,
+            Part::Measured => {
+                count("SELECT count(*) FROM reading WHERE start_ms >= ?1 AND start_ms < ?2")?
+                    + count("SELECT count(*) FROM sleep WHERE end_ms >= ?1 AND end_ms < ?2")?
+            }
+            Part::Diary => self
+                .db
+                .query_row("SELECT count(*) FROM entry WHERE day BETWEEN ?1 AND ?2", [&span.first, &span.last], |r| {
+                    r.get::<_, i64>(0)
+                })?
+                .unsigned_abs(),
+            Part::Medical | Part::Story => return Ok(None),
+        }))
+    }
+
+    /// Deletes the chosen parts for good, as far as they lie in the span. A night counts for the
+    /// day it ended.
+    pub fn forget_between(&mut self, parts: &[Part], span: &Span) -> Result {
+        let times = [span.from_ms, span.to_ms];
+        let tx = self.db.transaction()?;
+        for part in parts {
+            match part {
+                Part::Activities => {
+                    tx.execute(&format!("DELETE FROM track WHERE activity IN {IN_TIME}"), times)?;
+                    tx.execute(&format!("DELETE FROM photo WHERE activity IN {IN_TIME}"), times)?;
+                    tx.execute("DELETE FROM activity WHERE start_ms >= ?1 AND start_ms < ?2", times)?;
+                    tx.execute("DELETE FROM item WHERE kind = 'insight'", [])?;
+                }
+                Part::Photos => {
+                    tx.execute(&format!("DELETE FROM photo WHERE activity IN {IN_TIME}"), times)?;
+                }
+                Part::Measured => {
+                    tx.execute("DELETE FROM reading WHERE start_ms >= ?1 AND start_ms < ?2", times)?;
+                    tx.execute("DELETE FROM sleep WHERE end_ms >= ?1 AND end_ms < ?2", times)?;
+                }
+                Part::Diary => {
+                    tx.execute("DELETE FROM entry WHERE day BETWEEN ?1 AND ?2", [&span.first, &span.last])?;
+                }
+                Part::Medical | Part::Story => {}
+            }
         }
         tx.commit()?;
         self.tidy()
@@ -142,5 +208,38 @@ mod tests {
             store.forget(part).unwrap();
         }
         std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_stretch_of_time_goes_and_the_rest_stays() {
+        const DAY: i64 = 86_400_000;
+        let mut store = Store::in_memory().unwrap();
+        for (id, day) in [("before", 9), ("first", 10), ("last", 11), ("after", 12)] {
+            let start_ms = day * DAY + if id == "last" { DAY - 1 } else { 0 };
+            let one = Activity { id: id.into(), start_ms, ..Activity::default() };
+            store.save(&one, Some(&[Point::default()])).unwrap();
+            store
+                .db
+                .execute(
+                    "INSERT INTO entry (id, kind, at_ms, day, json) VALUES (?1, 'x', 0, ?2, '{}')",
+                    [id, &format!("1970-01-{:02}", day + 1)],
+                )
+                .unwrap();
+            store
+                .db
+                .execute(
+                    "INSERT INTO sleep (record, start_ms, end_ms, json) VALUES (?1, ?2, ?3, '{}')",
+                    (id, start_ms - DAY / 3, start_ms),
+                )
+                .unwrap();
+        }
+        let span = Span { from_ms: 10 * DAY, to_ms: 12 * DAY, first: "1970-01-11".into(), last: "1970-01-12".into() };
+        let counts = |store: &Store| Part::ALL.map(|p| store.count_between(p, &span).unwrap());
+        assert_eq!(counts(&store), [Some(2), Some(0), Some(2), Some(2), None, None]);
+        store.forget_between(&[Part::Activities, Part::Diary], &span).unwrap();
+        assert_eq!(counts(&store), [Some(0), Some(0), Some(2), Some(0), None, None]);
+        assert_eq!([Part::Activities, Part::Diary, Part::Measured].map(|p| store.count(p).unwrap()), [2, 2, 4]);
+        let tracks: i64 = store.db.query_row("SELECT count(*) FROM track", [], |r| r.get(0)).unwrap();
+        assert_eq!(tracks, 2);
     }
 }

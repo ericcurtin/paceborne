@@ -15,7 +15,7 @@ pub use copy::Take;
 pub use photos::{Photo, BODY};
 pub use profile::Profile;
 pub use progress::{MissionDone as MissionProgress, StoryProgress};
-pub use wipe::Part;
+pub use wipe::{Part, Span};
 
 use paceborne_core::{
     track::{pack, unpack, Activity, Point},

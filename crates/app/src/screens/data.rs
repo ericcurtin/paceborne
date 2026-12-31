@@ -3,7 +3,7 @@
 
 use crate::{
     atlas::Atlas,
-    model::{App, Screen},
+    model::{midnight, today, App, Screen},
     screens::daily::Daily,
     system,
     ui::{
@@ -11,6 +11,7 @@ use crate::{
         parts::{Head, Row, Sheet, Switch},
     },
 };
+use chrono::{Days, NaiveDate};
 use dioxus::core::spawn_forever;
 use dioxus::prelude::*;
 use paceborne_files::{
@@ -18,7 +19,7 @@ use paceborne_files::{
     take::{take, Report},
     Error,
 };
-use paceborne_store::{Part, Store, Take};
+use paceborne_store::{Part, Span, Store, Take};
 use paceborne_tracker::link::now_ms;
 use serde_json::json;
 use std::{
@@ -317,6 +318,13 @@ impl Data {
         });
     }
 
+    fn forget_between(self, parts: Vec<Part>, span: Span) {
+        self.run("Deleting", move |store, _| {
+            store.forget_between(&parts, &span)?;
+            Ok(Doing::Done("What lay between these days is deleted.".into()))
+        });
+    }
+
     /// Everything on this device. The app cannot go on with the old values in its memory, so it closes.
     fn erase(self) {
         if system::IS_ANDROID {
@@ -432,6 +440,7 @@ fn Forget(off: bool, running: bool, onbackup: EventHandler<()>) -> Element {
     let app = use_context::<App>();
     let mut asked = use_signal(|| None::<Part>);
     let mut all = use_signal(|| false);
+    let mut stretch = use_signal(|| false);
     let counts: Vec<(Part, u64)> = {
         // Counts again after each piece of work.
         data.doing.read();
@@ -452,6 +461,10 @@ fn Forget(off: bool, running: bool, onbackup: EventHandler<()>) -> Element {
                         Glyph { icon: Icon::Next, size: 18 }
                     }
                 }
+                button { class: "row", disabled: off, onclick: move |_| stretch.set(true),
+                    span { class: "row-text", b { "A stretch of time" } span { "Everything between two days" } }
+                    Glyph { icon: Icon::Next, size: 18 }
+                }
             }
             button { class: "button bad", disabled: off, onclick: move |_| all.set(true), Glyph { icon: Icon::Trash, size: 20 } "Delete everything" }
         }
@@ -464,6 +477,7 @@ fn Forget(off: bool, running: bool, onbackup: EventHandler<()>) -> Element {
                 }
             }
         }
+        if *stretch.read() { Stretch { onclose: move |()| stretch.set(false) } }
         if *all.read() {
             Sheet { title: "Delete everything", onclose: move |()| all.set(false),
                 div { class: "form",
@@ -472,6 +486,54 @@ fn Forget(off: bool, running: bool, onbackup: EventHandler<()>) -> Element {
                     button { class: "button bad", onclick: move |_| { all.set(false); data.erase() }, "Yes, delete everything" }
                     button { class: "button second", onclick: move |_| all.set(false), "Keep it" }
                 }
+            }
+        }
+    }
+}
+
+fn span(from: NaiveDate, to: NaiveDate) -> Span {
+    Span { from_ms: midnight(from), to_ms: midnight(to + Days::new(1)), first: from.to_string(), last: to.to_string() }
+}
+
+/// What lies between two days, to be deleted for good.
+#[component]
+fn Stretch(onclose: EventHandler<()>) -> Element {
+    let data = use_context::<Data>();
+    let app = use_context::<App>();
+    let mut from = use_signal(today);
+    let mut to = use_signal(today);
+    let mut parts = use_signal(Vec::<Part>::new);
+    let span = span(*from.read(), *to.read());
+    let counts: Vec<(Part, u64)> = {
+        let store = app.store();
+        let store = store.borrow();
+        let of = |p: &Part| store.count_between(*p, &span).ok().flatten().map(|n| (*p, n));
+        Part::ALL.iter().filter_map(of).filter(|c| c.1 > 0).collect()
+    };
+    let chosen: Vec<Part> = counts.iter().map(|c| c.0).filter(|p| parts.read().contains(p)).collect();
+    let none = chosen.is_empty();
+    let wrong = *from.read() > *to.read();
+    rsx! {
+        Sheet { title: "Delete a stretch of time", onclose: move |()| onclose.call(()),
+            div { class: "form",
+                div { class: "pair",
+                    label { class: "field", span { "First day" } input { r#type: "date", value: "{from}", max: "{today()}", onchange: move |e| if let Ok(day) = e.value().parse() { from.set(day) } } }
+                    label { class: "field", span { "Last day" } input { r#type: "date", value: "{to}", max: "{today()}", onchange: move |e| if let Ok(day) = e.value().parse() { to.set(day) } } }
+                }
+                if wrong {
+                    p { role: "alert", "The last day comes before the first." }
+                } else if counts.is_empty() {
+                    p { "Nothing was kept on these days." }
+                }
+                div { class: "rows",
+                    for (part, n) in counts {
+                        Switch { key: "{part.name()}", title: part.name(), text: paceborne_core::units::count(i64::try_from(n).unwrap_or(i64::MAX)), on: parts.read().contains(&part),
+                            onchange: move |on| if on { parts.write().push(part) } else { parts.write().retain(|p| *p != part) } }
+                    }
+                }
+                p { class: "fine", "Medicines, records and the story belong to no day and stay. This cannot be taken back." }
+                button { class: "button bad", disabled: none, onclick: move |_| { onclose.call(()); data.forget_between(chosen.clone(), span.clone()) }, "Delete for good" }
+                button { class: "button second", onclick: move |_| onclose.call(()), "Keep it" }
             }
         }
     }
