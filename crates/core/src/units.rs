@@ -175,11 +175,11 @@ pub fn clock(seconds: f64) -> String {
     }
 }
 
-/// `42 min`, `1 h 05 min`.
+/// `42 min`, `1 h 05 min`. No line ends between a number and its unit in the long form.
 pub fn duration(seconds: f64) -> String {
     let m = (seconds.max(0.0) / 60.0).round() as u64;
     if m >= 60 {
-        format!("{} h {:02} min", m / 60, m % 60)
+        format!("{}\u{a0}h {:02}\u{a0}min", m / 60, m % 60)
     } else {
         format!("{m} min")
     }
@@ -225,7 +225,7 @@ mod tests {
         assert_eq!(m.rate(Sport::Ride, Some(10.0)), "36.0");
         assert_eq!(m.rate(Sport::PoolSwim, Some(1.0)), "1:40");
         assert_eq!((clock(307.9), clock(3907.0)), ("5:07".into(), "1:05:07".into()));
-        assert_eq!((duration(2520.0), duration(3900.0)), ("42 min".into(), "1 h 05 min".into()));
+        assert_eq!((duration(2520.0), duration(3900.0)), ("42 min".into(), "1\u{a0}h 05\u{a0}min".into()));
         assert_eq!((count(1_234_567), count(999), count(-1000)), ("1,234,567".into(), "999".into(), "-1,000".into()));
     }
 }

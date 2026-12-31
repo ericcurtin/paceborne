@@ -182,7 +182,7 @@ mod tests {
         assert!(r.badges.iter().any(|b| b.name == "Ten kilometres"));
         assert!(
             r.summary.starts_with(
-                "2 activities and 1 h 48 min on the move. Your best day was 14 February with 16,000 steps."
+                "2 activities and 1\u{a0}h 48\u{a0}min on the move. Your best day was 14 February with 16,000 steps."
             ),
             "{}",
             r.summary

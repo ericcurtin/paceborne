@@ -40,7 +40,7 @@ fn state(gear: &Gear, all: &[Gear], app: App) -> (String, bool) {
             (format!("Past the {} you set. Time for a new one?", units.distance_named(limit)), true)
         }
         (_, Some(u), Some(limit)) => {
-            (format!("{:.0}% of {}", (u * 100.0).floor(), units.distance_named(limit)), u >= 0.9)
+            (format!("{:.0}\u{a0}% of {}", (u * 100.0).floor(), units.distance_named(limit)), u >= 0.9)
         }
         _ => ("No reminder set".into(), false),
     };

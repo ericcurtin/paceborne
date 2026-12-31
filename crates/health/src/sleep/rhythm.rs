@@ -143,6 +143,6 @@ mod tests {
         assert!(clock_gap(b.lights_out, b.ideal) > 20.0 && b.reason.contains("steps of half an hour"), "{b:?}");
         let fresh = bedtime(&[], need, None, 420.0, date("2026-02-27"));
         assert_eq!((fresh.lights_out, fresh.wind_down), (1365.0, 1335.0));
-        assert_eq!(fresh.reason, "8 h 00 min of sleep, 15 min to fall asleep and for waking in between.");
+        assert_eq!(fresh.reason, "8\u{a0}h 00\u{a0}min of sleep, 15 min to fall asleep and for waking in between.");
     }
 }

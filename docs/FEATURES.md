@@ -15,9 +15,9 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 357 |
+| done | 358 |
 | partial | 60 |
-| planned | 93 |
+| planned | 92 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
@@ -66,7 +66,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Open-water swim | Import, or phone in a dry bag | done |  |
 | Manual entry of an activity | Form with sport, time, distance and effort | done |  |
 | Edit title, notes, private notes and sport | Full edit screen | done |  |
-| Quick edit right after an upload | Short sheet after saving or import | planned |  |
+| Quick edit right after an upload | Short sheet after saving or import | done | A card with feeling, name and note on the activity after saving or import |
 | Crop start and end | Slider on map and chart, original kept | done |  |
 | Split one activity into several | Split at any point | done |  |
 | Merge several activities | Join parts of one outing | done |  |
@@ -135,7 +135,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Route coloured by pace, heart rate or height | Colour choice on the map | done |  |
 | Lap and workout analysis | Bars per lap with target against actual | done |  |
 | Race view with split bars and projected finish | Own view when tagged as a race | done |  |
-| Cadence and stride length | From phone, sensor or import | done | Cadence is shown, stride length is not |
+| Cadence and stride length | From phone, sensor or import | done | Cadence and step length on the page of an activity |
 | Ground contact time, vertical movement and ratio | Shown when a sensor or file has them | needs a sensor | A phone in a pocket cannot measure this well |
 | Form compared with your own range | Personal range after ten runs | needs a sensor | Same sensors as above |
 | Estimated power for rides without a meter | Physical model with weight, speed and slope | done | Labelled as an estimate |
@@ -160,7 +160,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | VO₂ max estimate from outdoor runs | From pace and heart rate, with method shown | done |  |
 | VO2 max from the tracker | Read from Health Connect or an online connection | done |  |
 | Fitness level for age and sex | Published reference table | done |  |
-| Repeated routes grouped and compared | Same route found by shape, trend chart | done | Times on the same course and the trend in words; no trend chart |
+| Repeated routes grouped and compared | Same route found by shape, trend chart | done | Times on the same course, a chart of the speed and the trend in words |
 | Training log by week with filters | Calendar of circles by size and sport | done |  |
 | Totals by week, month, year and all time | Progress page with comparison of periods | done |  |
 | Compare any two periods | Date range against date range | done |  |

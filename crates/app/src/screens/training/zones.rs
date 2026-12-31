@@ -155,7 +155,7 @@ fn ZoneHistory(rides: bool, zones: usize) -> Element {
             Segments { label: "Time in zones by", options: vec!["Weeks".into(), "Months".into()], chosen: usize::from(*months.read()),
                 onchange: move |i| { months.set(i == 1); picked.set(None); } }
             if let Some(span) = at.map(|at| &list[at]) {
-                p { class: "zone-span", b { "{span.name}" } span { "{duration(span.total())}, {span.easy():.0}% in zones 1 and 2" } }
+                p { class: "zone-span", b { "{span.name}" } span { "{duration(span.total())}, {span.easy():.0}\u{a0}% in zones 1 and 2" } }
                 div { class: "zone-stacks",
                     for (i, s) in list.iter().enumerate() {
                         button { key: "{s.from}", class: if Some(i) == at { "zone-stack on" } else { "zone-stack" },

@@ -195,6 +195,6 @@ pub(crate) mod tests {
         assert_eq!(f.sum(What::Water, date("2026-02-28"), date("2026-02-01")), 0.0);
         assert_eq!((f.first(), f.entries[0].sport), (Some(date("2026-02-27")), Sport::Run));
         assert_eq!(What::Steps.text(1.0, Units::default()), "1 step");
-        assert_eq!(What::Sleep.text(425.0, Units::default()), "7 h 05 min");
+        assert_eq!(What::Sleep.text(425.0, Units::default()), "7\u{a0}h 05\u{a0}min");
     }
 }

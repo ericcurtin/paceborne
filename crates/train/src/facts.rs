@@ -63,8 +63,12 @@ pub fn summary(this: &Insight, all: &[Insight], points: &[Point], units: Units) 
         _ => format!("A {name}"),
     };
     let rate = units.rate(e.sport, Some(e.meters / e.moving_s));
-    let mut out =
-        vec![format!("{kind} of {} in {}, at {rate} {}.", way(e.meters), clock(e.moving_s), units.rate_name(e.sport))];
+    let mut out = vec![format!(
+        "{kind} of {} in {}, at {rate}\u{a0}{}.",
+        way(e.meters),
+        clock(e.moving_s),
+        units.rate_name(e.sport)
+    )];
     if let Some(more) = halves(points, e.ascent) {
         let percent = (more.abs() * 100.0).round();
         out.push(match () {
