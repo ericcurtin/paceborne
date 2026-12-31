@@ -376,7 +376,7 @@ mod tests {
             assert!(s.letters.iter().all(|e| !e.page.text.is_empty()));
         }
         assert!(l.after("side01").all(|m| m.series.is_none()));
-        assert_eq!(l.missions.iter().find(|m| m.kind == Kind::Race).map(|m| m.id.as_str()), Some("race01"));
+        assert_eq!(l.missions.iter().find(|m| m.kind == Kind::Race && m.series.is_none()).map(|m| m.id.as_str()), Some("race01"));
     }
 
     #[test]

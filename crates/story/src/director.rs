@@ -426,7 +426,7 @@ impl Director {
         // Nobody comes any more once the last scene has begun, however long the run goes on.
         let ended = self.scene >= self.mission.scenes.len();
         let near = self.last.crossing.is_some_and(|m| m < CROSSING);
-        if !wanted || !rested || ended || near || self.is_open() || self.last.seconds < self.next_stray {
+        if !wanted || !rested || ended || near || self.is_open() || self.mission.is_quiet() || self.last.seconds < self.next_stray {
             return;
         }
         self.next_stray = self.last.seconds + STRAY + self.next_random(120) as f64;

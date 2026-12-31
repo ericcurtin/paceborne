@@ -187,16 +187,17 @@ pub fn SeriesPage(id: String) -> Element {
     let mut letters = series.letters.iter().filter(|e| story.is_done(&e.needs)).peekable();
     let started = missions.iter().any(|m| story.is_done(&m.id));
     rsx! {
-        Head { title: series.page.title.clone(), sub: series.short.clone() }
+        Head { title: series.page.title.clone() }
         section { class: "scene",
             Coast {}
-            div { class: "prose", for (i, part) in series.page.text.split("\n\n").enumerate() { p { key: "{i}", {rich(part)} } } }
+            p { "{series.short}" }
             if let Some(m) = next {
                 div { class: "actions",
                     button { class: "button lamp", onclick: { let id = m.id.clone(); move |_| app.open(Screen::Start(Some(id.clone()))) }, Glyph { icon: Icon::Go, size: 20 } if started { "Go on with \u{201c}{m.title}\u{201d}" } else { "Start" } }
                 }
             }
         }
+        div { class: "prose", for (i, part) in series.page.text.split("\n\n").enumerate() { p { key: "{i}", {rich(part)} } } }
         section {
             h2 { style: "margin-bottom:.5rem", "Missions" }
             div { class: "rows", for m in missions { MissionRow { key: "{m.id}", mission: m.clone() } } }

@@ -341,7 +341,7 @@ pub fn Start(mission: Option<String>) -> Element {
                     }
                     if !m.drills.is_empty() { Drills { list: m.drills.clone() } }
                     div { class: "rows",
-                        if fixed.is_some() {
+                        if fixed.is_some() && !m.is_quiet() {
                             Switch {
                                 title: "Chases",
                                 text: "Now and then, go a little faster for about a minute. Works at walking pace.",

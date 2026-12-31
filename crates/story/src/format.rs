@@ -538,6 +538,11 @@ impl Mission {
         }
     }
 
+    /// A short series says on its page whether somebody comes after the runner. Then nobody else does.
+    pub fn is_quiet(&self) -> bool {
+        self.series.is_some() && self.chases() == 0
+    }
+
     pub fn chases(&self) -> usize {
         let mut n = 0;
         self.walk(&mut |b| n += usize::from(matches!(b, Beat::Chase { .. })));

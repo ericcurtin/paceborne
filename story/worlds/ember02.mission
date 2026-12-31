@@ -6,7 +6,7 @@ number 2
 minutes 28
 needs ember01
 summary The only way over the river belongs to a troll. He is polite, he has not slept since the harvest, and he wants to be paid with something that you did not know you had.
-want rope, tools, tea
+want rope, tools, tins
 
 scene start
   sfx wind

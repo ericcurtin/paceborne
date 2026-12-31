@@ -6,7 +6,7 @@ series long-quiet
 number 1
 minutes 25
 summary Three hundred people are asleep on the ship Merganser. One is awake by mistake, and the lifts are off. You carry the fuses round the great wheel on foot.
-want tools, wire, batteries
+want tools, copper, batteries
 
 scene start
   music calm
@@ -26,7 +26,7 @@ scene 18%
   pause 1
   SURI: Here's what's wrong. There's a row of fuses, all round the ring, and they're going one after another. The lifts went first. If I lose the bearing heaters, the wheel starts to slow down. I've got the spares here, but I'm at the hub, and my way out is a lift.
   SURI: So I dropped a bag down the shaft. You'll see it on your left. It's got straps.
-  give wire 1
+  give copper 1
 
 scene 36%
   sfx door
