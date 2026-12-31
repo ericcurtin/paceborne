@@ -3780,6 +3780,7 @@ dependencies = [
  "paceborne-formats",
  "paceborne-route",
  "paceborne-story",
+ "paceborne-train",
  "serde",
  "serde_json",
 ]

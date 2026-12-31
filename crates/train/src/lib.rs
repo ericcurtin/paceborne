@@ -15,6 +15,7 @@ pub mod insight;
 pub mod pacing;
 pub mod plan;
 pub mod race;
+pub mod race_view;
 pub mod ride;
 pub mod sample;
 pub mod totals;

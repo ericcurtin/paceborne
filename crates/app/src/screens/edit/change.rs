@@ -41,7 +41,7 @@ fn from_map(maps: &Maps, points: &[Point]) -> Result<Vec<Option<f32>>, String> {
 /// Cut off the ends, divide into two, join with others, or put distance and heights right. The original goes to the bin.
 #[component]
 pub fn Change(id: String) -> Element {
-    let app = use_context::<App>();
+    let mut app = use_context::<App>();
     let key = id.clone();
     let points = use_memo(move || app.store().borrow().points(&key).unwrap_or_default());
     let length = points.read().last().map_or(0, |p| p.t / 1000);
@@ -102,12 +102,24 @@ pub fn Change(id: String) -> Element {
     let save = {
         let parts = parts.clone();
         let id = id.clone();
+        let a = a.clone();
         move |_| {
             let mut old = vec![id.clone()];
             if *mode.peek() == 2 {
                 old.extend(others.peek().iter().cloned());
             }
             app.replace_activities(&old, &parts);
+            let right = meters.peek().filter(|_| *mode.peek() == 3);
+            if right.is_some_and(|m| app.profile.peek().clone().learn_from_corrected(&a, m)) {
+                app.set(|p| {
+                    p.learn_from_corrected(&a, right.unwrap_or_default());
+                });
+                app.toast(
+                    "Saved. Later distances indoors go by this one.".into(),
+                    false,
+                    parts.first().map(|p| p.0.id.clone()),
+                );
+            }
         }
     };
     rsx! {
@@ -137,7 +149,9 @@ pub fn Change(id: String) -> Element {
                         input { r#type: "text", inputmode: "decimal", initial_value: units.distance(a.summary.meters), disabled: a.summary.meters < 10.0,
                             oninput: move |e| meters.set(e.value().trim().replace(',', ".").parse::<f64>().ok().filter(|v| *v > 0.0 && *v < 2000.0).map(|v| v * units.long())) }
                     }
-                    p { class: "fine", "For a treadmill, or when GPS was wrong. Pace, laps and energy change with it." }
+                    p { class: "fine", "For a treadmill, or when GPS was wrong. Pace, laps and energy change with it."
+                        if !a.sport.is_outdoor() && a.sport.has_steps() { " The length of your steps indoors is learned from it." }
+                    }
                     if whole.len() > 1 {
                         button { class: "button second", disabled: busy() || heights.read().is_some(), onclick: move |_| {
                             let maps = atlas.shelf().maps();

@@ -98,7 +98,7 @@ pub fn body(p: &Profile, today: NaiveDate) -> energy::Body {
     energy::Body {
         weight_kg: p.weight_kg.map(f64::from),
         height_cm: p.height_cm.map(f64::from),
-        step_cm: p.step_cm.map(f64::from),
+        step_cm: p.walking_step_cm(),
         age: p.birth_year.map(|y| f64::from(today.year() - y)).filter(|a| (5.0..115.0).contains(a)),
         male: match p.sex {
             Sex::Man => Some(1.0),

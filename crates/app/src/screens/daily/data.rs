@@ -37,6 +37,7 @@ fn of_body(p: &Profile) -> Profile {
         sex: p.sex,
         height_cm: p.height_cm,
         step_cm: p.step_cm,
+        stride: p.stride.clone(),
         weight_kg: p.weight_kg,
         max_heart: p.max_heart,
         origins: p.origins.clone(),

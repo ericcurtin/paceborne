@@ -57,6 +57,8 @@
 
 .log-days, .log-dots { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; }
 .log-days { font-size: .75rem; color: var(--soft); }
+.log-week .section-head b { flex: none; }
+.log-week .section-head .fine { text-align: right; }
 .log-week { border-top: 1px solid var(--line); padding-top: .75rem; }
 .log-dots { align-items: center; min-height: 3rem; }
 .log-dots > * { width: 100%; height: 2.75rem; display: grid; place-items: center; border-radius: 12px; }
@@ -105,6 +107,7 @@ table.plain { width: 100%; border-collapse: collapse; font-size: .9375rem; font-
 table.plain th { text-align: left; font-weight: 560; font-size: .8125rem; color: var(--soft); padding: .375rem 0; }
 table.plain td { padding: .4375rem 0; border-top: 1px solid var(--line); }
 table.plain :is(td, th):not(:first-child) { text-align: right; padding-left: .625rem; }
+table.plain td small { display: block; color: var(--soft); }
 
 .wait { display: grid; gap: .75rem; }
 .wait i { height: 1rem; border-radius: .5rem; background: var(--sunk); }
@@ -118,3 +121,15 @@ table.plain :is(td, th):not(:first-child) { text-align: right; padding-left: .62
 .scrub:focus-within:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
 .split.worked { grid-template-columns: 9rem 1fr 4rem; }
 .split.worked > span:first-child::first-letter { text-transform: uppercase; }
+.zone-span { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .75rem; margin-top: .875rem; }
+.zone-span span { color: var(--soft); font-size: .9375rem; }
+.zone-stacks { display: flex; gap: .125rem; height: 9rem; margin-top: .5rem; }
+.zone-stack { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .375rem; padding: 0 .125rem; background: none; border: 0; font-size: .75rem; color: var(--soft); }
+.zone-stack.on { color: var(--ink); font-weight: 640; }
+.zone-column { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 1px; width: 100%; max-width: 2.25rem; margin: 0 auto; border-bottom: 2px solid var(--line); }
+.zone-stack.on .zone-column { border-color: var(--ink); }
+.zone-column i { display: block; background: var(--heart); border-radius: 2px; }
+.zone-key { list-style: none; margin: .75rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .375rem 1rem; font-size: .8125rem; color: var(--soft); }
+.zone-key li { display: flex; align-items: center; gap: .375rem; }
+.zone-key i { width: .625rem; height: .625rem; border-radius: 2px; background: var(--heart); }
+.zone-key b { color: var(--ink); font-weight: 560; }

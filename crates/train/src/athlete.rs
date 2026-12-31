@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! What is known about the person, and what has to be estimated.
 
+use paceborne_core::sport::Sport;
 use serde::{Deserialize, Serialize};
 
 /// Where a number comes from. A screen shows it next to the number.
@@ -46,6 +47,11 @@ pub struct Athlete {
     pub threshold_power: Option<f64>,
     /// The lower ends of five heart-rate zones, set by hand.
     pub own_heart: Option<[f64; 5]>,
+    /// The same three for rides. Most hearts beat a little slower there. Without them the general
+    /// values count.
+    pub ride_max_heart: Option<f64>,
+    pub ride_threshold_heart: Option<f64>,
+    pub ride_own_heart: Option<[f64; 5]>,
 }
 
 impl Default for Athlete {
@@ -60,6 +66,9 @@ impl Default for Athlete {
             threshold_speed: None,
             threshold_power: None,
             own_heart: None,
+            ride_max_heart: None,
+            ride_threshold_heart: None,
+            ride_own_heart: None,
         }
     }
 }
@@ -71,6 +80,21 @@ pub fn max_heart_by_age(age: f64) -> f64 {
 }
 
 impl Athlete {
+    /// The person with the heart rates of a sport. They are for zones only: effort and intensity are
+    /// always judged by the general maximum.
+    pub fn in_sport(self, sport: Sport) -> Athlete {
+        let set = self.ride_max_heart.is_some() || self.ride_threshold_heart.is_some() || self.ride_own_heart.is_some();
+        if !sport.is_ride() || !set {
+            return self;
+        }
+        Athlete {
+            max_heart: self.ride_max_heart.or(self.max_heart),
+            threshold_heart: self.ride_threshold_heart,
+            own_heart: self.ride_own_heart,
+            ..self
+        }
+    }
+
     pub fn max_heart(&self) -> Option<Value> {
         Value::known(self.max_heart).or(self.age.map(|a| Value::guess(max_heart_by_age(a))))
     }

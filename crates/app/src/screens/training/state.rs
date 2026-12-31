@@ -92,6 +92,9 @@ fn entered(app: App) -> Athlete {
         threshold_speed: p.threshold_speed.map(f64::from),
         threshold_power: p.threshold_power.map(f64::from),
         own_heart: p.own_heart.map(|l| l.map(f64::from)),
+        ride_max_heart: p.ride_max_heart.map(f64::from),
+        ride_threshold_heart: p.ride_threshold_heart.map(f64::from),
+        ride_own_heart: p.ride_own_heart.map(|l| l.map(f64::from)),
     }
 }
 

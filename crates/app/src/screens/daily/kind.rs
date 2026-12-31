@@ -226,7 +226,7 @@ fn StepLength(mean: f64) -> Element {
                         app.set(|p| p.step_cm = cm.filter(|c| (20.0..=150.0).contains(c)));
                     } }
             }
-            p { class: "fine", "Walk a way that you know, count the steps and divide. Left empty, it is estimated from your height. It counts for days without a measured way." }
+            p { class: "fine", "Walk a way that you know, count the steps and divide. Left empty, it is learned from your walks with GPS, or else estimated from your height. It counts for days without a measured way." }
         }
     }
 }

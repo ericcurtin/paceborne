@@ -11,6 +11,7 @@ use crate::{
         parts::{Empty, Head, Segments, Stat},
     },
 };
+use chrono::Datelike;
 use dioxus::prelude::*;
 use paceborne_core::units::{clock, Units};
 use paceborne_train::{
@@ -49,21 +50,31 @@ pub fn RecordsPage() -> Element {
     let training = use_context::<Training>();
     let units = app.profile.read().units;
     let all = training.all.read();
-    let records = insight::records(&all);
+    let mut year = use_signal(|| None::<i32>);
+    let mut years: Vec<i32> = all.iter().map(|i| i.entry.day.year()).collect();
+    years.sort_unstable();
+    years.dedup();
+    years.reverse();
+    let only = year.read().filter(|y| years.contains(y));
+    let counted: Vec<insight::Insight> =
+        all.iter().filter(|i| only.is_none_or(|y| i.entry.day.year() == y)).cloned().collect();
+    let records = insight::records(&counted);
     let groups = ["Running", "Cycling", "Walking"];
     let has: Vec<usize> = (0..3).filter(|g| records.all().any(|(k, _)| group(k) == *g)).collect();
     let mut chosen = use_signal(|| None::<usize>);
-    if has.is_empty() {
+    if has.is_empty() && only.is_none() {
         return rsx! {
             Head { title: "Records" }
             Working {}
             Nothing { div { class: "card", Empty { icon: Icon::Clock, title: "No records yet", text: "Your best times, longest outings and biggest climbs are found by themselves in what you record or bring in." } } }
         };
     }
-    let now = chosen.read().filter(|c| has.contains(c)).unwrap_or(has[0]);
-    let curve = best::join_curves(all.iter().map(|i| i.power.as_slice()));
-    let fresh =
-        best::join_curves(all.iter().filter(|i| (today() - i.entry.day).num_days() <= 42).map(|i| i.power.as_slice()));
+    let now = chosen.read().filter(|c| has.contains(c)).or(has.first().copied()).unwrap_or(0);
+    let curve = best::join_curves(counted.iter().map(|i| i.power.as_slice()));
+    // The last weeks say nothing about a year that is over.
+    let recent =
+        |i: &&insight::Insight| only.is_none_or(|y| y == today().year()) && (today() - i.entry.day).num_days() <= 42;
+    let fresh = best::join_curves(all.iter().filter(recent).map(|i| i.power.as_slice()));
     let list: Vec<(String, Vec<Mark>)> = records
         .all()
         .filter(|(k, _)| group(k) == now && !matches!(k, Kind::Power(_)))
@@ -72,11 +83,20 @@ pub fn RecordsPage() -> Element {
     rsx! {
         Head { title: "Records" }
         Working {}
+        if years.len() > 1 {
+            div { class: "chips years", role: "group", "aria-label": "Year",
+                button { class: "chip plain", "aria-pressed": "{only.is_none()}", onclick: move |_| year.set(None), "Ever" }
+                for y in years {
+                    button { key: "{y}", class: "chip plain", "aria-pressed": "{only == Some(y)}", onclick: move |_| year.set(Some(y)), "{y}" }
+                }
+            }
+        }
+        if has.is_empty() { p { class: "muted", "No records in this year." } }
         if has.len() > 1 {
             Segments { label: "Sport", options: has.iter().map(|g| groups[*g].to_string()).collect::<Vec<_>>(), chosen: has.iter().position(|g| *g == now).unwrap_or(0),
                 onchange: { let has = has.clone(); move |i: usize| chosen.set(Some(has[i])) } }
         }
-        if now == 1 && curve.len() > 2 { Power { curve, fresh } }
+        if now == 1 && curve.len() > 2 { Power { curve, fresh, name: only.map_or_else(|| "Ever".to_string(), |y| y.to_string()) } }
         div { class: "rows",
             for (name, marks) in list {
                 div { key: "{name}", class: "record",
@@ -98,7 +118,7 @@ pub fn RecordsPage() -> Element {
 
 /// The best mean power for every length of time.
 #[component]
-fn Power(curve: Vec<(u32, f64)>, fresh: Vec<(u32, f64)>) -> Element {
+fn Power(curve: Vec<(u32, f64)>, fresh: Vec<(u32, f64)>, name: String) -> Element {
     let training = use_context::<Training>();
     let of = |list: &[(u32, f64)], name: &str, tone| {
         let at = |t: u32| list.iter().find(|(s, _)| *s == t).map(|(_, w)| *w);
@@ -109,7 +129,7 @@ fn Power(curve: Vec<(u32, f64)>, fresh: Vec<(u32, f64)>) -> Element {
             texts: curve.iter().map(|(t, _)| at(*t).map_or_else(String::new, |w| format!("{w:.0} W"))).collect(),
         }
     };
-    let mut series = vec![of(&curve, "Ever", "one")];
+    let mut series = vec![of(&curve, &name, "one")];
     if fresh.len() > 2 {
         series.push(of(&fresh, "Last 6 weeks", "two"));
     }

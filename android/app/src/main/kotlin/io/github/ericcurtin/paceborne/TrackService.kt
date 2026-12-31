@@ -135,6 +135,7 @@ class TrackService : Service(), LocationListener, SensorEventListener {
     @SuppressLint("MissingPermission")
     private fun listen() {
         if (listening || !has(Manifest.permission.ACCESS_FINE_LOCATION)) return
+        if (!JSONObject(Native.launch(filesDir.path)).optBoolean("gps", true)) return
         val manager = getSystemService(LocationManager::class.java)
         if (!manager.allProviders.contains(LocationManager.GPS_PROVIDER)) return
         manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000, 0f, this, thread.looper)

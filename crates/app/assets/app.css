@@ -213,6 +213,14 @@ table.plain th small { display: block; font-weight: 400; }
 .pacing-row.head { border: 0; font-size: .875rem; color: var(--soft); }
 .pacing-row > :nth-child(n + 3) { text-align: right; }
 .split b { font-weight: 600; text-align: right; }
+.race-split { display: grid; grid-template-columns: 2.25rem 1fr 3.75rem 4.25rem; align-items: center; gap: .625rem; min-height: 2.25rem; font-size: .9375rem; font-variant-numeric: tabular-nums; }
+.race-split.head { font-size: .875rem; color: var(--soft); }
+.race-split.head span:nth-child(2) { text-align: center; }
+.race-split > :nth-child(n + 3) { text-align: right; }
+.race-split b { font-weight: 600; }
+.against { position: relative; height: 1.125rem; border-radius: .375rem; background: linear-gradient(var(--soft) 0 0) center / 1px 100% no-repeat, var(--sunk); }
+.against i { position: absolute; top: 0; bottom: 0; background: var(--lamp); border-radius: 0 .375rem .375rem 0; }
+.slower .against i { background: var(--hold); border-radius: .375rem 0 0 .375rem; }
 .split span:last-child { text-align: right; color: var(--soft); font-size: .875rem; white-space: nowrap; }
 
 /* Route */

@@ -19,8 +19,23 @@ use paceborne_story::{
     director::{Action, Director, Outcome, Plan as Length, Setup, Sound, Tick},
     format::Mission,
 };
+use paceborne_train::{
+    athlete::Athlete,
+    zones::{self, Intensity},
+};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
+
+/// What a recording without a mission works towards. It goes on when that is reached.
+#[allow(clippy::large_enum_variant)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub enum Target {
+    Seconds(f64),
+    Meters(f64),
+    Kcal(f64),
+    /// Intensity minutes, by the zones of this person.
+    Minutes(f64, Athlete),
+}
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct MissionPlan {
@@ -49,8 +64,8 @@ pub struct Plan {
     pub offset_min: i32,
     pub mission: Option<MissionPlan>,
     pub workout: Option<Workout>,
-    /// Metres or seconds the runner wants to reach.
-    pub goal: Option<Length>,
+    /// What the runner wants to reach.
+    pub goal: Option<Target>,
     /// The same way back, from half of the goal on.
     pub and_back: bool,
     /// A range to stay in all the way. A workout has ranges of its own.
@@ -294,8 +309,8 @@ pub struct State {
     pub workout_done: bool,
     /// The newest notices with the second of motion they came at.
     pub notices: Vec<(f64, Notice)>,
-    /// 0 to 1.
-    pub goal: Option<f64>,
+    /// What is wanted, and how much of it is done in its own unit.
+    pub goal: Option<(Target, f64)>,
     /// The range to stay in, and whether the runner is below (-1), in or above (1) it.
     pub hold: Option<(Goal, i8)>,
     pub way: Option<WayState>,
@@ -326,6 +341,8 @@ pub struct Session {
     last_cue: (f64, f64),
     had_heart: bool,
     goal_said: (bool, bool),
+    /// The second of motion up to which intensity minutes are counted, and their number.
+    intense: (f64, f64),
     follower: Option<Follower>,
     runners: Vec<Runner>,
     arrived: bool,
@@ -356,6 +373,7 @@ impl Session {
             // The steps of a workout are its laps.
             recorder: Recorder::new(Settings {
                 auto_lap: plan.settings.auto_lap.filter(|_| plan.workout.is_none()),
+                auto_lap_s: plan.settings.auto_lap_s.filter(|_| plan.workout.is_none()),
                 ..plan.settings.clone()
             }),
             director,
@@ -373,6 +391,7 @@ impl Session {
             last_cue: (0.0, 0.0),
             had_heart: false,
             goal_said: (false, false),
+            intense: (0.0, 0.0),
             follower: plan.course.clone().filter(|c| c.places.len() > 1).map(Follower::new),
             runners: plan.races.iter().map(Runner::new).collect(),
             arrived: false,
@@ -433,10 +452,7 @@ impl Session {
     pub fn state(&self) -> State {
         let live = self.recorder.live();
         let kcal = self.kcal(&live);
-        let goal = self.plan.goal.map(|g| match g {
-            Length::Meters(m) => live.meters / m.max(1.0),
-            Length::Seconds(s) => live.moving_s / s.max(1.0),
-        });
+        let goal = self.plan.goal.map(|g| (g, self.done(g, &live).0));
         State {
             units: self.plan.units,
             kcal,
@@ -692,12 +708,30 @@ impl Session {
         self.regular(&live);
     }
 
+    /// How much of a goal is done, and all of it.
+    fn done(&self, goal: Target, live: &Live) -> (f64, f64) {
+        match goal {
+            Target::Seconds(s) => (live.moving_s, s),
+            Target::Meters(m) => (live.meters, m),
+            Target::Kcal(kcal) => (self.kcal(live), kcal),
+            Target::Minutes(minutes, _) => (self.intense.1, minutes),
+        }
+    }
+
     fn goal(&mut self, live: &Live, out: &mut Vec<Effect>) {
-        let done = match self.plan.goal {
-            Some(Length::Meters(m)) => live.meters / m.max(1.0),
-            Some(Length::Seconds(s)) => live.moving_s / s.max(1.0),
-            None => return,
-        };
+        let Some(goal) = self.plan.goal else { return };
+        if let Target::Minutes(_, who) = goal {
+            let minutes = (live.moving_s - self.intense.0).max(0.0) / 60.0;
+            let heart = live.heart.map(f64::from);
+            self.intense.1 += match zones::intensity(&who, live.sport, heart, live.speed) {
+                Intensity::Light => 0.0,
+                Intensity::Moderate => minutes,
+                Intensity::Vigorous => 2.0 * minutes,
+            };
+            self.intense.0 = live.moving_s;
+        }
+        let (done, all) = self.done(goal, live);
+        let done = done / all.max(1.0);
         if done >= 1.0 && !self.goal_said.1 {
             self.goal_said = (true, true);
             self.wait(cues::one("goal-reached"));
@@ -862,7 +896,7 @@ impl Session {
         if let Some(pool) = self.plan.settings.pool {
             activity.extra.insert("pool_m".into(), pool.into());
         }
-        if self.recorder.settings().pace.is_some() && !activity.sport.is_outdoor() {
+        if self.recorder.settings().pace.is_some() && !self.recorder.settings().by_gps() {
             activity.extra.insert("pace_by_hand".into(), true.into());
         }
         Recording {

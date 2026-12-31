@@ -95,11 +95,10 @@ pub fn Compare(entries: Vec<Entry>) -> Element {
                             th { scope: "col", "" }
                             th { scope: "col", "{from.format(\"%-d %b\")} to {to.format(\"%-d %b %Y\")}" }
                             th { scope: "col", "{old_from.format(\"%-d %b\")} to {old_to.format(\"%-d %b %Y\")}" }
-                            th { scope: "col", "Change" }
                         } }
                         tbody {
                             for (name, a, b, change) in rows {
-                                tr { key: "{name}", th { scope: "row", "{name}" } td { "{a}" } td { "{b}" } td { "{change}" } }
+                                tr { key: "{name}", th { scope: "row", "{name}" } td { "{a}" small { "{change}" } } td { "{b}" } }
                             }
                         }
                     }

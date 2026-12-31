@@ -126,6 +126,11 @@ pub fn ask(what: Value) -> Value {
         .unwrap_or(Value::Null)
 }
 
+/// Keeps the screen on while something runs.
+pub fn awake(on: bool) {
+    ask(serde_json::json!({ "do": "awake", "on": on }));
+}
+
 pub fn act(what: &str) {
     ask(json!({ "do": what }));
 }

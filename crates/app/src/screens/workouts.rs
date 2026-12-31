@@ -338,6 +338,13 @@ fn Editor(first: Own) -> Element {
                 steps: vec![plain(StepKind::Work, 60.0), plain(StepKind::Recover, 60.0)],
             }), Glyph { icon: Icon::Plus } "Repeat" }
         }
+        if good {
+            div { class: "rows",
+                Row { icon: Icon::Share, title: "Give it to a watch or bike computer", text: "A workout file (FIT) with all steps",
+                    onclick: move |()| { let own = draft.peek(); crate::ways::share_workout(app, &own.workout, own.sport) }
+                }
+            }
+        }
         div { class: "dock own-dock",
             button { class: "button second", disabled: !good, onclick: move |_| if save().is_some() { app.back(); app.say("Workout saved"); }, "Save" }
             button { class: "button lamp", disabled: !good, onclick: move |_| if let Some(o) = save() {

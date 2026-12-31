@@ -42,6 +42,7 @@ pub fn athlete() -> Athlete {
         threshold_speed: Some(crate::race::threshold_speed(index(0.0))),
         threshold_power: Some(THRESHOLD_POWER),
         own_heart: None,
+        ..Athlete::default()
     }
 }
 

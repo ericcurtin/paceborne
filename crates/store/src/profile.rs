@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-use paceborne_core::{field, splits::Body, Field, Sport, Units};
-use paceborne_session::CueSettings;
+use paceborne_core::{field, recorder::step_length, splits::Body, track::Activity, Field, Sport, Units};
+use paceborne_session::{CueSettings, Every};
 use paceborne_story::ChaseSettings;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -56,10 +56,22 @@ pub struct Profile {
     pub threshold_power: Option<u16>,
     /// The lower ends of five heart-rate zones.
     pub own_heart: Option<[u8; 5]>,
+    /// The same for rides, when they differ.
+    pub ride_max_heart: Option<u8>,
+    pub ride_threshold_heart: Option<u8>,
+    pub ride_own_heart: Option<[u8; 5]>,
     pub units: Units,
     pub theme: Theme,
     pub auto_pause: bool,
+    /// Sports that never pause by themselves, although others do.
+    pub no_auto_pause: BTreeSet<Sport>,
     pub auto_lap: bool,
+    /// When a lap ends by itself, while `auto_lap` is on.
+    pub lap_every: Every,
+    /// Sports outdoors whose distance comes from steps or a set pace instead of positions.
+    pub no_gps: BTreeSet<Sport>,
+    /// The screen stays on while the values of a recording are shown.
+    pub keep_screen: bool,
     pub cues: CueSettings,
     pub chase: ChaseSettings,
     pub other_sound: OtherSound,
@@ -146,10 +158,17 @@ impl Default for Profile {
             threshold_speed: None,
             threshold_power: None,
             own_heart: None,
+            ride_max_heart: None,
+            ride_threshold_heart: None,
+            ride_own_heart: None,
             units: Units::Metric,
             theme: Theme::System,
             auto_pause: true,
+            no_auto_pause: BTreeSet::new(),
             auto_lap: true,
+            lap_every: Every::Long(1.0),
+            no_gps: BTreeSet::new(),
+            keep_screen: false,
             cues: CueSettings::default(),
             chase: ChaseSettings::default(),
             other_sound: OtherSound::Lower,
@@ -188,19 +207,44 @@ impl Profile {
     }
 
     pub fn stride_for(&self, sport: Sport) -> f32 {
-        // A treadmill learns from the road.
+        // A treadmill learns from the road, until its own distance was put right once.
         let road = match sport {
             Sport::Treadmill => Sport::Run,
             Sport::TreadmillWalk => Sport::Walk,
             other => other,
         };
-        self.stride.get(&road).copied().unwrap_or(1.0)
+        self.stride.get(&sport).or_else(|| self.stride.get(&road)).copied().unwrap_or(1.0)
     }
 
     pub fn learn_stride(&mut self, sport: Sport, seen: f32) {
         let old = self.stride_for(sport);
         let known = self.stride.contains_key(&sport);
         self.stride.insert(sport, if known { old + (seen - old) * 0.3 } else { seen });
+    }
+
+    /// Learns from a distance indoors that was put right by hand. Outdoors positions teach it.
+    pub fn learn_from_corrected(&mut self, activity: &Activity, meters: f64) -> bool {
+        let sum = &activity.summary;
+        let minutes = sum.moving_s / 60.0;
+        let steps = sum.steps.map(f64::from).or_else(|| Some(sum.avg_cadence? * minutes)).unwrap_or(0.0);
+        if activity.sport.is_outdoor() || !activity.sport.has_steps() || steps < 300.0 || minutes < 1.0 {
+            return false;
+        }
+        let usual = step_length(self.height_cm.unwrap_or(170.0), (steps / minutes) as f32) * steps;
+        let seen = Some((meters / usual) as f32).filter(|s| (0.6..1.6).contains(s));
+        if let Some(seen) = seen {
+            self.learn_stride(activity.sport, seen);
+        }
+        seen.is_some()
+    }
+
+    /// The walking step in centimetres: as entered, or as learned on walks with positions.
+    pub fn walking_step_cm(&self) -> Option<f64> {
+        let learned = || {
+            let share = self.stride.get(&Sport::Walk)?;
+            Some(step_length(self.height_cm.unwrap_or(170.0), 110.0) * 100.0 * f64::from(*share))
+        };
+        self.step_cm.map(f64::from).or_else(learned)
     }
 }
 
@@ -214,5 +258,23 @@ mod tests {
         assert!(born(Some(2012)).is_young(2026));
         assert!(!born(Some(2010)).is_young(2026));
         assert!(!born(None).is_young(2026));
+    }
+
+    #[test]
+    fn a_corrected_treadmill_run_teaches_the_step_length() {
+        let mut p = Profile { height_cm: Some(180.0), ..Profile::default() };
+        let mut a = Activity { sport: Sport::Treadmill, ..Activity::default() };
+        a.summary.moving_s = 1800.0;
+        a.summary.steps = Some(4950);
+        let usual = step_length(180.0, 165.0) * 4950.0;
+        assert!(p.learn_from_corrected(&a, usual * 1.1));
+        assert!((p.stride_for(Sport::Treadmill) - 1.1).abs() < 0.001 && p.stride_for(Sport::Run) == 1.0);
+        assert!(!p.learn_from_corrected(&a, usual * 3.0), "a wrong entry");
+        assert!(!p.learn_from_corrected(&Activity { sport: Sport::Run, ..a.clone() }, usual));
+        assert_eq!(p.walking_step_cm(), None);
+        p.learn_stride(Sport::Walk, 1.05);
+        assert!((p.walking_step_cm().unwrap() - 180.0 * 0.414 * 1.05).abs() < 0.01);
+        p.step_cm = Some(80.0);
+        assert_eq!(p.walking_step_cm(), Some(80.0));
     }
 }

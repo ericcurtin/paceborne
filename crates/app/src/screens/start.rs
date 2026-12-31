@@ -18,6 +18,7 @@ use crate::{
 };
 use dioxus::prelude::*;
 use paceborne_core::{sport::Rate, units::Units, workout::Goal as Limits, Sport};
+use paceborne_session::Target;
 use paceborne_story::director::Plan as Length;
 use paceborne_train::zones::Zones;
 
@@ -35,7 +36,18 @@ enum Goal {
     Open,
     Time,
     Distance,
+    Energy,
+    /// Intensity minutes.
+    Minutes,
 }
+
+const GOALS: [(Goal, &str); 5] = [
+    (Goal::Open, "None"),
+    (Goal::Time, "Time"),
+    (Goal::Distance, "Distance"),
+    (Goal::Energy, "Energy"),
+    (Goal::Minutes, "Effort"),
+];
 
 fn minutes(seconds: f64) -> String {
     let s = seconds as u32;
@@ -43,6 +55,15 @@ fn minutes(seconds: f64) -> String {
         (0, s) => format!("{s} s"),
         (m, 0) => format!("{m} min"),
         (m, s) => format!("{m}:{s:02}"),
+    }
+}
+
+/// For a guess at how long a distance takes, m/s.
+fn usual_speed(sport: Sport) -> f64 {
+    match sport {
+        s if s.is_ride() => 6.5,
+        s if s.is_walk() => 1.4,
+        _ => 2.7,
     }
 }
 
@@ -77,6 +98,8 @@ pub fn Start(mission: Option<String>) -> Element {
     let mut goal = use_signal(|| Goal::Open);
     let mut time = use_signal(|| 30i32);
     let mut distance = use_signal(|| 5i32);
+    let mut energy = use_signal(|| 300i32);
+    let mut intense = use_signal(|| 30i32);
     let mut and_back = use_signal(|| false);
     // A mission can last as long as the way that is followed.
     let mut whole_way = use_signal(|| true);
@@ -90,6 +113,7 @@ pub fn Start(mission: Option<String>) -> Element {
     let mut interval = use_signal(|| 1usize);
     let keep = use_signal(|| None::<Range>);
     let mine = use_hook(|| workouts::own(app));
+    let mut with_mission = use_signal(|| false);
     let mut with_intervals = use_signal(|| false);
     let mut all = use_signal(|| false);
     let mut asking = use_signal(|| None::<Choice>);
@@ -106,11 +130,19 @@ pub fn Start(mission: Option<String>) -> Element {
         let mine = mine.clone();
         move || {
             let mode = *mode.read();
-            let length = match (mode, *goal.read()) {
-                (Mode::Story, _) if way().is_some() && *whole_way.read() => way().map(Length::Meters),
-                (Mode::Story, _) => Some(Length::Seconds(f64::from(*planned.read()) * 60.0)),
-                (Mode::Free, Goal::Time) => Some(Length::Seconds(f64::from(*time.read()) * 60.0)),
-                (Mode::Free, Goal::Distance) => Some(Length::Meters(f64::from(*distance.read()) * units.long())),
+            let with_story = mode == Mode::Story || mode == Mode::Plan && *with_mission.read();
+            let length = match mode {
+                // The story lasts as long as the workout.
+                Mode::Plan => session.as_ref().map(|s| Length::Seconds(s.1.seconds(usual_speed(s.0)).max(600.0))),
+                Mode::Story if way().is_some() && *whole_way.read() => way().map(Length::Meters),
+                Mode::Story => Some(Length::Seconds(f64::from(*planned.read()) * 60.0)),
+                _ => None,
+            };
+            let target = match (mode, *goal.read()) {
+                (Mode::Free, Goal::Time) => Some(Target::Seconds(f64::from(*time.read()) * 60.0)),
+                (Mode::Free, Goal::Distance) => Some(Target::Meters(f64::from(*distance.read()) * units.long())),
+                (Mode::Free, Goal::Energy) => Some(Target::Kcal(f64::from(*energy.read()))),
+                (Mode::Free, Goal::Minutes) => Some(Target::Minutes(f64::from(*intense.read()), *training.who.peek())),
                 _ => None,
             };
             let chosen = *interval.read();
@@ -120,9 +152,10 @@ pub fn Start(mission: Option<String>) -> Element {
             };
             Choice {
                 sport: *sport.read(),
-                mission: of_story.as_ref().filter(|_| mode == Mode::Story).map(|m| m.id.clone()),
+                mission: of_story.as_ref().filter(|_| with_story).map(|m| m.id.clone()),
                 from_scene,
                 length,
+                goal: target,
                 and_back: mode == Mode::Free && sport.read().is_outdoor() && *and_back.read(),
                 workout: match mode {
                     Mode::Plan => session.as_ref().map(|s| s.1.clone()),
@@ -172,16 +205,25 @@ pub fn Start(mission: Option<String>) -> Element {
             Mode::Plan => rsx! {
                 if let Some((sport, workout)) = session.clone() {
                     section { class: "card", h2 { "{workout.name}" } Steps { workout, sport } }
+                    if let Some(m) = &of_story {
+                        div { class: "rows",
+                            Switch {
+                                title: "With a mission",
+                                text: "{m.title}: the story spreads over the workout, without chases.",
+                                on: *with_mission.read(),
+                                onchange: move |on| with_mission.set(on),
+                            }
+                        }
+                    }
                 }
             },
             Mode::Free => rsx! {
                 section { class: "card",
                     h2 { "Goal" }
-                    Segments {
-                        label: "Goal",
-                        options: vec!["None".into(), "Time".into(), "Distance".into()],
-                        chosen: match *goal.read() { Goal::Open => 0, Goal::Time => 1, Goal::Distance => 2 },
-                        onchange: move |i: usize| goal.set([Goal::Open, Goal::Time, Goal::Distance][i]),
+                    div { class: "chips wrap", role: "group", "aria-label": "Goal",
+                        for (what, name) in GOALS {
+                            button { key: "{name}", class: "chip", "aria-pressed": "{what == *goal.read()}", onclick: move |_| goal.set(what), "{name}" }
+                        }
                     }
                     match *goal.read() {
                         Goal::Open => rsx! { p { class: "muted", "Just go. The coach tells you distance and pace on the way." } },
@@ -190,6 +232,14 @@ pub fn Start(mission: Option<String>) -> Element {
                         },
                         Goal::Distance => rsx! {
                             Stepper { label: "Distance", text: "{distance} {units.long_name()}", onstep: move |d: i32| distance.with_mut(|t| *t = (*t + d).clamp(1, 200)) }
+                        },
+                        Goal::Energy => rsx! {
+                            Stepper { label: "Energy", text: "{energy} kcal", onstep: move |d: i32| energy.with_mut(|t| *t = (*t + d * 50).clamp(50, 5000)) }
+                            p { class: "fine", "Estimated from your speed and your weight." }
+                        },
+                        Goal::Minutes => rsx! {
+                            Stepper { label: "Intensity minutes", text: "{intense} min", onstep: move |d: i32| intense.with_mut(|t| *t = (*t + d * 5).clamp(5, 300)) }
+                            p { class: "fine", "A hard minute counts twice, an easy one not at all. By your heart rate, or by your speed without one." }
                         },
                     }
                     if *goal.read() != Goal::Open && outdoor {
@@ -236,7 +286,8 @@ pub fn Start(mission: Option<String>) -> Element {
         }
         if outdoor { super::routes::ChosenRoute {} }
         if sport.read().is_run() { super::daily::gym::BesideRun { after: false } }
-        if run::by_hand(*sport.read()) { ByHand { sport: *sport.read() } }
+        if outdoor { Measure { sport: *sport.read() } }
+        if !outdoor && run::by_hand(app, *sport.read()) { ByHand { sport: *sport.read() } }
         if *sport.read() == Sport::PoolSwim && !matches!(*mode.read(), Mode::Plan | Mode::Intervals) { Pool {} }
         if system::IS_PHONE {
             div { class: "rows",
@@ -264,6 +315,53 @@ pub fn Start(mission: Option<String>) -> Element {
             }
         }
         if let Some(choice) = asking.read().clone() { Permissions { choice, onclose: move |()| asking.set(None) } }
+    }
+}
+
+/// Where the distance comes from outdoors.
+#[component]
+fn Measure(sport: Sport) -> Element {
+    let app = use_context::<App>();
+    let units = app.profile.read().units;
+    let pace = app.profile.read().by_hand.get(&sport).copied();
+    let steps = sport.has_steps();
+    let chosen = match (run::uses_gps(app, sport), pace) {
+        (true, _) => 0,
+        (false, None) if steps => 1,
+        _ => 1 + usize::from(steps),
+    };
+    let mut options = vec!["GPS".to_string()];
+    if steps {
+        options.push("Steps".into());
+    }
+    options.push("Set speed".into());
+    let last = options.len() - 1;
+    let usual = usual_speed(sport) as f32;
+    let choose = move |i: usize| {
+        app.set(|p| {
+            if i == 0 {
+                p.no_gps.remove(&sport);
+            } else {
+                p.no_gps.insert(sport);
+            }
+            if i == last {
+                p.by_hand.insert(sport, usual);
+            } else {
+                p.by_hand.remove(&sport);
+            }
+        });
+    };
+    rsx! {
+        section { class: "card",
+            h2 { "Distance from" }
+            Segments { label: "Distance from", options, chosen, onchange: choose }
+            if chosen == last {
+                Stepper { label: "Speed", text: machine_speed(units, f64::from(pace.unwrap_or(usual))), onstep: move |d: i32| app.set(|p| { p.by_hand.insert(sport, step_speed(units, pace.unwrap_or(usual), d)); }) }
+            }
+            if chosen > 0 {
+                p { class: "fine", if chosen == last { "The distance follows this speed. There is no route." } else { "Saves the battery. There is no route, and the distance is an estimate from your steps." } }
+            }
+        }
     }
 }
 

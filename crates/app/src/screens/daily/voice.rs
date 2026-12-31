@@ -47,10 +47,7 @@ pub fn buzz(long: bool) {
     document::eval(&format!("navigator.vibrate?.({})", if long { 220 } else { 70 }));
 }
 
-/// Keeps the screen on while something runs.
-pub fn awake(on: bool) {
-    system::ask(json!({ "do": "awake", "on": on }));
-}
+pub use crate::system::awake;
 
 /// Plays one of the even sounds in place of the one before. Two seconds of noise beyond the end of
 /// the loop are mixed into its beginning, so that the seam is not heard.

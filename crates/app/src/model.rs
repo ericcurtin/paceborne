@@ -32,6 +32,8 @@ pub enum Screen {
     Meters,
     /// What the screen shows during a recording.
     Values,
+    /// Pauses, laps and the screen during a recording.
+    Recording,
     KeepAlive,
     Connect,
     HealthPrivacy,
@@ -75,6 +77,7 @@ impl Screen {
             Screen::Sensors => "Sensors",
             Screen::Meters => "Measure with a device",
             Screen::Values => "Values during a run",
+            Screen::Recording => "Pauses, laps and the screen",
             Screen::KeepAlive => "Keep recording",
             Screen::Connect => "Trackers and watches",
             Screen::HealthPrivacy => "Your health data",
@@ -112,6 +115,7 @@ impl Screen {
             "sensors" => Screen::Sensors,
             "meters" => Screen::Meters,
             "values" => Screen::Values,
+            "recording" => Screen::Recording,
             "keep-alive" => Screen::KeepAlive,
             "connect" => Screen::Connect,
             "health-privacy" => Screen::HealthPrivacy,

@@ -28,7 +28,8 @@ pub fn Line(
     let span = (most - least).max(1e-6);
     let step = 600.0 / (values.len() - 1).max(1) as f64;
     let y = |v: f64| {
-        let part = ((v - least) / span).clamp(0.0, 1.0);
+        // A value that never changes stands in the middle.
+        let part = if most - least < 1e-6 { 0.5 } else { ((v - least) / span).clamp(0.0, 1.0) };
         4.0 + if upside_down { part } else { 1.0 - part } * 92.0
     };
     let (mut line, mut area, mut from) = (String::new(), String::new(), None);

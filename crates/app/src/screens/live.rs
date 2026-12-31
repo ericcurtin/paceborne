@@ -21,13 +21,15 @@ use paceborne_core::{
     Command, Field, Phase,
 };
 use paceborne_device::Load;
-use paceborne_session::{MissionState, Notice, State};
+use paceborne_session::{MissionState, Notice, State, Target};
 use paceborne_story::{base::item_name, library::library};
 use paceborne_tracker::{link::Ask, DeviceState, Status};
 
 #[component]
 pub fn Live() -> Element {
     let app = use_context::<App>();
+    use_hook(|| system::awake(app.profile.peek().keep_screen));
+    use_drop(|| system::awake(false));
     let Some(status) = app.live.read().clone() else {
         return rsx! { Waiting {} };
     };
@@ -70,6 +72,7 @@ pub fn Live() -> Element {
                     }
                 }
             }
+            if let Some((target, done)) = state.goal { Towards { target, done, seconds: live.moving_s, units } }
             if let Some((goal, side)) = state.hold {
                 Keeping { goal, side, sport: live.sport, units }
             }
@@ -87,13 +90,34 @@ pub fn Live() -> Element {
                     if let Some(next) = &w.next { p { class: "muted", "Then: {next}" } }
                 }
             }
-            if let (Some(speed), false) = (live.pace, locked()) { Machine { speed, units } }
+            if let (Some(speed), false) = (live.pace, locked()) { Machine { speed, units, outdoor: live.sport.is_outdoor() } }
             if status.steers { Trainer { load: status.load, watts: live.power } }
             if let Some(race) = &state.race { super::segments::RaceStrip { race: race.clone(), units } }
             if let Some(way) = &state.way { super::live_map::NextTurn { way: way.clone(), units } }
             if let Some(mission) = &state.mission { MissionPanel { mission: mission.clone(), line: status.line, state: state.clone() } }
-            if live.sport.is_outdoor() && state.mission.is_none() && state.workout.is_none() { super::live_map::LiveCard {} }
+            if run::uses_gps(app, live.sport) && state.mission.is_none() && state.workout.is_none() { super::live_map::LiveCard {} }
             if locked() && !ended { Unlock { onopen: move |()| locked.set(false) } } else { Controls { phase: live.phase, ended, parts: state.workout.is_some(), lengths: live.lengths, onlock: move |()| locked.set(true) } }
+        }
+    }
+}
+
+/// How far it is to the goal.
+#[component]
+fn Towards(target: Target, done: f64, seconds: f64, units: Units) -> Element {
+    let (all, text) = match target {
+        Target::Seconds(s) => (s, format!("{} of {}", clock(done), clock(s))),
+        Target::Meters(m) => (m, format!("{} of {}", units.distance(done), units.distance_named(m))),
+        Target::Kcal(kcal) => (kcal, format!("{done:.0} of {kcal:.0} kcal")),
+        Target::Minutes(minutes, _) => (minutes, format!("{done:.0} of {minutes:.0} intensity minutes")),
+    };
+    let share = (done / all.max(1.0) * 100.0).min(100.0);
+    // The first few hundred metres say nothing about the rest.
+    let finish = matches!(target, Target::Meters(m) if done > 400.0 && done < m).then(|| seconds / done * all);
+    rsx! {
+        div { class: "live-story",
+            header { b { if share >= 100.0 { "Goal reached" } else { "Goal" } } span { "{text}" } }
+            div { class: "meter", i { class: if share >= 100.0 { "full" }, style: "width:{share:.0}%" } }
+            if let Some(finish) = finish { p { class: "muted", "At this average pace: {clock(finish)} in all" } }
         }
     }
 }
@@ -162,18 +186,18 @@ fn Unlock(onopen: EventHandler<()>) -> Element {
 
 /// The speed that was set by hand.
 #[component]
-fn Machine(speed: f64, units: Units) -> Element {
+fn Machine(speed: f64, units: Units, outdoor: bool) -> Element {
     let app = use_context::<App>();
     let step = move |by| run::tell(app, Ask::Pace(step_speed(units, speed as f32, by)));
     let text = machine_speed(units, speed);
     rsx! {
-        div { class: "live-story trainer", role: "group", "aria-label": "Speed of the machine",
+        div { class: "live-story trainer", role: "group", "aria-label": "Set speed",
             div { class: "steer",
                 button { class: "side", "aria-label": "Slower", onclick: move |_| step(-1), Glyph { icon: Icon::Minus, size: 28 } }
                 p { role: "status", b { "{text}" } }
                 button { class: "side", "aria-label": "Faster", onclick: move |_| step(1), Glyph { icon: Icon::Plus, size: 28 } }
             }
-            p { class: "fine", "Set it to what the machine shows." }
+            p { class: "fine", if outdoor { "Set it to how fast you go." } else { "Set it to what the machine shows." } }
         }
     }
 }
@@ -219,7 +243,8 @@ fn Top(status: Status) -> Element {
         None => ("poor", "No GPS"),
     };
     let app = use_context::<App>();
-    let refused = system::IS_ANDROID && !*app.sample.read() && live.sport.is_outdoor() && live.accuracy.is_none();
+    let refused =
+        system::IS_ANDROID && !*app.sample.read() && run::uses_gps(app, live.sport) && live.accuracy.is_none();
     let may = use_memo(move || {
         let _ = (app.asked.read(), app.phone.read());
         system::has(system::LOCATION)
@@ -251,10 +276,10 @@ fn Top(status: Status) -> Element {
                 button { class: "signal poor press", onclick: move |_| system::act("location-settings"),
                     Glyph { icon: Icon::Signal, size: 16 } "Turn on position"
                 }
-            } else if live.sport.is_outdoor() {
+            } else if run::uses_gps(app, live.sport) || live.by_steps {
                 span { class: "signal {tone}", Glyph { icon: Icon::Signal, size: 16 } "{text}" }
             }
-            if live.sport.is_outdoor() && (status.state.mission.is_some() || status.state.workout.is_some()) {
+            if run::uses_gps(app, live.sport) && (status.state.mission.is_some() || status.state.workout.is_some()) {
                 button { class: "signal press", onclick: move |_| app.open(Screen::Map(Page::Live)), Glyph { icon: Icon::Map, size: 16 } "Map" }
             }
             for d in &status.devices {

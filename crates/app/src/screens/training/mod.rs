@@ -10,7 +10,7 @@ pub mod home;
 mod log;
 pub mod parts;
 mod plan;
-mod races;
+pub mod races;
 mod records;
 pub mod session;
 pub mod state;

@@ -19,6 +19,10 @@ pub struct Settings {
     pub auto_pause: bool,
     /// Metres of a lap that ends by itself.
     pub auto_lap: Option<f64>,
+    /// Seconds of a lap that ends by itself.
+    pub auto_lap_s: Option<f64>,
+    /// Positions tell the distance outdoors. Without them the steps or the set pace do.
+    pub gps: bool,
     pub height_cm: f32,
     /// How much longer this person's steps are than the usual ones for the height.
     pub stride: f32,
@@ -34,11 +38,19 @@ impl Default for Settings {
             sport: Sport::Run,
             auto_pause: true,
             auto_lap: Some(1000.0),
+            auto_lap_s: None,
+            gps: true,
             height_cm: 170.0,
             stride: 1.0,
             pace: None,
             pool: None,
         }
+    }
+}
+
+impl Settings {
+    pub fn by_gps(&self) -> bool {
+        self.gps && self.sport.is_outdoor()
     }
 }
 
@@ -423,7 +435,7 @@ impl Recorder {
     }
 
     fn on_fix(&mut self, fix: &Fix, out: &mut Vec<Event>) {
-        if !self.settings.sport.is_outdoor() {
+        if !self.settings.by_gps() {
             return;
         }
         let Verdict::Good { pos, speed } = self.filter.push(self.now, fix) else { return };
@@ -494,7 +506,7 @@ impl Recorder {
             return;
         }
         self.steps += n;
-        let positions = self.settings.sport.is_outdoor() && Fresh::within(&self.fix, self.now, LOST).is_some();
+        let positions = self.settings.by_gps() && Fresh::within(&self.fix, self.now, LOST).is_some();
         if self.is_on()
             && self.settings.sport.has_steps()
             && !positions
@@ -528,7 +540,7 @@ impl Recorder {
 
     /// The speed set by hand counts only where no position and no sensor tells it.
     fn pace(&self) -> Option<f64> {
-        self.settings.pace.filter(|_| !self.settings.sport.is_outdoor() && self.sensor_now().is_none())
+        self.settings.pace.filter(|_| !self.settings.by_gps() && self.sensor_now().is_none())
     }
 
     /// How fast it goes now, from the best source there is.
@@ -539,7 +551,7 @@ impl Recorder {
         if let Some(v) = self.pace() {
             return Some(v);
         }
-        if self.settings.sport.is_outdoor() {
+        if self.settings.by_gps() {
             if let Some(v) = Fresh::within(&self.speed, self.now, LOST) {
                 return Some(v);
             }
@@ -564,7 +576,7 @@ impl Recorder {
         }
         if let (Some(p), Some((offset, _))) = (self.pressure, self.offset) {
             self.alt = Some(height_from_pressure(p) + offset);
-        } else if let (Some(p), false) = (self.pressure, self.settings.sport.is_outdoor()) {
+        } else if let (Some(p), false) = (self.pressure, self.settings.by_gps()) {
             self.alt = Some(height_from_pressure(p));
         }
         if matches!(self.phase, Phase::Ready | Phase::Finished) {
@@ -583,7 +595,7 @@ impl Recorder {
         if self.is_on() {
             let seconds = ms as f64 / 1000.0;
             self.moving_s += seconds;
-            if let Some(v) = self.sensor_now().or(self.pace()).filter(|_| !self.settings.sport.is_outdoor()) {
+            if let Some(v) = self.sensor_now().or(self.pace()).filter(|_| !self.settings.by_gps()) {
                 self.dist += v * seconds.min(5.0);
             }
             if let Some(alt) = self.alt {
@@ -594,10 +606,10 @@ impl Recorder {
         if !sparse {
             self.sample();
         }
-        if let Some(every) = self.settings.auto_lap.filter(|_| self.is_on()) {
-            if self.dist - self.lap_from.1 >= every {
-                self.end_lap(false, out);
-            }
+        let full = self.settings.auto_lap.is_some_and(|m| self.dist - self.lap_from.1 >= m)
+            || self.settings.auto_lap_s.is_some_and(|s| self.moving_s - self.lap_from.2 >= s);
+        if full && self.is_on() {
+            self.end_lap(false, out);
         }
     }
 
@@ -690,6 +702,7 @@ impl Recorder {
             pos: self.pos,
             accuracy: Fresh::within(&self.fix, self.now, LOST),
             by_steps: self.settings.sport.is_outdoor()
+                && self.settings.pace.is_none()
                 && self.settings.sport.has_steps()
                 && self.has_steps
                 && started
@@ -715,7 +728,7 @@ impl Recorder {
     /// How this person's steps compare with the usual ones, learned where positions were good.
     pub fn learned_stride(&self) -> Option<f32> {
         let minutes = self.moving_s / 60.0;
-        let steady = self.settings.sport.is_outdoor() && self.steps > 1500 && self.dist > 1000.0;
+        let steady = self.settings.by_gps() && self.steps > 1500 && self.dist > 1000.0;
         let covered = self.points.iter().filter(|p| p.pos.is_some()).count() * 10 >= self.points.len() * 9;
         if !steady || !covered || minutes <= 0.0 {
             return None;
@@ -786,6 +799,29 @@ mod tests {
         assert!((run.r.laps()[0].meters - 1000.0).abs() < 6.0);
         assert_eq!(run.r.phase(), Phase::Finished);
         assert!((run.r.learned_stride().unwrap() - 1.0).abs() < 0.35);
+    }
+
+    #[test]
+    fn laps_end_by_time() {
+        let mut run = Run::new(Settings { auto_lap: None, auto_lap_s: Some(300.0), ..Settings::default() });
+        run.give(Input::Do(Command::Start));
+        run.go(1000, 3.0, true, true);
+        assert_eq!(run.r.laps().len(), 3);
+        assert!(run.r.laps().iter().all(|l| (l.moving_s - 300.0).abs() < 2.0), "{:?}", run.r.laps());
+    }
+
+    #[test]
+    fn steps_or_a_pace_replace_positions() {
+        let mut steps = Run::new(Settings { gps: false, ..Settings::default() });
+        steps.give(Input::Do(Command::Start));
+        steps.go(600, 2.6, true, true);
+        assert!(steps.r.live().by_steps && steps.r.live().pos.is_none());
+        assert!((1200.0..2000.0).contains(&steps.r.live().meters), "{}", steps.r.live().meters);
+
+        let mut pace = Run::new(Settings { gps: false, pace: Some(3.0), sport: Sport::Ride, ..Settings::default() });
+        pace.give(Input::Do(Command::Start));
+        pace.go(600, 5.0, true, false);
+        assert!((pace.r.live().meters - 1800.0).abs() < 10.0, "{}", pace.r.live().meters);
     }
 
     #[test]

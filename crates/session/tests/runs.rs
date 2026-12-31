@@ -214,7 +214,7 @@ fn steps_ended_by_hand_are_named_once() {
 #[test]
 fn half_way_is_the_place_to_turn_round() {
     for and_back in [false, true] {
-        let mut host = Host::new(Plan { goal: Some(Length::Meters(1000.0)), and_back, ..Plan::default() });
+        let mut host = Host::new(Plan { goal: Some(Target::Meters(1000.0)), and_back, ..Plan::default() });
         host.command(Command::Start);
         let mut told = |seconds: u32| {
             host.effects.clear();
@@ -227,6 +227,25 @@ fn half_way_is_the_place_to_turn_round() {
         assert_eq!(told(40), (true, and_back, false));
         assert_eq!(told(200), (false, false, true));
     }
+}
+
+#[test]
+fn energy_and_hard_minutes_are_goals_too() {
+    let who = paceborne_train::Athlete { max_heart: Some(180.0), ..Default::default() };
+    // At 3 m/s without a heart rate every minute of a run is hard and counts twice.
+    for (goal, all) in [(Target::Minutes(10.0, who), 10.0), (Target::Kcal(60.0), 60.0)] {
+        let mut host = Host::new(Plan { goal: Some(goal), ..Plan::default() });
+        host.command(Command::Start);
+        host.go(180, 3.0);
+        let (kept, done) = host.session.state().goal.unwrap();
+        assert_eq!(kept, goal);
+        assert!(done > all * 0.4 && done < all, "{done}");
+        host.go(180, 3.0);
+        assert!(host.session.state().goal.unwrap().1 >= all);
+        assert!(host.effects.iter().any(|e| matches!(e, Effect::Cue(c) if c.contains(&"goal-reached".to_string()))));
+    }
+    // Journals of older versions named them the same.
+    assert_eq!(serde_json::from_str::<Target>("{\"Meters\":5000.0}").unwrap(), Target::Meters(5000.0));
 }
 
 #[test]
@@ -311,7 +330,7 @@ fn a_forgotten_recording_says_so() {
 
 #[test]
 fn a_story_goes_on_at_the_speed_set_by_hand() {
-    let mut plan = Plan { goal: Some(Length::Meters(1000.0)), ..Plan::default() };
+    let mut plan = Plan { goal: Some(Target::Meters(1000.0)), ..Plan::default() };
     plan.settings.sport = Sport::Treadmill;
     plan.settings.pace = Some(2.5);
     let mut session = Session::new(plan);
@@ -320,6 +339,6 @@ fn a_story_goes_on_at_the_speed_set_by_hand() {
         session.input(s * 1000, &SessionInput::Sensor(paceborne_core::Input::Tick));
     }
     let state = session.state();
-    assert!((state.goal.unwrap() - 1.0).abs() < 0.01 && state.live.speed.is_some_and(|v| (v - 2.5).abs() < 0.01));
+    assert!((state.goal.unwrap().1 - 1000.0).abs() < 1.0 && state.live.speed.is_some_and(|v| (v - 2.5).abs() < 0.01));
     assert_eq!(session.recording().activity.extra["pace_by_hand"], true);
 }

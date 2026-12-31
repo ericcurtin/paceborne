@@ -208,6 +208,7 @@ fn Main(app: App) -> Element {
                             Screen::Licences => rsx! { screens::settings::Licences {} },
                             Screen::Sensors => rsx! { screens::sensors::SensorsPage {} },
                             Screen::Values => rsx! { screens::values::Values {} },
+                            Screen::Recording => rsx! { screens::recording::Recording {} },
                             Screen::Meters => rsx! { screens::meters::MetersPage {} },
                             Screen::KeepAlive => rsx! { screens::settings::KeepAlive {} },
                             Screen::Connect => rsx! { screens::connect::Connect {} },

@@ -5,7 +5,7 @@ use crate::{
         edit::manual::seconds,
         maps::TraceCard,
         photos, private, tags,
-        training::{parts::Why, session::goal_text},
+        training::{parts::Why, races::rough, session::goal_text, Training},
     },
     system,
     ui::{
@@ -28,7 +28,9 @@ use paceborne_files::give::{file_name, Format};
 use paceborne_story::{base::item_name, director::Outcome};
 use paceborne_train::{
     best::{climbs, Climb, RIDES, RUNS},
-    insight::{official, NO_RECORDS, OFFICIAL},
+    insight::{self, official, NO_RECORDS, OFFICIAL},
+    race, race_view,
+    race_view::RaceView,
 };
 
 /// A mean for each of about 120 parts of the time.
@@ -90,6 +92,10 @@ pub fn ActivityPage(id: String) -> Element {
     let sport = a.sport;
     let has = |v: &Vec<Option<f64>>| v.iter().flatten().count() > 3;
     let waits = a.extra.contains_key("route_waiting");
+    let race = (a.race && has_rate)
+        .then(|| race_view::view(a.sport, &points, units.long(), official(&a).map(|o| o.0)))
+        .flatten();
+    let raced = race.is_some();
     rsx! {
         Head { title: a.title(), sub: when,
             button { class: "icon-button", "aria-label": "Edit, share or delete", onclick: move |_| menu.set(true), Glyph { icon: Icon::Edit, size: 22 } }
@@ -138,6 +144,7 @@ pub fn ActivityPage(id: String) -> Element {
                         p { class: "fine", "The route of this activity has not arrived yet. Android hands it over only while Paceborne is open." }
                     }
                 }
+                if let Some(view) = race { Race { activity: a.clone(), view } }
                 super::training::extra::InShort { id: a.id.clone(), points: track }
                 if let Some(outcome) = outcome { StoryResult { outcome } }
                 if a.sport.is_run() && local(a.start_ms, a.offset_min).date_naive() == today() { super::daily::gym::BesideRun { after: true } }
@@ -147,7 +154,7 @@ pub fn ActivityPage(id: String) -> Element {
                 }
                 super::training::extra::Extra { id: a.id.clone() }
                 if has_route && a.sport.is_outdoor() { super::segments::ActivitySegments { activity: a.clone() } }
-                if parts.len() > 1 {
+                if parts.len() > 1 && !raced {
                     section { class: "card",
                         h2 { "Splits" }
                         div {
@@ -479,6 +486,75 @@ fn Laps(activity: Activity, units: Units) -> Element {
     }
 }
 
+/// The own view of a race: the result, both halves, and every split against the mean.
+#[component]
+fn Race(activity: Activity, view: RaceView) -> Element {
+    let app = use_context::<App>();
+    let training = use_context::<Training>();
+    let units = app.profile.read().units;
+    let sport = activity.sport;
+    let entered = official(&activity).map(|o| o.1);
+    let seconds = entered.unwrap_or(view.seconds);
+    let mean = view.meters / view.seconds;
+    let off = |v: f64| v / mean - 1.0;
+    let whole = |s: &&race_view::Split| s.meters > units.long() * 0.98;
+    // A bar of full length is 4 % off the mean, or more when a split was.
+    let most = view.splits.iter().filter(whole).map(|s| off(s.speed()).abs()).fold(0.04, f64::max);
+    let day = local(activity.start_ms, activity.offset_min).date_naive();
+    let before = race::predict(
+        &insight::shown(&training.all.read()).into_iter().filter(|s| s.day < day).collect::<Vec<_>>(),
+        view.meters,
+        day,
+    )
+    .filter(|_| sport.is_run());
+    let gap = view.second_half - view.first_half;
+    rsx! {
+        section { class: "card",
+            h2 { "The race" }
+            dl { class: "stats",
+                Stat { name: units.distance_named(view.meters), value: clock(seconds) }
+                Stat { name: if sport.rate() == Rate::Speed { "Average speed" } else { "Average pace" }, value: units.rate(sport, Some(view.meters / seconds)), unit: units.rate_name(sport) }
+                Stat { name: "First half", value: clock(view.first_half) }
+                Stat { name: "Second half", value: clock(view.second_half) }
+            }
+            p {
+                if gap.abs() < view.seconds * 0.005 { "Both halves were even." }
+                else if gap < 0.0 { "The second half was {clock(-gap)} faster than the first." }
+                else { "The second half was {clock(gap)} slower than the first." }
+                if let Some(p) = before {
+                    " Before the race, your runs promised about {rough(p.likely)}, between {rough(p.fast)} and {rough(p.slow)}."
+                }
+            }
+            div { class: "race-splits",
+                div { class: "race-split head",
+                    span { "{units.long_name()}" }
+                    span { "Slower, faster" }
+                    span { "{units.rate_name(sport)}" }
+                    span { "Finish at" }
+                }
+                for (i, s) in view.splits.iter().enumerate() {
+                    {
+                        let by = off(s.speed());
+                        let width = (by.abs() / most * 50.0).min(50.0);
+                        let side = if by < 0.0 { "right" } else { "left" };
+                        rsx! {
+                            div { key: "{i}", class: if by < 0.0 { "race-split slower" } else { "race-split" },
+                                span { if whole(&s) { "{i + 1}" } else { "{units.distance(s.meters)}" } }
+                                span { class: "against", i { style: "width:{width:.1}%;{side}:50%" } }
+                                b { "{units.rate(sport, Some(s.speed()))}" }
+                                span { "{clock(s.promised)}" }
+                            }
+                        }
+                    }
+                }
+            }
+            p { class: "fine", "The bars show each split against the average of the race. Finish at: the time for the whole race at the average pace up to there. Standing still counts."
+                if (view.measured / view.meters - 1.0).abs() > 0.002 { " The recording measured {units.distance(view.measured)} {units.long_name()}; the splits are fitted to the course." }
+            }
+        }
+    }
+}
+
 #[component]
 fn Climbs(hills: Vec<Climb>, units: Units) -> Element {
     rsx! {
@@ -488,21 +564,17 @@ fn Climbs(hills: Vec<Climb>, units: Units) -> Element {
                 table { class: "plain",
                     thead { tr {
                         th { scope: "col", "At {units.long_name()}" }
-                        th { scope: "col", "Length" }
                         th { scope: "col", "Up" }
                         th { scope: "col", "Slope" }
                         th { scope: "col", "Per hour" }
-                        th { scope: "col", "Level" }
                     } }
                     tbody {
                         for (i, c) in hills.iter().enumerate() {
                             tr { key: "{i}",
-                                th { scope: "row", "{units.distance(c.from_m)}" }
-                                td { "{units.distance(c.length())}" }
+                                th { scope: "row", "{units.distance(c.from_m)}" small { "{units.distance(c.length())} {units.long_name()} long, level {c.level()}" } }
                                 td { "{units.height(c.height)}" }
                                 td { "{c.slope() * 100.0:.1} %" }
                                 td { "{units.height(c.per_hour())}" }
-                                td { "{c.level()}" }
                             }
                         }
                     }

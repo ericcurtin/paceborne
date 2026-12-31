@@ -20,6 +20,7 @@ pub mod paper;
 pub mod photos;
 pub mod picture;
 pub mod private;
+pub mod recording;
 pub mod routes;
 pub mod segments;
 pub mod sensors;

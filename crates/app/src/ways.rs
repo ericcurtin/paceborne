@@ -6,6 +6,7 @@ use dioxus::prelude::*;
 use paceborne_core::{
     geo::{Bounds, Pos},
     track::Point,
+    workout::Workout,
     Sport,
 };
 use paceborne_formats::{course::Course, fit, gpx, tcx};
@@ -277,6 +278,17 @@ pub fn share_fit(app: App, course: &Course, private: bool) {
     let Some(course) = seen(app, course, private) else { return };
     let name = format!("{}.fit", file_name(&course.name));
     share_file(app, &name, "application/octet-stream", fit::write_course(&course));
+}
+
+/// A workout for the watch or bike computer that takes such files.
+pub fn share_workout(app: App, workout: &Workout, sport: Sport) {
+    let name = format!("{}.fit", file_name(&workout.name));
+    share_file(
+        app,
+        &name,
+        "application/octet-stream",
+        fit::write_workout(workout, sport, paceborne_tracker::link::now_ms()),
+    );
 }
 
 /// The route as it leaves the device.

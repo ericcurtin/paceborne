@@ -13,7 +13,7 @@ use paceborne_core::{
     workout::{Goal, Workout},
     Command, Phase, Sport,
 };
-use paceborne_session::{MissionPlan, Plan};
+use paceborne_session::{cues::Every, MissionPlan, Plan, Target};
 use paceborne_story::{chase::ChaseSettings, director::Plan as Length};
 use paceborne_tracker::{
     link::{now_ms, Ask, Link},
@@ -27,17 +27,25 @@ pub struct Choice {
     pub sport: Sport,
     pub mission: Option<String>,
     pub from_scene: usize,
+    /// How long the mission is.
     pub length: Option<Length>,
-    /// Turn round at half of the length.
+    /// Without a mission.
+    pub goal: Option<Target>,
+    /// Turn round at half of the goal.
     pub and_back: bool,
     pub workout: Option<Workout>,
     /// A pace or a pulse to keep to.
     pub hold: Option<Goal>,
 }
 
-/// Sports on a machine that shows a speed.
-pub fn by_hand(sport: Sport) -> bool {
-    !sport.is_outdoor() && sport != Sport::PoolSwim && sport.rate() != Rate::None
+/// Sports on a machine that shows a speed, and those that go without positions.
+pub fn by_hand(app: App, sport: Sport) -> bool {
+    !uses_gps(app, sport) && sport != Sport::PoolSwim && sport.rate() != Rate::None
+}
+
+/// Outdoors, unless the user wants steps or a set pace instead.
+pub fn uses_gps(app: App, sport: Sport) -> bool {
+    sport.is_outdoor() && !app.profile.read().no_gps.contains(&sport)
 }
 
 pub fn plan(app: App, choice: &Choice) -> Plan {
@@ -59,11 +67,19 @@ pub fn plan(app: App, choice: &Choice) -> Plan {
         id: String::new(),
         settings: Settings {
             sport: choice.sport,
-            auto_pause: profile.auto_pause,
-            auto_lap: profile.auto_lap.then(|| profile.units.long()),
+            auto_pause: profile.auto_pause && !profile.no_auto_pause.contains(&choice.sport),
+            auto_lap: match profile.lap_every {
+                Every::Long(n) if profile.auto_lap => Some(n * profile.units.long()),
+                _ => None,
+            },
+            auto_lap_s: match profile.lap_every {
+                Every::Minutes(n) if profile.auto_lap => Some(n * 60.0),
+                _ => None,
+            },
+            gps: uses_gps(app, choice.sport),
             height_cm: profile.height_cm.unwrap_or(170.0),
             stride: profile.stride_for(choice.sport),
-            pace: profile.by_hand.get(&choice.sport).filter(|_| by_hand(choice.sport)).map(|v| f64::from(*v)),
+            pace: profile.by_hand.get(&choice.sport).filter(|_| by_hand(app, choice.sport)).map(|v| f64::from(*v)),
             // In a workout the same button ends a part.
             pool: Some(profile.pool_m)
                 .filter(|m| *m > 0.0 && choice.sport == Sport::PoolSwim && choice.workout.is_none()),
@@ -72,7 +88,7 @@ pub fn plan(app: App, choice: &Choice) -> Plan {
         cues: profile.cues.clone(),
         body: profile.body(crate::model::year()),
         offset_min: system::offset_min(),
-        goal: if mission.is_none() { choice.length } else { None },
+        goal: choice.goal.filter(|_| mission.is_none()),
         and_back: choice.and_back,
         mission,
         workout: choice.workout.clone(),
@@ -91,7 +107,7 @@ pub fn missing(app: App, sport: Sport) -> Vec<(&'static str, &'static str, &'sta
         return out;
     }
     let phone = app.phone.peek();
-    if sport.is_outdoor() && phone.gps && !system::has(system::LOCATION) {
+    if uses_gps(app, sport) && phone.gps && !system::has(system::LOCATION) {
         out.push((
             system::LOCATION,
             "Position",
@@ -265,6 +281,8 @@ fn show_result(app: App, id: &str) {
         }
     }
     app.reload();
+    let mut path = app.path;
+    path.write().retain(|s| !matches!(s, Screen::Start(_)));
     app.replace(Screen::Activity(id.into()));
 }
 

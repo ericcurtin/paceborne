@@ -504,6 +504,10 @@ impl Host {
         }
     }
 
+    pub fn uses_gps(&self) -> bool {
+        lock(&self.inner).session.recorder().settings().by_gps()
+    }
+
     pub fn note(&self) -> Note {
         let inner = lock(&self.inner);
         let live = inner.session.recorder().live();

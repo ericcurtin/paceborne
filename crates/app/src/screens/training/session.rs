@@ -100,6 +100,7 @@ pub fn SessionPage(id: u32) -> Element {
         });
     };
     let ready = (session.sport, session.workout.clone());
+    let file = ready.clone();
     let start = move |_| {
         let mut next = training.next;
         next.set(Some(ready.clone()));
@@ -140,6 +141,9 @@ pub fn SessionPage(id: u32) -> Element {
                     }
                     if let Some(new) = longer {
                         Row { icon: Icon::Plus, title: "Make it longer", text: "About {duration(new.minutes * 60.0)}", onclick: move |()| scaled(new.clone(), "longer") }
+                    }
+                    Row { icon: Icon::Share, title: "Give it to a watch or bike computer", text: "A workout file (FIT) with all steps",
+                        onclick: move |()| crate::ways::share_workout(app, &file.1, file.0)
                     }
                     if day >= today() {
                         Row { icon: Icon::Close, title: "I cannot train on this day", text: "The plan looks for another one, or leaves it out",

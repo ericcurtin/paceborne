@@ -50,11 +50,19 @@ pub struct Insight {
 /// person, as of the weight from day to day, do not count.
 pub fn stamp(a: &Activity, who: &Athlete) -> String {
     let round = |v: Option<f64>, step: f64| v.map_or(-1, |v| (v / step).round() as i64);
-    let own = who.own_heart.map_or(0, |l| l.iter().fold(0, |sum, v| sum * 251 + *v as i64));
+    let sum = |limits: Option<[f64; 5]>| limits.map_or(0, |l| l.iter().fold(0, |sum, v| sum * 251 + *v as i64));
+    let own = sum(who.own_heart);
+    let zones = who.in_sport(a.sport);
+    let ride = if zones == *who {
+        String::new()
+    } else {
+        let max = round(who.ride_max_heart, 1.0);
+        format!(".ride-{}-{max}-{}", sum(zones.own_heart), round(zones.threshold_heart, 1.0))
+    };
     let left_out = if is_left_out(a) { ".no-records" } else { "" };
     let official = official(a).map_or(String::new(), |(m, s)| format!(".{m:.0}-{s:.0}"));
     format!(
-        "{VERSION}.{own}.{:?}.{}.{:.0}.{:.0}.{}.{}.{}.{}.{}.{}.{}{left_out}{official}",
+        "{VERSION}.{own}.{:?}.{}.{:.0}.{:.0}.{}.{}.{}.{}.{}.{}.{}{left_out}{official}{ride}",
         a.sport,
         crate::day_of(a),
         a.summary.meters,
@@ -222,6 +230,15 @@ mod tests {
         let after = Insight::new(&a, &[], &who);
         assert_eq!((before.marks.len(), after.marks.len()), (2, 0));
         assert!(before.stamp != after.stamp && before.entry == after.entry);
+    }
+
+    #[test]
+    fn heart_rates_for_rides_change_only_rides() {
+        let who = Athlete { max_heart: Some(180.0), ..Athlete::default() };
+        let on_bike = Athlete { ride_max_heart: Some(172.0), ..who };
+        let of = |sport| Activity { sport, ..Activity::default() };
+        assert_eq!(stamp(&of(Sport::Run), &who), stamp(&of(Sport::Run), &on_bike));
+        assert_ne!(stamp(&of(Sport::Ride), &who), stamp(&of(Sport::Ride), &on_bike));
     }
 
     #[test]

@@ -152,7 +152,8 @@ pub struct Sensors {
 /// Has to be called on the main thread.
 pub fn sensors(host: &Arc<Host>) -> Sensors {
     let sport = host.status().state.live.sport;
-    if sport.is_outdoor() {
+    let outdoor = host.uses_gps();
+    if outdoor {
         let host = host.clone();
         place::start(move |ms, fix| {
             host.sensor(ms, Input::Fix(fix));
@@ -165,7 +166,7 @@ pub fn sensors(host: &Arc<Host>) -> Sensors {
             host.sensor(now_ms(), Input::Steps(n));
         })
     });
-    Sensors { outdoor: sport.is_outdoor(), _steps: steps }
+    Sensors { outdoor, _steps: steps }
 }
 
 impl Drop for Sensors {

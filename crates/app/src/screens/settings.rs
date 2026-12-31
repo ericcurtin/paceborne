@@ -153,8 +153,7 @@ pub fn SettingsPage() -> Element {
                     Switch { title: "Words on the screen", text: "Read along with what is said", on: p.captions, onchange: move |on| app.set(|p| p.captions = on) }
                 }
                 div { class: "rows",
-                    Switch { title: "Pause by itself", text: "When you stand still", on: p.auto_pause, onchange: move |on| app.set(|p| p.auto_pause = on) }
-                    Switch { title: "Lap for every kilometre or mile", on: p.auto_lap, onchange: move |on| app.set(|p| p.auto_lap = on) }
+                    Row { icon: Icon::Pause, title: "Pauses, laps and the screen", text: "What happens by itself while you record", onclick: move |()| app.open(Screen::Recording) }
                 }
                 div { class: "rows",
                     Row { icon: Icon::Info, title: "About Paceborne", value: crate::version(), onclick: move |()| app.open(Screen::About) }

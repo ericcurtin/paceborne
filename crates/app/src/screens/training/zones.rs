@@ -7,12 +7,13 @@ use crate::{
     model::{today, App},
     ui::parts::{Head, Segments, Stat},
 };
-use chrono::Days;
+use chrono::{Datelike, Days, Months, NaiveDate};
 use dioxus::prelude::*;
 use paceborne_core::{units::duration, Sport, Units};
 use paceborne_store::profile::Profile;
 use paceborne_train::{
     athlete::Basis,
+    insight::Insight,
     zones::{IntensityMinutes, System, Zones, WEEKLY_ADVICE},
 };
 
@@ -53,7 +54,7 @@ pub fn ZoneBars(names: Vec<String>, ranges: Vec<String>, #[props(default)] secon
         div { class: "zones",
             for i in (0..count).rev() {
                 div { key: "{i}", class: "zone",
-                    i { class: "zone-mark", style: "opacity:{0.25 + 0.75 * (i + 1) as f64 / count as f64:.2}" }
+                    i { class: "zone-mark", style: "opacity:{shade(i, count):.2}" }
                     span { b { "{i + 1}. {names[i]}" } span { "{ranges[i]}" } }
                     if all > 0.0 {
                         span { class: "meter", i { style: "width:{seconds.get(i).unwrap_or(&0.0) / most * 100.0:.0}%" } }
@@ -77,26 +78,140 @@ pub fn ranges(zones: &Zones, text: impl Fn(f64) -> String, unit: &str) -> Vec<St
         .collect()
 }
 
+/// A week or a month with the time in each zone.
+#[derive(Clone, Debug, PartialEq)]
+struct Span {
+    from: NaiveDate,
+    label: String,
+    name: String,
+    seconds: Vec<f64>,
+}
+
+impl Span {
+    fn total(&self) -> f64 {
+        self.seconds.iter().sum()
+    }
+
+    /// How much of the time was in the two easy zones, in per cent.
+    fn easy(&self) -> f64 {
+        self.seconds.iter().take(2).sum::<f64>() / self.total().max(1.0) * 100.0
+    }
+}
+
+const WEEKS: u64 = 10;
+const MONTHS: u32 = 12;
+
+/// The last weeks or months, the oldest first. Only activities whose zones were worked out by the
+/// same method can be added up.
+fn spans<'a>(all: impl Iterator<Item = &'a Insight>, zones: usize, months: bool, now: NaiveDate) -> Vec<Span> {
+    let none = vec![0.0; zones];
+    let mut list: Vec<Span> = if months {
+        let first = now.with_day(1).unwrap_or(now);
+        (0..MONTHS)
+            .rev()
+            .map(|back| first - Months::new(back))
+            .map(|from| Span {
+                from,
+                label: from.format("%b").to_string()[..1].into(),
+                name: from.format("%B %Y").to_string(),
+                seconds: none.clone(),
+            })
+            .collect()
+    } else {
+        let monday = crate::model::week_of(now);
+        (0..WEEKS)
+            .rev()
+            .map(|back| monday - Days::new(7 * back))
+            .map(|from| Span {
+                from,
+                label: from.format("%-d").to_string(),
+                name: format!("Week of {}", from.format("%-d %B")),
+                seconds: none.clone(),
+            })
+            .collect()
+    };
+    for i in all.filter(|i| i.heart_zones.len() == zones && i.entry.day <= now) {
+        if let Some(span) = list.iter_mut().rev().find(|s| s.from <= i.entry.day) {
+            span.seconds.iter_mut().zip(&i.heart_zones).for_each(|(sum, s)| *sum += s);
+        }
+    }
+    list
+}
+
+/// Time in the heart zones by week or month, one bar on top of the other.
+#[component]
+fn ZoneHistory(rides: bool, zones: usize) -> Element {
+    let training = use_context::<Training>();
+    let mut months = use_signal(|| true);
+    let mut picked = use_signal(|| None::<NaiveDate>);
+    let all = training.all.read();
+    let list = spans(all.iter().filter(|i| i.entry.sport.is_ride() == rides), zones, *months.read(), today());
+    let most = list.iter().map(Span::total).fold(0.0, f64::max);
+    let last = list.iter().rposition(|s| s.total() > 0.0);
+    let at = picked.read().and_then(|day| list.iter().position(|s| s.from == day)).or(last);
+    rsx! {
+        section { class: "card",
+            h2 { "Time in zones" }
+            Segments { label: "Time in zones by", options: vec!["Weeks".into(), "Months".into()], chosen: usize::from(*months.read()),
+                onchange: move |i| { months.set(i == 1); picked.set(None); } }
+            if let Some(span) = at.map(|at| &list[at]) {
+                p { class: "zone-span", b { "{span.name}" } span { "{duration(span.total())}, {span.easy():.0}% in zones 1 and 2" } }
+                div { class: "zone-stacks",
+                    for (i, s) in list.iter().enumerate() {
+                        button { key: "{s.from}", class: if Some(i) == at { "zone-stack on" } else { "zone-stack" },
+                            "aria-pressed": Some(i) == at, "aria-label": "{s.name}, {duration(s.total())}",
+                            onclick: { let from = s.from; move |_| picked.set(Some(from)) },
+                            span { class: "zone-column",
+                                for z in (0..zones).rev() {
+                                    if s.seconds[z] > 0.0 {
+                                        i { key: "{z}", style: "height:{s.seconds[z] / most * 100.0:.1}%;opacity:{shade(z, zones):.2}" }
+                                    }
+                                }
+                            }
+                            span { "{s.label}" }
+                        }
+                    }
+                }
+                ul { class: "zone-key",
+                    for z in 0..zones {
+                        li { key: "{z}", i { style: "opacity:{shade(z, zones):.2}" } "{z + 1}" b { "{duration(span.seconds[z])}" } }
+                    }
+                }
+            } else {
+                p { class: "muted", "Nothing with a heart rate in this time." }
+            }
+        }
+    }
+}
+
+/// Harder zones are darker.
+fn shade(zone: usize, zones: usize) -> f64 {
+    0.25 + 0.75 * (zone + 1) as f64 / zones as f64
+}
+
 #[component]
 pub fn ZonesPage() -> Element {
     let app = use_context::<App>();
     let training = use_context::<Training>();
     let mut chosen = use_signal(|| 0usize);
+    let mut on_bike = use_signal(|| false);
     let who = *training.who.read();
     let units = app.profile.read().units;
     let from = today() - Days::new(27);
     let all = training.all.read();
     let recent = all.iter().filter(|i| i.entry.day >= from);
     let kind = *chosen.read();
+    let rides = *on_bike.read();
+    let has_rides = all.iter().any(|i| i.entry.sport.is_ride()) || who.in_sport(Sport::Ride) != who;
     let zones = match kind {
-        0 => Zones::heart(&who, Sport::Run),
+        0 => Zones::heart(&who, if rides { Sport::Ride } else { Sport::Run }),
         1 => who.threshold_speed.map(Zones::pace),
         _ => who.threshold_power.map(Zones::power),
     };
     let mut seconds = Vec::new();
     if let (0, Some(z)) = (kind, &zones) {
         seconds = vec![0.0; z.zones.len()];
-        for i in recent.clone().filter(|i| i.heart_zones.len() == z.zones.len()) {
+        for i in recent.filter(|i| i.heart_zones.len() == z.zones.len() && i.entry.sport.is_ride() == rides) {
             seconds.iter_mut().zip(&i.heart_zones).for_each(|(sum, s)| *sum += s);
         }
     }
@@ -114,6 +229,9 @@ pub fn ZonesPage() -> Element {
         Head { title: "Zones" }
         Working {}
         Segments { label: "Kind of zones", options: vec!["Heart rate".into(), "Pace".into(), "Power".into()], chosen: kind, onchange: move |i| chosen.set(i) }
+        if kind == 0 && has_rides {
+            Segments { label: "Sport", options: vec!["Runs and others".into(), "Rides".into()], chosen: usize::from(rides), onchange: move |i| on_bike.set(i == 1) }
+        }
         section { class: "card",
             if let Some(z) = &zones {
                 p { class: "muted", "{system_text(z.system)}" }
@@ -132,10 +250,11 @@ pub fn ZonesPage() -> Element {
             }
             Why { topic: ["heart-zones", "pace-zones", "power-zones"][kind.min(2)] }
         }
+        if let (0, Some(z)) = (kind, &zones) { ZoneHistory { key: "{rides}", rides, zones: z.zones.len() } }
         section { class: "card",
             h2 { "What they rest on" }
             match kind {
-                0 => rsx! { HeartFields {} },
+                0 => rsx! { HeartFields { key: "{rides}", rides } },
                 1 => rsx! { PaceField {} },
                 _ => rsx! { PowerField {} },
             }
@@ -186,26 +305,37 @@ fn hint(value: Option<f64>) -> String {
 }
 
 #[component]
-fn HeartFields() -> Element {
+fn HeartFields(rides: bool) -> Element {
     let app = use_context::<App>();
     let who = *use_context::<Training>().who.read();
     let p = app.profile.read();
+    let general = who.max_heart().map(|m| m.value);
     let max = who.max_heart().filter(|m| m.basis != Basis::Known).map(|m| m.value);
     let rest = who.rest_heart.map_or_else(String::new, |v| format!("{v:.0}, measured"));
-    let own = p.own_heart;
+    let own = if rides { p.ride_own_heart } else { p.own_heart };
+    let set_own = move |limits| app.set(|p| if rides { p.ride_own_heart = limits } else { p.own_heart = limits });
+    let sport = if rides { Sport::Ride } else { Sport::Run };
     let lows = own.unwrap_or_else(|| {
-        let zones = Zones::heart(&who, Sport::Run).filter(|z| z.zones.len() == 5);
+        let zones = Zones::heart(&who, sport).filter(|z| z.zones.len() == 5);
         zones.map_or([95, 114, 133, 152, 171], |z| std::array::from_fn(|i| z.zones[i].low as u8))
     });
     rsx! {
+        if rides {
+            div { class: "pair",
+                Number { label: "Ride maximum", value: p.ride_max_heart.map(u16::from), hint: general.map_or_else(String::new, |v| format!("{v:.0}")), low: 100, high: 230, onset: move |v: Option<u16>| app.set(|p| p.ride_max_heart = v.map(|v| v as u8)) }
+                Number { label: "Ride threshold", value: p.ride_threshold_heart.map(u16::from), hint: "If you know it", low: 80, high: 220, onset: move |v: Option<u16>| app.set(|p| p.ride_threshold_heart = v.map(|v| v as u8)) }
+            }
+            p { class: "fine", "Many hearts beat 5 to 10 times a minute less on a bike than on foot. Left empty, rides use the same zones as runs. Effort is always judged by your general maximum." }
+        } else {
         div { class: "pair",
             Number { label: "Resting heart rate", value: p.rest_heart.map(u16::from), hint: rest, low: 30, high: 110, onset: move |v: Option<u16>| app.set(|p| p.rest_heart = v.map(|v| v as u8)) }
             Number { label: "Maximum", value: p.max_heart.map(u16::from), hint: hint(max), low: 100, high: 230, onset: move |v: Option<u16>| app.set(|p| p.max_heart = v.map(|v| v as u8)) }
             Number { label: "Threshold", value: p.threshold_heart.map(u16::from), hint: "If you know it", low: 80, high: 220, onset: move |v: Option<u16>| app.set(|p| p.threshold_heart = v.map(|v| v as u8)) }
         }
+        }
         p { class: "fine", "Old activities are looked at again after a change." }
         Segments { label: "Limits", options: vec!["Worked out".into(), "My own limits".into()], chosen: usize::from(own.is_some()),
-            onchange: move |i| app.set(|p| p.own_heart = (i == 1).then_some(lows)) }
+            onchange: move |i| set_own((i == 1).then_some(lows)) }
         if own.is_some() {
             div { class: "pair",
                 for i in 0..5usize {
@@ -213,7 +343,7 @@ fn HeartFields() -> Element {
                         onset: move |v: Option<u16>| {
                             let mut new = lows;
                             new[i] = v.map_or(lows[i], |v| v as u8);
-                            if rising(&new) { app.set(|p| p.own_heart = Some(new)) } else { app.warn("Every zone has to begin above the one before it.") }
+                            if rising(&new) { set_own(Some(new)) } else { app.warn("Every zone has to begin above the one before it.") }
                         }
                     }
                 }
@@ -271,6 +401,27 @@ mod tests {
         for bad in ["", "5:75", "abc", "0", "1:00", "90:00"] {
             assert_eq!(parse_pace(bad, Units::Metric), None, "{bad}");
         }
+    }
+
+    #[test]
+    fn time_in_zones_is_put_in_its_week_and_month() {
+        let day = |text: &str| text.parse::<NaiveDate>().unwrap();
+        let on = |text, easy, hard| {
+            let mut i = Insight { heart_zones: vec![easy, 0.0, 0.0, 0.0, hard], ..Insight::default() };
+            i.entry.day = day(text);
+            i
+        };
+        let mut all = vec![on("2026-10-31", 60.0, 0.0), on("2026-11-01", 90.0, 30.0), on("2026-11-30", 10.0, 0.0)];
+        all.push(on("2024-01-01", 999.0, 0.0));
+        all.push(Insight { heart_zones: vec![5.0; 7], ..on("2026-11-02", 0.0, 0.0) });
+        let months = spans(all.iter(), 5, true, day("2026-12-31"));
+        assert_eq!((months.len(), months[11].name.as_str(), months[11].total()), (12, "December 2026", 0.0));
+        assert_eq!((months[9].total(), months[10].total(), months[10].seconds[4]), (60.0, 130.0, 30.0));
+        assert_eq!(months[0].total(), 0.0);
+        assert_eq!(months[10].easy().round(), 77.0);
+        let weeks = spans(all.iter(), 5, false, day("2026-12-31"));
+        assert_eq!((weeks.len(), weeks[9].name.as_str()), (10, "Week of 28 December"));
+        assert_eq!((weeks[1].total(), weeks[5].total()), (0.0, 10.0));
     }
 
     #[test]

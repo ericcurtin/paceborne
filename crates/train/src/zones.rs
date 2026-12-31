@@ -96,8 +96,9 @@ impl Zones {
     }
 
     /// The best heart-rate zones for what is known: those set by hand, by threshold only when it was
-    /// entered, then by reserve, then by maximum.
+    /// entered, then by reserve, then by maximum. Rides use the values for rides when there are any.
     pub fn heart(athlete: &Athlete, sport: Sport) -> Option<Zones> {
+        let athlete = athlete.in_sport(sport);
         if let Some(own) = athlete.own_heart.and_then(|l| Zones::own(&l)) {
             return Some(own);
         }
@@ -200,26 +201,32 @@ impl IntensityMinutes {
 /// What the advice asks of adults for one week.
 pub const WEEKLY_ADVICE: f64 = 150.0;
 
+/// How hard a moment is, by the heart if it is known, else by the speed or the kind of sport.
+pub fn intensity(athlete: &Athlete, sport: Sport, heart: Option<f64>, speed: Option<f64>) -> Intensity {
+    let by_heart = heart.and_then(|h| intensity_of_heart(athlete, h));
+    let by_speed = speed.and_then(|v| intensity_of_speed(sport, v));
+    match (by_heart, by_speed) {
+        // A brisk walk is moderate by the energy it takes, also for a fit heart that stays calm.
+        (Some(Intensity::Light), Some(Intensity::Moderate | Intensity::Vigorous)) => Intensity::Moderate,
+        (Some(heart), _) => heart,
+        (None, Some(speed)) => speed,
+        (None, None) => level(f64::from(sport.met()), 3.0, 6.0),
+    }
+}
+
 pub fn intensity_minutes(athlete: &Athlete, sport: Sport, points: &[Point]) -> IntensityMinutes {
     let mut out = IntensityMinutes::default();
     for pair in points.windows(2) {
         let b = &pair[1];
-        let by_heart = b.heart.and_then(|h| intensity_of_heart(athlete, f64::from(h)));
-        let by_speed = b.speed.and_then(|v| intensity_of_speed(sport, f64::from(v)));
-        let found = match (by_heart, by_speed) {
-            // A brisk walk is moderate by the energy it takes, also for a fit heart that stays calm.
-            (Some(Intensity::Light), Some(Intensity::Moderate | Intensity::Vigorous)) => Intensity::Moderate,
-            (Some(heart), _) => heart,
-            (None, Some(speed)) => speed,
-            (None, None) => level(f64::from(sport.met()), 3.0, 6.0),
-        };
+        let heart = b.heart.map(f64::from);
+        let found = intensity(athlete, sport, heart, b.speed.map(f64::from));
         let minutes = step_s(&pair[0], b) / 60.0;
         match found {
             Intensity::Light => continue,
             Intensity::Moderate => out.moderate += minutes,
             Intensity::Vigorous => out.vigorous += minutes,
         }
-        out.without_heart |= by_heart.is_none() && minutes > 0.0;
+        out.without_heart |= heart.and_then(|h| intensity_of_heart(athlete, h)).is_none() && minutes > 0.0;
     }
     out
 }
@@ -257,6 +264,19 @@ mod tests {
         assert_eq!(Zones::heart(&Athlete::default(), Sport::Run), None);
         assert_eq!(Zones::own(&[100.0, 90.0]), None);
         assert_eq!(Zones::own(&[100.0, 120.0]).unwrap().zones[1].name, "Zone 2");
+    }
+
+    #[test]
+    fn rides_have_their_own_heart_zones() {
+        let low = |a: &Athlete, sport| Zones::heart(a, sport).unwrap().zones[1].low;
+        let run = Athlete { threshold_heart: Some(170.0), ..athlete() };
+        assert_eq!((low(&run, Sport::Run), low(&run, Sport::Ride)), (145.0, 138.0));
+        let ride = Athlete { ride_threshold_heart: Some(160.0), ..run };
+        assert_eq!((low(&ride, Sport::Run), low(&ride, Sport::Ride)), (145.0, 130.0));
+        let most = Athlete { ride_max_heart: Some(170.0), ..run };
+        assert_eq!((low(&most, Sport::Run), low(&most, Sport::Ride)), (145.0, 126.0));
+        let own = Athlete { ride_own_heart: Some([90.0, 111.0, 130.0, 150.0, 165.0]), ..ride };
+        assert_eq!((low(&own, Sport::Walk), low(&own, Sport::Ride)), (145.0, 111.0));
     }
 
     #[test]

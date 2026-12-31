@@ -64,6 +64,7 @@ fn start(app: App) -> bool {
         mission: None,
         from_scene: 0,
         length: None,
+        goal: None,
         and_back: false,
         workout: None,
         hold: None,
