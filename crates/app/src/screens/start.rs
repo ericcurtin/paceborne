@@ -185,7 +185,9 @@ pub fn Start(mission: Option<String>) -> Element {
                 Mode::Plan => session.as_ref().map(|s| Length::Seconds(s.1.seconds(usual_speed(s.0)).max(600.0))),
                 Mode::Story if home => of_story.as_ref().map(|m| Length::Seconds(f64::from(m.minutes) * 60.0)),
                 Mode::Story if way().is_some() && *whole_way.read() => way().map(|m| Length::Meters(m / row as f64)),
-                Mode::Story if race && race_of.read().is_some() => (*race_of.read()).map(|n| Length::Meters(RACES[n].0)),
+                Mode::Story if race && race_of.read().is_some() => {
+                    (*race_of.read()).map(|n| Length::Meters(RACES[n].0))
+                }
                 Mode::Story => Some(Length::Seconds(f64::from(*planned.read()) * 60.0)),
                 _ => None,
             };

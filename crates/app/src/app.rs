@@ -117,7 +117,7 @@ enum Next {
 }
 
 /// Gives the app to somebody else on this device.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 pub struct Turn {
     next: Signal<Option<Next>>,
     count: Signal<u32>,

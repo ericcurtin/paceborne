@@ -134,7 +134,7 @@ pub fn add(dir: &Path, name: &str) -> Result<u32> {
     let store = open(dir, person)?;
     let mut profile = store.profile()?;
     profile.name = name.into();
-    store.set_profile(&profile)?;
+    store.put("profile", &profile)?;
     Ok(person)
 }
 

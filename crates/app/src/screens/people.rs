@@ -13,7 +13,7 @@ use crate::{
     },
 };
 use dioxus::prelude::*;
-use paceborne_core::{activity::Activity, units::duration};
+use paceborne_core::{units::duration, Activity};
 use paceborne_store::{people, Store};
 
 #[derive(Clone, PartialEq)]
@@ -45,7 +45,7 @@ fn week(app: App, all: &[Activity]) -> String {
     if these.is_empty() {
         return "Nothing yet this week".into();
     }
-    let meters: f64 = these.iter().map(|a| a.summary.distance_m).sum();
+    let meters: f64 = these.iter().map(|a| a.summary.meters).sum();
     let mut text = format!("This week: {}", counted(these.len(), "activity", "activities"));
     if meters >= 100.0 {
         text = format!("{text}, {}", app.profile.peek().units.distance_named(meters));

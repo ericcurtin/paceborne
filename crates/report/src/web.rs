@@ -270,7 +270,8 @@ mod tests {
         ];
         let page = page(&input(), &all, Units::Metric, true);
         let time = paceborne_core::units::duration(4500.0);
-        for text in ["Mara &lt;Sample&gt;", "Old &lt;year&gt;", "15.00 km", &time, "5:00 /km", "140 bpm", "Morning run"] {
+        for text in ["Mara &lt;Sample&gt;", "Old &lt;year&gt;", "15.00 km", &time, "5:00 /km", "140 bpm", "Morning run"]
+        {
             assert!(page.contains(text), "{text}");
         }
         for text in ["<script", "a private note", "NaN", "http:", "https:"] {
