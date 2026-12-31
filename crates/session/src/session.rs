@@ -363,6 +363,8 @@ pub struct Session {
     arrived: bool,
     /// Since when nobody moves, in seconds of the recording, and how often that was said.
     still: Option<(f64, usize)>,
+    /// The last place that was clearly further on: metres, and seconds since the start.
+    far: (f64, f64),
 }
 
 impl Session {
@@ -411,6 +413,7 @@ impl Session {
             runners: plan.races.iter().map(Runner::new).collect(),
             arrived: false,
             still: None,
+            far: (0.0, 0.0),
             plan,
         }
     }
@@ -627,12 +630,17 @@ impl Session {
 
     /// Reminds somebody who has forgotten the recording.
     fn forgotten(&mut self, out: &mut Vec<Effect>) {
-        if !matches!(self.phase(), Phase::Paused | Phase::Resting) {
+        let (now, meters) = (self.recorder.live().elapsed_s, self.recorder.live().meters);
+        let stands = matches!(self.phase(), Phase::Paused | Phase::Resting);
+        if stands || meters - self.far.0 >= 20.0 {
+            self.far = (meters, now);
+        }
+        // Indoors after a run no place arrives any more, so it does not rest by itself.
+        if !stands && (meters <= 0.0 || now - self.far.1 < 60.0) {
             self.still = None;
             return;
         }
-        let now = self.recorder.live().elapsed_s;
-        let (since, said) = self.still.get_or_insert((now, 0));
+        let (since, said) = self.still.get_or_insert((self.far.1, 0));
         if REMIND_S.get(*said).is_some_and(|s| now - *since >= *s) {
             *said += 1;
             out.push(Effect::Buzz(Buzz::Long));

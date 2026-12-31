@@ -595,7 +595,7 @@ impl Host {
         let units = inner.session.plan().units;
         let title = match live.phase {
             Phase::Ready => "Ready".into(),
-            Phase::Paused | Phase::Resting if inner.session.stopped_min().is_some_and(|m| m >= 10) => {
+            Phase::Paused | Phase::Resting | Phase::Running if inner.session.stopped_min().is_some_and(|m| m >= 10) => {
                 "Still recording. Finished?".into()
             }
             Phase::Paused => "Paused".into(),

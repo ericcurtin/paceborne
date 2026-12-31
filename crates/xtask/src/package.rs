@@ -269,7 +269,7 @@ mod tests {
 
     #[test]
     fn the_description_of_the_app_is_whole() {
-        let text = plist("");
+        let text = plist(ID, "");
         assert_eq!(text.matches("<key>").count(), text.matches("</key>").count());
         assert!(text.contains(ID) && text.trim_end().ends_with("</plist>"));
     }

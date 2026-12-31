@@ -347,6 +347,23 @@ fn a_forgotten_recording_says_so() {
 }
 
 #[test]
+fn a_run_that_ended_indoors_asks_too() {
+    let mut host = Host::new(Plan::default());
+    host.command(Command::Start);
+    host.go(120, 3.0);
+    assert_eq!(host.session.stopped_min(), None);
+    // No place arrives any more, so nothing says that it stands still.
+    for _ in 0..660 {
+        host.ms += 1000;
+        host.give(SessionInput::Sensor(paceborne_core::Input::Tick));
+    }
+    assert_eq!(host.session.stopped_min(), Some(11));
+    assert_eq!(host.effects.iter().filter(|e| matches!(e, Effect::Buzz(Buzz::Long))).count(), 1);
+    host.go(20, 3.0);
+    assert_eq!(host.session.stopped_min(), None);
+}
+
+#[test]
 fn a_story_goes_on_at_the_speed_set_by_hand() {
     let mut plan = Plan { goal: Some(Target::Meters(1000.0)), ..Plan::default() };
     plan.settings.sport = Sport::Treadmill;
