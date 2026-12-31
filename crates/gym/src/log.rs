@@ -3,10 +3,10 @@
 
 use crate::moves::{self, Gear, Group};
 use crate::timer::{Kind, Stage};
-use crate::workout::{Amount, Step, Workout};
+use crate::workout::{burnt, Amount, Step, Workout};
 use chrono::NaiveDate;
 use paceborne_diary::Keep;
-use paceborne_health::{energy, Figure, Missing};
+use paceborne_health::{Figure, Missing};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -138,7 +138,7 @@ impl Log {
         out
     }
 
-    /// Energy above rest in the time of the sets. The rests between them are not counted.
+    /// Energy above rest in the time of the sets and of short pauses.
     pub fn energy(&self, weight_kg: Option<f64>) -> Figure {
         let Some(kg) = weight_kg else {
             return Figure::none(
@@ -147,11 +147,9 @@ impl Log {
                 vec![Missing::new("Weight", "enter it once in the body page.")],
             );
         };
-        let work: f64 = self
-            .sets
-            .iter()
-            .filter_map(|s| Some(energy::by_met(moves::find(&s.exercise)?.met(), s.seconds() / 60.0, kg)))
-            .sum();
+        let sets: Vec<_> =
+            self.sets.iter().filter_map(|s| Some((moves::find(&s.exercise)?.met(), s.seconds()))).collect();
+        let work = burnt(&sets, self.minutes() * 60.0, kg);
         Figure::new("workout-energy", work.round(), "kcal").estimate()
     }
 

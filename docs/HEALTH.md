@@ -413,7 +413,7 @@ How many days or weeks in a row you reached a goal.
 
 About how many kilocalories the exercises took above those of resting.
 
-**How.** Each kind of exercise has a value from a public compendium that says how many times the energy of sitting it takes. Only the time of the sets counts, the rests between them do not.
+**How.** Each kind of exercise has a value from a public compendium that says how many times the energy of sitting it takes. The values stand for sessions with short pauses, so up to a minute of pause for each set counts like the set.
 
 **Formula.** `kcal = (MET - 1) x kg x hours`
 

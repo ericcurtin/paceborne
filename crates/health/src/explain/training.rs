@@ -6,7 +6,7 @@ pub const TOPICS: &[Topic] = &[
         key: "workout-energy",
         title: "Energy of a workout",
         meaning: "About how many kilocalories the exercises took above those of resting.",
-        method: "Each kind of exercise has a value from a public compendium that says how many times the energy of sitting it takes. Only the time of the sets counts, the rests between them do not.",
+        method: "Each kind of exercise has a value from a public compendium that says how many times the energy of sitting it takes. The values stand for sessions with short pauses, so up to a minute of pause for each set counts like the set.",
         formula: "kcal = (MET - 1) x kg x hours",
         source: "Ainsworth and others 2011, Med Sci Sports Exerc 43:1575-1581.",
         limits: "An estimate. The values are means of groups, and people differ by a third and more. It does not know how hard you worked.",

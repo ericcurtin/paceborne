@@ -195,10 +195,26 @@ impl Workout {
                 vec![Missing::new("Weight", "enter it once in the body page.")],
             );
         };
-        let one = |s: &Step| s.find().map_or(0.0, |e| energy::by_met(e.met(), f64::from(s.seconds()) / 60.0, kg));
-        let sum: f64 = self.blocks.iter().map(|b| b.steps.iter().map(one).sum::<f64>() * f64::from(b.rounds)).sum();
+        let sets: Vec<(f64, f64)> = (self.blocks.iter())
+            .flat_map(|b| (0..b.rounds).flat_map(move |_| &b.steps))
+            .filter_map(|s| Some((s.find()?.met(), f64::from(s.seconds()))))
+            .collect();
+        let sum = burnt(&sets, self.blocks.iter().map(|b| f64::from(b.seconds())).sum(), kg);
         Figure::new("workout-energy", sum.round(), "kcal").estimate()
     }
+}
+
+/// Kilocalories above rest for sets of a value from the compendium and seconds, in a session of
+/// `all` seconds. The values were measured over sessions with short pauses, so up to a minute of
+/// pause for each set counts like the sets.
+pub(crate) fn burnt(sets: &[(f64, f64)], all: f64, weight_kg: f64) -> f64 {
+    let work: f64 = sets.iter().map(|s| s.1).sum();
+    if work <= 0.0 {
+        return 0.0;
+    }
+    let pauses = (all - work).clamp(0.0, sets.len() as f64 * 60.0);
+    let sum: f64 = sets.iter().map(|(met, s)| energy::by_met(*met, s / 60.0, weight_kg)).sum();
+    sum * (work + pauses) / work
 }
 
 #[cfg(test)]
@@ -230,6 +246,18 @@ mod tests {
         assert_eq!(w.problems().len(), 4);
         w.blocks.clear();
         assert!(w.problems().contains(&"Add at least one exercise.".to_string()));
+    }
+
+    #[test]
+    fn pauses_count_up_to_a_minute() {
+        // Ten minutes of work at 4 METs and 70 kg are 35 kcal above rest.
+        let sets = [(4.0, 60.0); 10];
+        assert_eq!(burnt(&sets, 600.0, 70.0).round(), 35.0);
+        assert_eq!(burnt(&sets, 900.0, 70.0).round(), 53.0);
+        assert_eq!(burnt(&sets, 7200.0, 70.0).round(), 70.0);
+        // A session that was clicked through is as long as its sets.
+        assert_eq!(burnt(&sets, 5.0, 70.0).round(), 35.0);
+        assert_eq!(burnt(&[], 900.0, 70.0), 0.0);
     }
 
     #[test]
