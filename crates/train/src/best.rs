@@ -97,17 +97,27 @@ pub fn fastest(points: &[Point], meters: f64) -> Option<Stretch> {
     best
 }
 
+/// The distances that have a best time in a sport.
+pub fn distances(sport: Sport) -> &'static [(f64, &'static str)] {
+    match sport {
+        Sport::EBike => &[],
+        Sport::Wheelchair => RUNS,
+        s if s.is_run() => RUNS,
+        s if s.is_ride() => RIDES,
+        _ => &[],
+    }
+}
+
 /// All distances of the list that the activity is long enough for. A wrong position that would
 /// make somebody faster than the world record is not a best effort.
 pub fn stretches(sport: Sport, points: &[Point]) -> Vec<(&'static str, Stretch)> {
-    let list = if sport.is_run() {
-        RUNS
-    } else if sport.is_ride() && sport != Sport::EBike {
-        RIDES
-    } else {
-        return Vec::new();
+    let list = distances(sport);
+    let limit = match sport {
+        Sport::Wheelchair => 11.0,
+        Sport::Velomobile => 32.0,
+        s if s.is_run() => 10.0,
+        _ => 25.0,
     };
-    let limit = if sport.is_run() { 10.0 } else { 25.0 };
     list.iter()
         .filter_map(|(m, name)| Some((*name, fastest(points, *m)?)))
         .filter(|(_, s)| s.meters / s.seconds <= limit)
@@ -232,11 +242,42 @@ pub enum Kind {
     MostClimbing,
     /// Watts for a time in seconds.
     Power(u32),
+    /// As `RunTime`, for a sport with records of its own.
+    SportTime(Sport, u32),
+    Longest(Sport),
 }
 
 impl Kind {
+    /// The time for a distance in whole metres.
+    pub fn time_over(sport: Sport, meters: u32) -> Kind {
+        match sport {
+            s if s.has_own_records() => Kind::SportTime(s, meters),
+            s if s.is_run() => Kind::RunTime(meters),
+            _ => Kind::RideTime(meters),
+        }
+    }
+
+    pub fn longest(sport: Sport) -> Option<Kind> {
+        match sport {
+            Sport::EBike => None,
+            s if s.has_own_records() => Some(Kind::Longest(s)),
+            s if s.is_run() => Some(Kind::LongestRun),
+            s if s.is_ride() => Some(Kind::LongestRide),
+            s if s.is_walk() => Some(Kind::LongestWalk),
+            _ => None,
+        }
+    }
+
+    /// The metres of a best time.
+    pub fn distance(&self) -> Option<u32> {
+        match self {
+            Kind::RunTime(m) | Kind::RideTime(m) | Kind::SportTime(_, m) => Some(*m),
+            _ => None,
+        }
+    }
+
     fn less_is_better(&self) -> bool {
-        matches!(self, Kind::RunTime(_) | Kind::RideTime(_))
+        self.distance().is_some()
     }
 
     pub fn name(&self) -> String {
@@ -246,6 +287,8 @@ impl Kind {
         match self {
             Kind::RunTime(m) => format!("{} run", of(RUNS, *m)),
             Kind::RideTime(m) => format!("{} ride", of(RIDES, *m)),
+            Kind::SportTime(s, m) => format!("{}, {}", of(distances(*s), *m), s.name().to_lowercase()),
+            Kind::Longest(s) => format!("Longest distance, {}", s.name().to_lowercase()),
             Kind::LongestRun => "Longest run".into(),
             Kind::LongestRide => "Longest ride".into(),
             Kind::LongestWalk => "Longest walk".into(),
@@ -273,17 +316,12 @@ pub fn marks(id: &str, day: NaiveDate, sport: Sport, points: &[Point]) -> Vec<Ma
     let mut found: Vec<(Kind, f64)> = Vec::new();
     for (_, s) in stretches(sport, points) {
         let m = s.meters.round() as u32;
-        found.push((if sport.is_run() { Kind::RunTime(m) } else { Kind::RideTime(m) }, s.seconds));
+        found.push((Kind::time_over(sport, m), s.seconds));
     }
     let far = points.last().map_or(0.0, |p| p.dist);
     if far > 0.0 {
         let ride = sport.is_ride() && sport != Sport::EBike;
-        found.extend(match () {
-            () if sport.is_run() => Some((Kind::LongestRun, far)),
-            () if ride => Some((Kind::LongestRide, far)),
-            () if sport.is_walk() => Some((Kind::LongestWalk, far)),
-            () => None,
-        });
+        found.extend(Kind::longest(sport).map(|kind| (kind, far)));
         if ride {
             let heights = points.iter().filter_map(|p| p.alt.map(f64::from));
             let up = paceborne_core::track::climb(heights, 3.0).map_or(0.0, |c| c.0);
@@ -498,5 +536,10 @@ mod tests {
         assert_eq!(kinds(Sport::Walk, 1.2), [Kind::LongestWalk]);
         assert!(kinds(Sport::Ride, 8.0).contains(&Kind::RideTime(20_000)));
         assert!(kinds(Sport::EBike, 8.0).is_empty());
+        for sport in [Sport::Wheelchair, Sport::Handcycle, Sport::Velomobile] {
+            let own = kinds(sport, 5.0);
+            assert!(own.contains(&Kind::Longest(sport)), "{own:?}");
+            assert!(own.iter().all(|k| matches!(k, Kind::Longest(s) | Kind::SportTime(s, _) if *s == sport)));
+        }
     }
 }

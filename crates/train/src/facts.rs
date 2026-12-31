@@ -15,6 +15,7 @@ use paceborne_core::{
 
 fn group(sport: Sport) -> Option<&'static str> {
     match sport {
+        Sport::Wheelchair => Some("wheelchair outing"),
         s if s.is_run() => Some("run"),
         s if s.is_ride() => Some("ride"),
         s if s.is_walk() => Some("walk"),
@@ -68,8 +69,8 @@ pub fn summary(this: &Insight, all: &[Insight], points: &[Point], units: Units) 
         let percent = (more.abs() * 100.0).round();
         out.push(match () {
             () if percent < 2.0 => "Both halves were about equally fast.".into(),
-            () if more > 0.0 => format!("The second half was {percent:.0} % faster than the first."),
-            () => format!("The second half was {percent:.0} % slower than the first."),
+            () if more > 0.0 => format!("The second half was {percent:.0}\u{a0}% faster than the first."),
+            () => format!("The second half was {percent:.0}\u{a0}% slower than the first."),
         });
     }
     let before: Vec<f64> = all
@@ -112,12 +113,12 @@ pub fn top(this: &Insight, all: &[Insight]) -> Vec<String> {
     let records = Records::new(known.flat_map(|i| i.marks.iter().cloned()));
     for (place, mark) in records.of(&this.id) {
         let rivals = records.best(&mark.kind).len();
-        let time = matches!(mark.kind, Kind::RunTime(_) | Kind::RideTime(_));
+        let time = mark.kind.distance().is_some();
         if rivals < 2 || !(time || matches!(mark.kind, Kind::BiggestClimb | Kind::MostClimbing)) {
             continue;
         }
         let what = mark.kind.name();
-        let long = if let Kind::RunTime(m) | Kind::RideTime(m) = mark.kind { i64::from(m) / 1000 } else { 0 };
+        let long = mark.kind.distance().map_or(0, |m| i64::from(m) / 1000);
         let of = if time { format!(" in {}", clock(mark.value)) } else { String::new() };
         let first = if time {
             format!("Your fastest {} up to then{of}", what.replace("Half mile", "half mile"))

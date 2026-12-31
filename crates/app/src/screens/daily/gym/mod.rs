@@ -381,6 +381,7 @@ pub fn Summary(log: Log) -> Element {
         ul { class: "plain-list sets", for (name, sets) in lines { li { key: "{name}", b { "{name}" } span { "{sets.join(\", \")}" } } } }
         if !parts.is_empty() {
             h2 { "What worked" }
+            crate::ui::body::Body { parts: parts.clone() }
             for (part, n) in parts.into_iter().take(8) {
                 div { key: "{part}", class: "split worked",
                     span { "{part}" }

@@ -9,8 +9,9 @@ use super::{
 };
 use crate::{
     model::{day_name, App, Screen},
-    ui::parts::Stat,
+    ui::{charts::Dots, parts::Stat},
 };
+use chrono::Datelike;
 use dioxus::prelude::*;
 use paceborne_core::{sport::Rate, units::clock, Point, Sport};
 use paceborne_train::{
@@ -142,6 +143,10 @@ pub fn Extra(id: String) -> Element {
         if same.len() > 1 {
             section { class: "card",
                 h2 { "The same course, {same.len()} times" }
+                if speeds.len() == same.len() && speeds.len() > 2 {
+                    Dots { points: speeds.iter().map(|(day, v)| (f64::from(day.num_days_from_ce()), *v)).collect::<Vec<_>>(), chosen: same.iter().position(|i| i.id == id).unwrap_or(0), label: "Your speed here over time" }
+                    p { class: "dots-days", span { "{day_name(speeds[0].0)}" } span { "higher is quicker" } span { "{day_name(speeds[speeds.len() - 1].0)}" } }
+                }
                 for other in same.iter().rev().take(6) {
                     {
                         let (key, here) = (other.id.clone(), other.id == id);

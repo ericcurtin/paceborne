@@ -57,6 +57,7 @@ icons! {
     Stairs "M4 19h4v-4.500h4V10h4V5.500h4";
     Flame "M12 20.500c-3.500 0-6-2.300-6-5.600 0-4 4-5.400 4.500-10.400 3 1.500 4.500 4 4.200 6.500 1-.4 1.500-1.200 1.600-2 1.200 1.500 1.700 3.500 1.700 5.900 0 3.300-2.500 5.600-6 5.600z";
     Route "M6 20.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 7.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 18.500h7.500a3 3 0 0 0 0-6h-7a3 3 0 0 1 0-6H16";
+    Wheelchair "M10.500 5.200v-.2M10.500 8.500v6h5.500l2.500 5M10.500 11h4M8 11.200a5 5 0 1 0 6.300 6.600";
     Clock "M12 20.500a8.500 8.500 0 1 0 0-17 8.500 8.500 0 0 0 0 17zM12 7.500V12l3.200 2";
     Mountain "M3 18.500 9 8l3.500 6 2.500-4 6 8.500z";
     Bluetooth "M7 8l10 8-5 4.500v-17L17 8 7 16";
@@ -109,6 +110,7 @@ pub fn sport(sport: paceborne_core::Sport) -> Icon {
     use paceborne_core::{sport::Rate, Sport};
     match sport {
         Sport::Hike | Sport::Snowshoe | Sport::Climb => Icon::Hike,
+        Sport::Wheelchair => Icon::Wheelchair,
         s if s.is_run() => Icon::Run,
         s if s.is_walk() || s == Sport::Golf => Icon::Walk,
         s if s.is_ride() => Icon::Ride,

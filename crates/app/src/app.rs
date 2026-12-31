@@ -126,6 +126,7 @@ fn Main(app: App) -> Element {
     let atlas = atlas::use_atlas(app);
     crate::ui::pictures::use_pictures();
     screens::daily::provide(app);
+    screens::training::advice::follow_readiness(training, use_context());
     let data = screens::data::provide(app, atlas);
     crate::voices::provide();
     let watch = Watch::provide(app);

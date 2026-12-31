@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Fitness, records, race times, zones, the training log and plans.
 
+pub mod advice;
 mod compare;
 pub mod curves;
 mod explain;

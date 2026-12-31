@@ -14,6 +14,7 @@ use paceborne_train::{
     insight::{self, Insight},
     plan::{adapt, Change, Finished, Plan, Status},
     race,
+    suggest::Focus,
     totals::Entry,
 };
 use serde::{Deserialize, Serialize};
@@ -36,6 +37,7 @@ impl Keep for Kept {
 pub struct Course {
     pub plan: Option<Plan>,
     pub status: Status,
+    pub focus: Focus,
     /// What the plan changed last, and on which day.
     pub changes: Vec<Change>,
     pub changed: Option<NaiveDate>,
@@ -241,6 +243,8 @@ impl Training {
             // Sore legs are a matter of the day. An illness lasts until the person says otherwise.
             course.status.today = now;
             course.status.soreness = 0;
+            course.status.readiness = None;
+            course.status.trip = course.status.trip.filter(|t| t.to >= now);
             course.status.busy.retain(|d| *d >= now);
         }
         if let Some(plan) = &mut course.plan {
@@ -280,6 +284,13 @@ impl Training {
         }
         self.keep(course);
         self.refit();
+    }
+
+    /// Notes something about today that changes nothing in the plan.
+    pub fn change_status(mut self, change: impl FnOnce(&mut Status)) {
+        let mut course = self.course.peek().clone();
+        change(&mut course.status);
+        self.keep(course);
     }
 
     /// Notes how the person is today and fits the plan again.

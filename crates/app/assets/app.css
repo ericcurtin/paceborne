@@ -199,7 +199,7 @@ button.card, .tile { width: 100%; align-items: stretch; }
 .bars-names span { flex: 1; display: flex; justify-content: center; font-size: .75rem; color: var(--soft); white-space: nowrap; min-width: 0; }
 .bars-names span:last-child { justify-content: flex-end; }
 .bars-names .strong { color: var(--ink); font-weight: 640; }
-.split { display: grid; grid-template-columns: 2rem 1fr 4rem 3.75rem; align-items: center; gap: .625rem; min-height: 2.25rem; font-size: .9375rem; }
+.split { display: grid; grid-template-columns: 2.25rem 1fr 4rem 3.75rem; align-items: center; gap: .625rem; min-height: 2.25rem; font-size: .9375rem; }
 .meter.lap { display: block; height: .25rem; margin-top: .375rem; min-width: 6rem; }
 table.plain th small { display: block; font-weight: 400; }
 .split .meter { height: 1.125rem; border-radius: .375rem; }
@@ -315,7 +315,7 @@ table.plain th small { display: block; font-weight: 400; }
 .choice { display: grid; grid-template-columns: 1fr 1fr; gap: .625rem; }
 .choice .button { min-height: 4.5rem; }
 .choice p { grid-column: 1 / -1; }
-.live-bottom { position: sticky; bottom: 0; background: var(--page); padding-bottom: calc(1rem + var(--bottom)); margin-bottom: calc(-1rem - var(--bottom)); }
+.live-bottom { position: sticky; bottom: calc(-1rem - var(--bottom)); background: var(--page); padding-bottom: calc(1rem + var(--bottom)); margin-bottom: calc(-1rem - var(--bottom)); }
 .live-controls { display: flex; align-items: center; justify-content: center; gap: 1.5rem; margin-top: auto; padding-top: .5rem; }
 .live-controls .main { width: 5.75rem; height: 5.75rem; border-radius: 50%; background: var(--lamp); color: var(--lamp-ink); display: grid; place-items: center; }
 .live-controls .side { width: 4.25rem; height: 4.25rem; border-radius: 50%; background: var(--sunk); display: grid; place-items: center; position: relative; overflow: hidden; }

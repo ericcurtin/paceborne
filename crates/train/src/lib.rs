@@ -18,6 +18,8 @@ pub mod race;
 pub mod race_view;
 pub mod ride;
 pub mod sample;
+pub mod strengths;
+pub mod suggest;
 pub mod totals;
 pub mod vo2;
 pub mod weather;

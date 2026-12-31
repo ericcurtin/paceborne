@@ -115,7 +115,7 @@ const OTHER: i32 = 58;
 pub fn sport_number(sport: Sport) -> i32 {
     let near = match sport {
         Sport::TrailRun | Sport::TrackRun => Sport::Run,
-        Sport::GravelRide | Sport::MountainBike | Sport::EBike => Sport::Ride,
+        Sport::GravelRide | Sport::MountainBike | Sport::EBike | Sport::Handcycle | Sport::Velomobile => Sport::Ride,
         Sport::TreadmillWalk => Sport::Walk,
         other => other,
     };

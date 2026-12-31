@@ -4,9 +4,9 @@
 
 mod adapt;
 mod build;
-mod sessions;
+pub(crate) mod sessions;
 
-pub use adapt::{adapt, Change, Finished, Status};
+pub use adapt::{adapt, Change, Finished, Status, Trip, LOW_READINESS};
 pub use build::build;
 pub use sessions::Targets;
 

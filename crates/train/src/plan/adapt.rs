@@ -7,6 +7,24 @@ use crate::totals::Entry;
 use chrono::{Days, NaiveDate};
 use serde::{Deserialize, Serialize};
 
+/// Below this the readiness of a day is low.
+pub const LOW_READINESS: f64 = 35.0;
+
+/// Days away from home, the first and the last one included.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Trip {
+    pub from: NaiveDate,
+    pub to: NaiveDate,
+    /// Whether a little training is possible there.
+    pub trains: bool,
+}
+
+impl Trip {
+    pub fn holds(&self, day: NaiveDate) -> bool {
+        (self.from..=self.to).contains(&day)
+    }
+}
+
 /// How the person is today. What is not known stays empty.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -19,6 +37,18 @@ pub struct Status {
     pub ill: bool,
     /// Days on which no training is possible.
     pub busy: Vec<NaiveDate>,
+    pub trip: Option<Trip>,
+}
+
+impl Status {
+    fn is_away(&self, day: NaiveDate) -> bool {
+        self.trip.is_some_and(|t| t.holds(day))
+    }
+
+    /// Whether nothing can be done on a day.
+    fn is_blocked(&self, day: NaiveDate) -> bool {
+        self.busy.contains(&day) || self.trip.is_some_and(|t| !t.trains && t.holds(day))
+    }
 }
 
 /// An activity that may fulfil a session.
@@ -56,6 +86,7 @@ pub fn adapt(plan: &mut Plan, finished: &[Finished], status: &Status) -> Vec<Cha
     let mut work = Work { plan, status, changes: Vec::new() };
     let was_away = work.after_a_break(finished);
     work.busy_days();
+    work.lighter_away();
     if status.ill {
         work.ill();
     } else {
@@ -124,7 +155,8 @@ impl Work<'_> {
     /// Whether a key session may be on `day`: nothing hard or long next to it, and no event close.
     fn has_room(&self, day: NaiveDate, but: usize) -> bool {
         let calm = |d: NaiveDate| self.at(d).is_none_or(|i| i == but || !self.plan.sessions[i].kind.is_key());
-        !self.status.busy.contains(&day)
+        !self.status.is_blocked(day)
+            && !self.status.is_away(day)
             && calm(day)
             && calm(day - Days::new(1))
             && calm(day + Days::new(1))
@@ -185,7 +217,11 @@ impl Work<'_> {
     }
 
     fn busy_days(&mut self) {
-        for day in self.status.busy.clone() {
+        let away = |t: Trip| t.from.iter_days().take_while(move |d| *d <= t.to).filter(move |_| !t.trains);
+        let mut days: Vec<NaiveDate> = self.status.trip.into_iter().flat_map(away).collect();
+        days.extend(&self.status.busy);
+        for day in days {
+            let why = if self.status.is_away(day) { "you are away then" } else { "you have no time that day" };
             let Some(i) = self.at(day).filter(|i| day >= self.status.today && self.plan.sessions[*i].is_open()) else {
                 continue;
             };
@@ -197,13 +233,10 @@ impl Work<'_> {
             let moved =
                 if key { self.relocate(i, monday, self.sunday(day)) } else { self.find_empty_day(i, monday, day) };
             match moved {
-                Some(to) => self.say(
-                    i,
-                    format!("Moved from {} to {}, because you have no time that day.", weekday(day), weekday(to)),
-                ),
+                Some(to) => self.say(i, format!("Moved from {} to {}, because {why}.", weekday(day), weekday(to))),
                 None => {
                     self.plan.sessions[i].state = State::Dropped;
-                    self.say(i, "Left out, because you have no time that day and the week is full.".into());
+                    self.say(i, format!("Left out, because {why} and the week is full."));
                 }
             }
         }
@@ -212,10 +245,37 @@ impl Work<'_> {
     fn find_empty_day(&mut self, i: usize, from: NaiveDate, busy: NaiveDate) -> Option<NaiveDate> {
         let last = self.sunday(busy);
         let before_event = |d: NaiveDate| self.event_day().is_some_and(|e| (e - d).num_days() == 1 || e == d);
-        let free = |d: &NaiveDate| self.at(*d).is_none() && !self.status.busy.contains(d) && !before_event(*d);
+        let free = |d: &NaiveDate| self.at(*d).is_none() && !self.status.is_blocked(*d) && !before_event(*d);
         let day = from.iter_days().take_while(|d| *d <= last).find(free)?;
         self.plan.sessions[i].day = day;
         Some(day)
+    }
+
+    /// On a trip with a little training, long and hard sessions go to a day at home or become light.
+    fn lighter_away(&mut self) {
+        let Some(trip) = self.status.trip.filter(|t| t.trains) else { return };
+        for i in self.open_from(self.status.today.max(trip.from)) {
+            let s = &self.plan.sessions[i];
+            let (day, kind) = (s.day, s.kind);
+            if day > trip.to || s.changed.as_ref().is_some_and(|c| c.contains("you are away")) {
+                continue;
+            }
+            let name = kind.name().to_lowercase();
+            if kind.is_key() {
+                let monday = super::monday(day).max(self.status.today);
+                if let Some(to) = self.relocate(i, monday, self.sunday(day)) {
+                    let text = format!(
+                        "The {name} session moves from {} to {}, because you are away then.",
+                        weekday(day),
+                        weekday(to)
+                    );
+                    self.say(i, text);
+                    continue;
+                }
+            }
+            let how = if kind.is_hard() { "Easy instead of hard" } else { "Shorter" };
+            self.lighten(i, 0.7, &format!("{how}, because you are away."));
+        }
     }
 
     fn ill(&mut self) {
@@ -252,7 +312,7 @@ impl Work<'_> {
     /// Low readiness or sore legs change today's session only.
     fn tired_today(&mut self) {
         let today = self.status.today;
-        let low = self.status.readiness.filter(|r| *r < 35.0);
+        let low = self.status.readiness.filter(|r| *r < LOW_READINESS);
         let sore = self.status.soreness >= 2;
         let Some(i) = self.at(today).filter(|i| self.plan.sessions[*i].is_open()) else { return };
         let s = &self.plan.sessions[i];
@@ -480,6 +540,22 @@ mod tests {
     }
 
     #[test]
+    fn a_trip_stays_free_or_light() {
+        for trains in [false, true] {
+            let (mut p, i, list) = until(Kind::is_long);
+            let day = p.sessions[i].day;
+            let trip = Trip { from: day - Days::new(2), to: day + Days::new(1), trains };
+            let status = Status { trip: Some(trip), ..on(day - Days::new(5)) };
+            let changes = adapt(&mut p, &list[..i - 3], &status);
+            assert!(changes.iter().any(|c| c.text.contains("you are away")), "{changes:?}");
+            let there: Vec<&Session> = p.sessions.iter().filter(|s| s.is_open() && trip.holds(s.day)).collect();
+            assert!(there.iter().all(|s| trains && !s.kind.is_hard()), "{there:?}");
+            check(&p);
+            assert!(adapt(&mut p, &list[..i - 3], &status).is_empty());
+        }
+    }
+
+    #[test]
     fn too_much_makes_the_next_hard_one_easy() {
         let (mut p, i, mut list) = until(Kind::is_hard);
         let today = p.sessions[i].day;
@@ -511,6 +587,10 @@ mod tests {
                     readiness: (next() < 0.7).then(|| next() * 100.0),
                     ill: next() < 0.01,
                     busy: if next() < 0.1 { vec![today + Days::new((next() * 6.0) as u64)] } else { vec![] },
+                    trip: (next() < 0.05).then(|| {
+                        let from = today + Days::new((next() * 9.0) as u64);
+                        Trip { from, to: from + Days::new((next() * 12.0) as u64), trains: next() < 0.5 }
+                    }),
                 };
                 for c in adapt(&mut p, &list, &status) {
                     assert!(!c.text.is_empty());

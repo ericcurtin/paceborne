@@ -79,7 +79,7 @@ pub fn Train() -> Element {
             Row { key: "{g.id}", icon: Icon::Alert, tone: "lamp", title: "{g.name} has reached its distance", text: "You asked to be reminded of it.", onclick: move |()| app.open(Screen::Gear) }
         }
         div { class: "columns",
-            div { home::PlanCard {} home::WeekCard {} }
+            div { home::PlanCard {} training::advice::AdviceCard {} home::WeekCard {} }
             div { home::Tiles {} home::Links {} }
         }
         for (name, meters, list) in groups {

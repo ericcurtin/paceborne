@@ -63,6 +63,33 @@ pub fn Line(
     }
 }
 
+/// Single values over days with the straight line through all of them. High is good.
+#[component]
+pub fn Dots(points: Vec<(f64, f64)>, chosen: usize, label: String) -> Element {
+    let ends = |v: fn(&(f64, f64)) -> f64| {
+        points.iter().map(v).fold((f64::MAX, f64::MIN), |(low, high), v| (low.min(v), high.max(v)))
+    };
+    let ((left, right), (low, high)) = (ends(|p| p.0), ends(|p| p.1));
+    if points.len() < 3 || right <= left {
+        return rsx! {};
+    }
+    let across = |x: f64| (x - left) / (right - left) * 100.0;
+    let down = |y: f64| if high - low < 1e-9 { 50.0 } else { (high - y) / (high - low) * 100.0 };
+    let n = points.len() as f64;
+    let (mx, my) = (points.iter().map(|p| p.0).sum::<f64>() / n, points.iter().map(|p| p.1).sum::<f64>() / n);
+    let slope = points.iter().map(|p| (p.0 - mx) * (p.1 - my)).sum::<f64>()
+        / points.iter().map(|p| (p.0 - mx).powi(2)).sum::<f64>();
+    let line = |x: f64| down(my + slope * (x - mx));
+    rsx! {
+        div { class: "dots", role: "img", "aria-label": "{label}",
+            svg { view_box: "0 0 100 100", preserve_aspect_ratio: "none", path { d: "M0 {line(left):.1}L100 {line(right):.1}" } }
+            for (i, (x, y)) in points.iter().enumerate() {
+                i { key: "{i}", class: if i == chosen { "on" }, style: "left:{across(*x):.1}%;top:{down(*y):.1}%" }
+            }
+        }
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Bar {
     pub value: f64,

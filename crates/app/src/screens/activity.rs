@@ -12,16 +12,16 @@ use crate::{
         charts::Line,
         counted,
         icons::{Glyph, Icon},
-        parts::{Empty, Head, Sheet, Stat, Switch},
+        parts::{Empty, Head, Segments, Sheet, Stat, Switch},
     },
 };
 use dioxus::prelude::*;
 use paceborne_core::{
-    splits::splits,
+    splits::{splits, Split},
     sport::Rate,
     units::{clock, count, Units},
     workout::{Goal, Workout},
-    Activity, Lap, Point,
+    Activity, Lap, Point, Sport,
 };
 use paceborne_diary::gear::{Gear, Sort};
 use paceborne_files::give::{file_name, Format};
@@ -154,21 +154,7 @@ pub fn ActivityPage(id: String) -> Element {
                 }
                 super::training::extra::Extra { id: a.id.clone() }
                 if has_route && a.sport.is_outdoor() { super::segments::ActivitySegments { activity: a.clone() } }
-                if parts.len() > 1 && !raced {
-                    section { class: "card",
-                        h2 { "Splits" }
-                        div {
-                            for (i, p) in parts.iter().enumerate() {
-                                div { key: "{i}", class: if p.speed().is_some_and(|v| v == best) { "split best" } else { "split" },
-                                    span { if p.meters > units.long() * 0.98 { "{i + 1}" } else { "{units.distance(p.meters)}" } }
-                                    span { class: "meter", i { style: "width:{(p.speed().unwrap_or(0.0) / best.max(0.1) * 100.0).min(100.0):.0}%" } }
-                                    b { "{units.rate(a.sport, p.speed())}" }
-                                    span { if let Some(h) = p.heart { "{h.round()} bpm" } }
-                                }
-                            }
-                        }
-                    }
-                }
+                if parts.len() > 1 && !raced { Splits { sport: a.sport, points: track, meters: s.meters } }
             }
             div {
                 if a.laps.iter().any(|l| l.by_hand || !l.label.is_empty()) { Laps { activity: a.clone(), units } }
@@ -227,6 +213,40 @@ fn Chart(
                     oninput: move |e| at.set(e.value().parse().ok()) }
             }
             div { class: "chart-names", span { "0:00" } span { "{clock(seconds / 2.0)}" } span { "{clock(seconds)}" } }
+        }
+    }
+}
+
+/// Time for every kilometre or mile, and for every five or ten of them on long ways.
+#[component]
+fn Splits(sport: Sport, points: Memo<Vec<Point>>, meters: f64) -> Element {
+    let units = use_context::<App>().profile.read().units;
+    let long = meters / units.long();
+    let mut every = use_signal(|| if long > 25.0 { 5.0 } else { 1.0 });
+    let length = units.long() * every();
+    let parts = splits(&points.read(), length);
+    let whole = |p: &Split| p.meters > length * 0.98;
+    let best = parts.iter().filter(|p| whole(p)).filter_map(Split::speed).fold(0.0, f64::max);
+    let sizes: Vec<f64> = [1.0, 5.0, 10.0].into_iter().filter(|n| long >= n * 2.0).collect();
+    let of = sizes.clone();
+    rsx! {
+        section { class: "card",
+            h2 { "Splits" }
+            if sizes.len() > 1 {
+                Segments { label: "Length of a split", options: sizes.iter().map(|n| format!("{n} {}", units.long_name())).collect::<Vec<_>>(),
+                    chosen: sizes.iter().position(|n| *n == every()).unwrap_or(0),
+                    onchange: move |i: usize| every.set(of[i]) }
+            }
+            div {
+                for (i, p) in parts.iter().enumerate() {
+                    div { key: "{i}", class: if p.speed().is_some_and(|v| v == best) { "split best" } else { "split" },
+                        span { if whole(p) { "{(i + 1) as f64 * every()}" } else { "{i as f64 * every() + p.meters / units.long():.1}" } }
+                        span { class: "meter", i { style: "width:{(p.speed().unwrap_or(0.0) / best.max(0.1) * 100.0).min(100.0):.0}%" } }
+                        b { "{units.rate(sport, p.speed())}" }
+                        span { if let Some(h) = p.heart { "{h.round()} bpm" } }
+                    }
+                }
+            }
         }
     }
 }

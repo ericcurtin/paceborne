@@ -15,7 +15,7 @@ use dioxus::prelude::*;
 use paceborne_core::units::duration;
 use paceborne_train::{
     insight,
-    plan::{build, Aim, Level, Plan, Session, Setup, State, Targets},
+    plan::{build, Aim, Level, Plan, Session, Setup, State, Targets, Trip},
 };
 
 const DAYS: [(Weekday, &str); 7] = [
@@ -287,6 +287,7 @@ fn Running() -> Element {
 #[component]
 fn How() -> Element {
     let training = use_context::<Training>();
+    let mut packing = use_signal(|| false);
     let status = training.course.read().status.clone();
     rsx! {
         section { class: "card",
@@ -296,6 +297,45 @@ fn How() -> Element {
         }
         div { class: "rows",
             Switch { title: "I am ill", text: "The plan waits until you switch this off", on: status.ill, onchange: move |on| training.feels(move |s| s.ill = on) }
+            Switch { title: "I am going away", text: "Long and hard days go around the trip", on: status.trip.is_some() || *packing.read(),
+                onchange: move |on: bool| {
+                    packing.set(on);
+                    if !on && status.trip.is_some() { training.feels(|s| s.trip = None); }
+                } }
+        }
+        if status.trip.is_some() || *packing.read() { Away { trip: status.trip } }
+    }
+}
+
+/// The days of a trip, and what is possible there.
+#[component]
+fn Away(trip: Option<Trip>) -> Element {
+    let app = use_context::<App>();
+    let training = use_context::<Training>();
+    let mut draft = use_signal(|| trip.unwrap_or(Trip { from: today(), to: today() + Days::new(3), trains: true }));
+    let new = *draft.read();
+    let save = move |_| {
+        if new.from > new.to || new.to < today() || (new.to - new.from).num_days() > 60 {
+            app.warn("A trip ends after it begins, and lasts two months at most.");
+            return;
+        }
+        training.feels(move |s| s.trip = Some(new));
+        app.say("The plan goes around your trip.");
+    };
+    rsx! {
+        section { class: "card",
+            div { class: "pair",
+                label { class: "field", span { "Away from" }
+                    input { r#type: "date", value: "{new.from}", onchange: move |e| if let Ok(from) = e.value().parse() {
+                        draft.with_mut(|t| { t.from = from; t.to = t.to.max(from); });
+                    } }
+                }
+                label { class: "field", span { "Until" }
+                    input { r#type: "date", value: "{new.to}", min: "{new.from}", onchange: move |e| if let Ok(to) = e.value().parse() { draft.write().to = to; } }
+                }
+            }
+            Segments { label: "Training there", options: vec!["A little training".into(), "No training".into()], chosen: usize::from(!new.trains), onchange: move |i| draft.write().trains = i == 0 }
+            if trip != Some(new) { button { class: "button lamp full", onclick: save, "Plan around it" } }
         }
     }
 }

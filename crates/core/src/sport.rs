@@ -76,6 +76,7 @@ sports! {
     MountainBike "mountain-bike" "Mountain bike ride" Speed true false 8.5 25.0;
     EBike "e-bike" "E-bike ride" Speed true false 5.0 20.0;
     Handcycle "handcycle" "Handcycle" Speed true false 7.0 20.0;
+    Velomobile "velomobile" "Velomobile" Speed true false 6.8 32.0;
     Wheelchair "wheelchair" "Wheelchair" Pace true false 6.5 10.0;
     PoolSwim "pool-swim" "Pool swim" SwimPace false false 6.0 3.0;
     OpenSwim "open-swim" "Open water swim" SwimPace true false 7.0 3.5;
@@ -140,8 +141,19 @@ impl Sport {
     pub fn is_ride(self) -> bool {
         matches!(
             self,
-            Sport::Ride | Sport::IndoorRide | Sport::GravelRide | Sport::MountainBike | Sport::EBike | Sport::Handcycle
+            Sport::Ride
+                | Sport::IndoorRide
+                | Sport::GravelRide
+                | Sport::MountainBike
+                | Sport::EBike
+                | Sport::Handcycle
+                | Sport::Velomobile
         )
+    }
+
+    /// Its times and lengths are compared with no other sport.
+    pub fn has_own_records(self) -> bool {
+        matches!(self, Sport::Wheelchair | Sport::Handcycle | Sport::Velomobile)
     }
 
     /// Below this, in m/s, somebody stands still.

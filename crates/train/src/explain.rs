@@ -147,6 +147,15 @@ pub const TOPICS: &[Topic] = &[
         limits: "The people were tested in the United States and are not a sample of everybody. The table has ages from 20 to 79 and only women and men. Your value is an estimate, theirs were measured.",
     },
     Topic {
+        key: "strengths",
+        title: "Sprint, attack, climb and long effort",
+        meaning: "Which lengths of effort you are best at on a bike.",
+        method: "Your best power over 5 seconds, 1 minute, 5 minutes and 20 minutes is divided by your weight and held against the best riders in the world. An hour is taken as 95 % of 20 minutes.",
+        formula: "share = watts for each kg / (women: 19.42, 9.29, 6.61, 5.69; men: 24.04, 11.50, 7.60, 6.40)",
+        source: "Allen and Coggan, Training and Racing with a Power Meter, table of power profiles.",
+        limits: "It needs a power meter and an all-out effort at each length. A length that you never rode hard looks weak.",
+    },
+    Topic {
         key: "critical",
         title: "Critical speed and critical power",
         meaning: "The highest speed or power that you can hold for long, and the small store that you can spend above it.",
@@ -204,10 +213,19 @@ pub const TOPICS: &[Topic] = &[
         key: "plan-changes",
         title: "Changes to a plan",
         meaning: "Why a session was moved, made lighter or left out.",
-        method: "A missed long or hard session moves when its week has room, and is let go when not. Nothing is done twice. On a day with sore legs or low readiness, hard becomes easy or moves. When you are ill, three days are free and a gentle week follows. After a week or more away, the next two weeks start lower.",
+        method: "A missed long or hard session moves when its week has room, and is let go when not. Nothing is done twice. On a day with sore legs or low readiness, hard becomes easy or moves. On a trip, long and hard sessions go to a day at home when the week has one, and become short and easy when not. When you are ill, three days are free and a gentle week follows. After a week or more away, the next two weeks start lower.",
         formula: "after 7, 14 and 28 days away: 80, 60 and 50 % in the first week; after an illness 70 %",
         source: "Our own rules, on the careful side.",
         limits: "The rules see only what was recorded or entered.",
+    },
+    Topic {
+        key: "suggestions",
+        title: "Suggestions of the day and the week",
+        meaning: "What would do you good today, and how much effort this week should hold.",
+        method: "The usual week is the average effort of your last three full weeks. What you want sets the share of it. With a plan, the minutes of its week count, at the effort that a minute has cost you in the last six weeks. Low readiness and sore legs lower both numbers. The day is easy after a hard day, after a long break and when the last seven days were much more than usual. After six active days in a row it is free. A harder day needs two calm days before it and room in the week.",
+        formula: "active 80 to 110 %, fitter 100 to 120 %, event 95 to 115 %, recovery 40 to 65 % of the usual week; low readiness: 80 and 85 % of that; plan: planned minutes x effort for a minute, 90 to 110 %; hard day: more than 1.3 times a usual active day",
+        source: "Our own rules, on the careful side. That most training should be easy follows Seiler, International Journal of Sports Physiology and Performance 5, 2010.",
+        limits: "The rules see only what was recorded or entered. How you feel counts more than a number.",
     },
 ];
 

@@ -60,9 +60,10 @@ pub fn stamp(a: &Activity, who: &Athlete) -> String {
         format!(".ride-{}-{max}-{}", sum(zones.own_heart), round(zones.threshold_heart, 1.0))
     };
     let left_out = if is_left_out(a) { ".no-records" } else { "" };
+    let apart = if a.sport.has_own_records() { ".apart" } else { "" };
     let official = official(a).map_or(String::new(), |(m, s)| format!(".{m:.0}-{s:.0}"));
     format!(
-        "{VERSION}.{own}.{:?}.{}.{:.0}.{:.0}.{}.{}.{}.{}.{}.{}.{}{left_out}{official}{ride}",
+        "{VERSION}.{own}.{:?}.{}.{:.0}.{:.0}.{}.{}.{}.{}.{}.{}.{}{left_out}{official}{ride}{apart}",
         a.sport,
         crate::day_of(a),
         a.summary.meters,
@@ -98,15 +99,8 @@ pub fn official(a: &Activity) -> Option<(f64, f64)> {
 /// The time over the usual distance that a result stands for: up to 1 % more, as roads are never
 /// exact, and a little less, as 13.1 miles are not quite a half marathon.
 fn result(sport: Sport, meters: f64, seconds: f64) -> Option<(Kind, f64)> {
-    let list = match sport {
-        s if s.is_run() => best::RUNS,
-        s if s.is_ride() && s != Sport::EBike => best::RIDES,
-        _ => return None,
-    };
-    let (m, _) = list.iter().find(|(m, _)| (0.998..=1.01).contains(&(meters / m)))?;
-    let name = m.round() as u32;
-    let kind = if sport.is_run() { Kind::RunTime(name) } else { Kind::RideTime(name) };
-    Some((kind, seconds * m / meters))
+    let (m, _) = best::distances(sport).iter().find(|(m, _)| (0.998..=1.01).contains(&(meters / m)))?;
+    Some((Kind::time_over(sport, m.round() as u32), seconds * m / meters))
 }
 
 impl Insight {
@@ -121,12 +115,7 @@ impl Insight {
         let mut marks = best::marks(&a.id, day, a.sport, points);
         if points.is_empty() && a.summary.meters > 0.0 {
             // Entered by hand: the length, and the time where it was a usual distance.
-            let kind = match a.sport {
-                s if s.is_run() => Some(Kind::LongestRun),
-                s if s.is_ride() => Some(Kind::LongestRide),
-                s if s.is_walk() => Some(Kind::LongestWalk),
-                _ => None,
-            };
+            let kind = Kind::longest(a.sport);
             marks.extend(kind.map(|kind| Mark { kind, value: a.summary.meters, activity: a.id.clone(), day }));
             if a.summary.moving_s > 0.0 {
                 let time = result(a.sport, a.summary.meters, a.summary.moving_s);

@@ -13,16 +13,19 @@ use crate::{
 };
 use chrono::Datelike;
 use dioxus::prelude::*;
-use paceborne_core::units::{clock, Units};
+use paceborne_core::{
+    sport::Sport,
+    units::{clock, Units},
+};
 use paceborne_train::{
     best::{self, Kind, Mark},
-    critical, insight,
+    critical, insight, strengths,
 };
 
 pub fn text_of(mark: &Mark, units: Units) -> String {
     match mark.kind {
-        Kind::RunTime(_) | Kind::RideTime(_) => clock(mark.value),
-        Kind::LongestRun | Kind::LongestRide | Kind::LongestWalk => units.distance_named(mark.value),
+        Kind::RunTime(_) | Kind::RideTime(_) | Kind::SportTime(..) => clock(mark.value),
+        Kind::LongestRun | Kind::LongestRide | Kind::LongestWalk | Kind::Longest(_) => units.distance_named(mark.value),
         Kind::BiggestClimb | Kind::MostClimbing => units.height(mark.value),
         Kind::Power(_) => format!("{:.0} W", mark.value),
     }
@@ -32,6 +35,11 @@ fn group(kind: &Kind) -> usize {
     match kind {
         Kind::RunTime(_) | Kind::LongestRun => 0,
         Kind::LongestWalk => 2,
+        Kind::SportTime(s, _) | Kind::Longest(s) => match s {
+            Sport::Wheelchair => 3,
+            Sport::Handcycle => 4,
+            _ => 5,
+        },
         _ => 1,
     }
 }
@@ -59,8 +67,8 @@ pub fn RecordsPage() -> Element {
     let counted: Vec<insight::Insight> =
         all.iter().filter(|i| only.is_none_or(|y| i.entry.day.year() == y)).cloned().collect();
     let records = insight::records(&counted);
-    let groups = ["Running", "Cycling", "Walking"];
-    let has: Vec<usize> = (0..3).filter(|g| records.all().any(|(k, _)| group(k) == *g)).collect();
+    let groups = ["Running", "Cycling", "Walking", "Wheelchair", "Handcycle", "Velomobile"];
+    let has: Vec<usize> = (0..groups.len()).filter(|g| records.all().any(|(k, _)| group(k) == *g)).collect();
     let mut chosen = use_signal(|| None::<usize>);
     if has.is_empty() && only.is_none() {
         return rsx! {
@@ -152,6 +160,21 @@ fn Power(curve: Vec<(u32, f64)>, fresh: Vec<(u32, f64)>, name: String) -> Elemen
                     if let Some(kg) = weight { Stat { name: "Per kilogram", value: "{t / kg:.1}", unit: "W/kg" } }
                 }
                 if let Some(c) = model { Stat { name: "Critical power", value: "{c.rate:.0}", unit: "W" } }
+            }
+            if let Some(all) = weight.and_then(|kg| strengths::strengths(&curve, kg, training.who.read().male)) {
+                h3 { "What you are good at" }
+                for s in all {
+                    div { key: "{s.name}", class: "split worked power",
+                        span { "{s.name}, {time_name(s.seconds)}" }
+                        span { class: "meter", i { style: "width:{(s.share * 100.0).min(100.0):.0}%" } }
+                        b { "{s.rate:.1}" }
+                    }
+                }
+                p { class: "fine",
+                    if let Some((most, least)) = strengths::apart(&all) { "You are best at {most.name.to_lowercase()}. {least.name} has the most room to grow." } else { "You are about equally good at all four." }
+                    " In watts for a kilogram. A full bar is the best in the world."
+                }
+                Why { topic: "strengths", text: "How these are compared" }
             }
             Why { topic: "power-curve" }
             if model.is_some() { Why { topic: "critical", text: "What critical power is" } }

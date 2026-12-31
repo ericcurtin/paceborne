@@ -57,8 +57,7 @@
 
 .log-days, .log-dots { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; }
 .log-days { font-size: .75rem; color: var(--soft); }
-.log-week .section-head b { flex: none; }
-.log-week .section-head .fine { text-align: right; }
+.log-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 .75rem; margin-bottom: .25rem; }
 .log-week { border-top: 1px solid var(--line); padding-top: .75rem; }
 .log-dots { align-items: center; min-height: 3rem; }
 .log-dots > * { width: 100%; height: 2.75rem; display: grid; place-items: center; border-radius: 12px; }
@@ -105,7 +104,7 @@
 .facts { margin: .75rem 0 0; padding-left: 1.125rem; display: grid; gap: .375rem; }
 table.plain { width: 100%; border-collapse: collapse; font-size: .9375rem; font-variant-numeric: tabular-nums; }
 table.plain th { text-align: left; font-weight: 560; font-size: .8125rem; color: var(--soft); padding: .375rem 0; }
-table.plain td { padding: .4375rem 0; border-top: 1px solid var(--line); }
+table.plain :is(td, tbody th) { padding: .4375rem 0; border-top: 1px solid var(--line); }
 table.plain :is(td, th):not(:first-child) { text-align: right; padding-left: .625rem; }
 table.plain td small { display: block; color: var(--soft); }
 
@@ -119,6 +118,20 @@ table.plain td small { display: block; color: var(--soft); }
 .scrub > i { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); }
 .scrub input[type="range"] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; touch-action: pan-y; }
 .scrub:focus-within:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.body { display: block; width: 100%; max-width: 21rem; margin: .25rem auto .75rem; }
+.body-base { fill: var(--hold); }
+.body-part { fill: var(--sunk); stroke: var(--card); stroke-width: .6; }
+.body-part.w1 { fill: color-mix(in srgb, var(--lamp) 40%, var(--sunk)); }
+.body-part.w2 { fill: color-mix(in srgb, var(--lamp) 70%, var(--sunk)); }
+.body-part.w3 { fill: var(--lamp); }
+.body-part.w4 { fill: color-mix(in srgb, var(--lamp) 70%, var(--heart)); }
+.body text { fill: var(--soft); font-size: 9px; text-anchor: middle; }
+.dots { position: relative; height: 6rem; margin: .75rem .375rem .5rem; }
+.dots svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.dots path { fill: none; stroke: var(--hold); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.dots i { position: absolute; width: .5rem; height: .5rem; margin: -.25rem; border-radius: 50%; background: var(--lamp); }
+.dots i.on { width: .875rem; height: .875rem; margin: -.4375rem; box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--lamp); }
+.dots-days { display: flex; justify-content: space-between; gap: .75rem; font-size: .8125rem; color: var(--soft); margin-bottom: .5rem; }
 .split.worked { grid-template-columns: 9rem 1fr 4rem; }
 .split.worked > span:first-child::first-letter { text-transform: uppercase; }
 .zone-span { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 .75rem; margin-top: .875rem; }
@@ -133,3 +146,11 @@ table.plain td small { display: block; color: var(--soft); }
 .zone-key li { display: flex; align-items: center; gap: .375rem; }
 .zone-key i { width: .625rem; height: .625rem; border-radius: 2px; background: var(--heart); }
 .zone-key b { color: var(--ink); font-weight: 560; }
+.week-aim { margin-top: .75rem; gap: .5rem; }
+.week-aim-head { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; }
+.week-aim-head b { font-size: 1.25rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.week-aim-head small { font-size: .875rem; font-weight: 500; color: var(--soft); }
+.week-aim-bar { position: relative; height: .75rem; border-radius: .375rem; background: var(--sunk); overflow: hidden; }
+.week-aim-bar i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--lamp); }
+.week-aim-bar u { position: absolute; top: 0; bottom: 0; box-shadow: inset 2px 0 var(--ink), inset -2px 0 var(--ink); background: rgb(127 127 127 / .22); }
+.split.worked.power { grid-template-columns: 8rem 1fr 2.5rem; }

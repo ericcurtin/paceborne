@@ -37,7 +37,7 @@ fn Commutes(year: i32) -> Element {
     let app = use_context::<App>();
     let units = app.profile.read().units;
     let activities = app.activities.read();
-    let own = |s: Sport| s.is_run() || s.is_walk() || s.is_ride();
+    let own = |s: Sport| s.is_run() || s.is_walk() || s.is_ride() || s == Sport::Wheelchair;
     let list = activities.iter().filter(|a| a.commute && own(a.sport) && crate::model::date_of(a).year() == year);
     let (n, meters) = list.fold((0, 0.0), |(n, m), a| (n + 1, m + a.summary.meters));
     if n == 0 {
@@ -118,7 +118,7 @@ pub fn Log() -> Element {
                 div { class: "log-days", "aria-hidden": "true", for d in ["M", "T", "W", "T", "F", "S", "S"] { span { "{d}" } } }
                 for week in list {
                     div { key: "{week.start}", class: "log-week",
-                        div { class: "section-head", style: "margin:0",
+                        div { class: "log-head",
                             b { if week.start == week_of(now) { "This week" } else { "{week.start.format(\"%-d %B\")}" } }
                             span { class: "fine", if week.totals.count > 0 { "{line(&week.totals, units)}" } else { "Rest" } }
                         }
