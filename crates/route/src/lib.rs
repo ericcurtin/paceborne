@@ -7,6 +7,7 @@ pub mod follow;
 pub mod graph;
 pub mod loops;
 pub mod plan;
+pub mod possible;
 pub mod privacy;
 pub mod profile;
 pub mod search;

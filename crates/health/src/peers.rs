@@ -41,6 +41,35 @@ pub fn pulse(age: u32, male: Option<bool>) -> Option<Peers> {
     Some(Peers { who, values })
 }
 
+/// The middle, the lowest and the highest of a group.
+pub type Range = [f64; 3];
+
+/// Per cent of the time from falling asleep to the last waking.
+#[derive(Clone, Debug, PartialEq)]
+pub struct StageRanges {
+    /// `41 to 50`
+    pub ages: &'static str,
+    pub deep: Range,
+    pub rem: Range,
+    pub awake: Range,
+}
+
+/// One night each of 100 healthy people in a sleep laboratory, from 19 to 77 years:
+/// Mitterling and others 2015, Sleep 38:867-875, table 2. From this age, then deep, REM and awake.
+const STAGES: [(u32, &str, Range, Range, Range); 5] = [
+    (19, "19 to 30", [20.7, 15.2, 37.5], [15.6, 7.5, 23.6], [6.0, 1.9, 22.8]),
+    (31, "31 to 40", [19.3, 10.1, 30.8], [14.0, 7.3, 21.4], [8.5, 3.2, 35.0]),
+    (41, "41 to 50", [14.1, 5.5, 29.7], [14.8, 1.3, 25.6], [11.2, 4.3, 32.8]),
+    (51, "51 to 60", [15.5, 0.0, 21.4], [12.2, 1.0, 18.7], [15.3, 5.6, 63.1]),
+    (61, "over 60", [14.9, 2.4, 35.6], [10.3, 1.9, 21.9], [15.2, 6.3, 48.7]),
+];
+
+/// Nothing below 19 years, where the study begins.
+pub fn stages(age: u32) -> Option<StageRanges> {
+    let (_, ages, deep, rem, awake) = *STAGES.iter().rfind(|l| l.0 <= age)?;
+    Some(StageRanges { ages, deep, rem, awake })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -59,6 +88,17 @@ mod tests {
         for l in PULSE {
             for v in [l.1, l.2, l.3] {
                 assert!(v.windows(2).all(|w| w[0] < w[1]), "{l:?}");
+            }
+        }
+    }
+    #[test]
+    fn stages_belong_to_an_age() {
+        assert_eq!(stages(18), None);
+        assert_eq!(stages(50).unwrap().deep, [14.1, 5.5, 29.7]);
+        assert_eq!(stages(88).unwrap().ages, "over 60");
+        for l in STAGES {
+            for [middle, low, high] in [l.2, l.3, l.4] {
+                assert!(low < middle && middle < high, "{l:?}");
             }
         }
     }

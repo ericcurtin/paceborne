@@ -203,7 +203,13 @@ pub fn SegmentView(id: String) -> Element {
                             }
                         }
                     }
+                    if let Some(r) = s.regular.clone() {
+                        h2 { "Here most often in 90 days" }
+                        Board { places: vec![(r.clone(), format!("{:.0} times", r.value))] }
+                        h2 { "The fastest" }
+                    }
                     Board { places: places.into_iter().map(|p| { let v = clock(p.value); (p, v) }).collect::<Vec<_>>() }
+                    p { class: "fine", "Times that nobody could reach on their own strength are left out. A motor that helps a little is not noticed, so record rides with one as an e-bike ride." }
                 }
             }
         }

@@ -480,6 +480,21 @@ fn segments_find_times_before_and_after() {
     };
     assert_eq!(get(&ann, Among::All, None), [("ben".to_string(), 240.0), ("ann".to_string(), 300.0)]);
     assert_eq!(get(&cat, Among::All, None).len(), 3);
+    let regular = || {
+        let call =
+            GetSegment { id: made.id.clone(), among: Among::All, club: None, sex: None, age: None, since_ms: None };
+        ann.ask(call).unwrap().0.regular.map(|p| (p.person.name, p.value))
+    };
+    assert_eq!(regular(), None);
+    let before = ann.run("4", NOW - 100 * 24 * HOUR, 310.0, Seen::All).id;
+    assert_eq!(regular(), None);
+    let again = ann.run("5", NOW - 3 * HOUR, 320.0, Seen::All).id;
+    assert_eq!(regular(), Some(("ann".to_string(), 2.0)));
+    ann.ask(Unshare { id: again }).unwrap();
+    ann.ask(Unshare { id: before }).unwrap();
+    // Nobody runs a kilometre in a minute and a half.
+    ben.run("6", NOW - 2 * HOUR, 90.0, Seen::All);
+    assert_eq!(get(&ann, Among::All, None)[0], ("ben".to_string(), 240.0));
     assert_eq!(get(&ann, Among::Followed, None).len(), 1);
     ben.ask(SetMe { mine: Mine { shown: "Ben".into(), sex: Sex::Male, born: Some(1990), ..Mine::default() } }).unwrap();
     assert_eq!(get(&ann, Among::All, Some(Sex::Male)).len(), 1);

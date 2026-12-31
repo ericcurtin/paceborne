@@ -10,6 +10,7 @@ use super::{
 };
 use crate::{
     model::{today, App, Screen},
+    screens::{training::Training, weather},
     ui::{
         icons::{Glyph, Icon},
         parts::{Empty, Head, Row, Sheet},
@@ -21,14 +22,24 @@ use paceborne_coach::{
     advice::{Known as Told, Muted},
     advise, notes, Action, Advice,
 };
-use paceborne_core::Sport;
+use paceborne_core::{units::duration, Sport};
 use paceborne_diary::mood;
+use paceborne_train::{plan::Session, weather::SOURCE};
+
+/// The training that the plan still has for today.
+fn planned(day: chrono::NaiveDate) -> Option<Session> {
+    let training = try_consume_context::<Training>()?;
+    let course = training.course.read();
+    let found = course.plan.as_ref()?.on(day).find(|s| s.is_open()).cloned();
+    found
+}
 
 /// Calls `ask` with everything that the rules may look at.
 pub fn told<T>(daily: Daily, k: &Known, ask: impl FnOnce(&Told) -> T) -> T {
     let settings = daily.settings.read();
     let diary = daily.diary.read();
     let drinks = diary.entries.iter().any(|e| e.day() == k.today && matches!(e.item, paceborne_diary::Item::Water(_)));
+    let hard = planned(k.today).filter(|s| s.kind.is_hard()).map(|s| s.kind.name().to_lowercase());
     ask(&Told {
         today: k.today,
         minute: k.minute,
@@ -40,7 +51,7 @@ pub fn told<T>(daily: Daily, k: &Known, ask: impl FnOnce(&Told) -> T) -> T {
         bed_spread: k.spread,
         tension: k.tension.get(&k.today),
         low_mood: mood::is_low(&diary.entries, k.today),
-        hard_today: None,
+        hard_today: hard.as_deref(),
         water_goal: drinks.then_some(settings.water_ml.unwrap_or(2000.0)),
     })
 }
@@ -77,12 +88,15 @@ pub fn CoachPage() -> Element {
     let Some(k) = known.as_ref() else {
         return rsx! { Head { title: "Coach" } Wait {} };
     };
+    let forecast = weather::use_forecast();
     let bed = k.bedtime.lights_out.rem_euclid(1440.0) as u32;
+    let late = k.minute >= 18 * 60;
+    let plan = planned(k.today).map(|s| format!("{}, {}", s.kind.name(), duration(s.minutes * 60.0)));
     let (note, list) = told(daily, k, |t| {
-        let mut note = if k.minute >= 18 * 60 {
+        let mut note = if late {
             notes::evening(t, &settings.goals, Some(bed), units)
         } else {
-            notes::morning(t, None, Some(name.trim()).filter(|n| !n.is_empty()))
+            notes::morning(t, plan.as_deref(), Some(name.trim()).filter(|n| !n.is_empty()))
         };
         if (12 * 60..18 * 60).contains(&k.minute) {
             note.title = note.title.replace("Good morning", "Good afternoon");
@@ -92,6 +106,9 @@ pub fn CoachPage() -> Element {
         note.lines.retain(|line| list.iter().all(|a| a.text != *line));
         (note, list)
     });
+    let forecast = forecast.read();
+    let (outside, name) = if late { (k.today + Days::new(1), "Tomorrow") } else { (k.today, "Outside today") };
+    let outside = forecast.days.iter().find(|d| d.day == outside);
     let quiet = settings.muted.values().filter(|until| **until >= k.today).count();
     rsx! {
         Head { title: "Coach" }
@@ -100,6 +117,12 @@ pub fn CoachPage() -> Element {
                 section { class: "card",
                     h2 { "{note.title}" }
                     ul { class: "plain-list tight", for (i, line) in note.lines.iter().enumerate() { li { key: "{i}", "{line}" } } }
+                    if let Some(d) = outside {
+                        p { "{name}: {d.text(units)}." if let Some(care) = d.care() { " {care}" } }
+                        p { class: "fine", "From a weather model for the area of your last outdoor activity. Weather data by {SOURCE}, CC BY 4.0." }
+                    } else if let Some(why) = forecast.missing {
+                        p { class: "fine", "{why}" }
+                    }
                 }
                 if list.is_empty() {
                     div { class: "card", Empty { icon: Icon::Check, title: "Nothing to change", text: "None of the rules has something to say today. Go on as you do." } }
@@ -109,10 +132,11 @@ pub fn CoachPage() -> Element {
             div {
                 section { class: "card",
                     h2 { "How it works" }
-                    p { class: "muted", "The advice comes from fixed rules on this device. No text is made up, nothing is sent anywhere, and each piece shows the numbers and the rule behind it. It knows only what is measured: if you feel different, trust that." }
+                    p { class: "muted", "The advice comes from fixed rules on this device. No text is made up, your values stay here, and each piece shows the numbers and the rule behind it. It knows only what is measured: if you feel different, trust that." }
                     if quiet > 0 { button { class: "button small second", onclick: move |_| daily.set(|s| s.muted.clear()), "Show the {quiet} hidden again" } }
                 }
                 div { class: "rows",
+                    weather::DaySetting {}
                     Row { icon: Icon::Info, title: "What the coach should know", text: if settings.memory.talked { "Your wishes, what to be careful with and your gear" } else { "Three questions to start with" }, onclick: move |()| open(app, Page::Talk) }
                     Row { icon: Icon::Link, title: "What goes together", text: "Sleep, training, food and mood", onclick: move |()| open(app, Page::Pairs) }
                     Row { icon: Icon::Edit, title: "Ask a language model", text: if settings.chat.on { "On, at an address that you entered" } else { "Off. Only with an address of your own" }, onclick: move |()| open(app, Page::Chat) }

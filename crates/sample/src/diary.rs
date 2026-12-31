@@ -117,7 +117,7 @@ pub fn entries(d: &Today, offset_min: i32) -> Vec<Entry> {
     } else if dice(d.n, 180) < 0.05 {
         add(15.0, Item::Symptom(Symptom { name: "Headache".into(), strength: 1 }));
     }
-    if dice(d.n, 190) < 0.4 {
+    if breathes(d) {
         add(22.0, Item::Calm(Calm { minutes: 5.0, what: "Slow breathing".into(), hrv: None }));
     }
     // Every 28 days or a day more, five days long.
@@ -127,6 +127,11 @@ pub fn entries(d: &Today, offset_min: i32) -> Vec<Entry> {
         add(8.0, Item::Cycle(Signs { flow: *f, ..Signs::default() }));
     }
     out
+}
+
+/// Five minutes of slow breathing that end at ten in the evening.
+pub fn breathes(d: &Today) -> bool {
+    dice(d.n, 190) < 0.4
 }
 
 pub fn medicines(first: NaiveDate) -> Vec<Medicine> {

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-//! The weather of an activity, from the open service of open-meteo.com (data under CC BY 4.0).
+//! The weather of an activity and of the day, from the open service of open-meteo.com (data under CC BY 4.0).
 //! Only asked when it is switched on. It gets a place rounded to about ten kilometres and a day.
 
 use chrono::{DateTime, NaiveDate, Utc};
-use paceborne_core::geo::Pos;
+use paceborne_core::{geo::Pos, Units};
 use serde::{Deserialize, Serialize};
 
 /// The name under which an activity keeps it.
@@ -79,27 +79,31 @@ pub fn read(json: &[u8], at_ms: i64) -> Option<Weather> {
     })
 }
 
+/// The sky in words, by the WMO number.
+fn sky(code: u8) -> Option<&'static str> {
+    Some(match code {
+        0 => "Clear",
+        1 => "Mostly clear",
+        2 => "Some clouds",
+        3 => "Cloudy",
+        45 | 48 => "Fog",
+        51..=57 => "Drizzle",
+        61 => "Light rain",
+        63 => "Rain",
+        65 => "Heavy rain",
+        66 | 67 => "Freezing rain",
+        71..=77 => "Snow",
+        80 | 81 => "Showers",
+        82 => "Heavy showers",
+        85 | 86 => "Snow showers",
+        95..=99 => "Thunderstorm",
+        _ => return None,
+    })
+}
+
 impl Weather {
-    /// The sky in words, by the WMO number.
     pub fn sky(&self) -> Option<&'static str> {
-        Some(match self.code? {
-            0 => "Clear",
-            1 => "Mostly clear",
-            2 => "Some clouds",
-            3 => "Cloudy",
-            45 | 48 => "Fog",
-            51..=57 => "Drizzle",
-            61 => "Light rain",
-            63 => "Rain",
-            65 => "Heavy rain",
-            66 | 67 => "Freezing rain",
-            71..=77 => "Snow",
-            80 | 81 => "Showers",
-            82 => "Heavy showers",
-            85 | 86 => "Snow showers",
-            95..=99 => "Thunderstorm",
-            _ => return None,
-        })
+        sky(self.code?)
     }
 
     /// The side the wind comes from.
@@ -107,6 +111,109 @@ impl Weather {
         let names = ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"];
         self.wind.filter(|w| *w >= 0.5)?;
         Some(names[((self.from? + 22.5) / 45.0) as usize % 8])
+    }
+}
+
+/// What a day is going to be like in the area.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Day {
+    pub day: NaiveDate,
+    pub low: f64,
+    pub high: f64,
+    /// Rain and melted snow in millimetres.
+    pub rain: Option<f64>,
+    /// Per cent.
+    pub chance: Option<f64>,
+    /// The most of the day in metres per second.
+    pub wind: Option<f64>,
+    pub code: Option<u8>,
+}
+
+/// Today and tomorrow, with days as they are counted at the place.
+pub fn days_address(pos: Pos) -> String {
+    format!(
+        "https://api.open-meteo.com/v1/forecast?latitude={:.1}&longitude={:.1}\
+         &daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,\
+         wind_speed_10m_max&forecast_days=2&wind_speed_unit=ms&timezone=auto",
+        pos.lat, pos.lon
+    )
+}
+
+#[derive(Deserialize)]
+struct Days {
+    daily: Daily,
+}
+
+#[derive(Deserialize)]
+struct Daily {
+    time: Vec<NaiveDate>,
+    temperature_2m_max: Vec<Option<f64>>,
+    temperature_2m_min: Vec<Option<f64>>,
+    #[serde(default)]
+    precipitation_sum: Vec<Option<f64>>,
+    #[serde(default)]
+    precipitation_probability_max: Vec<Option<f64>>,
+    #[serde(default)]
+    wind_speed_10m_max: Vec<Option<f64>>,
+    #[serde(default)]
+    weather_code: Vec<Option<f64>>,
+}
+
+/// Days without a temperature are left out.
+pub fn read_days(json: &[u8]) -> Vec<Day> {
+    let Ok(Days { daily: d }) = serde_json::from_slice(json) else { return Vec::new() };
+    let value = |all: &[Option<f64>], i: usize, low: f64, high: f64| {
+        all.get(i).copied().flatten().filter(|v| (low..=high).contains(v))
+    };
+    let one = |(i, day): (usize, &NaiveDate)| {
+        Some(Day {
+            day: *day,
+            low: value(&d.temperature_2m_min, i, -90.0, 65.0)?,
+            high: value(&d.temperature_2m_max, i, -90.0, 65.0)?,
+            rain: value(&d.precipitation_sum, i, 0.0, 2000.0),
+            chance: value(&d.precipitation_probability_max, i, 0.0, 100.0),
+            wind: value(&d.wind_speed_10m_max, i, 0.0, 120.0),
+            code: value(&d.weather_code, i, 0.0, 99.0).map(|c| c as u8),
+        })
+    };
+    d.time.iter().enumerate().filter_map(one).collect()
+}
+
+impl Day {
+    /// `Light rain, 2 to 5 \u{b0}C, 82 % chance of rain or snow, wind up to 29 km/h`
+    pub fn text(&self, units: Units) -> String {
+        let imperial = units == Units::Imperial;
+        let warmth = |c: f64| if imperial { c * 1.8 + 32.0 } else { c }.round() as i32;
+        let (low, high) = (warmth(self.low), warmth(self.high));
+        let range = if low == high { format!("{high}") } else { format!("{low} to {high}") };
+        let mut parts: Vec<String> = self.code.and_then(sky).map(String::from).into_iter().collect();
+        parts.push(format!("{range} {}", if imperial { "\u{b0}F" } else { "\u{b0}C" }));
+        if let Some(c) = self.chance.filter(|c| *c >= 10.0) {
+            parts.push(format!("{c:.0} % chance of rain or snow"));
+        }
+        if let Some(w) = self.wind.filter(|w| *w >= 5.0) {
+            let (speed, unit) = if imperial { (w * 2.236_94, "mph") } else { (w * 3.6, "km/h") };
+            parts.push(format!("wind up to {speed:.0} {unit}"));
+        }
+        parts.join(", ")
+    }
+
+    /// What somebody should mind who goes out, the most important first. The limits are our own.
+    pub fn care(&self) -> Option<&'static str> {
+        let wet = self.rain.is_some_and(|r| r >= 0.2);
+        match self.code {
+            Some(95..=99) => Some(
+                "Thunderstorms are possible. Stay near a house, and wait until half an hour after the last thunder.",
+            ),
+            Some(66 | 67) => Some("Freezing rain makes paths very slippery. A day for indoors."),
+            _ if self.wind.is_some_and(|w| w >= 17.0) => {
+                Some("Strong wind. Keep away from trees, cliffs and the open sea front.")
+            }
+            Some(71..=77 | 85 | 86) => Some("Snow or slush on the paths. Go slower, with short steps."),
+            _ if self.low <= 0.0 && wet => Some("Wet paths can freeze. Look out for ice, mostly early and late."),
+            _ if self.high >= 28.0 => Some("It gets hot. Go early or late, slower than usual, and drink enough."),
+            _ => None,
+        }
     }
 }
 
@@ -150,5 +257,43 @@ mod tests {
         assert_eq!((next.humidity, next.sky(), next.wind_from()), (None, Some("Cloudy"), None));
         assert_eq!(read(json.as_bytes(), AT + DAY), None);
         assert_eq!(read(b"<html>", AT), None);
+    }
+    #[test]
+    fn asks_for_two_days_with_a_rough_place() {
+        let url = days_address(Pos { lat: 52.123_456, lon: -7.987_654 });
+        assert!(url.contains("latitude=52.1&longitude=-8.0&daily=weather_code,") && !url.contains(' '), "{url}");
+        assert!(url.contains(",wind_speed_10m_max&forecast_days=2"), "{url}");
+    }
+
+    #[test]
+    fn reads_and_tells_the_days() {
+        let json = br#"{"daily":{"time":["2026-12-31","2027-01-01","2027-01-02"],"weather_code":[53,71,null],
+            "temperature_2m_max":[5.3,3.6,null],"temperature_2m_min":[2.2,0.4,1],"precipitation_sum":[2.3,4.4,0],
+            "precipitation_probability_max":[82,null,5],"wind_speed_10m_max":[8.1,4.0,1]}}"#;
+        let days = read_days(json);
+        assert_eq!(days.len(), 2);
+        assert_eq!(
+            days[0].text(Units::Metric),
+            "Drizzle, 2 to 5 \u{b0}C, 82 % chance of rain or snow, wind up to 29 km/h"
+        );
+        assert_eq!(
+            days[0].text(Units::Imperial),
+            "Drizzle, 36 to 42 \u{b0}F, 82 % chance of rain or snow, wind up to 18 mph"
+        );
+        assert_eq!(days[1].text(Units::Metric), "Snow, 0 to 4 \u{b0}C");
+        assert!(days[0].care().is_none() && days[1].care().unwrap().contains("Snow"));
+        assert!(read_days(b"<html>").is_empty());
+    }
+
+    #[test]
+    fn care_names_the_worst_first() {
+        let day = NaiveDate::from_ymd_opt(2026, 7, 1).unwrap();
+        let mild = Day { day, low: 12.0, high: 20.0, rain: Some(0.0), chance: None, wind: Some(4.0), code: Some(1) };
+        assert_eq!(mild.care(), None);
+        let says = |d: Day, word: &str| assert!(d.care().unwrap().contains(word), "{d:?}");
+        says(Day { high: 31.0, ..mild }, "hot");
+        says(Day { high: 31.0, code: Some(95), wind: Some(20.0), ..mild }, "Thunder");
+        says(Day { low: -2.0, rain: Some(1.0), ..mild }, "ice");
+        assert_eq!(Day { low: -2.0, ..mild }.care(), None);
     }
 }

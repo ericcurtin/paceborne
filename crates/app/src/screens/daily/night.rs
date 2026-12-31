@@ -9,7 +9,7 @@ use super::{
     sleep::{minute_of, time_field},
 };
 use crate::{
-    model::{day_name, local, midnight, App},
+    model::{day_name, local, midnight, today, App, Screen},
     ui::{
         charts,
         icons::{Glyph, Icon},
@@ -18,7 +18,7 @@ use crate::{
 };
 use chrono::{Days, Local, NaiveDate, TimeZone as _, Timelike as _};
 use dioxus::prelude::*;
-use paceborne_health::{line::Line, sleep::Night, Kind, Sleep, StageKind};
+use paceborne_health::{line::Line, peers, sleep::Night, Kind, Sleep, StageKind};
 
 /// The name under which own entries are kept.
 pub const OWN: &str = "paceborne";
@@ -137,6 +137,56 @@ pub fn StageCompare(night: Night, before: Vec<Night>) -> Element {
                 p { class: "fine", "Single nights differ a lot, and trackers mix stages up. Look at weeks, not at one night." }
             }
             Why { topic: "sleep-score" }
+        }
+    }
+}
+
+/// Deep, REM and awake as parts of the time from falling asleep to the last waking, the mean of some nights.
+fn shares(nights: &[&Night]) -> Option<[f64; 3]> {
+    let one = |n: &&Night| {
+        let awake = n.awake_after()?;
+        let whole = n.asleep() + awake;
+        let part = |minutes: f64| minutes / whole * 100.0;
+        (whole > 0.0)
+            .then(|| [part(n.sleep.minutes(StageKind::Deep)), part(n.sleep.minutes(StageKind::Rem)), part(awake)])
+    };
+    let all: Vec<[f64; 3]> = nights.iter().filter_map(one).collect();
+    let mean = |i: usize| all.iter().map(|s| s[i]).sum::<f64>() / all.len() as f64;
+    (all.len() >= ENOUGH).then(|| [mean(0), mean(1), mean(2)])
+}
+
+/// The stages of the last month beside healthy people of the same age.
+#[component]
+pub fn StageAge(night: Night, before: Vec<Night>) -> Element {
+    let app = use_context::<App>();
+    let from = night.day - Days::new(30);
+    let month: Vec<&Night> =
+        before.iter().filter(|n| n.day > from && n.day <= night.day && n.sleep.has_stages()).collect();
+    if month.is_empty() {
+        return rsx! {};
+    }
+    let age = super::known::body(&app.profile.read(), today()).age;
+    let mine = shares(&month);
+    rsx! {
+        section { class: "card",
+            h2 { "Stages of people of your age" }
+            match (age.map(|age| peers::stages(age as u32)), mine) {
+                (None, _) => rsx! { p { class: "muted", "This needs your year of birth." } button { class: "button second small", onclick: move |_| app.open(Screen::Settings), "Enter it" } },
+                (Some(None), _) => rsx! { p { class: "muted", "The study begins at 19 years." } },
+                (_, None) => rsx! { p { class: "muted", "This needs {ENOUGH} nights with stages in thirty days. There are {month.len()}." } },
+                (Some(Some(t)), Some(mine)) => rsx! {
+                    table { class: "plain",
+                        thead { tr { th { scope: "col", "Of the night" } th { scope: "col", "You, {month.len()} nights" } th { scope: "col", "Aged {t.ages}" } } }
+                        tbody {
+                            for (name, own, [middle, low, high]) in [("Deep", mine[0], t.deep), ("REM", mine[1], t.rem), ("Awake in between", mine[2], t.awake)] {
+                                tr { key: "{name}", td { "{name}" } td { "{own:.0} %" } td { "{middle:.0} %" br {} small { class: "muted", "{low:.0} to {high:.0} %" } } }
+                            }
+                        }
+                    }
+                    p { class: "fine", "The middle of the group, and below it everybody from the lowest to the highest. They were measured with electrodes in a sleep laboratory; a tracker only guesses the stages, so a difference may come from the tracker." }
+                },
+            }
+            Why { topic: "sleep-age", text: "Where these numbers come from" }
         }
     }
 }

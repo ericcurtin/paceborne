@@ -127,6 +127,18 @@ How good a night was, out of 100, for its length, its times and its calm.
 
 **Limits.** It is a summary and no finding. How you feel by day says more. Do not lie awake because of a number.
 
+### Stages by age
+
+How much deep sleep, REM sleep and time awake healthy people of your age had in one night.
+
+**How.** The mean of your nights with stages in thirty days stands beside the middle of the group. Both are parts of the time from falling asleep to the last waking, so they are lower than parts of the time asleep.
+
+**Formula.** `part = minutes of the stage / (minutes asleep + minutes awake in between)`
+
+**Source.** Mitterling and others 2015, Sleep 38:867-875, table 2: 100 healthy people from 19 to 77 years, one night each in a sleep laboratory.
+
+**Limits.** About twenty people in each group, all in one country and in a strange bed. Healthy people differ a lot. Trackers guess stages from movement and pulse and often miss the time awake, so compare yourself with your own months first.
+
 ### Sleep need
 
 How much sleep the app reckons with for you.
@@ -408,6 +420,18 @@ How much the time between two heartbeats changes while you sit still.
 **Source.** Task Force of the European Society of Cardiology and the North American Society of Pacing and Electrophysiology 1996, Circulation 93:1043-1065.
 
 **Limits.** Slow breathing raises it at once, so it can only be compared with values taken in the same way. It is not the value of the night and says nothing about illness.
+
+### Pulse before and after a quiet exercise
+
+Whether your heart beats slower after breathing exercises or meditation than before.
+
+**How.** The mean of all readings in the ten minutes before the exercise beside that of the ten minutes after it. Each side needs two readings, and both have to come from the same source.
+
+**Formula.** `mean of ten minutes before, mean of ten minutes after`
+
+**Source.** Plain arithmetic, no estimate.
+
+**Limits.** Sitting down lowers the pulse as well, with or without an exercise, and so does the evening. What counts is whether it feels good to you.
 
 ## Body, food and cycle
 

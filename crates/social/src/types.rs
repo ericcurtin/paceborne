@@ -202,6 +202,8 @@ data! {
         people: u32,
         best_s: Option<f64>,
         mine_s: Option<f64>,
+        /// Who was here most often in the last 90 days, with the number of visits. Only for a single segment.
+        regular: Option<Place>,
     }
     /// The week of somebody, as far as they send it.
     Week { steps: Option<u32>, meters: Option<f64>, effort: Option<f64>, }

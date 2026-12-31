@@ -7,7 +7,7 @@ use paceborne_core::{
     track::Point,
     Sport,
 };
-use paceborne_route::segment::Segment as Way;
+use paceborne_route::{possible::possible, segment::Segment as Way};
 use paceborne_social::*;
 use std::collections::HashSet;
 
@@ -44,9 +44,15 @@ fn around(spots: &[Spot]) -> Option<Bounds> {
 
 fn best(line: &[Pos], sport: Sport, points: &[Point]) -> Option<f64> {
     let way = Way::from_line("", "", sport, line)?;
-    // Faster than anybody is somebody in a car, or a wrong position.
-    let least = way.meters / f64::from(sport.top_speed());
-    way.efforts(points).into_iter().map(|e| e.seconds).filter(|s| *s >= least).min_by(f64::total_cmp)
+    let height = |t: u32| points.get(points.partition_point(|p| p.t < t)).and_then(|p| p.alt).map(f64::from);
+    way.efforts(points)
+        .into_iter()
+        .filter(|e| {
+            let rise = height(e.to).zip(height(e.from)).map_or(0.0, |(to, from)| to - from);
+            possible(sport, way.meters, rise, e.seconds)
+        })
+        .map(|e| e.seconds)
+        .min_by(f64::total_cmp)
 }
 
 fn wide(b: Bounds, most: f64) -> Res<()> {
@@ -116,6 +122,7 @@ impl Ask<'_> {
                         people: r.get(6)?,
                         best_s: r.get(7)?,
                         mine_s: r.get(8)?,
+                        regular: None,
                     })
                 })
             })
@@ -201,7 +208,14 @@ impl Do for GetSegment {
         if let Some(club) = &self.club {
             ask.member(club)?;
         }
-        let segment = ask.segment(&self.id)?;
+        let mut segment = ask.segment(&self.id)?;
+        // Once is no habit. With as many visits, whoever was here last leads.
+        let sql = format!(
+            "SELECT e.person, COUNT(*), MAX(e.at) FROM efforts e JOIN items i ON i.id=e.item
+             WHERE e.segment=?2 AND e.at>=?3 AND {VISIBLE}
+             GROUP BY e.person HAVING COUNT(*)>1 ORDER BY 2 DESC, 3 DESC LIMIT 1"
+        );
+        segment.regular = ask.places(&sql, params![me, self.id, ask.now - 90 * DAY])?.pop();
         let year = chrono::DateTime::from_timestamp_millis(ask.now).map_or(2026, |d| d.year());
         let sql = format!(
             "SELECT e.person, MIN(e.seconds), e.at, e.item FROM efforts e JOIN items i ON i.id=e.item JOIN people p ON p.id=e.person

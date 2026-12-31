@@ -29,4 +29,13 @@ pub const TOPICS: &[Topic] = &[
         source: "Task Force of the European Society of Cardiology and the North American Society of Pacing and Electrophysiology 1996, Circulation 93:1043-1065.",
         limits: "Slow breathing raises it at once, so it can only be compared with values taken in the same way. It is not the value of the night and says nothing about illness.",
     },
+    Topic {
+        key: "calm-pulse",
+        title: "Pulse before and after a quiet exercise",
+        meaning: "Whether your heart beats slower after breathing exercises or meditation than before.",
+        method: "The mean of all readings in the ten minutes before the exercise beside that of the ten minutes after it. Each side needs two readings, and both have to come from the same source.",
+        formula: "mean of ten minutes before, mean of ten minutes after",
+        source: "Plain arithmetic, no estimate.",
+        limits: "Sitting down lowers the pulse as well, with or without an exercise, and so does the evening. What counts is whether it feels good to you.",
+    },
 ];

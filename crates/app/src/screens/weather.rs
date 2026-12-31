@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
-//! The weather of an activity. Off until it is switched on.
+//! The weather of an activity and of the day. Both are off until they are switched on.
 
 use crate::{
-    model::App,
+    model::{today, App},
     ui::parts::{Stat, Switch},
 };
 use dioxus::prelude::*;
 use paceborne_core::{geo::Pos, Activity, Units};
 use paceborne_map::net::{Ask, Fetch, Http};
-use paceborne_train::weather::{address, read, Weather, KEY, SOURCE};
+use paceborne_train::weather::{address, days_address, read, read_days, Day, Weather, KEY, SOURCE};
+use serde::{Deserialize, Serialize};
 
 pub fn of(activity: &Activity) -> Option<Weather> {
     serde_json::from_value(activity.extra.get(KEY)?.clone()).ok()
@@ -25,6 +26,88 @@ pub fn Setting() -> Element {
             onchange: move |on| app.set(|p| p.weather = on),
         }
     }
+}
+
+const DAYS: &str = "forecast";
+/// A forecast that is older is asked for again.
+const FRESH_MS: i64 = 3 * 3_600_000;
+
+#[component]
+pub fn DaySetting() -> Element {
+    let app = use_context::<App>();
+    rsx! {
+        Switch {
+            title: "Weather of the day",
+            text: "The coach tells what the day brings. For that {SOURCE} gets the place of your last outdoor activity, rounded to about 10 km, at most every three hours.",
+            on: app.profile.read().forecast,
+            onchange: move |on| app.set(|p| p.forecast = on),
+        }
+    }
+}
+
+#[derive(Clone, Default, PartialEq, Serialize, Deserialize)]
+struct Asked {
+    at_ms: i64,
+    days: Vec<Day>,
+}
+
+#[derive(Clone, Default, PartialEq)]
+pub struct Forecast {
+    pub days: Vec<Day>,
+    /// Why there is none, where somebody waits for it.
+    pub missing: Option<&'static str>,
+}
+
+/// Never asked for the sample, which has a rainy day of its own.
+fn made_up() -> Vec<Day> {
+    let day = |n, low, high, rain, chance, code| Day {
+        day: today() + chrono::Days::new(n),
+        low,
+        high,
+        rain: Some(rain),
+        chance: Some(chance),
+        wind: Some(7.5),
+        code: Some(code),
+    };
+    vec![day(0, 4.2, 9.1, 2.4, 70.0, 61), day(1, -1.4, 6.0, 0.6, 45.0, 3)]
+}
+
+/// Today and tomorrow, as they were asked for last.
+pub fn use_forecast() -> Signal<Forecast> {
+    let app = use_context::<App>();
+    let on = use_memo(move || app.profile.read().forecast);
+    let mut known = use_signal(Forecast::default);
+    use_resource(move || async move {
+        if !on() {
+            return known.set(Forecast::default());
+        }
+        if *app.sample.peek() {
+            return known.set(Forecast { days: made_up(), missing: None });
+        }
+        let now = chrono::Utc::now().timestamp_millis();
+        let old: Asked = app.store().borrow().get(DAYS).unwrap_or_default();
+        known.set(Forecast { days: old.days, missing: None });
+        if (0..FRESH_MS).contains(&(now - old.at_ms)) {
+            return;
+        }
+        let mut say = |why| known.write().missing = Some(why);
+        let Some(pos) = crate::ways::last_place(app) else {
+            return say("The weather needs one outdoor activity with a way, to know the area.");
+        };
+        let answer = tokio::task::spawn_blocking(move || {
+            Http::default().fetch(&Ask { url: &days_address(pos), ..Ask::default() })
+        });
+        let days = match answer.await {
+            Ok(Ok(a)) if a.status == 200 => read_days(&a.body),
+            _ => Vec::new(),
+        };
+        if days.is_empty() {
+            return say("The weather could not be loaded.");
+        }
+        let _ = app.store().borrow().put(DAYS, &Asked { at_ms: now, days: days.clone() });
+        known.set(Forecast { days, missing: None });
+    });
+    known
 }
 
 /// Shows what is known, and asks once for what is not.

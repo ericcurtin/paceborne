@@ -3,7 +3,7 @@
 
 use super::{
     data::{clock, number, Daily},
-    night::{HeartNight, SleepSheet, StageCompare, OWN},
+    night::{HeartNight, SleepSheet, StageAge, StageCompare, OWN},
     open,
     parts::{dots, DayPick, FigureTile, MissingList, PartList, ScoreHead, Trend, Wait, Why},
     scores::hours_text,
@@ -113,7 +113,10 @@ pub fn SleepPage() -> Element {
                 }
             }
             div {
-                if let Some(night) = night { StageCompare { night, before: k.nights.clone() } }
+                if let Some(night) = night {
+                    StageCompare { night: night.clone(), before: k.nights.clone() }
+                    StageAge { night, before: k.nights.clone() }
+                }
                 section { class: "card",
                     h2 { "Last 30 nights" }
                     Trend { name: "Time asleep", dots: dots(&asleep, 30, hours_text), bars: true, goal: k.need.minutes, tone: "sleep" }

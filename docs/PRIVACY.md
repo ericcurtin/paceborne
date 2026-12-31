@@ -8,6 +8,7 @@ These parts use the network. Each is off until you switch it on, except where th
 |---|---|---|---|
 | Maps and heights | the map source you choose, see [MAPS.md](MAPS.md) | which area you look at | a switch |
 | Weather of an activity | api.open-meteo.com and archive-api.open-meteo.com | the day, and the place of the start rounded to 0.1 degrees, about 10 km | a switch |
+| Weather of the day | api.open-meteo.com | the place of your last outdoor activity rounded to 0.1 degrees, about 10 km, at most every three hours while you look at the coach | a switch |
 | More voices for the story | github.com | which pack you load | a button |
 | Packaged food by bar code or name | world.openfoodfacts.org | the bar code or the words | a button |
 | An assistant for the coach | the address you enter | your question and the values you allow | you connect it |
@@ -15,6 +16,6 @@ These parts use the network. Each is off until you switch it on, except where th
 
 As with every website, each of them also sees your internet address and that the request comes from Paceborne.
 
-Weather data comes from [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It is the value of a weather model for the area and the hour, not a measurement at your place.
+Weather data comes from [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It is the value of a weather model for the area and the hour or the day, not a measurement at your place.
 
 Other apps on the phone get data in two ways only: through Health Connect or Apple Health when you allow writing there, and when you send a file or a picture yourself. Notifications can be set to say nothing about your values. Private places cut the ends off a route before it is shared.

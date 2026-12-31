@@ -103,6 +103,8 @@ fn heart(d: &Today, rest: f64) -> Vec<Reading> {
                 _ if hour < up(d) => rest + 3.0 + 0.6 * noise,
                 // Meetings before noon.
                 _ if (9.5..11.5).contains(&hour) => rest + 21.0 + noise,
+                // The quarter of an hour after a breathing exercise.
+                _ if crate::diary::breathes(d) && (22.0..22.25).contains(&hour) => rest + 6.0 + 0.6 * noise,
                 _ => rest + 12.0 + walk + noise,
             };
             reading(Kind::Heart, at, at, value.round())

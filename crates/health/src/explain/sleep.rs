@@ -21,6 +21,15 @@ pub const TOPICS: &[Topic] = &[
         limits: "It is a summary and no finding. How you feel by day says more. Do not lie awake because of a number.",
     },
     Topic {
+        key: "sleep-age",
+        title: "Stages by age",
+        meaning: "How much deep sleep, REM sleep and time awake healthy people of your age had in one night.",
+        method: "The mean of your nights with stages in thirty days stands beside the middle of the group. Both are parts of the time from falling asleep to the last waking, so they are lower than parts of the time asleep.",
+        formula: "part = minutes of the stage / (minutes asleep + minutes awake in between)",
+        source: "Mitterling and others 2015, Sleep 38:867-875, table 2: 100 healthy people from 19 to 77 years, one night each in a sleep laboratory.",
+        limits: "About twenty people in each group, all in one country and in a strange bed. Healthy people differ a lot. Trackers guess stages from movement and pulse and often miss the time awake, so compare yourself with your own months first.",
+    },
+    Topic {
         key: "sleep-need",
         title: "Sleep need",
         meaning: "How much sleep the app reckons with for you.",

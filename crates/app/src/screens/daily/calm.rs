@@ -4,7 +4,9 @@
 use super::{
     data::{now, Daily},
     diary::{mind::Faces, Entries},
-    open, voice, Page,
+    open,
+    parts::Why,
+    voice, Page,
 };
 use crate::{
     model::{today, App},
@@ -19,6 +21,7 @@ use paceborne_diary::{
     mood::{Calm, Mood},
     Item,
 };
+use paceborne_health::{around, Kind};
 use paceborne_mind::{
     breath::{self, Pattern, Phase},
     sessions::{self, Cue, SESSIONS},
@@ -104,7 +107,73 @@ pub fn CalmPage() -> Element {
                 }
             }
         }
+        PulseAround {}
         Entries { kinds: vec!["calm"], title: "Today" }
+    }
+}
+
+/// So many days back exercises are compared.
+const BACK: u64 = 30;
+/// From so many on, the mean of them says something.
+const SOME: usize = 3;
+
+/// The heart rate before and after the exercises of the last weeks. It is looked up each time, because trackers
+/// pass their values on long after an exercise is over.
+#[component]
+fn PulseAround() -> Element {
+    let app = use_context::<App>();
+    let daily = use_context::<Daily>();
+    let list = use_memo(move || {
+        let _ = app.origins.read();
+        let since = today() - Days::new(BACK);
+        let store = app.store();
+        let store = store.borrow();
+        let diary = daily.diary.read();
+        let done = diary.entries.iter().rev().filter(|e| e.day() >= since).filter_map(|e| match &e.item {
+            Item::Calm(c) => Some((e, c)),
+            _ => None,
+        });
+        let mut count = 0;
+        let mut found = Vec::new();
+        for (e, c) in done {
+            count += 1;
+            let span = around::MINUTES * 60_000;
+            // An exercise is written down when it ends.
+            let begun = e.at_ms - (c.minutes * 60_000.0) as i64;
+            let near = store.readings_of(Kind::Heart, begun - span, e.at_ms + span).unwrap_or_default();
+            if let Some((before, after)) = around::around(&near, begun, e.at_ms) {
+                found.push((e.id.clone(), e.day(), c.what.clone(), before, after));
+            }
+        }
+        (count, found)
+    });
+    let (count, found) = &*list.read();
+    if *count == 0 {
+        return rsx! {};
+    }
+    let mean = |side: fn(&(String, chrono::NaiveDate, String, f64, f64)) -> f64| {
+        found.iter().map(side).sum::<f64>() / found.len().max(1) as f64
+    };
+    rsx! {
+        section { class: "card",
+            h2 { "Your pulse before and after" }
+            if found.is_empty() {
+                p { class: "muted", "No source sent heart rates from around your exercises of the last {BACK} days. They often arrive an hour later." }
+            } else {
+                if found.len() >= SOME {
+                    p { "On average {mean(|f| f.3):.0} bpm before and {mean(|f| f.4):.0} bpm after, in {found.len()} of {count} exercises." }
+                }
+                table { class: "plain",
+                    thead { tr { th { scope: "col", "The last ones" } th { scope: "col", "Before" } th { scope: "col", "After" } } }
+                    tbody {
+                        for (id, day, what, before, after) in found.iter().take(5) {
+                            tr { key: "{id}", td { "{what}, {super::data::day_inside(*day)}" } td { "{before:.0}" } td { "{after:.0}" } }
+                        }
+                    }
+                }
+            }
+            Why { topic: "calm-pulse" }
+        }
     }
 }
 

@@ -92,6 +92,8 @@ pub struct Profile {
     pub pool_m: f64,
     /// Ask a weather service about outdoor activities.
     pub weather: bool,
+    /// Ask it about today and tomorrow, for the area of the last start.
+    pub forecast: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -167,6 +169,7 @@ impl Default for Profile {
             by_hand: BTreeMap::new(),
             pool_m: 25.0,
             weather: false,
+            forecast: false,
         }
     }
 }
