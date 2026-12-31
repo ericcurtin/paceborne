@@ -176,6 +176,7 @@ pub fn Story() -> Element {
 #[component]
 pub fn SeriesPage(id: String) -> Element {
     let app = use_context::<App>();
+    let hear = use_signal(|| None::<String>);
     let story = app.story.read();
     let all = library();
     let Some(series) = all.series.iter().find(|s| s.page.id == id) else {
@@ -189,7 +190,7 @@ pub fn SeriesPage(id: String) -> Element {
         Head { title: series.page.title.clone(), sub: series.short.clone() }
         section { class: "scene",
             Coast {}
-            div { class: "prose", Paragraphs { text: series.page.text.clone() } }
+            div { class: "prose", for (i, part) in series.page.text.split("\n\n").enumerate() { p { key: "{i}", {rich(part)} } } }
             if let Some(m) = next {
                 div { class: "actions",
                     button { class: "button lamp", onclick: { let id = m.id.clone(); move |_| app.open(Screen::Start(Some(id.clone()))) }, Glyph { icon: Icon::Go, size: 20 } if started { "Go on with \u{201c}{m.title}\u{201d}" } else { "Start" } }
@@ -203,7 +204,7 @@ pub fn SeriesPage(id: String) -> Element {
         section {
             h2 { style: "margin-bottom:.5rem", "Letters" }
             if letters.peek().is_none() { p { class: "muted", "Each mission leaves one here once you have run it." } }
-            for e in letters { CodexCard { key: "{e.page.id}", page: e.page.clone() } }
+            for e in letters { CodexEntry { key: "{e.page.id}", page: &e.page, hear } }
         }
     }
 }

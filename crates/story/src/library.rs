@@ -191,7 +191,7 @@ impl Library {
     }
 
     /// The missions of a series in their order.
-    pub fn in_series(&self, id: &str) -> impl Iterator<Item = &Mission> {
+    pub fn in_series<'a>(&'a self, id: &'a str) -> impl Iterator<Item = &'a Mission> + 'a {
         self.missions.iter().filter(move |m| m.series.as_deref() == Some(id))
     }
 

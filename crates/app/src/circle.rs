@@ -22,13 +22,13 @@ const DAY: i64 = 24 * HOUR;
 const PASSWORD: &str = "made up, like everybody here";
 
 /// The first is the one of the sample mode.
-const PEOPLE: [(&str, &str, &str); 6] = [
-    ("robin", "Robin", "Runs along the harbour, mostly before breakfast."),
-    ("mika", "Mika Sund", "Training for the island round in June."),
-    ("tove", "Tove Lind", "Hills, please."),
-    ("jonas", "Jonas Berg", "Walks more than he runs."),
-    ("ines", "Ines Moreau", "Back after a long break."),
-    ("pim", "Pim de Wit", "New on Merrow."),
+const PEOPLE: [(&str, &str, &str, Sex, u16); 6] = [
+    ("robin", "Robin", "Runs along the harbour, mostly before breakfast.", Sex::Other, 1990),
+    ("mika", "Mika Sund", "Training for the island round in June.", Sex::Male, 1987),
+    ("tove", "Tove Lind", "Hills, please.", Sex::Female, 1983),
+    ("jonas", "Jonas Berg", "Walks more than he runs.", Sex::Male, 1958),
+    ("ines", "Ines Moreau", "Back after a long break.", Sex::Female, 1996),
+    ("pim", "Pim de Wit", "New on Merrow.", Sex::Male, 2001),
 ];
 
 struct One<'a> {
@@ -122,7 +122,7 @@ pub fn enter(address: &str, code: &str) -> Res<(String, Pass)> {
 
 fn settle(address: &str, code: &str) -> Res<()> {
     let mut all: Vec<One> = Vec::new();
-    for (name, shown, text) in PEOPLE {
+    for (name, shown, text, sex, born) in PEOPLE {
         let invite = match all.first() {
             None => code.to_string(),
             Some(first) => first.ask(NewInvite {})?,
@@ -135,22 +135,8 @@ fn settle(address: &str, code: &str) -> Res<()> {
             device: "Sample".into(),
         };
         let one = One { address, token: ask(address, None, &call)?.token };
-        let (sex, born, heavy) = match name {
-            "robin" => (Sex::Female, 1992, 55),
-            "tove" => (Sex::Female, 1979, 65),
-            "ines" => (Sex::Female, 1995, 55),
-            "mika" => (Sex::Other, 1988, 75),
-            _ => (Sex::Male, 1991, 75),
-        };
-        let mine = Mine {
-            shown: shown.into(),
-            text: text.into(),
-            approves: true,
-            findable: true,
-            sex,
-            born: Some(born),
-            heavy: Some(heavy),
-        };
+        let mine =
+            Mine { shown: shown.into(), text: text.into(), approves: true, findable: true, sex, born: Some(born) };
         one.ask(SetMe { mine })?;
         all.push(one);
     }
@@ -189,6 +175,8 @@ fn settle(address: &str, code: &str) -> Res<()> {
     mika.out_with("Long one before the rain", Sport::Run, at(4, 7), 11_000.0, 322.0, 0.2, &["s01m01"])?;
     ines.out_with("First five again", Sport::Run, at(3, 18), 5000.0, 402.0, 0.5, &["s01m02"])?;
     jonas.out("To the lighthouse and back", Sport::Walk, at(2, 15), 5000.0, 690.0, 0.7)?;
+    // The bus passes the segment too, but nobody runs like that.
+    jonas.out("Forgot to stop before the bus", Sport::Run, at(5, 17), 5000.0, 80.0, 0.7)?;
     tove.out_with("Hills", Sport::Run, at(2, 7), 5000.0, 312.0, 0.9, &["s01m03", "s01m04"])?;
     let morning = at(1, 8);
     let ours = robin.out("Harbour lap", Sport::Run, morning, 5000.0, 345.0, 0.1)?;
@@ -229,6 +217,24 @@ fn settle(address: &str, code: &str) -> Res<()> {
     for (one, group) in [(robin, 1), (mika, 2), (tove, 2), (ines, 0)] {
         one.ask(Come { id: event.id.clone(), group: Some(group) })?;
     }
+    // Yesterday was the first time, and from now on it is every week.
+    let lap = Event {
+        title: "Early lap of the harbour".into(),
+        at_ms: morning,
+        offset_min: crate::system::offset_min(),
+        minutes: 45,
+        place: "The clock on the quay".into(),
+        pos: Some(town::walk(0.0, hill, 0.0).0),
+        sport: Sport::Run,
+        meters: Some(5000.0),
+        seen: Seen::All,
+        ..Event::default()
+    };
+    let lap = mika.ask(SetEvent { event: lap, club: None })?;
+    for one in [robin, mika, tove, ines] {
+        one.ask(Come { id: lap.id.clone(), group: Some(0) })?;
+    }
+    mika.ask(SetEvent { event: Event { every_days: Some(7), ..lap }, club: None })?;
     let challenge = |title: &str, aim, goal, sports: &[Sport]| Challenge {
         title: title.into(),
         aim,
@@ -357,6 +363,21 @@ mod tests {
         let near = robin.ask(Segments { within, sport: None }).unwrap();
         assert_eq!(near.len(), 1);
         assert!(near[0].people >= 3 && near[0].mine_s.is_some(), "{near:?}");
+        let segment = GetSegment {
+            id: near[0].id.clone(),
+            among: Among::ALL[0],
+            club: None,
+            sex: Some(Sex::Male),
+            age: None,
+            since_ms: None,
+        };
+        let men = robin.ask(segment).unwrap().1;
+        assert_eq!(men.len(), 2, "{men:?}");
+        // The bus is left out.
+        assert!(men.iter().all(|p| p.value > 120.0), "{men:?}");
+        let events = robin.ask(Events { near: None }).unwrap();
+        // Ines said yes and stayed at home.
+        assert_eq!(events.iter().map(|e| e.came.len()).max(), Some(3), "{events:?}");
         // A second start finds everybody there already.
         assert!(enter(&address, "").is_ok());
         assert_eq!(robin.ask(Lives {}).unwrap().len(), 1);
