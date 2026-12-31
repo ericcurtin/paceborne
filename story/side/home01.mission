@@ -1,0 +1,59 @@
+# A short workout at home, open from the start. 2 rounds of 5 movements on the feet, 35 to 40 s work, 15 s change.
+mission home01
+title Ten Minutes by the Stove
+kind home
+number 1
+minutes 12
+summary It is too wet to go out, so Idris moves the chairs. Five easy movements, twice round, all of them standing up. You need a chair that doesn't slide and a wall.
+want tins, books, cloth
+
+scene start
+  sfx rain
+  IDRIS: Come in, come in, you're letting it in with you. No, there's nobody going out in that. I went as far as the pump, and the pump was wet on the inside.
+  HESTER: Wipe your feet.
+  IDRIS: So we'll do it here, by the stove. Ten minutes. Hester says that we can have the kitchen until the bread's ready. You want one chair, with its back against something, and a bit of bare wall.
+  IDRIS: I'll tell you what to do, and then I'll hush, and you do it until I speak. If anything hurts sharp, leave it out. Nobody's looking. March on the spot, to start with. Swing your arms.
+  move march 40
+  IDRIS: That's the kettle side of you warm. First is the chair. Sit down slowly, as if there was a cat on it. Then stand up again. Use your hands if you like, and next week you'll use one.
+  effort easy 10
+  move chair-squat 35
+  IDRIS: Lovely. There is a cat, as it happens. She's moved. Now the wall. Hands on it, as high as your shoulders. Walk your feet back a step. Bend your arms until your nose is nearly there, and push away.
+  effort easy 15
+  move wall-push-up 35
+  HESTER: Mind my wall.
+  IDRIS: We're holding it up for you. Third. Stand up straight, a hand on the back of the chair. Up on your toes. Wait. And down, slower than you went up. I did that on every doorstep for thirty-one years, looking for the letter box.
+  effort easy 15
+  move calf-raise 35
+  IDRIS: Now lift one foot off the floor, and stand there. Keep a finger on the chair. Look at the clock, because the clock doesn't wobble.
+  effort easy 15
+  move tree 20
+  IDRIS: And the other foot.
+  move tree 20
+  IDRIS: Last one's the postman. March, with your knees up, and big arms. There's a dog behind you. He's a small one.
+  effort easy 15
+  move march 40
+  IDRIS: That's once round. Have a drop of water. Listen to that roof.
+  effort easy 40
+  HESTER: Fifteen minutes, the bread.
+  IDRIS: Then we've time to go round again. The chair. Slowly down. It's the slow part that you'll thank me for, on the hill.
+  move chair-squat 35
+  IDRIS: The wall. Breathe out when you push.
+  effort easy 15
+  move wall-push-up 35
+  IDRIS: Toes. Up, wait, and down. If you didn't need the chair the last time, don't tell it.
+  effort easy 15
+  move calf-raise 35
+  IDRIS: One foot. The clock says ten to. It always says ten to.
+  effort easy 15
+  move tree 20
+  IDRIS: Change.
+  move tree 20
+  IDRIS: And the postman, once more. He's a bigger dog, this time.
+  effort easy 15
+  move march 40
+
+scene end
+  IDRIS: And stop. Shake your legs out. You see? You didn't get anywhere, and you're better off than when you came in. I wish that I could say that of the post.
+  HESTER: That's the bread. Sit down, the pair of you.
+  IDRIS: Not on that one. She's back.
+  sfx cheer

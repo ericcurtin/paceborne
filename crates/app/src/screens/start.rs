@@ -79,7 +79,9 @@ pub fn Start(mission: Option<String>) -> Element {
     let next = next_mission(&app.story.read()).map(|m| m.0.id.clone());
     let id = mission.clone().or(next);
     let of_story = id.as_deref().and_then(|id| super::builder::find(app, id));
+    let home = of_story.as_ref().is_some_and(|m| m.kind == Kind::Home);
     let mut sport = use_signal(|| match &session {
+        _ if home && mission.is_some() => Sport::Strength,
         Some((sport, _)) if mission.is_none() => *sport,
         _ if mission.is_some() && of_story.as_ref().is_some_and(|m| m.home) => Sport::Strength,
         _ => app.profile.peek().last_sport,
@@ -123,7 +125,7 @@ pub fn Start(mission: Option<String>) -> Element {
         of_story.as_ref().and_then(|m| app.story.read().missions.get(&m.id).map(|d| d.next_scene)).unwrap_or(0);
 
     // What can follow on the same run. Those that were heard are left out, unless this one was too.
-    let fixed = of_story.as_ref().filter(|_| !endless);
+    let fixed = of_story.as_ref().filter(|_| !endless && !home);
     let after: Vec<(String, String)> = fixed.map_or_else(Vec::new, |m| {
         let story = app.story.read();
         let again = story.is_done(&m.id);
@@ -154,11 +156,13 @@ pub fn Start(mission: Option<String>) -> Element {
         let mine = mine.clone();
         move || {
             let mode = *mode.read();
+            let at_home = home && mode == Mode::Story;
             let with_story = mode == Mode::Story || mode == Mode::Plan && *with_mission.read();
             let row = (*row.read() as usize).min(after.len() + 1);
             let length = match mode {
                 // The story lasts as long as the workout.
                 Mode::Plan => session.as_ref().map(|s| Length::Seconds(s.1.seconds(usual_speed(s.0)).max(600.0))),
+                Mode::Story if home => of_story.as_ref().map(|m| Length::Seconds(f64::from(m.minutes) * 60.0)),
                 Mode::Story if way().is_some() && *whole_way.read() => way().map(|m| Length::Meters(m / row as f64)),
                 Mode::Story => Some(Length::Seconds(f64::from(*planned.read()) * 60.0)),
                 _ => None,
@@ -176,7 +180,7 @@ pub fn Start(mission: Option<String>) -> Element {
                 (!all.is_empty()).then(|| all.swap_remove(chosen.min(all.len() - 1)))
             };
             Choice {
-                sport: *sport.read(),
+                sport: if at_home { Sport::Strength } else { *sport.read() },
                 mission: of_story.as_ref().filter(|_| with_story).map(|m| m.id.clone()),
                 from_scene,
                 then: after.iter().take(row - 1).filter(|_| mode == Mode::Story).map(|m| m.0.clone()).collect(),
@@ -190,8 +194,8 @@ pub fn Start(mission: Option<String>) -> Element {
                 and_back: mode == Mode::Free && sport.read().is_outdoor() && *and_back.read(),
                 workout: match mode {
                     Mode::Plan => session.as_ref().map(|s| s.1.clone()),
-                    Mode::Intervals => intervals(),
-                    Mode::Story if *with_intervals.read() && !at_home => intervals(),
+                    Mode::Intervals => Some(intervals()),
+                    Mode::Story if *with_intervals.read() && !home => Some(intervals()),
                     _ => None,
                 },
                 hold: keep.read().filter(|_| mode == Mode::Free).map(|k| k.goal),
@@ -200,7 +204,7 @@ pub fn Start(mission: Option<String>) -> Element {
     };
     let mut go = move || {
         let choice = choice();
-        let told = choice.mission.is_none() || app.profile.peek().minds_traffic;
+        let told = choice.mission.is_none() || home || app.profile.peek().minds_traffic;
         let may = told && run::missing(app, choice.sport).is_empty();
         if !told {
             caution.set(true);
@@ -219,27 +223,19 @@ pub fn Start(mission: Option<String>) -> Element {
     };
     super::wrist::use_early(app, what, go.clone());
     let phone = app.phone.read();
-    let outdoor = sport.read().is_outdoor();
-    let mut shown = app.sports();
-    if !shown.contains(&*sport.read()) {
-        shown.insert(0, *sport.read());
-    }
-    // The chosen sport is never outside the edge of its row.
-    use_effect(move || {
-        let _ = sport.read();
-        document::eval(
-            "document.querySelector('.sports [aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'center'})",
-        );
-    });
+    let at_home = home && *mode.read() == Mode::Story;
+    let outdoor = sport.read().is_outdoor() && !at_home;
     rsx! {
         Head { title: "Start" }
-        div { class: "chips sports", role: "group", "aria-label": "Sport",
-            for s in shown {
-                button { key: "{s.key()}", class: "chip", "aria-pressed": "{*sport.read() == s}", onclick: move |_| sport.set(s),
-                    Glyph { icon: sport_icon(s), size: 20 } "{s.name()}"
+        if !at_home {
+            div { class: "chips", role: "group", "aria-label": "Sport",
+                for s in app.sports() {
+                    button { key: "{s.key()}", class: "chip", "aria-pressed": "{*sport.read() == s}", onclick: move |_| sport.set(s),
+                        Glyph { icon: sport_icon(s), size: 20 } "{s.name()}"
+                    }
                 }
+                button { class: "chip", style: "padding-left:1rem", onclick: move |_| all.set(true), "All sports" }
             }
-            button { class: "chip", style: "padding-left:1rem", onclick: move |_| all.set(true), "All sports" }
         }
         Segments {
             label: "Kind",
@@ -300,10 +296,10 @@ pub fn Start(mission: Option<String>) -> Element {
                         p { class: "over", if from_scene > 0 { "Goes on at part {from_scene + 1} of {m.scenes.len()}" } else { "Mission" } }
                         h2 { style: "font-size:1.375rem", "{m.title}" }
                         p { class: "muted", "{m.summary}" }
-                        if let Some(meters) = way().filter(|_| !endless) {
+                        if let Some(meters) = way().filter(|_| fixed.is_some()) {
                             div { class: "in-card", Switch { title: "As long as the route", text: "It ends with your way of {units.distance_named(meters)}.", on: *whole_way.read(), onchange: move |on| whole_way.set(on) } }
                         }
-                        if !endless && (way().is_none() || !*whole_way.read()) { Stepper { label: "Minutes", text: "{planned} min", onstep: move |d: i32| planned.with_mut(|t| *t = (*t + d * 5).clamp(10, 240)) } }
+                        if fixed.is_some() && (way().is_none() || !*whole_way.read()) { Stepper { label: "Minutes", text: "{planned} min", onstep: move |d: i32| planned.with_mut(|t| *t = (*t + d * 5).clamp(10, 240)) } }
                         if !after.is_empty() {
                             Stepper {
                                 label: "Missions",
@@ -317,11 +313,11 @@ pub fn Start(mission: Option<String>) -> Element {
                                 if way().is_none() || !*whole_way.read() { "That makes {*planned.read() * *row.read()} minutes." } else { "They share the route." }
                             }
                         }
-                        p { class: "fine", if endless { "Somebody speaks every few minutes, for as long as you are out. " } else { "The story spreads over all of it. " } if app.profile.read().cues.music == Music::None { "Between its parts you hear your own music: start it now in your usual player." } else { "Between its parts you hear the music that you chose in the settings." } }
+                        p { class: "fine", if home { "It takes about {m.minutes} minutes and stays in one room. Each exercise is shown while it is its turn. " } else if endless { "Somebody speaks every few minutes, for as long as you are out. " } else { "The story spreads over all of it. " } if home { "" } else if app.profile.read().cues.music == Music::None { "Between its parts you hear your own music: start it now in your usual player." } else { "Between its parts you hear the music that you chose in the settings." } }
                     }
                     if !m.drills.is_empty() { Drills { list: m.drills.clone() } }
                     div { class: "rows",
-                        if !endless {
+                        if fixed.is_some() {
                             Switch {
                                 title: "Chases",
                                 text: "Now and then, go a little faster for about a minute. Works at walking pace.",
@@ -329,11 +325,13 @@ pub fn Start(mission: Option<String>) -> Element {
                                 onchange: move |on| app.set(|p| p.chase.on = on),
                             }
                         }
-                        Switch {
-                            title: "With intervals",
-                            text: "The voice also leads you through intervals. There are no chases then.",
-                            on: *with_intervals.read(),
-                            onchange: move |on| with_intervals.set(on),
+                        if !home {
+                            Switch {
+                                title: "With intervals",
+                                text: "The voice also leads you through intervals. There are no chases then.",
+                                on: *with_intervals.read(),
+                                onchange: move |on| with_intervals.set(on),
+                            }
                         }
                         if !programmes.is_empty() {
                             Switch {
@@ -345,7 +343,7 @@ pub fn Start(mission: Option<String>) -> Element {
                         }
                         Row { title: "Another mission", onclick: move |()| app.open(Screen::Story) }
                     }
-                    if *with_intervals.read() && !at_home { Intervals { choices: workouts::choices(*sport.read(), &mine), chosen: *interval.read(), onchange: move |i| interval.set(i) } }
+                    if *with_intervals.read() && !home { Intervals { mine: mine.clone(), chosen: *interval.read(), onchange: move |i| interval.set(i) } }
                 },
                 None => rsx! { p { class: "muted", "You have finished every mission." } },
             },
@@ -355,9 +353,9 @@ pub fn Start(mission: Option<String>) -> Element {
             },
         }
         if outdoor { super::routes::ChosenRoute {} }
-        if sport.read().is_run() { super::daily::gym::BesideRun { after: false } }
+        if sport.read().is_run() && !at_home { super::daily::gym::BesideRun { after: false } }
         if outdoor { Measure { sport: *sport.read() } }
-        if !outdoor && run::by_hand(app, *sport.read()) { ByHand { sport: *sport.read() } }
+        if !outdoor && !at_home && run::by_hand(app, *sport.read()) { ByHand { sport: *sport.read() } }
         if *sport.read() == Sport::PoolSwim && !matches!(*mode.read(), Mode::Plan | Mode::Intervals) { Pool {} }
         if system::IS_PHONE {
             div { class: "rows",
@@ -689,6 +687,22 @@ fn Drills(list: Vec<(String, u32)>) -> Element {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_exercise_of_a_session_at_home_is_known() {
+        let mut names = Vec::new();
+        for m in library().missions.iter().filter(|m| m.kind == Kind::Home) {
+            m.walk(&mut |b| {
+                if let paceborne_story::format::Beat::Move { exercise, .. } = b {
+                    names.push(exercise.clone());
+                }
+            });
+        }
+        assert!(!names.is_empty());
+        for name in names {
+            assert!(paceborne_gym::find(&name).is_some(), "{name}");
+        }
+    }
 
     #[test]
     fn every_drill_has_a_figure() {

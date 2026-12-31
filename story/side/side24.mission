@@ -1,7 +1,7 @@
 # A gentle session at home for loosening, no chase, no pace. Holds of 40 s, each side.
 mission side24
 title Nine Women with Needles
-kind side
+kind home
 season 4
 number 4
 minutes 18
@@ -21,23 +21,23 @@ scene start
   MOIRA: Down through the middle, and up to the other. Beattie, that's the same side again. The other one. No. That one.
   effort easy 40
   PILLAI (radio): Face the wall. Put your hands on it. One foot goes back, with the heel on the floor. The knee is straight. Lean, until you feel it in the calf. Do not bounce. It is not a spring, it is a rope.
-  effort easy 45
+  move calf-stretch 45
   MOIRA: Other leg. That's a walker's leg, is that. You could play a tune on it. I couldn't.
-  effort easy 45
+  move calf-stretch 45
   PILLAI (radio): Hold the wall with one hand. Take hold of the foot behind you, and bring the heel towards you. The knees stay side by side. If you cannot reach the foot, take hold of the trouser.
-  effort easy 40
+  move thigh-stretch 40
   MOIRA: And swap. If you fall over, fall on the sail. It's soft.
-  effort easy 40
+  move thigh-stretch 40
   MOIRA: Sit on the chair. Put one ankle across the other knee. Sit up tall, and lean forward from the hips. Oh, that's a good one. That's right in the pocket.
   effort easy 45
   MOIRA: Other side. Pat always said that this was unladylike.
   effort easy 45
   PILLAI (radio): Still on the chair. Put one leg straight out, with the heel on the floor. Hands on the other knee. Bend forward, with a long back. It is the back of the thigh that we are asking.
-  effort easy 40
+  move hamstring-stretch 40
   MOIRA: Change. We're asking it nicely.
-  effort easy 40
+  move hamstring-stretch 40
   MOIRA: Now get down on the floor. Hands and knees. Push your back up, like that cat when you've sat on it. And then let it down, and look up. Slow. Go with your breath.
-  effort easy 60
+  move cat-cow 60
   PILLAI (radio): Lie on your back. Hug both knees. Rock a little, from side to side. That is all. There is nothing clever about it.
   effort easy 60
   MOIRA: Let your legs go. Lie flat. Let your feet fall out. Shut your eyes, if you want. Nobody's to talk. I'll tell you when.

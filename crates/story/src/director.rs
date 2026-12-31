@@ -85,6 +85,11 @@ pub enum Action {
         seconds: u32,
     },
     EffortEnded,
+    MoveStarted {
+        exercise: String,
+        seconds: u32,
+    },
+    MoveEnded,
     Found {
         item: String,
         count: u32,
@@ -132,6 +137,7 @@ enum Doing {
     Chasing { chase: Chase, name: String, win: Vec<Beat>, lose: Vec<Beat> },
     Choosing { id: String, left: f32, usual: Option<f32>, quick: f32, a: Vec<Beat>, b: Vec<Beat> },
     Effort { left: f32 },
+    Moving { left: f32 },
 }
 
 /// Seconds of the runner's own music that are left between two scenes.
@@ -170,6 +176,17 @@ pub struct Director {
     open: bool,
     /// The run has ended. No more time passes, so nothing may wait for it.
     over: bool,
+    /// Seconds of exercises that are behind the runner, in a session for at home.
+    worked: f32,
+}
+
+/// The seconds of a scene in which somebody does something.
+fn work(scene: &Scene) -> f32 {
+    let seconds = |b: &Beat| match b {
+        Beat::Effort { seconds, .. } | Beat::Move { seconds, .. } => *seconds as f32,
+        _ => 0.0,
+    };
+    scene.beats.iter().map(seconds).sum()
 }
 
 fn median(values: impl Iterator<Item = f32>) -> Option<f32> {
@@ -184,6 +201,7 @@ impl Director {
         let from = if mission.kind == Kind::Supply { 0 } else { setup.from_scene };
         let scene = from.min(mission.scenes.len());
         Director {
+            worked: mission.scenes[..scene].iter().map(work).sum(),
             outcome: Outcome { mission: mission.id.clone(), next_scene: scene, ..Outcome::default() },
             random: setup.seed | 1,
             mission,
@@ -227,10 +245,36 @@ impl Director {
         self.mission.kind == Kind::Supply
     }
 
+    /// It is done in a room: one scene follows the other, and nobody comes after anybody.
+    pub fn is_home(&self) -> bool {
+        self.mission.kind == Kind::Home
+    }
+
+    /// The runner leaves out the exercise that is on.
+    pub fn skip(&mut self) {
+        if let Doing::Moving { left } | Doing::Effort { left } = &mut self.doing {
+            self.worked += *left;
+            *left = 0.0;
+        }
+    }
+
+    /// The exercise that comes next in a session for at home.
+    pub fn coming(&self) -> Option<&str> {
+        let later = self.mission.scenes.iter().skip(self.outcome.next_scene).flat_map(|s| &s.beats);
+        self.queue.iter().chain(later.filter(|_| self.is_home())).find_map(|b| match b {
+            Beat::Move { exercise, .. } => Some(exercise.as_str()),
+            _ => None,
+        })
+    }
+
     /// The part of the planned run that is done. One without a fixed end is never done.
     pub fn progress(&self) -> f64 {
         if self.is_open() {
             return 0.0;
+        }
+        if self.is_home() {
+            let all: f32 = self.mission.scenes.iter().map(work).sum();
+            return if self.outcome.finished { 1.0 } else { f64::from((self.worked / all.max(1.0)).min(1.0)) };
         }
         match self.setup.plan {
             Plan::Seconds(all) => self.last.seconds / all.max(1.0),
@@ -276,10 +320,10 @@ impl Director {
         self.go_on(dt as f32, &mut out);
         if matches!(self.doing, Doing::Nothing) && self.queue.is_empty() {
             self.start_scene(false, &mut out);
-            if !self.is_busy() {
+            if !self.is_busy() && !self.is_home() {
                 self.stray();
             }
-            if !self.is_busy() {
+            if !self.is_busy() && !self.is_home() {
                 self.find(&mut out);
             }
         }
@@ -328,7 +372,7 @@ impl Director {
                 self.doing = Doing::Nothing;
             }
             Doing::Choosing { .. } => self.close_choice(1, &mut out),
-            Doing::Effort { .. } => self.doing = Doing::Nothing,
+            Doing::Effort { .. } | Doing::Moving { .. } => self.doing = Doing::Nothing,
             Doing::Nothing | Doing::Playing { .. } => {}
         }
         // A scene that was not the last is left where it is.
@@ -364,8 +408,8 @@ impl Director {
             }
         }
         let Some(scene) = self.mission.scenes.get(self.scene) else { return };
-        let due = self.is_open() || self.progress() >= f64::from(scene.when.share());
-        let rested = self.last.seconds - self.quiet_since >= REST;
+        let due = self.is_open() || self.is_home() || self.progress() >= f64::from(scene.when.share());
+        let rested = self.is_home() || self.last.seconds - self.quiet_since >= REST;
         if now || (due && rested) {
             self.queue.extend(scene.beats.iter().cloned());
             self.ending = self.scene + 1 == self.mission.scenes.len();
@@ -470,9 +514,18 @@ impl Director {
             }
             Doing::Effort { left } => {
                 *left -= dt;
+                self.worked += dt;
                 if *left <= 0.0 {
                     self.doing = Doing::Nothing;
                     out.push(Action::EffortEnded);
+                }
+            }
+            Doing::Moving { left } => {
+                *left -= dt;
+                self.worked += dt;
+                if *left <= 0.0 {
+                    self.doing = Doing::Nothing;
+                    out.push(Action::MoveEnded);
                 }
             }
         }
@@ -558,7 +611,7 @@ impl Director {
                     self.close_choice(1, out);
                     None
                 }
-                Beat::Effort { .. } if self.over => None,
+                Beat::Effort { .. } | Beat::Move { .. } if self.over => None,
                 // These take time, so what was said before them is played first.
                 timed if !sounds.is_empty() => {
                     self.queue.push_front(timed);
@@ -584,6 +637,11 @@ impl Director {
                 Beat::Effort { effort, seconds } => {
                     out.push(Action::EffortStarted { effort, seconds });
                     self.doing = Doing::Effort { left: seconds as f32 };
+                    return;
+                }
+                Beat::Move { exercise, seconds } => {
+                    out.push(Action::MoveStarted { exercise, seconds });
+                    self.doing = Doing::Moving { left: seconds as f32 };
                     return;
                 }
             };
@@ -722,6 +780,28 @@ scene end
         assert!(d.outcome().items["rope"] >= 3);
         assert_eq!(d.outcome().choices["road"], 1);
         assert_eq!(d.outcome().next_scene, 4);
+    }
+
+    #[test]
+    fn a_session_at_home_needs_no_steps() {
+        let text = "mission h\ntitle H\nkind home\nminutes 5\nscene start\n  IONA: Sit back.\n  move squat 40\n  \
+                    IONA: Now the wall.\n  move wall-push-up 40\nscene 50%\n  IONA: Again.\n  move squat 40\n\
+                    scene end\n  IONA: Done.\n";
+        let run = || Director::new(parse(text).unwrap(), setup(5.0));
+        let mut d = run();
+        let (said, all) = play(&mut d, 200, |_, _| 0.0);
+        assert_eq!(said, ["Sit back.", "Now the wall.", "Again.", "Done."]);
+        assert!(d.is_finished() && (d.progress() - 1.0).abs() < 1e-6);
+        let begun = |a: &&Action| matches!(a, Action::MoveStarted { .. });
+        assert_eq!(all.iter().filter(begun).count(), 3);
+        assert!(!all.iter().any(|a| matches!(a, Action::Found { .. })));
+
+        // One that is left out ends at once and counts as done.
+        let mut d = run();
+        play(&mut d, 10, |_, _| 0.0);
+        d.skip();
+        assert!((d.progress() - 1.0 / 3.0).abs() < 1e-6, "{}", d.progress());
+        assert!(d.finish().is_empty(), "too early for the end");
     }
 
     #[test]

@@ -86,21 +86,24 @@ scene end
 | `set bread-saved` | Leaves a mark that you can ask about later, in other missions too. |
 | `codex drift` | Opens a page of the codex. |
 | `effort hard 60` | Sixty seconds at an effort: `easy`, `steady` or `hard`. For interval missions. |
+| `move chair-squat 40` | Forty seconds of an exercise, which the screen shows as a moving figure. For sessions at home. The names are those of the exercises in `crates/gym/src/moves`. |
 | `# note` | A note to yourself. The app skips it. |
 
 You can indent lines as you like. It only helps the eye.
 
 ## A session for at home
 
-A mission can also be a strength session on the kitchen floor. Use `kind side`, one long `scene start` and a `scene end`, no chases, and `effort` for the clock:
+A mission can also be a strength session on the kitchen floor. Use `kind home`, one long `scene start` and a `scene end`, no chases, `move` for each exercise and `effort easy` for each rest:
 
 ```
 NUALA: The logs are on the ground. Feet as wide as your shoulders. Sit back, as if there was a stool behind you, and stand up.
-effort steady 40
+move squat 40
 TAM: Next is the door. Hands on the wall.
 effort easy 15
-effort steady 40
+move wall-push-up 40
 ```
+
+The clock goes on although nobody gets anywhere, and one scene follows the other at once. Distance, pace and finds play no part. During a rest the screen already shows the next exercise. For a movement that has no figure write `effort steady`.
 
 Say each movement so that somebody can do it without a picture. Give an easier way with it. The second time round a few words are enough. Say once that a sharp pain means stop. Look at `story/side/side09.mission` for a whole one.
 

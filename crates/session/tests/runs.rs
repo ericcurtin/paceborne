@@ -341,6 +341,32 @@ fn energy_and_hard_minutes_are_goals_too() {
 }
 
 #[test]
+fn a_session_at_home_goes_on_without_a_step() {
+    let text = "mission h\ntitle H\nkind home\nminutes 5\nscene start\n  IONA: Sit back.\n  move squat 40\n\
+        \u{20} IONA: Rest.\n  effort easy 20\n  move wall-push-up 30\nscene end\n  IONA: Done.\n";
+    let mut plan = story_plan();
+    plan.settings.sport = Sport::Strength;
+    plan.settings.auto_pause = true;
+    plan.mission.as_mut().unwrap().mission = paceborne_story::parse(text).unwrap();
+    let mut host = Host::new(plan);
+    host.command(Command::Start);
+    host.go(20, 0.0);
+    let mission = |h: &Host| h.session.state().mission.unwrap();
+    let now = mission(&host);
+    assert_eq!(now.exercise.as_ref().map(|e| (e.key.as_str(), e.seconds)), Some(("squat", 40)));
+    assert_eq!(now.coming.as_deref(), Some("wall-push-up"));
+    // The first exercise is left out, and the rest comes at once.
+    host.give(SessionInput::Skip);
+    host.go(15, 0.0);
+    let now = mission(&host);
+    assert!(now.exercise.is_some_and(|e| e.rest && e.key.is_empty()));
+    host.go(70, 0.0);
+    assert!(mission(&host).finished);
+    assert_eq!(host.said(), ["Sit back.", "Rest.", "Done."]);
+    assert_eq!(host.session.state().live.moving_s, 105.0);
+}
+
+#[test]
 fn an_indoor_workout_needs_nothing_but_time() {
     let mut plan = Plan::default();
     plan.settings.sport = Sport::Strength;

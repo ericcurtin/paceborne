@@ -338,6 +338,17 @@ pub enum Notice {
     TurnRound,
 }
 
+/// An exercise, and the second of motion at which it ends. Without a key it is a rest,
+/// or something that the voice alone describes.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ExerciseState {
+    pub key: String,
+    pub rest: bool,
+    pub seconds: u32,
+    pub until_s: f64,
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct MissionState {
@@ -354,6 +365,10 @@ pub struct MissionState {
     pub then: Option<String>,
     pub chase: Option<ChaseState>,
     pub choice: Option<ChoiceState>,
+    /// The exercise that is on, in a session for at home.
+    pub exercise: Option<ExerciseState>,
+    /// The key of the exercise after it.
+    pub coming: Option<String>,
     pub items: u32,
     /// What is being said, for reading along: (who, text).
     pub lines: Vec<(String, String)>,
@@ -430,6 +445,8 @@ impl Session {
         Session {
             // The steps of a workout are its laps.
             recorder: Recorder::new(Settings {
+                // Nobody gets anywhere in a room, and the clock has to go on all the same.
+                auto_pause: plan.settings.auto_pause && !director.as_ref().is_some_and(Director::is_home),
                 auto_lap: plan.settings.auto_lap.filter(|_| plan.workout.is_none()),
                 auto_lap_s: plan.settings.auto_lap_s.filter(|_| plan.workout.is_none()),
                 ..plan.settings.clone()
@@ -622,6 +639,9 @@ impl Session {
             }
             // The player ends the scene and reports it as played.
             SessionInput::Skip if self.state.speaking => {}
+            SessionInput::Skip if self.state.exercise.is_some() => {
+                self.director.iter_mut().for_each(Director::skip);
+            }
             SessionInput::Skip => self.next_step(),
         }
         self.speak(&mut out);
@@ -790,6 +810,7 @@ impl Session {
         let actions = self.director.as_mut().map_or_else(Vec::new, |d| d.tick(tick));
         if let Some(d) = &self.director {
             self.state.progress = d.progress().min(1.0);
+            self.state.coming = d.coming().map(String::from);
         }
         self.act(actions, out);
         let name = self.step_name();
@@ -944,6 +965,16 @@ impl Session {
                     out.push(Effect::Buzz(Buzz::Long));
                 }
                 Action::ChoiceClosed { .. } => self.state.choice = None,
+                Action::EffortStarted { effort, seconds } if self.director.as_ref().is_some_and(Director::is_home) => {
+                    // The voice has said what to do. A rest needs no word at all.
+                    let rest = effort == paceborne_story::format::Effort::Easy;
+                    let until_s = self.recorder.live().moving_s + f64::from(seconds);
+                    self.state.exercise = Some(ExerciseState { key: String::new(), rest, seconds, until_s });
+                    if !rest {
+                        self.wait(cues::one("go"));
+                        out.push(Effect::Buzz(Buzz::Long));
+                    }
+                }
                 Action::EffortStarted { effort, .. } => {
                     self.wait(cues::one(match effort {
                         paceborne_story::format::Effort::Easy => "easy-now",
@@ -952,7 +983,17 @@ impl Session {
                     }));
                     out.push(Effect::Buzz(Buzz::Long));
                 }
-                Action::EffortEnded => {}
+                Action::EffortEnded => self.state.exercise = None,
+                Action::MoveStarted { exercise, seconds } => {
+                    let until_s = self.recorder.live().moving_s + f64::from(seconds);
+                    self.state.exercise = Some(ExerciseState { key: exercise, rest: false, seconds, until_s });
+                    self.wait(cues::one("go"));
+                    out.push(Effect::Buzz(Buzz::Long));
+                }
+                Action::MoveEnded => {
+                    self.state.exercise = None;
+                    out.push(Effect::Buzz(Buzz::Short));
+                }
                 Action::Found { item, count } => {
                     self.state.items += count;
                     self.notice(Notice::Found(item, count));

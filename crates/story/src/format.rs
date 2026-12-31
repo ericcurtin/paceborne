@@ -16,10 +16,12 @@ pub enum Kind {
     Radio,
     /// Calm, and without a fixed end.
     Supply,
+    /// Exercises in a room, led by the story. No distance.
+    Home,
 }
 
 impl Kind {
-    pub const ALL: [(Kind, &'static str); 7] = [
+    pub const ALL: [(Kind, &'static str); 8] = [
         (Kind::Story, "story"),
         (Kind::Side, "side"),
         (Kind::Interval, "interval"),
@@ -27,6 +29,7 @@ impl Kind {
         (Kind::Beginner, "beginner"),
         (Kind::Radio, "radio"),
         (Kind::Supply, "supply"),
+        (Kind::Home, "home"),
     ];
 
     pub fn name(self) -> &'static str {
@@ -94,6 +97,11 @@ pub enum Beat {
     Codex(String),
     Effort {
         effort: Effort,
+        seconds: u32,
+    },
+    /// An exercise of the app's own collection, shown while it is done.
+    Move {
+        exercise: String,
         seconds: u32,
     },
     Chase {
@@ -287,6 +295,10 @@ fn beats<'a>(lines: &mut Lines<'a>, stops: &[&'a str]) -> Result<(Vec<Beat>, &'a
                 };
                 Beat::Effort { effort, seconds: seconds(n, time, 5, 3600)? }
             }
+            "move" => {
+                let (name, time) = word(rest);
+                Beat::Move { exercise: id(n, name, "an exercise")?, seconds: seconds(n, time, 5, 300)? }
+            }
             "chase" => {
                 let (name, time) = word(rest);
                 let name = id(n, name, "a chase")?;
@@ -433,6 +445,7 @@ fn write_beats(out: &mut String, beats: &[Beat], depth: usize) {
             Beat::Set(flag) => writeln!(out, "{pad}set {flag}"),
             Beat::Codex(page) => writeln!(out, "{pad}codex {page}"),
             Beat::Effort { effort, seconds } => writeln!(out, "{pad}effort {} {seconds}", effort.name()),
+            Beat::Move { exercise, seconds } => writeln!(out, "{pad}move {exercise} {seconds}"),
             Beat::Chase { name, seconds, win, lose } => {
                 let _ = writeln!(out, "{pad}chase {name} {seconds}\n{pad}win");
                 write_beats(out, win, depth + 1);
@@ -570,6 +583,7 @@ scene 40%
     set bridge
   b
     effort hard 45
+    move side-plank 30
   end
 scene end
   IONA: Home.
@@ -597,6 +611,7 @@ scene end
             ("mission a\ntitle T\n", 2, "no scene"),
             ("mission a\ntitle T\ndrills squat\n", 3, "how many times"),
             ("mission a\ntitle T\nscene start\n  IONA:\n", 4, "says nothing"),
+            ("mission a\ntitle T\nscene start\n  move plank 2\n", 4, "5 to 300"),
             ("mission a\ntitle T\nscene start\n  chase x 5\n  win\n  lose\n  end\n", 4, "20 to 240"),
         ] {
             let e = parse(text).unwrap_err();

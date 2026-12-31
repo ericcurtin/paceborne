@@ -45,7 +45,7 @@ fn walk(beats: &[Beat], flags: &mut BTreeSet<String>, outcome: &mut Outcome, out
             Beat::Codex(page) => {
                 outcome.codex.insert(page.clone());
             }
-            Beat::Effort { .. } => {}
+            Beat::Effort { .. } | Beat::Move { .. } => {}
             Beat::Chase { win, .. } => walk(win, flags, outcome, out),
             Beat::Choice { id, a, b, .. } => {
                 let first = flags.contains(&format!("{id}-a"));

@@ -1,7 +1,7 @@
 # A workout at home. Balance, hips and calves for people who run or walk. 2 rounds, 45 s work.
 mission side10
 title Tam's Knees
-kind side
+kind home
 season 1
 number 10
 minutes 22
@@ -21,18 +21,18 @@ scene start
   TAM: March on the spot, first. Lift your knees as if the floor was wet.
   effort easy 60
   TAM: The first one's for the calves. Balls of your feet on the edge of the step, and a finger on the wall. Up on your toes. Now down, slowly, till your heels are lower than the step. Up in one, down in three.
-  effort steady 45
+  move calf-raise 45
   BEE: It makes my legs shake.
   TAM: That's them talking to each other. Second. Stand on the one leg. Hands off the wall, if you dare. Look at something that doesn't move. That's all. That's the whole of it.
   effort easy 15
-  effort steady 30
+  move tree 30
   TAM: Other leg. That's always the worse one, whichever it is.
-  effort steady 30
+  move tree 30
   TAM: Third. Step up, and step down. One foot on the step, stand up tall on it, and lower yourself down again like you were setting down a tray of glasses. The same leg every time, till I say.
   effort easy 15
-  effort steady 30
+  move step-up 30
   TAM: Change legs. No bounce off the bottom foot. The top one does the carrying.
-  effort steady 30
+  move step-up 30
   BEE: Is this what lighthouse keepers did for fun?
   TAM: Lie on your side. Legs one on top of the other, knees a wee bit bent. Keep your feet together, and open the top knee, like a book. Close it. That's for your hips. Nobody thanks their hips.
   effort easy 20
@@ -42,7 +42,7 @@ scene start
   effort steady 35
   TAM: On your back, now. Knees above your hips, arms straight up. Take down the one arm behind you, and the opposite leg, slowly, and don't let your back come off the floor. Bring them home. Then the other two.
   effort easy 15
-  effort steady 45
+  move dead-bug 45
   BEE: I look like a beetle.
   TAM: You do. It's a grand thing for a beetle. Up, both of you. Walk about. That's the once.
   effort easy 60
@@ -50,18 +50,18 @@ scene start
   TAM: Nineteen days. The relief boat couldn't land. By the end I was reading the back of the flour.
   BEE: What did it say?
   TAM: "Keep dry." Second time round. Calves. Up in one, down in three. If it was easy, do it on the one foot.
-  effort steady 45
+  move calf-raise 45
   TAM: One leg, and stand. Try it with your eyes shut. Keep that finger near the wall.
   effort easy 15
-  effort steady 30
+  move tree 30
   TAM: The other.
-  effort steady 30
+  move tree 30
   BEE: I did it! I did it for twelve seconds!
   TAM: You did. Step up, and down. Slowly down. It's the down that saves your knees, on the road. Any fool can go up.
   effort easy 15
-  effort steady 30
+  move step-up 30
   TAM: Change.
-  effort steady 30
+  move step-up 30
   TAM: On your side. Open the book.
   effort easy 20
   effort steady 35
@@ -70,7 +70,7 @@ scene start
   effort steady 35
   TAM: And the beetle. Slower than the last time. Keep your back flat, and breathe out as you reach.
   effort easy 15
-  effort steady 45
+  move dead-bug 45
   TAM: That'll do. Stay down there. Cross one ankle on the other knee, and pull that leg in towards you. You'll feel it in your seat.
   effort easy 40
   TAM: Other side.

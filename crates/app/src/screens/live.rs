@@ -385,6 +385,19 @@ fn MissionPanel(mission: MissionState, line: Option<usize>, state: State) -> Ele
             }
         };
     }
+    if let Some(exercise) = &mission.exercise {
+        let left = (exercise.until_s - state.live.moving_s).max(0.0).ceil();
+        let e = paceborne_gym::find(&exercise.key);
+        let next = mission.coming.as_deref().filter(|_| exercise.rest).and_then(paceborne_gym::find);
+        return rsx! {
+            div { class: "live-story",
+                header { b { if let Some(e) = e { "{e.name}" } else if let Some(next) = next { "Next: {next.name}" } else if exercise.rest { "Take it easy" } else { "As the voice says" } } span { "{left} s" } }
+                if let Some(e) = e.or(next) { div { class: "live-figure", super::daily::gym::figure::Figure { key: "{e.key}", exercise: e.key, height: 200 } } }
+                div { class: "meter", i { style: "width:{100.0 - left / f64::from(exercise.seconds.max(1)) * 100.0:.0}%" } }
+                button { class: "button second", onclick: move |_| run::tell(app, Ask::Skip), if exercise.rest { "Go on now" } else { "Leave it out" } }
+            }
+        };
+    }
     let captions = app.profile.read().captions;
     let said = line.and_then(|i| mission.lines.get(i)).filter(|_| captions && mission.speaking).cloned();
     let news: Vec<String> =
@@ -397,6 +410,9 @@ fn MissionPanel(mission: MissionState, line: Option<usize>, state: State) -> Ele
                 }
             }
             if !mission.open { div { class: "meter", i { style: "width:{mission.progress * 100.0:.0}%" } } }
+            if let Some(e) = mission.coming.as_deref().and_then(paceborne_gym::find) {
+                div { class: "live-figure", super::daily::gym::figure::Figure { key: "{e.key}", exercise: e.key, height: 160 } }
+            }
             div { key: "{line:?}", class: "caption",
                 if let Some((who, text)) = said {
                     b { "{library().person(&who).map_or(who.as_str(), |p| p.name.as_str())}" }
@@ -405,6 +421,8 @@ fn MissionPanel(mission: MissionState, line: Option<usize>, state: State) -> Ele
                     span { class: "muted", "Listening" }
                 } else if let Some(next) = mission.then.as_ref().filter(|_| mission.finished) {
                     span { class: "muted", "\u{201c}{next}\u{201d} begins soon. Your own music until then." }
+                } else if mission.finished && !state.live.sport.is_outdoor() && state.live.sport.rate() == Rate::None {
+                    span { class: "muted", "The story is told. Finish whenever you like." }
                 } else if mission.finished {
                     span { class: "muted", "The story is told. Run on for as long as you like." }
                 } else {

@@ -1,7 +1,7 @@
 # A workout at home. 4 rounds of 4 holds and carries. Floor, wall, two things to carry.
 mission side17
 title What a Beam Does
-kind side
+kind home
 season 2
 number 7
 minutes 24
@@ -20,57 +20,57 @@ scene start
   GRACE: Warm up. March. Roll your shoulders. Reach up to the roof, and reach down to the floor.
   effort easy 75
   GRACE: The first is a column. Put your back flat on the wall, and slide down it, as though there was a chair. Feet out in front of you. Knees over your ankles. Go down only as far as you can hold. And stay. All the load's going down through your heels.
-  effort steady 30
+  move wall-sit 30
   ROZ: My legs are doing a thing.
   GRACE: They're carrying. Stand up. Shake them. The second one's a beam. Forearms on the floor, and your toes, or your knees. A straight line, from your head to your heels. A beam wants to sag in the middle. Don't let it.
   effort easy 20
-  effort steady 30
+  move plank 30
   GRACE: Third is a brace. Lie on your side, up on one elbow. Lift your hips. Keep your knees on the floor, if you like. That's what stops a frame from folding up sideways. You had none of those, Roz.
   effort easy 20
-  effort steady 20
+  move side-plank 20
   GRACE: Other side. You always need them in pairs.
   effort easy 8
-  effort steady 20
+  move side-plank 20
   GRACE: And the fourth is a load. Take a bag in each hand. Stand tall, shoulders down, and walk. Up and down the room. Don't lean. If the room's small, march where you are.
   effort easy 20
-  effort steady 45
+  move march 45
   ROZ: So that's all four? That's a boat?
   GRACE: That's nearly everything that's ever stood up. Put them down. Rest.
   effort easy 40
   GRACE: Tobi couldn't draw at all. He'd stand in the middle of the room, and put his arms out, and say, "Push me." And I'd push him, and he'd say, "There. That's where it wants to go."
   pause 1.5
   GRACE: Column. Back to the wall, and down.
-  effort steady 35
+  move wall-sit 35
   GRACE: Beam. Breathe. You can breathe and hold, they're different muscles.
   effort easy 20
-  effort steady 35
+  move plank 35
   GRACE: Brace. Hips up.
   effort easy 20
-  effort steady 25
+  move side-plank 25
   GRACE: And the pair to it.
   effort easy 8
-  effort steady 25
+  move side-plank 25
   GRACE: Load. Walk as though you'd got a book on your head.
   effort easy 20
-  effort steady 45
+  move march 45
   ROZ: I put it down to bad nails.
   GRACE: It's never the nails.
   effort easy 40
   GRACE: Third time. This is where you'll start to find out where you're weak. It's good to know. You put a post there. Column.
-  effort steady 40
+  move wall-sit 40
   GRACE: Beam. Squeeze everything that you've got.
   effort easy 20
-  effort steady 35
+  move plank 35
   ROZ: I'm sagging! I'm sagging, I'm a hammock!
   GRACE: Then put down your knees. That's a post. Nobody's ashamed of a post. Brace.
   effort easy 20
-  effort steady 25
+  move side-plank 25
   GRACE: Other side.
   effort easy 8
-  effort steady 25
+  move side-plank 25
   GRACE: Load. Slowly this time. It's harder, slowly.
   effort easy 20
-  effort steady 50
+  move march 50
   GRACE: Rest. One more. Drink something.
   effort easy 40
   ROZ: Hey, Grace. When you pushed him, where did he go?
@@ -78,19 +78,19 @@ scene start
   GRACE: He never went anywhere. That was what was so annoying.
   pause 1.5
   GRACE: Last time. Column. Hold it until I say, and think about somebody who's leaning on you.
-  effort hard 40
+  move wall-sit 40
   GRACE: Beam.
   effort easy 20
-  effort hard 35
+  move plank 35
   GRACE: Brace.
   effort easy 20
-  effort steady 25
+  move side-plank 25
   GRACE: And the other.
   effort easy 8
-  effort steady 25
+  move side-plank 25
   GRACE: And carry it home. Tall. Tall. All the way.
   effort easy 20
-  effort steady 50
+  move march 50
   GRACE: Put it down. That's finished. It's stood up.
   sfx cheer
   GRACE: Lie on your back. Arms out, knees over to one side. Look the other way. Let it all go out through the floor.

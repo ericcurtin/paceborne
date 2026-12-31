@@ -331,6 +331,7 @@ table.plain th small { display: block; font-weight: 400; }
 .live-cell .name { color: var(--soft); font-size: .875rem; }
 .live-cell.heart .value { color: var(--heart); }
 .live-story { background: var(--card); border-radius: 20px; padding: 1rem; display: flex; flex-direction: column; gap: .625rem; }
+.live-figure { display: flex; justify-content: center; }
 .live-story header { display: flex; align-items: center; min-height: 2.75rem; gap: .75rem; font-size: .875rem; color: var(--soft); }
 .live-story header b { color: var(--ink); font-weight: 600; }
 .live-story header :last-child { margin-left: auto; }

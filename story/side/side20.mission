@@ -1,7 +1,7 @@
 # A workout at home. 3 rounds of 5 movements for balance and the middle of the body, 40 s work, 20 s change.
 mission side20
 title Will It Stand Up?
-kind side
+kind home
 season 3
 number 3
 minutes 23
@@ -16,63 +16,63 @@ scene start
   GRACE: You need some floor, and a wall that you can reach, and a chair that doesn't slide. There are five pieces. We'll go round three times. Forty seconds on each. If anything hurts sharply, then that piece of the bridge is closed, and you do the one before it again. Walk about on the spot, first. Swing your arms.
   effort easy 90
   GRACE: Piece one. It's a pillar. Stand on one leg. Keep one finger on the wall, if you'd like to. Stand up tall, and let your ankle do the thinking. I'll say when to change.
-  effort steady 20
+  move tree 20
   GRACE: Other leg.
-  effort steady 20
+  move tree 20
   GRACE: Piece two. It's the deck. Down on your forearms, and your toes, or your knees, and make one straight line. A bridge doesn't hold its breath. Don't you, either.
   effort easy 20
-  effort steady 40
+  move plank 40
   GRACE: Piece three. It's a brace. Turn on to your side, up on your elbow, with your knees bent. Lift your hips. There's a triangle under you. I love a triangle. Change sides when I say.
   effort easy 20
-  effort steady 20
+  move side-plank 20
   GRACE: Other side.
-  effort steady 20
+  move side-plank 20
   GRACE: Piece four. It's a load. Stand in front of the chair, sit down slowly, as if somebody was asleep on it, and stand up again. Don't use your hands unless you want to.
   effort easy 20
-  effort steady 40
+  move chair-squat 40
   GRACE: Piece five. It's a beam. On your hands and knees. Put out one arm in front, and the opposite leg behind. Make it long. Hold it, and then change over. Go slowly. There's a cup of tea on your back.
   effort easy 20
-  effort steady 40
+  move bird-dog 40
   GRACE: That's once. It stood up. Have a walk round it.
   effort easy 60
   GRACE: Round two. Pillar. The same leg that you began on. If you wobble, that's all right. A thing that can't wobble falls down.
-  effort steady 20
+  move tree 20
   GRACE: Change.
-  effort steady 20
+  move tree 20
   GRACE: Deck. One straight line, from your ears to your heels.
   effort easy 20
-  effort steady 40
+  move plank 40
   GRACE: Brace. Lift.
   effort easy 20
-  effort steady 20
+  move side-plank 20
   GRACE: And over.
-  effort steady 20
+  move side-plank 20
   GRACE: Load. Sit, and stand. Slower than that.
   effort easy 20
-  effort steady 40
+  move chair-squat 40
   GRACE: Beam. Mind the tea.
   effort easy 20
-  effort steady 40
+  move bird-dog 40
   GRACE: That's twice. Drink some water. I dropped a real bridge, once. I was nine. It was made of rulers. I cried, and my father said, "Good. Now you know where it was weak."
   effort easy 60
   GRACE: Last time round. Pillar. If you'd like to, shut your eyes for a bit. Keep that finger on the wall.
-  effort steady 20
+  move tree 20
   GRACE: Change.
-  effort steady 20
+  move tree 20
   GRACE: Deck. This is the one where a lorry goes over.
   effort easy 20
-  effort steady 40
+  move plank 40
   GRACE: Brace.
   effort easy 20
-  effort steady 20
+  move side-plank 20
   GRACE: Other side.
-  effort steady 20
+  move side-plank 20
   GRACE: Load. Down, and up. You're carrying somebody's shopping.
   effort easy 20
-  effort steady 40
+  move chair-squat 40
   GRACE: And the beam. Long. Longer. That's the last piece.
   effort easy 20
-  effort steady 40
+  move bird-dog 40
   GRACE: Lie down flat. That's the end. Let the floor do it. That's what it's for.
   effort easy 90
   sfx radio-off

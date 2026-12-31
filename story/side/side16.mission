@@ -1,7 +1,7 @@
 # A workout at home. 3 rounds of 5 movements, 40 s work, counted in sheep. Floor and a chair.
 mission side16
 title Jem's Kitchen Floor
-kind side
+kind home
 season 2
 number 6
 minutes 25
@@ -21,67 +21,67 @@ scene start
   effort easy 45
   JEM: First one. Sit on the chair. Now stand up, without using your hands. And sit back down, dead slow, like it might be wet. That's it. If that's easy, just touch it with your bum, and get up again.
   BEE: Start.
-  effort steady 40
+  move chair-squat 40
   BEE: Stop. How many was that?
   JEM: Yan, tan, tethera, and a load more. Second. You get down on your hands and your knees. One arm out in front, and the opposite leg out behind. Hold it while you breathe out. Then swap. You want to be that still, you could put a cup of tea on your back.
   BEE: Start.
   effort easy 15
-  effort steady 40
+  move bird-dog 40
   BEE: Stop. You'd have spilled it.
   JEM: Third. Hands on the seat of the chair, feet back, body straight. Bend your arms, and push up. If your wrists don't like it, do it on the wall. If you're showing off, do it on the floor. I'm on the chair.
   effort easy 15
-  effort steady 40
+  move push-up 40
   BEE: Stop.
   JEM: Fourth. Stand on your one leg, and hold on to the chair with a finger. Lean forward, and let the other leg go out behind you, like one of them birds in the pond. Back flat. Then stand up tall. That's your bum and the backs of your legs. I'll shout when it's time to swap.
   effort easy 15
-  effort steady 25
+  move one-leg-hinge 25
   JEM: Swap legs.
-  effort steady 25
+  move one-leg-hinge 25
   JEM: Last one. On your back, knees up. Lift your head and your shoulders just a bit, and slide your hands up your legs, and go down slow. Don't yank your neck. Pretend that you've got an orange under your chin.
   effort easy 15
-  effort steady 40
+  move crunch 40
   BEE: Stop. That's one whole time. You've gone pink.
   JEM: It's healthy, is pink. Walk about.
   effort easy 50
   JEM: The first week, I couldn't do any of it. I sat on that chair, and I said get up, and nothing happened. I'd run five hundred times, and I couldn't beat a chair.
   BEE: You called it a name.
   JEM: I did. It deserved it. Round two. Up and down. Slow on the way down, that's where it's hiding.
-  effort steady 40
+  move chair-squat 40
   JEM: Hands and knees. Opposite arm, opposite leg. Mind the tea.
   effort easy 15
-  effort steady 40
+  move bird-dog 40
   JEM: Push up off the chair. Breathe out when you push.
   effort easy 15
-  effort steady 40
+  move push-up 40
   JEM: Bird. In a pond. Look at something that's not moving. Not Bee.
   effort easy 15
-  effort steady 25
+  move one-leg-hinge 25
   BEE: Swap.
-  effort steady 25
+  move one-leg-hinge 25
   JEM: On your back. Orange.
   effort easy 15
-  effort steady 40
+  move crunch 40
   BEE: That's twice. Nuala says, can we move the table, she's got to get to the oven.
   JEM: Tell her there's art going on.
   effort easy 50
   JEM: Last time round. You know what you're doing now, so I'm not going to say much. Chair. Get one more in than you did.
   BEE: One more than what?
   JEM: One more than last time. Whatever that was.
-  effort hard 40
+  move chair-squat 40
   JEM: Tea.
   effort easy 15
-  effort steady 40
+  move bird-dog 40
   JEM: Push. Go on, get stuck in.
   effort easy 15
-  effort hard 40
+  move push-up 40
   JEM: Bird.
   effort easy 15
-  effort steady 25
+  move one-leg-hinge 25
   BEE: Swap.
-  effort steady 25
+  move one-leg-hinge 25
   JEM: Orange. Last one. Nice and slow, and don't hold your breath.
   effort easy 15
-  effort steady 40
+  move crunch 40
   BEE: Stop! That's all of it! That's the whole sheet!
   sfx cheer
   JEM: Lie there. Get your knees, and pull them in. Rock about a bit. That's my favourite, that. I'd do just this one, if she'd let me.

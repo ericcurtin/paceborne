@@ -91,6 +91,7 @@ pub fn Story() -> Element {
     let mut extra: Vec<(&str, Vec<&'static Mission>)> = [
         ("Side missions", Kind::Side),
         ("Supply runs, as long as you like", Kind::Supply),
+        ("At home, without a run", Kind::Home),
         ("With intervals", Kind::Interval),
         ("Race day", Kind::Race),
         ("Eight weeks to half an hour", Kind::Beginner),
@@ -235,7 +236,7 @@ pub fn MissionPage(id: String) -> Element {
             p { "{mission.summary}" }
             if open {
                 div { class: "actions",
-                    button { class: "button lamp", onclick: move |_| app.open(Screen::Start(Some(start.clone()))), Glyph { icon: Icon::Go, size: 20 } if done && mission.home { "Do it again" } else if done { "Run it again" } else { "Start" } }
+                    button { class: "button lamp", onclick: move |_| app.open(Screen::Start(Some(start.clone()))), Glyph { icon: Icon::Go, size: 20 } if done && mission.kind == Kind::Home { "Do it again" } else if done { "Run it again" } else { "Start" } }
                 }
             } else {
                 p { class: "over", "It follows on \u{201c}{before}\u{201d}, which you have not heard." }
@@ -248,7 +249,7 @@ pub fn MissionPage(id: String) -> Element {
             dl { class: "stats",
                 if mission.kind != Kind::Supply { Stat { name: "Planned", value: "{mission.minutes}", unit: "min" } }
                 Stat { name: "Parts", value: "{mission.scenes.len()}" }
-                if !mission.home { Stat { name: "Chases", value: "{mission.chases()}" } }
+                if mission.kind != Kind::Home { Stat { name: "Chases", value: "{mission.chases()}" } }
                 if choices > 0 { Stat { name: "Choices", value: "{choices}" } }
             }
             if !mission.want.is_empty() {
