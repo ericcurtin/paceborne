@@ -51,7 +51,7 @@ impl View {
             View::Sea => "vista sea",
             View::Rain => "vista rain",
             View::Wind => "vista wind",
-            View::Stars | View::Nothing => "vista stars",
+            View::Stars | View::Nothing => "vista starry",
         }
     }
 }

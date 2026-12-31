@@ -417,10 +417,10 @@ textarea { resize: vertical; line-height: 1.45; }
 .vista.wind .back { stroke: #22313a; stroke-width: 1.6; } .vista.wind .front { stroke: #131f27; stroke-width: 2.2; animation-duration: 4.4s; }
 .vista .cloud { left: 0; width: 46%; height: 12%; border-radius: 50%; background: rgb(255 238 226 / .2); filter: blur(9px); animation: scene-drift 90s linear infinite; will-change: transform; }
 .vista .cloud.a { top: 12%; } .vista .cloud.b { top: 26%; width: 34%; animation-duration: 70s; animation-delay: -30s; } .vista .cloud.c { top: 38%; width: 58%; animation-duration: 120s; animation-delay: -80s; }
-.vista.stars { background: linear-gradient(#070b16, #14203a 70%, #2a3a5a); }
-.vista.stars .sky { fill: #e9eefc; animation: scene-glow 7s ease-in-out infinite alternate; will-change: opacity; }
-.vista.stars .b { animation-duration: 11s; animation-delay: -4s; } .vista.stars .c { animation-duration: 16s; animation-delay: -9s; }
-.vista.stars .far { fill: #101a2e; } .vista.stars .near { fill: #090f1c; }
+.vista.starry { background: linear-gradient(#070b16, #14203a 70%, #2a3a5a); }
+.vista.starry .sky { fill: #e9eefc; animation: scene-glow 7s ease-in-out infinite alternate; will-change: opacity; }
+.vista.starry .b { animation-duration: 11s; animation-delay: -4s; } .vista.starry .c { animation-duration: 16s; animation-delay: -9s; }
+.vista.starry .far { fill: #101a2e; } .vista.starry .near { fill: #090f1c; }
 .whole { position: fixed; inset: 0; z-index: 60; margin: 0; padding: 0; border: 0; border-radius: 0; background: #070b16; gap: 0; grid-template-rows: 1fr; }
 .whole .vista { border-radius: 0; height: 100%; padding: calc(1rem + var(--top)) 1rem calc(5rem + var(--bottom)); }
 .whole > .meter, .whole > .breath-left { display: none; }

@@ -241,7 +241,14 @@ fn measured(value: Value, w: &[String], when: Option<When>, known: &Known, today
         };
     }
     let days = |n: usize| if n == 1 { "1 day".to_string() } else { format!("{n} days") };
-    let read = |what: &str| format!("{}, {what}, {name}", value.name());
+    let one_day = to - Days::new(1) == from;
+    let read = |what: &str| {
+        if one_day {
+            format!("{}, {name}", value.name())
+        } else {
+            format!("{}, {what}, {name}", value.name())
+        }
+    };
     if list.is_empty() {
         return plain("No value in this time".into(), vec![], read("average of a day"));
     }
