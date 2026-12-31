@@ -169,9 +169,10 @@ class TrackService : Service(), LocationListener, SensorEventListener {
     private fun show(now: JSONObject) {
         val text = now.optString("text")
         val phase = now.optString("phase")
-        if (text + phase == shown) return
-        shown = text + phase
-        val note = note(now.optString("title"), text, now.optLong("since").takeIf { it > 0 }, phase == "paused")
+        val title = now.optString("title")
+        if (title + text + phase == shown) return
+        shown = title + text + phase
+        val note = note(title, text, now.optLong("since").takeIf { it > 0 }, phase == "paused")
         getSystemService(NotificationManager::class.java).notify(ID, note)
     }
 

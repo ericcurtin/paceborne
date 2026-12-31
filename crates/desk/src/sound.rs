@@ -16,6 +16,8 @@ pub const RATE: u32 = 48_000;
 /// A tenth of a second.
 const BLOCK: usize = RATE as usize / 10 * 2;
 
+const TRIES: usize = 3;
+
 /// Fills a block and says whether more is to come.
 pub type Fill = Arc<dyn Fn(&mut [i16]) -> bool + Send + Sync>;
 
@@ -81,7 +83,8 @@ impl Sound {
         }
         let (fill, busy, closed) = (self.fill.clone(), self.busy.clone(), self.closed.clone());
         let started = thread::Builder::new().name("sound".into()).spawn(move || {
-            if !play(&fill, &closed) {
+            // A device that was taken away gives way to the next one.
+            if !(0..TRIES).any(|_| play(&fill, &closed)) {
                 // No loudspeaker: the story keeps its pace without being heard.
                 let mut block = vec![0; BLOCK];
                 while !closed.load(Ordering::Acquire) && fill(&mut block) {
@@ -112,7 +115,7 @@ fn play(_: &Fill, _: &AtomicBool) -> bool {
 fn play(fill: &Fill, closed: &AtomicBool) -> bool {
     use cpal::{
         traits::{DeviceTrait, HostTrait, StreamTrait},
-        SampleFormat,
+        ErrorKind, SampleFormat,
     };
     let Some(device) = cpal::default_host().default_output_device() else { return false };
     let Ok(config) = device.default_output_config() else { return false };
@@ -122,7 +125,12 @@ fn play(fill: &Fill, closed: &AtomicBool) -> bool {
     let queue = Arc::new(Mutex::new(Queue::new(config.sample_rate)));
     let lost = Arc::new(AtomicBool::new(false));
     let (from, gone) = (queue.clone(), lost.clone());
-    let failed = move |_| gone.store(true, Ordering::Release);
+    // A busy machine can come too late with a piece. The device goes on by itself after that.
+    let failed = move |e: cpal::Error| {
+        if !matches!(e.kind(), ErrorKind::Xrun | ErrorKind::DeviceChanged | ErrorKind::RealtimeDenied) {
+            gone.store(true, Ordering::Release);
+        }
+    };
     let take = move |out: &mut [f32]| from.lock().unwrap_or_else(PoisonError::into_inner).write(out, channels);
     macro_rules! stream {
         ($kind:ty, $to:expr) => {{

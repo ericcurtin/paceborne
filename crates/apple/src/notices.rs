@@ -6,7 +6,7 @@ use objc2::{
     define_class, msg_send,
     rc::Retained,
     runtime::{Bool, ProtocolObject},
-    AnyThread,
+    AnyThread, DefinedClass,
 };
 use objc2_foundation::{
     NSCalendar, NSCalendarIdentifierGregorian, NSDateComponents, NSError, NSObject, NSObjectProtocol, NSString,
