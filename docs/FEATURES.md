@@ -419,7 +419,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Feature | Paceborne | State | Note |
 |---|---|---|---|
 | Food diary by meal | Search, recent and frequent foods | done |  |
-| Food database | Open food data, kept offline in part | partial | 321 common foods on the device; more through the barcode when the lookup is switched on |
+| Food database | Open food data, kept offline in part | partial | 700 common foods on the device; more through the barcode when the lookup is switched on |
 | Barcode scan | Camera scan with open food data | partial | Digits typed by hand work, the camera is not yet tried on a phone |
 | Own foods, meals and recipes | Own library with portions | done |  |
 | Food from a photo | Optional through a model you connect | planned | Off by default, sends the photo to that address |

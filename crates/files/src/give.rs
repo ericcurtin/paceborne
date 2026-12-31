@@ -167,6 +167,11 @@ pub fn everything<W: Write>(
         }
     }
 
+    for (i, photo) in store.photos(paceborne_store::BODY)?.iter().enumerate() {
+        let day = wall(photo.taken_ms.unwrap_or(0), 0).format("%Y-%m-%d");
+        zip.add(&format!("photos/body-{day}-{}.jpg", i + 1), &store.photo(&photo.id)?.unwrap_or_default())?;
+    }
+
     for kind in Kind::ALL {
         let all = store.readings_of(*kind, i64::MIN / 4, i64::MAX / 4)?;
         if all.is_empty() {
@@ -227,7 +232,7 @@ const README: &str = "Everything that Paceborne knows, in open formats.
 
 activities.csv     one line for each activity, with the name of its file
 activities/        the activities second by second, as FIT files
-photos/            photos of the activities, with the day in the name
+photos/            photos of the activities and of the body, with the day in the name
 health/            measured values by kind, one line for each, as CSV; sleep.csv has the nights
 diary.json         what was entered by hand: water, meals, weight, moods and so on
 lists.json         medicines, foods, recipes, workouts, gear and other lists

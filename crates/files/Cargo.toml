@@ -12,6 +12,7 @@ publish = false
 
 [dependencies]
 paceborne-core.workspace = true
+paceborne-diary.workspace = true
 paceborne-formats.workspace = true
 paceborne-health.workspace = true
 paceborne-store.workspace = true
@@ -26,5 +27,4 @@ serde_json.workspace = true
 thiserror.workspace = true
 
 [dev-dependencies]
-paceborne-diary.workspace = true
 paceborne-train.workspace = true

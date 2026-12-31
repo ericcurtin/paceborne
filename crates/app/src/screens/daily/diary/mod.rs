@@ -26,6 +26,7 @@ pub mod food;
 pub mod food_add;
 pub mod food_own;
 mod ideas;
+mod looks;
 pub mod medicine;
 pub mod mind;
 pub mod records;
@@ -75,8 +76,9 @@ pub fn line(e: &Entry, scales: Scales, names: &dyn Fn(&str) -> Option<String>) -
     let (icon, tone, title, text) = match &e.item {
         Item::Water(d) => (Icon::Water, "water", d.what.name().to_string(), format!("{:.0} ml", d.ml)),
         Item::Meal(m) => {
+            let from = food::amount_or_app(m);
             let kcal = m.nutrients().kcal.map(|k| format!("{k:.0} kcal")).unwrap_or("energy not known".into());
-            (Icon::Food, "lamp", m.name.clone(), format!("{}, {:.0} g, {kcal}", m.meal.name(), m.grams))
+            (Icon::Food, "lamp", m.name.clone(), format!("{}, {from}, {kcal}", m.meal.name()))
         }
         Item::Weight(w) => {
             let fat = w.fat.map(|f| format!("{f:.1} % body fat")).unwrap_or_default();

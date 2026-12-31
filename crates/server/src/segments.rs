@@ -224,6 +224,7 @@ impl Do for GetSegment {
              AND (?5 IS NULL OR EXISTS(SELECT 1 FROM club_people c WHERE c.club=?5 AND c.person=e.person AND c.role!='asks'))
              AND (?6 IS NULL OR p.sex=?6)
              AND (?7 IS NULL OR ?8-p.born BETWEEN ?7 AND ?7+9)
+             AND (?9 IS NULL OR p.heavy=?9)
              GROUP BY e.person ORDER BY 2, 3 LIMIT 500"
         );
         let places = ask.places(
@@ -236,7 +237,8 @@ impl Do for GetSegment {
                 self.club,
                 self.sex.map(|s| word(&s)),
                 self.age,
-                year
+                year,
+                self.weight
             ],
         )?;
         Ok((segment, places))

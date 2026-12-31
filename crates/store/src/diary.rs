@@ -3,7 +3,7 @@
 
 use crate::{Result, Store};
 use chrono::NaiveDate;
-use paceborne_diary::{food::Food, Entry, Keep};
+use paceborne_diary::{food::Food, other, Entry, Keep};
 use rusqlite::{params, Connection, OptionalExtension as _};
 
 /// The day view reads readings, so an entry with values writes them too, under its own name.
@@ -12,19 +12,85 @@ fn mirror(db: &Connection, entry: &Entry) -> Result {
     entry.readings().iter().try_for_each(|r| crate::health::insert(db, r))
 }
 
+/// Everything but `ON CONFLICT`.
+const ADD: &str = "INSERT INTO entry (id, kind, at_ms, day, json) VALUES (?1, ?2, ?3, ?4, ?5)";
+
+pub(crate) fn add_new(db: &Connection, entries: &[Entry]) -> Result<usize> {
+    let mut new = 0;
+    for e in entries {
+        let json = serde_json::to_string(e)?;
+        let added = db.execute(
+            &format!("{ADD} ON CONFLICT (id) DO NOTHING"),
+            params![e.id, e.item.kind(), e.at_ms, e.day().to_string(), json],
+        )?;
+        if added == 1 {
+            mirror(db, e)?;
+            new += 1;
+        }
+    }
+    Ok(new)
+}
+
+pub(crate) fn add_cycle(db: &Connection, days: &[Entry]) -> Result<usize> {
+    let mut changed = 0;
+    for new in days {
+        let old: Option<String> = db
+            .query_row(
+                "SELECT json FROM entry WHERE kind = ?1 AND day = ?2 AND deleted = 0 ORDER BY at_ms DESC, id DESC",
+                [new.item.kind(), &new.day().to_string()],
+                |r| r.get(0),
+            )
+            .optional()?;
+        let Some(old) = old.and_then(|j| serde_json::from_str::<Entry>(&j).ok()) else {
+            changed += add_new(db, std::slice::from_ref(new))?;
+            continue;
+        };
+        if let Some(both) = other::fuller(&old, new) {
+            db.execute("UPDATE entry SET json = ?2 WHERE id = ?1", params![both.id, serde_json::to_string(&both)?])?;
+            changed += 1;
+        }
+    }
+    Ok(changed)
+}
+
+/// Removes for good what came from a record that is gone at its source.
+pub(crate) fn forget(db: &Connection, id: &str) -> Result {
+    db.execute("DELETE FROM entry WHERE id = ?1", [id])?;
+    db.execute("DELETE FROM reading WHERE record = ?1 AND source = ?2", [id, paceborne_diary::SOURCE])?;
+    Ok(())
+}
+
 impl Store {
     /// Adds an entry or replaces the one with the same name.
     pub fn save_entry(&mut self, entry: &Entry) -> Result {
         let tx = self.db.transaction()?;
         tx.execute(
-            "INSERT INTO entry (id, kind, at_ms, day, json) VALUES (?1, ?2, ?3, ?4, ?5)
-             ON CONFLICT (id) DO UPDATE SET kind = excluded.kind, at_ms = excluded.at_ms, day = excluded.day,
-                 json = excluded.json, deleted = 0",
+            &format!(
+                "{ADD} ON CONFLICT (id) DO UPDATE SET kind = excluded.kind, at_ms = excluded.at_ms,
+                 day = excluded.day, json = excluded.json, deleted = 0"
+            ),
             params![entry.id, entry.item.kind(), entry.at_ms, entry.day().to_string(), serde_json::to_string(entry)?],
         )?;
         mirror(&tx, entry)?;
         tx.commit()?;
         Ok(())
+    }
+
+    /// Adds what is not there yet and says how many that were. What the person changed or deleted stays
+    /// as it is.
+    pub fn add_new_entries(&mut self, entries: &[Entry]) -> Result<usize> {
+        let tx = self.db.transaction()?;
+        let new = add_new(&tx, entries)?;
+        tx.commit()?;
+        Ok(new)
+    }
+
+    /// Adds days of the cycle. A day that is there gets only what it lacks. Says how many days changed.
+    pub fn add_cycle(&mut self, days: &[Entry]) -> Result<usize> {
+        let tx = self.db.transaction()?;
+        let changed = add_cycle(&tx, days)?;
+        tx.commit()?;
+        Ok(changed)
     }
 
     pub fn entry(&self, id: &str) -> Result<Option<Entry>> {
@@ -148,6 +214,19 @@ mod tests {
 
     fn weight(kg: f64) -> Item {
         Item::Weight(Weighing { kg, fat: Some(21.0) })
+    }
+
+    #[test]
+    fn what_comes_again_changes_nothing() {
+        let mut store = Store::in_memory().unwrap();
+        let list = [entry("a", DAY, weight(80.0)), entry("b", DAY, weight(81.0)), entry("c", DAY, weight(82.0))];
+        assert_eq!(store.add_new_entries(&list[..2]).unwrap(), 2);
+        store.delete_entry("a").unwrap();
+        store.save_entry(&entry("b", DAY, weight(70.0))).unwrap();
+        assert_eq!(store.add_new_entries(&list).unwrap(), 1);
+        let of: Vec<f64> = store.readings_of(Kind::Weight, 0, 2 * DAY).unwrap().iter().map(|r| r.value).collect();
+        assert_eq!((of.len(), of.contains(&70.0), of.contains(&82.0)), (2, true, true));
+        assert!(store.entry("a").unwrap().is_none());
     }
 
     #[test]

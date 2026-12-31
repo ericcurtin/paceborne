@@ -475,14 +475,21 @@ fn segments_find_times_before_and_after() {
     // Somebody else is on another road.
     cat.run_from(HOME.moved(0.0, 300.0), "2", NOW - 5 * HOUR, 200.0, Seen::All, None);
     let get = |who: &Who, among, sex| {
-        let call = GetSegment { id: made.id.clone(), among, club: None, sex, age: None, since_ms: None };
+        let call = GetSegment { id: made.id.clone(), among, club: None, sex, age: None, weight: None, since_ms: None };
         who.ask(call).unwrap().1.into_iter().map(|p| (p.person.name, p.value.round())).collect::<Vec<_>>()
     };
     assert_eq!(get(&ann, Among::All, None), [("ben".to_string(), 240.0), ("ann".to_string(), 300.0)]);
     assert_eq!(get(&cat, Among::All, None).len(), 3);
     let regular = || {
-        let call =
-            GetSegment { id: made.id.clone(), among: Among::All, club: None, sex: None, age: None, since_ms: None };
+        let call = GetSegment {
+            id: made.id.clone(),
+            among: Among::All,
+            club: None,
+            sex: None,
+            age: None,
+            weight: None,
+            since_ms: None,
+        };
         ann.ask(call).unwrap().0.regular.map(|p| (p.person.name, p.value))
     };
     assert_eq!(regular(), None);
@@ -496,8 +503,18 @@ fn segments_find_times_before_and_after() {
     ben.run("6", NOW - 2 * HOUR, 90.0, Seen::All);
     assert_eq!(get(&ann, Among::All, None)[0], ("ben".to_string(), 240.0));
     assert_eq!(get(&ann, Among::Followed, None).len(), 1);
-    ben.ask(SetMe { mine: Mine { shown: "Ben".into(), sex: Sex::Male, born: Some(1990), ..Mine::default() } }).unwrap();
+    ben.ask(SetMe {
+        mine: Mine { shown: "Ben".into(), sex: Sex::Male, born: Some(1990), heavy: Some(75), ..Mine::default() },
+    })
+    .unwrap();
     assert_eq!(get(&ann, Among::All, Some(Sex::Male)).len(), 1);
+    let group = |age, weight| {
+        let call =
+            GetSegment { id: made.id.clone(), among: Among::All, club: None, sex: None, age, weight, since_ms: None };
+        ann.ask(call).unwrap().1.into_iter().map(|p| p.person.name).collect::<Vec<_>>()
+    };
+    assert_eq!((group(Some(30), None), group(Some(40), None)), (vec!["ben".to_string()], vec![]));
+    assert_eq!((group(None, Some(75)), group(None, Some(65))), (vec!["ben".to_string()], vec![]));
     let within = Bounds::of([HOME.moved(225.0, 3000.0), HOME.moved(45.0, 3000.0)]).unwrap();
     assert_eq!(ann.ask(Segments { within, sport: Some(Sport::Walk) }).unwrap().len(), 1);
     assert!(ann.ask(Segments { within, sport: Some(Sport::Ride) }).unwrap().is_empty());

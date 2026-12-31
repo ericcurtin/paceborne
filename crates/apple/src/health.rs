@@ -30,7 +30,7 @@ fn sample_type(id: &str) -> Option<Retained<HKSampleType>> {
     let id = NSString::from_str(id);
     // SAFETY: an unknown name gives nothing.
     unsafe {
-        if id.to_string() == apple::SLEEP {
+        if id.to_string().starts_with("HKCategoryType") {
             HKObjectType::categoryTypeForIdentifier(&id).map(Retained::into_super)
         } else {
             HKObjectType::quantityTypeForIdentifier(&id).map(Retained::into_super)
@@ -46,7 +46,11 @@ fn workouts() -> Retained<HKSampleType> {
 /// Shows the page of the system where somebody chooses what may be read. Only reading is asked for.
 /// The system does not tell what was chosen; `done` hears whether the page could be shown.
 pub fn ask(done: impl Fn(Result<(), String>) + 'static) {
-    let names = apple::QUANTITIES.iter().map(|q| q.id).chain([apple::SLEEP, apple::SYSTOLIC, apple::DIASTOLIC]);
+    let names = apple::QUANTITIES.iter().map(|q| q.id).chain(apple::NOTED).chain([
+        apple::SLEEP,
+        apple::SYSTOLIC,
+        apple::DIASTOLIC,
+    ]);
     let types: Vec<Retained<HKObjectType>> =
         names.filter_map(sample_type).chain([workouts()]).map(Retained::into_super).collect();
     let types = NSSet::from_retained_slice(&types);
@@ -184,14 +188,24 @@ pub fn read(since_ms: i64, mut give: impl FnMut(Batch) -> bool) -> Read {
         }
         (Err(why), _) | (_, Err(why)) => failed.push((apple::SYSTOLIC.into(), why)),
     }
-    let night = sample_type(apple::SLEEP).ok_or_else(|| String::from("this phone does not know it")).and_then(|of| {
+    let words = |id: &str| {
+        let of = sample_type(id).ok_or("this phone does not know it")?;
         samples(&store, &of, since_ms, |s| {
             // SAFETY: a plain value.
-            let phase = unsafe { s.downcast_ref::<HKCategorySample>()?.value() };
-            Some(common(s, phase as f64))
+            let word = unsafe { s.downcast_ref::<HKCategorySample>()?.value() };
+            Some(common(s, word as f64))
         })
-    });
-    match night {
+    };
+    for id in apple::NOTED {
+        match words(id) {
+            Ok((all, deleted)) => {
+                // Nothing of its own comes back: Paceborne writes none of these.
+                keep(id, all.len(), Batch { deleted, ..apple::noted(id, &all) });
+            }
+            Err(why) => failed.push((id.into(), why)),
+        }
+    }
+    match words(apple::SLEEP) {
         Ok((all, _)) => keep(apple::SLEEP, all.len(), Batch { sleeps: apple::sleeps(&all), ..Batch::default() }),
         Err(why) => failed.push((apple::SLEEP.into(), why)),
     }

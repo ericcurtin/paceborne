@@ -154,17 +154,22 @@ impl Do for GetMe {
         let me = ask.me()?;
         let (mine, owner) = ask
             .db
-            .query_row("SELECT shown, text, approves, findable, sex, born, owner FROM people WHERE id=?", [me], |r| {
-                let mine = Mine {
-                    shown: r.get(0)?,
-                    text: r.get(1)?,
-                    approves: r.get(2)?,
-                    findable: r.get(3)?,
-                    sex: unword(&r.get::<_, String>(4)?),
-                    born: r.get(5)?,
-                };
-                Ok((mine, r.get(6)?))
-            })
+            .query_row(
+                "SELECT shown, text, approves, findable, sex, born, owner, heavy FROM people WHERE id=?",
+                [me],
+                |r| {
+                    let mine = Mine {
+                        shown: r.get(0)?,
+                        text: r.get(1)?,
+                        approves: r.get(2)?,
+                        findable: r.get(3)?,
+                        sex: unword(&r.get::<_, String>(4)?),
+                        born: r.get(5)?,
+                        heavy: r.get(7)?,
+                    };
+                    Ok((mine, r.get(6)?))
+                },
+            )
             .fine()?;
         Ok(Me {
             person: ask.person(me)?,
@@ -185,8 +190,17 @@ impl Do for SetMe {
     fn run(self, ask: &Ask) -> Res<Me> {
         let (me, m) = (ask.me()?, self.mine);
         ask.put(
-            "UPDATE people SET shown=?, text=?, approves=?, findable=?, sex=?, born=? WHERE id=?",
-            params![needed(&m.shown, SHORT)?, text(&m.text, LONG)?, m.approves, m.findable, word(&m.sex), m.born, me],
+            "UPDATE people SET shown=?, text=?, approves=?, findable=?, sex=?, born=?, heavy=? WHERE id=?",
+            params![
+                needed(&m.shown, SHORT)?,
+                text(&m.text, LONG)?,
+                m.approves,
+                m.findable,
+                word(&m.sex),
+                m.born,
+                m.heavy.filter(|h| CLASSES.contains(h)),
+                me
+            ],
         )?;
         if !m.approves {
             // Nobody has to wait any longer.

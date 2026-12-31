@@ -3601,6 +3601,7 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "paceborne-core",
+ "paceborne-formats",
  "paceborne-health",
  "paceborne-train",
  "serde",
@@ -3682,6 +3683,7 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "paceborne-core",
+ "paceborne-formats",
  "paceborne-train",
  "serde",
  "serde_json",

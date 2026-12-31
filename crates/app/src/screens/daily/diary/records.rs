@@ -67,7 +67,7 @@ pub fn RecordsPage() -> Element {
         for (r, day) in soon { p { key: "{r.id}", class: "note", if day < today() { "{r.title} was due on {written(day)}." } else { "{r.title} is due on {written(day)}." } } }
         div { class: "rows",
             Row { icon: Icon::Alert, tone: "heart", title: "Emergency card", text: "What helpers should know, on one page", onclick: move |()| open(app, Page::Emergency) }
-            Row { icon: Icon::Download, title: "From a clinic", text: "Bring in a file of your records", onclick: move |()| open(app, Page::Clinic) }
+            Row { icon: Icon::Download, title: "From a clinic", text: "A file of your records, or a PDF with laboratory values", onclick: move |()| open(app, Page::Clinic) }
             if !diary.records.is_empty() {
                 Row { icon: Icon::Ask, title: "Ask about your data", text: "Such as when a vaccination was, or which are due", onclick: move |()| app.open(Screen::Training(crate::screens::training::Page::Ask)) }
             }

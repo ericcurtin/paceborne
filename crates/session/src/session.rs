@@ -292,6 +292,8 @@ pub enum Notice {
     Unseen,
     Codex(String),
     Lap(usize, f64, f64),
+    /// Half of a way there and back.
+    TurnRound,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -533,7 +535,10 @@ impl Session {
             let turn = |i| follower.cue(i).map(|c| c.turn).unwrap_or_default();
             let (clips, buzz) = match news {
                 News::Soon { cue, meters } => (cues::turn_soon(turn(cue), meters, self.plan.units), None),
-                News::Now { cue } => (cues::turn_now(turn(cue)), Some(Buzz::Short)),
+                News::Now { cue } => {
+                    let place = follower.cue(cue).and_then(cues::place);
+                    (place.map_or_else(|| cues::turn_now(turn(cue)), |p| vec![p.0]), Some(Buzz::Short))
+                }
                 News::Off { .. } => (cues::one("off-route"), Some(Buzz::Long)),
                 News::Back => (cues::one("back-on-route"), Some(Buzz::Short)),
                 News::Finished => {
@@ -755,6 +760,7 @@ impl Session {
             self.wait(cues::one("halfway"));
             if self.plan.and_back {
                 self.wait(cues::one("turn-around"));
+                self.notice(Notice::TurnRound);
                 out.push(Effect::Buzz(Buzz::Long));
             }
         }

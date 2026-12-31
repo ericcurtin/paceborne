@@ -94,13 +94,7 @@ pub fn use_forecast() -> Signal<Forecast> {
         let Some(pos) = crate::ways::last_place(app) else {
             return say("The weather needs one outdoor activity with a way, to know the area.");
         };
-        let answer = tokio::task::spawn_blocking(move || {
-            Http::default().fetch(&Ask { url: &days_address(pos), ..Ask::default() })
-        });
-        let days = match answer.await {
-            Ok(Ok(a)) if a.status == 200 => read_days(&a.body),
-            _ => Vec::new(),
-        };
+        let days = ask(days_address(pos)).await.map(|json| read_days(&json)).unwrap_or_default();
         if days.is_empty() {
             return say("The weather could not be loaded.");
         }
@@ -108,6 +102,13 @@ pub fn use_forecast() -> Signal<Forecast> {
         known.set(Forecast { days, missing: None });
     });
     known
+}
+
+/// The answer of the service. It comes packed.
+async fn ask(url: String) -> Option<Vec<u8>> {
+    let answer = tokio::task::spawn_blocking(move || Http::default().fetch(&Ask { url: &url, ..Ask::default() }));
+    let answer = answer.await.ok()?.ok().filter(|a| a.status == 200)?;
+    paceborne_map::mvt::plain(&answer.body).ok().map(|json| json.into_owned())
 }
 
 /// Shows what is known, and asks once for what is not.
@@ -125,9 +126,7 @@ pub fn WeatherCard(activity: Activity, first: Pos) -> Element {
                 return;
             }
             let Some(url) = address(first, start, chrono::Utc::now().timestamp_millis()) else { return };
-            let answer =
-                tokio::task::spawn_blocking(move || Http::default().fetch(&Ask { url: &url, ..Ask::default() })).await;
-            let found = answer.ok().and_then(Result::ok).filter(|a| a.status == 200).and_then(|a| read(&a.body, start));
+            let found = ask(url).await.and_then(|json| read(&json, start));
             let (Some(w), Some(mut now)) = (found, app.activity(&id)) else { return failed.set(true) };
             if let Ok(value) = serde_json::to_value(w) {
                 now.extra.insert(KEY.into(), value);

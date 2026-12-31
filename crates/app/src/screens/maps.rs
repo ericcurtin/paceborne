@@ -55,9 +55,14 @@ pub enum Page {
     CutRoute(String),
     /// Everywhere that the user has been.
     Heat,
+    /// Marked trails around a place, and one of them by its name.
+    Trails,
+    Trail(String),
     /// A flight over the way of an activity, or of a route.
     Fly(String),
     FlyRoute(String),
+    /// The ground of an area from the side.
+    Hills(Bounds),
     /// A route on paper.
     Paper(String),
 }
@@ -77,7 +82,10 @@ impl Page {
             Page::Private => "Private places",
             Page::Segments | Page::SegmentMap => "Segments",
             Page::Heat => "Where you have been",
+            Page::Trails => "Trails near you",
+            Page::Trail(_) => "Trail",
             Page::Fly(_) | Page::FlyRoute(_) => "Fly over",
+            Page::Hills(_) => "Hills in 3D",
             Page::Paper(_) => "Print",
             Page::Segment(_) => "Segment",
             Page::CutActivity(_) | Page::CutRoute(_) => "New segment",
@@ -97,6 +105,7 @@ impl Page {
             "segments" => Page::Segments,
             "segment-map" => Page::SegmentMap,
             "heat" => Page::Heat,
+            "trails" => Page::Trails,
             _ => match name.split_once(':')? {
                 ("trace", id) => Page::Trace(id.into()),
                 ("route", id) => Page::Route(id.into()),
@@ -127,8 +136,11 @@ pub fn MapScreen(page: Page) -> Element {
         Page::Save => rsx! { super::offline::SaveArea {} },
         Page::Private => rsx! { super::private::Private {} },
         Page::Heat => rsx! { super::heat::HeatPage {} },
+        Page::Trails => rsx! { super::trails::TrailsPage {} },
+        Page::Trail(name) => rsx! { super::trails::TrailPage { name } },
         Page::Fly(id) => rsx! { super::fly::FlyPage { id, route: false } },
         Page::FlyRoute(id) => rsx! { super::fly::FlyPage { id, route: true } },
+        Page::Hills(area) => rsx! { super::hills::HillsPage { area } },
         Page::Paper(id) => rsx! { super::paper::PaperPage { id } },
         Page::Segments => rsx! { segments::SegmentList {} },
         Page::SegmentMap => rsx! { segments::SegmentMap {} },
@@ -169,7 +181,7 @@ pub fn MapPage(
                     div { class: "head-actions", {actions} }
                 }
             }
-            if *kinds.read() { KindSheet { onclose: move |()| kinds.set(false) } }
+            if *kinds.read() { KindSheet { area: chart.open_area(), onclose: move |()| kinds.set(false) } }
         }
     }
 }
@@ -183,7 +195,8 @@ const WINDS: [&str; 8] = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
 
 /// Chooses what the map shows, for all maps of the app.
 #[component]
-fn KindSheet(onclose: EventHandler<()>) -> Element {
+fn KindSheet(area: Option<Bounds>, onclose: EventHandler<()>) -> Element {
+    let app = use_context::<App>();
     let atlas = use_context::<Atlas>();
     let (now, hills) = (atlas.settings.read().kind, atlas.settings.read().heights.is_some());
     let kinds = Kind::ALL.into_iter().filter(move |k| hills || matches!(k, Kind::Street | Kind::Winter));
@@ -220,6 +233,9 @@ fn KindSheet(onclose: EventHandler<()>) -> Element {
                     for (color, text) in legend { li { key: "{text}", i { style: "background:{color}" } "{text}" } }
                 }
                 p { class: "fine", "Worked out from height data that is too coarse for short steep places. This is no avalanche forecast: read the bulletin of the region." }
+            }
+            if let Some(area) = area {
+                Row { icon: Icon::Mountain, title: "Hills in 3D", text: "This part of the map from the side", onclick: move |()| { onclose.call(()); app.open(Screen::Map(Page::Hills(area))); } }
             }
             button { class: "button full", onclick: move |_| onclose.call(()), "Done" }
         }

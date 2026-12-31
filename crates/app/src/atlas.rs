@@ -3,10 +3,11 @@
 
 use crate::{model::App, town};
 use dioxus::prelude::*;
+use paceborne_core::geo::Pos;
 use paceborne_map::{
     cache::Cache,
     draw::Look,
-    fly::{Flight, Ground},
+    fly::{Flight, Ground, Slant},
     net::Http,
     style::Theme as Tint,
     Maps, Settings,
@@ -34,7 +35,17 @@ pub struct Shelf {
     flight: Mutex<Option<Arc<Air>>>,
 }
 
-type Air = (u64, Ground, Flight);
+type Air = (u64, Ground, Scene);
+
+/// What is seen over the ground.
+pub enum Scene {
+    Flight(Flight),
+    /// A place to turn around, with dots.
+    Place {
+        middle: Pos,
+        marks: Vec<Pos>,
+    },
+}
 
 impl Shelf {
     fn open(&self) -> &(Arc<Maps>, bool) {
@@ -62,15 +73,23 @@ impl Shelf {
         *self.flight.lock().unwrap_or_else(PoisonError::into_inner) = air.map(Arc::new);
     }
 
-    /// The picture for a path like "map/fly/3/360/640/0.25".
+    /// The picture for a path like "map/fly/3/360/640/0.25", or for a place one like
+    /// "map/fly/3/360/640/90/30/2500" with the degrees around, those down and the metres away.
     fn aloft(&self, path: &str) -> Option<Vec<u8>> {
         let mut parts = path.split_once("/fly/")?.1.split('/');
         let number: u64 = parts.next()?.parse().ok()?;
         let (wide, high) = (parts.next()?.parse().ok()?, parts.next()?.parse().ok()?);
-        let part = parts.next()?.parse().ok()?;
+        let look: Vec<f64> = parts.map(|p| p.parse().ok()).collect::<Option<_>>()?;
         let air = self.flight.lock().unwrap_or_else(PoisonError::into_inner).clone();
         let air = air.filter(|a| a.0 == number)?;
-        Some(air.1.frame(&air.2, part, wide, high).bmp())
+        let picture = match (&air.2, &look[..]) {
+            (Scene::Flight(flight), [part]) => air.1.frame(flight, *part, wide, high),
+            (Scene::Place { middle, marks }, &[heading, down, back]) => {
+                air.1.view(&Slant { middle: *middle, heading, down, back }, marks, wide, high)
+            }
+            _ => return None,
+        };
+        Some(picture.bmp())
     }
 
     /// False when nothing can be kept on the disk.

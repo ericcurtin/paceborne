@@ -26,6 +26,7 @@ Three things help:
 - Leave maps switched off. Recording, distance and pace work without them.
 
 Routes are planned on the device. The roads and paths come from the same tiles, so planning a route asks for the tiles around it and tells nobody where you want to go.
+The named trails near a place come from these tiles as well. Looking them up asks for the tiles up to 10 km around it, and names no trail.
 
 ## Sources
 
@@ -102,6 +103,16 @@ The button with the layers on every map changes what it shows.
 
 Steepness and sun side are worked out on the device from the height tiles. These are too coarse for short steep places.
 They are no avalanche forecast. Read the bulletin of the region before you go.
+
+"Hills in 3D" under the same button shows the part of the map that is open from the side, to turn, tilt and come closer.
+It is drawn on the device from the same tiles. Heights are drawn 1.6 times as tall, so that hills are easier to see.
+
+## Trails near you
+
+"Trails near you" on the page of the routes lists the marked trails around a place: walking and cycling routes with a name, from local to international ones.
+Each has a page with its way on the map, and a piece of it can be kept as a route.
+The names come from the vector tiles, so this works with every source that has them. OpenFreeMap has them from zoom 12.
+Only trails that OpenStreetMap has with a name are found, and only the part of a long trail that is near is shown.
 
 ## Your own tiles
 

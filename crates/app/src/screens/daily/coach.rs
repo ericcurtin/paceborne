@@ -84,6 +84,7 @@ pub fn CoachPage() -> Element {
     let known = daily.known.read();
     let settings = daily.settings.read();
     let units = app.profile.read().units;
+    let scales = app.profile.read().scales(false);
     let name = app.profile.read().name.clone();
     let Some(k) = known.as_ref() else {
         return rsx! { Head { title: "Coach" } Wait {} };
@@ -119,12 +120,14 @@ pub fn CoachPage() -> Element {
         Head { title: "Coach" }
         div { class: "columns",
             div {
-                if greets {
+                if greets || outside.is_some() {
                     section { class: "card",
-                        h2 { "{note.title}" }
-                        ul { class: "plain-list tight", for (i, line) in note.lines.iter().enumerate() { li { key: "{i}", "{line}" } } }
+                        if greets {
+                            h2 { "{note.title}" }
+                            ul { class: "plain-list tight", for (i, line) in note.lines.iter().enumerate() { li { key: "{i}", "{line}" } } }
+                        }
                         if let Some(d) = outside {
-                            p { "{name}: {d.text(units)}." if let Some(care) = d.care() { " {care}" } }
+                            p { "{name}: {d.text(scales)}." if let Some(care) = d.care() { " {care}" } }
                             p { class: "fine", "From a weather model for the area of your last outdoor activity. Weather data by {SOURCE}, CC BY 4.0." }
                         } else if let Some(why) = forecast.missing {
                             p { class: "fine", "{why}" }

@@ -16,7 +16,7 @@ use dioxus::prelude::*;
 use paceborne_diary::ask::{self as own, Value};
 use paceborne_health::{sleep::nights, Kind, Numbers, Span};
 use paceborne_store::Store;
-use paceborne_train::ask::{answer, Answer, EXAMPLES};
+use paceborne_train::ask::{answer, Answer, Column, EXAMPLES};
 
 /// Every minute of these holds a value, so older days than the known ones are not read.
 const DENSE: Kind = Kind::Heart;
@@ -73,6 +73,63 @@ async fn numbers(app: App, daily: Daily, value: Value, first: NaiveDate) -> (Num
     answer.await.unwrap_or_default()
 }
 
+async fn find(app: App, daily: Daily, training: Training, q: &str) -> Option<Answer> {
+    let (numbers, lower) = match own::wants(q, today()) {
+        Some((value, first)) => numbers(app, daily, value, first).await,
+        None => Default::default(),
+    };
+    let scales = app.profile.peek().scales(daily.settings.peek().mg);
+    let write = |value: Value, v: f64, lower: Option<f64>| match value {
+        Value::Sleep => hours_text(v),
+        Value::Of(kind) => {
+            let (value, unit) = shown(kind, v, lower, scales);
+            format!("{value} {unit}").trim().to_string()
+        }
+    };
+    let diary = daily.diary.peek();
+    let known = own::Known {
+        numbers: &numbers,
+        lower: &lower,
+        records: &diary.records,
+        medicines: &diary.medicines,
+        text: &write,
+    };
+    own::answer(q, &known, today()).or_else(|| answer(q, &training.all.peek(), today(), app.profile.peek().units))
+}
+
+#[component]
+fn Columns(columns: Vec<Column>) -> Element {
+    rsx! {
+        Bars { bars: columns.iter().map(|c| Bar { value: c.value, label: c.label.clone(), text: c.text.clone(), strong: c.strong }).collect::<Vec<_>>(), height: 88 }
+    }
+}
+
+/// The own values that a question to a language model is about, drawn by the app.
+#[component]
+pub fn Drawn(text: String) -> Element {
+    let app = use_context::<App>();
+    let daily = use_context::<Daily>();
+    let training = use_context::<Training>();
+    let found = use_resource(use_reactive!(|text| async move {
+        if !training.is_ready() {
+            return None;
+        }
+        find(app, daily, training, &text).await.filter(|a| !a.columns.is_empty())
+    }));
+    let found = found.read();
+    let Some(Some(a)) = found.as_ref() else { return rsx! {} };
+    rsx! {
+        div { class: "told",
+            section { class: "card",
+                p { class: "muted", "From your own values" }
+                p { class: "big", "{a.value}" }
+                Columns { columns: a.columns.clone() }
+                p { class: "fine", "Read as: {a.read}." }
+            }
+        }
+    }
+}
+
 /// Questions in own words, answered from what is on this device.
 #[component]
 pub fn Ask() -> Element {
@@ -91,30 +148,7 @@ pub fn Ask() -> Element {
         }
         text.set(String::new());
         spawn(async move {
-            let (numbers, lower) = match own::wants(&q, today()) {
-                Some((value, first)) => numbers(app, daily, value, first).await,
-                None => Default::default(),
-            };
-            let a = {
-                let scales = app.profile.peek().scales(daily.settings.peek().mg);
-                let write = |value: Value, v: f64, lower: Option<f64>| match value {
-                    Value::Sleep => hours_text(v),
-                    Value::Of(kind) => {
-                        let (value, unit) = shown(kind, v, lower, scales);
-                        format!("{value} {unit}").trim().to_string()
-                    }
-                };
-                let diary = daily.diary.peek();
-                let known = own::Known {
-                    numbers: &numbers,
-                    lower: &lower,
-                    records: &diary.records,
-                    medicines: &diary.medicines,
-                    text: &write,
-                };
-                own::answer(&q, &known, today())
-                    .or_else(|| answer(&q, &training.all.peek(), today(), app.profile.peek().units))
-            };
+            let a = find(app, daily, training, &q).await;
             told.write().insert(0, (q, a));
         });
     };
@@ -137,7 +171,7 @@ pub fn Ask() -> Element {
                         p { class: "big", "{a.value}" }
                         for (n, line) in a.lines.iter().enumerate() { p { key: "{n}", "{line}" } }
                         if !a.columns.is_empty() {
-                            Bars { bars: a.columns.iter().map(|c| Bar { value: c.value, label: c.label.clone(), text: c.text.clone(), strong: c.strong }).collect::<Vec<_>>(), height: 88 }
+                            Columns { columns: a.columns.clone() }
                         }
                         p { class: "fine", "Read as: {a.read}." }
                         if let Some(id) = a.activity.clone() {

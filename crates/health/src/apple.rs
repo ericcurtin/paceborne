@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Turns samples of HealthKit, the store on an iPhone, into readings, sleeps and activities.
 
-use crate::{connect::Batch, Kind, Reading, Sleep, Stage, StageKind};
+use crate::{
+    connect::{Batch, Calm},
+    Kind, Reading, Sleep, Stage, StageKind,
+};
 use paceborne_core::{
     track::{Activity, Summary},
     Sport,
 };
+use paceborne_formats::noted::{Bleeding, Mucus, Sign, What};
 use std::collections::BTreeMap;
 
 pub const SOURCE: &str = "healthkit";
@@ -13,6 +17,14 @@ pub const SLEEP: &str = "HKCategoryTypeIdentifierSleepAnalysis";
 pub const SYSTOLIC: &str = "HKQuantityTypeIdentifierBloodPressureSystolic";
 pub const DIASTOLIC: &str = "HKQuantityTypeIdentifierBloodPressureDiastolic";
 pub const PRESSURE_UNIT: &str = "mmHg";
+
+const FLOW: &str = "HKCategoryTypeIdentifierMenstrualFlow";
+const SPOTTING: &str = "HKCategoryTypeIdentifierIntermenstrualBleeding";
+const MUCUS: &str = "HKCategoryTypeIdentifierCervicalMucusQuality";
+const OVULATION: &str = "HKCategoryTypeIdentifierOvulationTestResult";
+const MINDFUL: &str = "HKCategoryTypeIdentifierMindfulSession";
+/// Samples with a word instead of a number that become entries of the diary.
+pub const NOTED: [&str; 5] = [MINDFUL, FLOW, SPOTTING, MUCUS, OVULATION];
 
 /// A kind of number in HealthKit, the unit to ask for, and what turns it into ours.
 pub struct Quantity {
@@ -166,6 +178,47 @@ pub fn sleeps(samples: &[Sample]) -> Vec<Sleep> {
     out
 }
 
+/// What the numbers of a category in `NOTED` mean.
+fn sign(id: &str, value: f64) -> Option<What> {
+    Some(match (id, value as i64) {
+        (FLOW, 2) => What::Bleeding(Bleeding::Light),
+        (FLOW, 3) => What::Bleeding(Bleeding::Medium),
+        (FLOW, 4) => What::Bleeding(Bleeding::Heavy),
+        (FLOW, 5) => What::Bleeding(Bleeding::None),
+        (FLOW, _) => What::Bleeding(Bleeding::Some),
+        (SPOTTING, _) => What::Bleeding(Bleeding::Spotting),
+        (MUCUS, 1) => What::Mucus(Mucus::Dry),
+        (MUCUS, 2) => What::Mucus(Mucus::Sticky),
+        (MUCUS, 3) => What::Mucus(Mucus::Creamy),
+        (MUCUS, 4) => What::Mucus(Mucus::Watery),
+        (MUCUS, 5) => What::Mucus(Mucus::EggWhite),
+        (OVULATION, 1) => What::Ovulation(false),
+        (OVULATION, 2) => What::Ovulation(true),
+        // Not clear, or the rise of another hormone.
+        _ => return None,
+    })
+}
+
+/// Calm sessions and signs of the cycle, `id` being one of `NOTED`.
+pub fn noted(id: &str, samples: &[Sample]) -> Batch {
+    let mut out = Batch::default();
+    for s in samples {
+        if id == MINDFUL {
+            let calm = Calm {
+                record: s.id.clone(),
+                start_ms: s.start_ms,
+                end_ms: s.end_ms,
+                offset_min: s.offset_min,
+                title: String::new(),
+            };
+            out.calm.extend(Some(calm).filter(Calm::is_real));
+        } else if let Some(what) = sign(id, s.value) {
+            out.signs.push(Sign { start_ms: s.start_ms, offset_min: Some(s.offset_min), what, origin: s.app.clone() });
+        }
+    }
+    out
+}
+
 /// Numbers of `HKWorkoutActivityType`, as far as there is a sport for them.
 const SPORTS: [(i64, Sport); 41] = [
     (4, Sport::Badminton),
@@ -230,6 +283,8 @@ pub fn foreign(mut batch: Batch, own: &str) -> Batch {
     batch.readings.retain(|r| r.origin != own);
     batch.sleeps.retain(|s| s.origin != own);
     batch.activities.retain(|(a, _)| a.origin != own);
+    batch.meals.retain(|(_, m)| m.origin != own);
+    batch.signs.retain(|s| s.origin != own);
     batch
 }
 
@@ -294,6 +349,17 @@ mod tests {
         assert!(phone.stages.is_empty() && phone.asleep() == 480.0);
         let night = nights.iter().find(|n| n.origin == "watch" && n.start_ms == 0).unwrap();
         assert_eq!((night.stages.len(), night.end_ms, night.minutes(StageKind::Deep)), (3, 200 * MIN, 60.0));
+    }
+
+    #[test]
+    fn calm_sessions_and_signs_of_the_cycle() {
+        let calm = noted(MINDFUL, &[sample("a", "x", 0, 10 * MIN, 0.0), sample("b", "x", 0, 1000, 0.0)]).calm;
+        assert_eq!(calm.iter().map(|c| c.record.as_str()).collect::<Vec<_>>(), ["a"]);
+        let of = |id, value| noted(id, &[sample("a", "x", 0, 0, value)]).signs.first().map(|s| s.what);
+        assert_eq!(of(FLOW, 1.0), Some(What::Bleeding(Bleeding::Some)));
+        assert_eq!(of(FLOW, 5.0), Some(What::Bleeding(Bleeding::None)));
+        assert_eq!(of(MUCUS, 4.0), Some(What::Mucus(Mucus::Watery)));
+        assert_eq!((of(OVULATION, 2.0), of(OVULATION, 4.0)), (Some(What::Ovulation(true)), None));
     }
 
     #[test]

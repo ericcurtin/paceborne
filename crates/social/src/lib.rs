@@ -24,6 +24,9 @@ pub const MOST_POINTS: usize = 20_000;
 /// Fewer people than this in a cell of the shared heatmap are not shown.
 pub const CROWD: u32 = 3;
 
+/// The groups by weight in leaderboards, each from this many kilograms up to the next.
+pub const CLASSES: [u8; 6] = [0, 55, 65, 75, 85, 95];
+
 /// A name to sign in with: 2 to 30 small letters, digits, dots, hyphens and underscores.
 pub fn is_name(name: &str) -> bool {
     (2..=30).contains(&name.len())

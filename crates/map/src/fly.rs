@@ -14,7 +14,7 @@ use paceborne_core::geo::{Bounds, Pos};
 use tiny_skia::{Color, LineCap, LineJoin, Paint, PathBuilder, Pixmap, Stroke, Transform};
 
 /// Hills look flat from above, so they are drawn this much higher.
-const TALLER: f32 = 1.6;
+pub const TALLER: f32 = 1.6;
 /// The angle that a picture shows from left to right.
 const WIDE: f32 = 58.0;
 /// Pixels between two heights of the ground.
@@ -99,7 +99,8 @@ impl Maps {
                     return 0.0;
                 }
                 let part = |v: usize| (v * CELL) as f64 / SIDE as f64;
-                let height = self.height(first.pos(part(i % across), part(i / across)));
+                // The hills on the pictures need the same tiles.
+                let height = self.height_from(first.pos(part(i % across), part(i / across)), z.saturating_sub(1));
                 lost = height.is_err();
                 height.unwrap_or(0.0) as f32
             })
@@ -127,6 +128,32 @@ struct Eye {
     /// at one pixel ahead.
     dir: (f32, f32),
     down: f32,
+}
+
+/// A look at one place from the side.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Slant {
+    pub middle: Pos,
+    /// Degrees clockwise from north.
+    pub heading: f64,
+    /// Degrees that the look goes down, within `DOWN`.
+    pub down: f64,
+    /// Metres from the eye to the place.
+    pub back: f64,
+}
+
+/// Flatter, and the hills hide each other. Steeper, and they are drawn out of shape.
+pub const DOWN: std::ops::RangeInclusive<f64> = 12.0..=52.0;
+
+/// The picture before the lines are drawn on it, and all that places them.
+struct Shot {
+    eye: Eye,
+    focal: f32,
+    horizon: f32,
+    far: f32,
+    wide: usize,
+    depth: Vec<f32>,
+    pixels: Pixmap,
 }
 
 /// The way of the camera along a route.
@@ -256,15 +283,61 @@ impl Ground {
         Eye { x: ex, y: ey, up, dir, down: (up - self.height(x, y)) / back }
     }
 
-    /// The picture after some part of the flight, 0 to 1, with the route and the place on it.
-    pub fn frame(&self, flight: &Flight, part: f64, wide: u32, high: u32) -> Picture {
+    fn beside(&self, slant: &Slant) -> Eye {
+        let down = slant.down.clamp(*DOWN.start(), *DOWN.end()).to_radians();
+        let (x, y) = self.spot(slant.middle);
+        let slope = slant.back.max(50.0) as f32 / self.meters;
+        let back = slope * down.cos() as f32;
+        let heading = slant.heading.to_radians();
+        let dir = (heading.sin() as f32, -heading.cos() as f32);
+        let (ex, ey) = (x - dir.0 * back, y - dir.1 * back);
+        let up = (self.height(x, y) + slope * down.sin() as f32).max(self.height(ex, ey) + back * 0.06);
+        Eye { x: ex, y: ey, up, dir, down: (up - self.height(x, y)) / back }
+    }
+
+    /// The highest and the lowest place with their metres. Nothing without heights.
+    pub fn range(&self) -> Option<[(Pos, f64); 2]> {
+        let order = |a: &usize, b: &usize| self.heights[*a].total_cmp(&self.heights[*b]);
+        let all = 0..self.heights.len();
+        let (high, low) = (all.clone().max_by(order)?, all.min_by(order)?);
+        let of = |i: usize| {
+            let at = |v: usize, from: f64| ((v * CELL) as f64 + from) / self.world;
+            let pos = crate::tile::place((at(i % self.across, self.left), at(i / self.across, self.top)));
+            (pos, f64::from(self.heights[i] * self.meters / TALLER))
+        };
+        (self.heights[high] != self.heights[low]).then(|| [of(high), of(low)])
+    }
+
+    /// The ground from the side, with a dot on each of the places.
+    pub fn view(&self, slant: &Slant, places: &[Pos], wide: u32, high: u32) -> Picture {
+        let eye = self.beside(slant);
+        let far = (slant.back as f32 / self.meters) * 1.5 + (self.levels[0].wide as f32) * 0.6;
+        let Some(mut shot) = self.shoot(eye, far, wide, high) else { return nothing() };
+        let casing = self.casing();
+        let dot = shot.wide as f32 / 400.0;
+        for p in places {
+            if let Some((x, y, _)) = self.project(&shot, *p) {
+                stroke(&mut shot.pixels, (x, y), (x, y), 14.0 * dot, casing);
+                stroke(&mut shot.pixels, (x, y), (x, y), 9.0 * dot, 0xf2a33a);
+            }
+        }
+        shot.picture()
+    }
+
+    fn casing(&self) -> Rgb {
+        if self.theme == Theme::Light {
+            0xffffff
+        } else {
+            0x0e1217
+        }
+    }
+
+    /// The ground as one sees it, up to `far` pixels of the ground away.
+    fn shoot(&self, eye: Eye, far: f32, wide: u32, high: u32) -> Option<Shot> {
         let (w, h) = (wide.clamp(16, 4096) as usize, high.clamp(16, 4096) as usize);
-        let dist = part.clamp(0.0, 1.0) * flight.meters();
-        let eye = self.eye(flight, dist);
         let focal = w as f32 / 2.0 / (WIDE.to_radians() / 2.0).tan();
         // The place that is looked at lies a little below the middle.
         let horizon = h as f32 * 0.56 - eye.down * focal;
-        let far = flight.back() as f32 / self.meters * 5.0;
         let palette = self.theme.palette();
         let sky = match self.theme {
             Theme::Light => [rgb(0xcfe0ea), rgb(0xf6f5f2)],
@@ -300,68 +373,85 @@ impl Ground {
                 z += (z * z / ((eye.up - ground).abs().max(1.0) * focal)).clamp(0.3, far / 200.0);
             }
         }
-        let Some(mut pixels) = Pixmap::new(w as u32, h as u32) else {
-            return Picture { wide: 0, side: 0, pixels: vec![], opaque: true };
-        };
+        let mut pixels = Pixmap::new(w as u32, h as u32)?;
         for (to, c) in pixels.data_mut().as_chunks_mut::<4>().0.iter_mut().zip(&colors) {
             to.copy_from_slice(&[c[0] as u8, c[1] as u8, c[2] as u8, 255]);
         }
-        // Where a place is in the picture and how far, if no hill is before it.
-        let project = |p: Pos| {
-            let (x, y) = self.spot(p);
-            let (dx, dy) = (x - eye.x, y - eye.y);
-            let z = dx * eye.dir.0 + dy * eye.dir.1;
-            if z < 1.0 || z > far {
-                return None;
-            }
-            let sx = w as f32 / 2.0 + (dy * eye.dir.0 - dx * eye.dir.1) / z * focal;
-            let sy = horizon + (eye.up - self.height(x, y)) / z * focal;
-            let seen = (sx as usize) < w && (sy as usize) < h && sx >= 0.0 && sy >= 0.0;
-            let hidden = seen && depth[sy as usize * w + sx as usize] < z * 0.97 - 2.0;
-            (!hidden && sx.abs() < 2.0 * w as f32 + 500.0 && sy < 2.0 * h as f32).then_some((sx, sy, z))
-        };
+        Some(Shot { eye, focal, horizon, far, wide: w, depth, pixels })
+    }
+
+    /// Where a place is in the picture and how far, if no hill is before it.
+    fn project(&self, shot: &Shot, p: Pos) -> Option<(f32, f32, f32)> {
+        let (eye, w, h) = (shot.eye, shot.wide, shot.depth.len() / shot.wide);
+        let (x, y) = self.spot(p);
+        let (dx, dy) = (x - eye.x, y - eye.y);
+        let z = dx * eye.dir.0 + dy * eye.dir.1;
+        if z < 1.0 || z > shot.far {
+            return None;
+        }
+        let sx = w as f32 / 2.0 + (dy * eye.dir.0 - dx * eye.dir.1) / z * shot.focal;
+        let sy = shot.horizon + (eye.up - self.height(x, y)) / z * shot.focal;
+        let seen = (sx as usize) < w && (sy as usize) < h && sx >= 0.0 && sy >= 0.0;
+        let hidden = seen && shot.depth[sy as usize * w + sx as usize] < z * 0.97 - 2.0;
+        (!hidden && sx.abs() < 2.0 * w as f32 + 500.0 && sy < 2.0 * h as f32).then_some((sx, sy, z))
+    }
+
+    /// The picture after some part of the flight, 0 to 1, with the route and the place on it.
+    pub fn frame(&self, flight: &Flight, part: f64, wide: u32, high: u32) -> Picture {
+        let dist = part.clamp(0.0, 1.0) * flight.meters();
+        let far = flight.back() as f32 / self.meters * 5.0;
+        let Some(mut shot) = self.shoot(self.eye(flight, dist), far, wide, high) else { return nothing() };
+        let w = shot.wide;
         let near = flight.back() as f32 / self.meters * 1.1;
         let size = |z: f32| w as f32 / 400.0 * (near / z).clamp(0.35, 1.8);
         let step = (flight.meters() / 3000.0).clamp(4.0, 60.0);
         let count = (flight.meters() / step).ceil() as usize;
-        let spots: Vec<_> = (0..=count).map(|i| (i as f64 * step, project(flight.at(i as f64 * step)))).collect();
-        let casing = if self.theme == Theme::Light { 0xffffff } else { 0x0e1217 };
-        let mut line = |a: (f32, f32, f32), b: (f32, f32, f32), width: f32, color: Rgb, alpha: f32| {
-            let mut path = PathBuilder::new();
-            path.move_to(a.0, a.1);
-            path.line_to(b.0, b.1);
-            let stroke = Stroke {
-                width: width * size((a.2 + b.2) / 2.0),
-                line_cap: LineCap::Round,
-                line_join: LineJoin::Round,
-                ..Stroke::default()
-            };
-            if let Some(path) = path.finish() {
-                pixels.stroke_path(&path, &ink(color, alpha), &stroke, Transform::identity(), None);
-            }
+        let spots: Vec<_> =
+            (0..=count).map(|i| (i as f64 * step, self.project(&shot, flight.at(i as f64 * step)))).collect();
+        let here = self.project(&shot, flight.at(dist));
+        let (casing, soft) = (self.casing(), self.theme.palette().soft_ink);
+        let mut line = |a: (f32, f32, f32), b: (f32, f32, f32), width: f32, color: Rgb| {
+            stroke(&mut shot.pixels, (a.0, a.1), (b.0, b.1), width * size((a.2 + b.2) / 2.0), color);
         };
         for (width, color) in [(6.5, casing), (4.0, 0xf2a33a)] {
             for s in spots.windows(2) {
                 if let (Some(a), Some(b)) = (s[0].1, s[1].1) {
                     // What is still to come is grey.
-                    let color = if color != casing && s[0].0 > dist { palette.soft_ink } else { color };
-                    line(a, b, width, color, 1.0);
+                    let color = if color != casing && s[0].0 > dist { soft } else { color };
+                    line(a, b, width, color);
                 }
             }
         }
-        if let Some(p) = project(flight.at(dist)) {
-            line(p, p, 17.0, casing, 1.0);
-            line(p, p, 12.0, 0xf2a33a, 1.0);
+        if let Some(p) = here {
+            line(p, p, 17.0, casing);
+            line(p, p, 12.0, 0xf2a33a);
         }
-        Picture { wide: w as u32, side: h as u32, pixels: pixels.take(), opaque: true }
+        shot.picture()
     }
 }
 
-fn ink(c: Rgb, alpha: f32) -> Paint<'static> {
-    let [r, g, b] = rgb(c).map(|v| v / 255.0);
+impl Shot {
+    fn picture(self) -> Picture {
+        let high = self.depth.len() / self.wide;
+        Picture { wide: self.wide as u32, side: high as u32, pixels: self.pixels.take(), opaque: true }
+    }
+}
+
+fn nothing() -> Picture {
+    Picture { wide: 0, side: 0, pixels: vec![], opaque: true }
+}
+
+fn stroke(pixels: &mut Pixmap, a: (f32, f32), b: (f32, f32), width: f32, color: Rgb) {
+    let mut path = PathBuilder::new();
+    path.move_to(a.0, a.1);
+    path.line_to(b.0, b.1);
+    let [red, green, blue] = rgb(color).map(|v| v / 255.0);
     let mut paint = Paint { anti_alias: true, ..Paint::default() };
-    paint.set_color(Color::from_rgba(r, g, b, alpha).unwrap_or(Color::BLACK));
-    paint
+    paint.set_color(Color::from_rgba(red, green, blue, 1.0).unwrap_or(Color::BLACK));
+    let stroke = Stroke { width, line_cap: LineCap::Round, line_join: LineJoin::Round, ..Stroke::default() };
+    if let Some(path) = path.finish() {
+        pixels.stroke_path(&path, &paint, &stroke, Transform::identity(), None);
+    }
 }
 
 #[cfg(test)]
@@ -409,6 +499,28 @@ mod tests {
             assert!(turn.abs() < 4.0, "{i}: {a} {b}");
         }
         assert!(Flight::new(&[HOME, HOME]).is_none() && Flight::new(&[]).is_none());
+    }
+
+    #[test]
+    fn looks_from_the_side() {
+        let (_, maps) = maps(true);
+        let area =
+            crate::tile::grow(Bounds { south: HOME.lat, west: HOME.lon, north: HOME.lat, east: HOME.lon }, 2000.0);
+        let (ground, missing) = maps.ground(area, Theme::Light, 40);
+        assert_eq!(missing, None);
+        let slant = Slant { middle: HOME, heading: 0.0, down: 35.0, back: 2500.0 };
+        let eye = ground.beside(&slant);
+        assert!((eye.down - 35f32.to_radians().tan()).abs() < 0.1, "{}", eye.down);
+        let shot = ground.shoot(eye, 3000.0, 200, 120).unwrap();
+        let (x, y, _) = ground.project(&shot, HOME).unwrap();
+        assert!((x - 100.0).abs() < 1.0 && (55.0..80.0).contains(&y), "{x} {y}");
+        let one = ground.view(&slant, &[HOME], 200, 120);
+        assert_eq!((one.wide, one.side), (200, 120));
+        assert_ne!(one, ground.view(&Slant { heading: 90.0, ..slant }, &[HOME], 200, 120));
+        let [high, low] = ground.range().unwrap();
+        assert!(high.1 > low.1);
+        let there = maps.height(high.0).unwrap();
+        assert!((there - high.1).abs() < 5.0, "{there} {}", high.1);
     }
 
     #[test]

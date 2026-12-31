@@ -30,11 +30,9 @@ pub fn Ideas(meal: Meal) -> Element {
     let daily = use_context::<Daily>();
     let mut open = use_signal(|| None::<usize>);
     let left_out = daily.settings.read().leave_out.clone();
-    let goal = daily
-        .known
-        .read()
-        .as_ref()
-        .and_then(|k| plan(k, &app.profile.read(), daily, &app.activities.read()).goals.and_then(|g| g.kcal));
+    let goal = daily.known.read().as_ref().and_then(|k| {
+        plan(k, &app.profile.read(), daily, &app.activities.read(), *daily.day.read()).goals.and_then(|g| g.kcal)
+    });
     let eaten = food::day(&daily.diary.read().entries, *daily.day.read()).total.kcal.unwrap_or(0.0);
     let room = goal.and_then(|g| ideas::room(meal, g, eaten));
     let list = ideas::fitting(meal, room, &left_out);

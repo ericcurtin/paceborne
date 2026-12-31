@@ -123,6 +123,45 @@ impl Area {
     }
 }
 
+/// Metres from corner to corner of the largest area that is offered by itself.
+const WIDEST: f64 = 45_000.0;
+
+fn across(b: Bounds) -> f64 {
+    Pos::new(b.south, b.west).distance(Pos::new(b.north, b.east))
+}
+
+fn both(a: Bounds, b: Bounds) -> Bounds {
+    Bounds {
+        south: a.south.min(b.south),
+        west: a.west.min(b.west),
+        north: a.north.max(b.north),
+        east: a.east.max(b.east),
+    }
+}
+
+/// The areas where somebody goes out more than once, with two kilometres around them, and how often
+/// they were there. The most visited comes first.
+pub fn haunts(outings: &[Bounds]) -> Vec<(Bounds, usize)> {
+    let mut found: Vec<(Bounds, usize)> = Vec::new();
+    for o in outings.iter().filter(|o| across(**o) <= WIDEST) {
+        let away = |f: &(Bounds, usize)| f.0.center().distance(o.center());
+        let fits = found.iter_mut().filter(|f| across(both(f.0, *o)) <= WIDEST);
+        match fits.min_by(|a, b| away(a).total_cmp(&away(b))) {
+            Some(f) => *f = (both(f.0, *o), f.1 + 1),
+            None => found.push((*o, 1)),
+        }
+    }
+    found.retain(|f| f.1 > 1);
+    found.sort_by_key(|f| std::cmp::Reverse(f.1));
+    for f in &mut found {
+        let (low, high) = (Pos::new(f.0.south, f.0.west), Pos::new(f.0.north, f.0.east));
+        let corners =
+            [low.moved(180.0, 2000.0), low.moved(270.0, 2000.0), high.moved(0.0, 2000.0), high.moved(90.0, 2000.0)];
+        f.0 = Bounds::of(corners).unwrap_or(f.0);
+    }
+    found
+}
+
 /// More would take longer to count than anybody wants to wait.
 const MOST: u64 = 200_000;
 
@@ -312,6 +351,26 @@ mod tests {
 
     fn town() -> Wish {
         Wish { from: 10, ..Wish::area("Town", Bounds { south: 47.0, west: 8.0, north: 47.08, east: 8.12 }) }
+    }
+
+    #[test]
+    fn the_places_of_many_outings_become_areas() {
+        let home = Pos::new(53.3, -6.2);
+        let round = |at: Pos, meters: f64| Bounds::of([at, at.moved(45.0, meters)]).unwrap();
+        let far = home.moved(270.0, 180_000.0);
+        let outings = [
+            round(home, 5_000.0),
+            round(far, 9_000.0),
+            round(home.moved(180.0, 6_000.0), 4_000.0),
+            round(home, 120_000.0),
+            round(far, 3_000.0),
+            round(home, 8_000.0),
+            round(home.moved(0.0, 400_000.0), 5_000.0),
+        ];
+        let found = haunts(&outings);
+        assert_eq!(found.iter().map(|f| f.1).collect::<Vec<_>>(), [3, 2]);
+        assert!(found[0].0.contains(home.moved(180.0, 7_500.0)) && !found[0].0.contains(far));
+        assert!(found.iter().all(|f| across(f.0) < WIDEST + 6_000.0));
     }
 
     #[test]

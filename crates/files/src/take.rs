@@ -4,8 +4,10 @@
 
 use crate::Result;
 use paceborne_core::{edit::made_from, track::Activity};
+use paceborne_diary::{other, Entry, Item as Noted};
 use paceborne_formats::{
     export::{self, Item, Zone},
+    noted,
     reading::{Kind as From, StageKind as FromStage},
     twin, Course, Reading as FromReading, Recording, Sleep as FromSleep,
 };
@@ -34,6 +36,11 @@ pub struct Report {
     pub fuller: usize,
     pub readings: usize,
     pub nights: usize,
+    pub meals: usize,
+    /// Calm exercises.
+    pub calm: usize,
+    /// Days with signs of the cycle.
+    pub cycle: usize,
     pub courses: Vec<Course>,
     pub first_ms: Option<i64>,
     pub last_ms: Option<i64>,
@@ -44,7 +51,8 @@ pub struct Report {
 
 impl Report {
     pub fn is_empty(&self) -> bool {
-        self.activities + self.known + self.fuller + self.readings + self.nights + self.courses.len() == 0
+        let diary = self.meals + self.calm + self.cycle;
+        self.activities + self.known + self.fuller + self.readings + self.nights + diary + self.courses.len() == 0
     }
 
     /// Puts the report of the next file to this one.
@@ -54,6 +62,9 @@ impl Report {
         self.fuller += r.fuller;
         self.readings += r.readings;
         self.nights += r.nights;
+        self.meals += r.meals;
+        self.calm += r.calm;
+        self.cycle += r.cycle;
         self.courses.extend(r.courses);
         if let (Some(from), Some(to)) = (r.first_ms, r.last_ms) {
             self.span(from, to);
@@ -98,7 +109,7 @@ fn kind(from: From) -> std::result::Result<(Kind, f64), &'static str> {
         From::LeanMass => return Err("lean mass"),
         From::Height => return Err("height, which is in your settings"),
         From::Stress => return Err("stress numbers of the maker, whose method is not public"),
-        From::Mindful => return Err("minutes of calm exercises"),
+        From::Mindful => return Err("calm exercises shorter than half a minute"),
         From::ActiveMinutes => return Err("active minutes of the maker; Paceborne counts its own"),
     })
 }
@@ -148,12 +159,24 @@ fn night(s: &FromSleep, zone: &Zone) -> Sleep {
     }
 }
 
+fn meal(m: &noted::Meal, zone: &Zone) -> Entry {
+    let offset_min = m.offset_min.unwrap_or_else(|| zone(m.start_ms));
+    other::meal(format!("file-meal-{}-{:x}", m.origin, m.start_ms), m, offset_min)
+}
+
+fn calm(r: &FromReading, zone: &Zone) -> Entry {
+    let id = format!("file-calm-{}-{:x}", r.origin, r.start_ms);
+    other::calm(id, r.start_ms, zone(r.start_ms), r.value, &r.origin)
+}
+
 struct Taking<'a> {
     store: &'a mut Store,
     zone: &'a Zone<'a>,
     /// All activities in the order of their start, to find the same outing quickly.
     known: BTreeMap<(i64, String), Activity>,
     batch: Batch,
+    entries: Vec<Entry>,
+    signs: Vec<(noted::Sign, i32)>,
     report: Report,
     failed: Option<StoreError>,
     /// What was here before an own archive came in: second, value and origin.
@@ -165,6 +188,21 @@ impl Taking<'_> {
         match item {
             Item::Recording(r) => self.recording(*r)?,
             Item::Course(c) => self.report.courses.push(*c),
+            Item::Meal(m) => {
+                self.report.span(m.start_ms, m.start_ms);
+                // An older import kept only the energy.
+                self.batch.deleted.push(format!("file-{}-{:x}", Kind::Food.key(), m.start_ms));
+                self.entries.push(meal(&m, self.zone));
+            }
+            Item::Sign(s) => {
+                self.report.span(s.start_ms, s.start_ms);
+                let offset_min = s.offset_min.unwrap_or_else(|| (self.zone)(s.start_ms));
+                self.signs.push((s, offset_min));
+            }
+            Item::Reading(r) if r.kind == From::Mindful && r.value >= 0.5 => {
+                self.report.span(r.start_ms, r.end_ms);
+                self.entries.push(calm(&r, self.zone));
+            }
             Item::Reading(r) => match reading(&r) {
                 // The archive of this device holds values that are still here.
                 Ok(Some(new)) if r.source == export::OWN && self.has(&new)? => {}
@@ -186,7 +224,7 @@ impl Taking<'_> {
             Item::Problem(_) => {}
             Item::Progress(done, of) => (self.report.done, self.report.of) = (done, of),
         }
-        if self.batch.readings.len() + self.batch.sleeps.len() >= AT_ONCE {
+        if self.batch.readings.len() + self.batch.sleeps.len() + self.entries.len() >= AT_ONCE {
             self.write()?;
         }
         Ok(())
@@ -210,7 +248,19 @@ impl Taking<'_> {
 
     fn write(&mut self) -> std::result::Result<(), StoreError> {
         let batch = std::mem::take(&mut self.batch);
-        self.store.save_batch(&batch)
+        self.store.save_batch(&batch)?;
+        let (meals, calm): (Vec<_>, Vec<_>) =
+            std::mem::take(&mut self.entries).into_iter().partition(|e| matches!(e.item, Noted::Meal(_)));
+        self.report.meals += self.store.add_new_entries(&meals)?;
+        self.report.calm += self.store.add_new_entries(&calm)?;
+        Ok(())
+    }
+
+    /// A day that the person has noted already gets only what it lacks.
+    fn write_cycle(&mut self) -> std::result::Result<(), StoreError> {
+        let days = other::days("file", std::mem::take(&mut self.signs));
+        self.report.cycle += self.store.add_cycle(&days)?;
+        Ok(())
     }
 
     /// The outing that is the same as this one. Nothing on foot or on wheels lasts longer than four days.
@@ -305,6 +355,8 @@ pub fn take(
         zone,
         known,
         batch: Batch::default(),
+        entries: Vec::new(),
+        signs: Vec::new(),
         report: Report::default(),
         failed: None,
         here: HashMap::new(),
@@ -324,6 +376,7 @@ pub fn take(
         }
     });
     taking.write()?;
+    taking.write_cycle()?;
     if let Some(e) = taking.failed {
         return Err(e.into());
     }
@@ -338,7 +391,12 @@ pub fn take(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use chrono::NaiveDate;
     use paceborne_core::{geo::Pos, track::Point, Sport};
+    use paceborne_diary::{
+        cycle::{Flow, Signs},
+        food::Meal,
+    };
     use paceborne_formats::{gpx, tcx, zip::ZipWriter};
     use std::io::Cursor;
 
@@ -397,6 +455,53 @@ mod tests {
         assert_eq!((all.len(), all[0].id.as_str(), all[0].name.as_str()), (1, "mine", "With Sam"));
         assert_eq!(all[0].summary.avg_heart, Some(140.0));
         assert!(store.points("mine").unwrap().iter().any(|p| p.pos.is_some()));
+    }
+
+    #[test]
+    fn meals_calm_minutes_and_the_cycle_go_to_the_diary_once() {
+        let line = |kind: &str, from: &str, to: &str, rest: &str| {
+            format!("<Record type=\"HK{kind}\" sourceName=\"Tea\" startDate=\"2026-05-01 {from}:00 +0100\" endDate=\"2026-05-01 {to}:00 +0100\" {rest}/>")
+        };
+        let c = |name: &str, at: &str, value: &str| {
+            line(&format!("CategoryTypeIdentifier{name}"), at, at, &format!("value=\"HKCategoryValue{value}\""))
+        };
+        let mut s = String::from("<HealthData locale=\"en\">");
+        for (what, unit, v) in [("EnergyConsumed", "kcal", 420), ("Protein", "g", 20)] {
+            let rest = format!("unit=\"{unit}\" value=\"{v}\"");
+            s += &line(&format!("QuantityTypeIdentifierDietary{what}"), "12:30", "12:30", &rest);
+        }
+        s += &line("CategoryTypeIdentifierMindfulSession", "21:00", "21:10", "value=\"0\"");
+        s += &c("MenstrualFlow", "09:00", "MenstrualFlowMedium");
+        s += &c("OvulationTestResult", "09:00", "OvulationTestResultNegative");
+        s += "</HealthData>";
+        let day: NaiveDate = "2026-05-01".parse().unwrap();
+        let mut store = Store::in_memory().unwrap();
+        let mine = Signs { symptoms: vec!["Cramps".into()], ..Signs::default() };
+        store
+            .save_entry(&Entry {
+                id: "mine".into(),
+                at_ms: 1_777_622_400_000,
+                offset_min: 60,
+                note: String::new(),
+                item: Noted::Cycle(mine),
+            })
+            .unwrap();
+        let r = bring(&mut store, "export.xml", s.as_bytes()).unwrap();
+        assert_eq!((r.meals, r.calm, r.cycle, r.readings), (1, 1, 1, 0), "{r:?}");
+        let all = store.entries(&[], day, day).unwrap();
+        assert_eq!(all.len(), 3);
+        let eaten = all.iter().find_map(|e| if let Noted::Meal(m) = &e.item { Some(m) } else { None }).unwrap();
+        assert_eq!((eaten.app(), eaten.name.as_str(), eaten.meal), (Some("Tea"), "Lunch", Meal::Lunch));
+        assert_eq!((eaten.nutrients().kcal, eaten.nutrients().protein), (Some(420.0), Some(20.0)));
+        assert!(all.iter().any(|e| matches!(&e.item, Noted::Calm(c) if c.minutes == 10.0)));
+        assert!(all.iter().any(|e| matches!(&e.item, Noted::Cycle(s)
+            if e.id == "mine" && s.flow == Flow::Medium && s.ovulation_test == Some(false) && s.symptoms.len() == 1)));
+        assert_eq!(store.readings_of(Kind::Food, 0, i64::MAX / 4).unwrap().len(), 1);
+        let meal = all.iter().find(|e| matches!(e.item, Noted::Meal(_))).unwrap().id.clone();
+        store.delete_entry(&meal).unwrap();
+        let r = bring(&mut store, "export.xml", s.as_bytes()).unwrap();
+        assert_eq!((r.meals, r.calm, r.cycle), (0, 0, 0), "{r:?}");
+        assert_eq!(store.entries(&[], day, day).unwrap().len(), 2);
     }
 
     #[test]

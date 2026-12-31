@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-//! A route on paper: the map, the numbers and the turns, for a pocket or a wall.
+//! A route on one page: the map, the numbers and the turns, for a pocket, a wall or a website.
 
+use super::private;
 use crate::{
     atlas::Atlas,
     model::App,
@@ -9,7 +10,7 @@ use crate::{
         icons::Icon,
         parts::{Empty, Head},
     },
-    ways::Saved,
+    ways::{file_name, share_file, Saved},
 };
 use dioxus::prelude::*;
 use paceborne_core::{geo::Bounds, units::Units};
@@ -38,7 +39,7 @@ fn escape(text: &str) -> String {
 fn page(route: &Saved, map: &str, units: Units) -> String {
     let name = escape(&route.course.name);
     let mut out = format!(
-        "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>{name}</title><style>{STYLE}</style></head><body><h1>{name}</h1><p>{}",
+        "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\"><title>{name}</title><style>{STYLE}</style></head><body><h1>{name}</h1><p>{}",
         units.distance_named(route.course.meters())
     );
     if let Some(up) = route.up {
@@ -62,9 +63,18 @@ pub fn PaperPage(id: String) -> Element {
     let atlas = use_context::<Atlas>();
     let units = app.profile.read().units;
     let route = use_hook(|| atlas.book.get(&id));
+    let leave_out = use_signal(|| true);
+    let zones = use_hook(|| private::zones(app));
+    let hidden = route.as_ref().zip(zones.as_ref()).is_some_and(|(r, z)| private::touches(&r.line(), z));
     let of_route = route.clone();
     let made = use_resource(move || {
-        let route = of_route.clone();
+        let mut route = of_route.clone();
+        if let Some(r) = route.as_mut().filter(|_| hidden && leave_out()) {
+            match private::shown_route(&r.course, zones.as_deref().unwrap_or_default()) {
+                Some(course) => (r.course, r.up) = (course, None),
+                None => route = None,
+            }
+        }
         let shelf = atlas.shelf();
         async move {
             let route = route?;
@@ -105,15 +115,32 @@ pub fn PaperPage(id: String) -> Element {
             app.warn("The page could not be written. Is the storage full?");
         }
     };
+    let name = route.course.name.clone();
+    let save = move |_| {
+        // The page on the screen is the old one while a new one is drawn.
+        if !made.finished() || private::to_leave_out(app, true).is_none() {
+            return;
+        }
+        if let Some((text, _)) = made.peek().iter().flatten().next() {
+            share_file(app, &format!("{}.html", file_name(&name)), "text/html", text);
+        }
+    };
     let made = made.read();
     rsx! {
         Head { title: "Print", sub: route.course.name.clone() }
+        if hidden {
+            div { class: "rows", private::LeaveOut { hidden, on: leave_out } }
+        }
         match &*made {
             None => rsx! { p { class: "muted", role: "status", "Drawing the map\u{2026}" } },
-            Some(None) => rsx! { p { class: "muted", role: "status", "This route has no way to draw." } },
+            Some(None) => rsx! { p { class: "muted", role: "status", "There is no way to draw. All of it may lie in your private places." } },
             Some(Some((text, gaps))) => rsx! {
                 if *gaps { p { class: "muted", "Parts of the map are not on this device, so they are empty here." } }
-                button { class: "button full", onclick: print, "Print or save as PDF" }
+                div { class: "actions",
+                    button { class: "button lamp", onclick: print, "Print or save as PDF" }
+                    button { class: "button", onclick: save, "For a website" }
+                }
+                p { class: "fine", "For a website you get one file with everything in it. It loads nothing from elsewhere and fits into a frame of any size." }
                 iframe { class: "paper tall", title: "The page", srcdoc: "{text}", "sandbox": "allow-same-origin allow-modals" }
             },
         }

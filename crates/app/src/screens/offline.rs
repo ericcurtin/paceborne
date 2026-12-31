@@ -15,7 +15,7 @@ use crate::{
 use dioxus::prelude::*;
 use paceborne_core::geo::{Bounds, Pos};
 use paceborne_map::{
-    offline::{Area, Estimate, KeepError, Progress, Shape, Wish},
+    offline::{haunts, Area, Estimate, KeepError, Progress, Shape, Wish},
     Maps, Missing, Overlay, Tone,
 };
 use std::sync::{
@@ -144,6 +144,7 @@ pub fn Offline() -> Element {
                 }
             },
         }
+        Ready {}
         if let Some(a) = chosen {
             Sheet { title: a.wish.name.clone(), onclose: move |()| open.set(None),
                 Small { area: a.clone() }
@@ -165,6 +166,80 @@ pub fn Offline() -> Element {
                     }
                 }
             }
+        }
+    }
+}
+
+/// An area where somebody goes out often.
+#[derive(Clone, PartialEq)]
+struct Haunt {
+    name: String,
+    area: Bounds,
+    times: usize,
+}
+
+/// How many outings are looked at, the latest first.
+const LOOKED: usize = 200;
+
+/// Areas that are ready to be saved: those where the own outings are.
+#[component]
+fn Ready() -> Element {
+    let app = use_context::<App>();
+    let atlas = use_context::<Atlas>();
+    let mut open = use_signal(|| None::<Haunt>);
+    let found = use_resource(move || {
+        let _ = atlas.turn.read();
+        let activities = app.activities.read();
+        let ids: Vec<String> = activities
+            .iter()
+            .filter(|a| a.sport.is_outdoor() && a.summary.meters > 50.0)
+            .take(LOOKED)
+            .map(|a| a.id.clone())
+            .collect();
+        async move {
+            let mut outings = Vec::new();
+            for (i, id) in ids.iter().enumerate() {
+                let points = app.store().borrow().points(id).unwrap_or_default();
+                outings.extend(Bounds::of(points.iter().filter_map(|p| p.pos)));
+                // Touches come first.
+                if i % 4 == 3 {
+                    tokio::time::sleep(std::time::Duration::from_millis(2)).await;
+                }
+            }
+            with_maps(atlas, move |m| {
+                let kept = m.areas().unwrap_or_default();
+                let has = |b: Bounds| {
+                    let inside =
+                        |a: Bounds| a.contains(Pos::new(b.south, b.west)) && a.contains(Pos::new(b.north, b.east));
+                    kept.iter().any(|a| matches!(a.wish.shape, Shape::Area(a) if inside(a)))
+                };
+                let new = haunts(&outings).into_iter().filter(|(b, _)| !has(*b)).take(4);
+                new.enumerate()
+                    .map(|(i, (area, times))| {
+                        let name = m
+                            .whereabouts(area.center())
+                            .map_or(format!("Your area {}", i + 1), |n| format!("Around {n}"));
+                        Haunt { name, area, times }
+                    })
+                    .collect::<Vec<_>>()
+            })
+            .await
+            .unwrap_or_default()
+        }
+    });
+    let found = found.read().clone().unwrap_or_default();
+    if found.is_empty() {
+        return rsx! {};
+    }
+    rsx! {
+        h2 { "Where you go out" }
+        div { class: "rows",
+            for h in found {
+                Row { key: "{h.name}{h.times}", icon: Icon::Download, title: h.name.clone(), text: "{h.times} outings there", onclick: move |()| open.set(Some(h.clone())) }
+            }
+        }
+        if let Some(h) = open() {
+            SaveWish { title: h.name.clone(), text: "The map and the heights of the area of your outings, with 2 kilometres around it.", wish: Wish::area(&h.name, h.area), onclose: move |()| open.set(None) }
         }
     }
 }
@@ -272,9 +347,15 @@ pub fn SaveArea() -> Element {
 /// Asks before the map along a route is saved.
 #[component]
 pub fn SaveRoute(name: String, line: Vec<Pos>, onclose: EventHandler<()>) -> Element {
+    let wish = Wish::route(&name, line, BESIDE);
+    rsx! { SaveWish { title: "Save the map along this route", text: "The map and the heights, 500 metres to each side.", wish, onclose } }
+}
+
+/// Says what saving takes, and saves.
+#[component]
+fn SaveWish(title: String, text: String, wish: Wish, onclose: EventHandler<()>) -> Element {
     let app = use_context::<App>();
     let atlas = use_context::<Atlas>();
-    let wish = Wish::route(&name, line, BESIDE);
     let ask = wish.clone();
     let estimate = use_resource(move || {
         let wish = ask.clone();
@@ -286,13 +367,13 @@ pub fn SaveRoute(name: String, line: Vec<Pos>, onclose: EventHandler<()>) -> Ele
         return rsx! { Agree { onclose } };
     }
     rsx! {
-        Sheet { title: "Save the map along this route", onclose,
-            p { class: "muted", "The map and the heights, 500 metres to each side." }
+        Sheet { title, onclose,
+            p { class: "muted", "{text}" }
             Cost { estimate: cost }
             button { class: "button full", disabled: !can || atlas.loading.read().is_some(), onclick: move |_| {
                 onclose.call(());
-                load(app, atlas, name.clone(), Order::New(wish.clone()));
-                app.open(Screen::Map(Page::Offline));
+                load(app, atlas, wish.name.clone(), Order::New(wish.clone()));
+                if app.screen() != Screen::Map(Page::Offline) { app.open(Screen::Map(Page::Offline)); }
             }, "Save" }
         }
     }

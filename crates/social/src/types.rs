@@ -83,6 +83,8 @@ data! {
         /// Only for groups in leaderboards, shown to nobody.
         sex: Sex,
         born: Option<u16>,
+        /// One of `CLASSES`, never the weight itself.
+        heavy: Option<u8>,
     }
     /// An activity as it leaves the device: hidden places are cut out and hidden values left away.
     Shared {

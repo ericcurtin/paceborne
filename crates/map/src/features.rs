@@ -2,7 +2,10 @@
 //! What a vector tile shows, in our own words. Three open tile layouts are understood:
 //! OpenMapTiles, Shortbread and the Protomaps basemap. Which one it is shows in the layers.
 
-use crate::mvt::{self, Damaged, Feature, Geometry, Value};
+use crate::{
+    mvt::{self, Damaged, Feature, Geometry, Value},
+    trails::Net,
+};
 use std::ops::Range;
 
 /// Units along one side of a tile, whatever the tile itself uses.
@@ -167,6 +170,15 @@ pub struct Name {
     pub parts: Range<u32>,
 }
 
+/// A marked trail that goes along a line. Several can share one line.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Marked {
+    pub name: String,
+    pub number: String,
+    pub net: Net,
+    pub parts: Range<u32>,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Spot {
     Country,
@@ -220,6 +232,7 @@ pub struct Features {
     pub streams: Vec<(bool, Range<u32>)>,
     pub borders: Vec<(Border, Range<u32>)>,
     pub names: Vec<Name>,
+    pub trails: Vec<Marked>,
     pub places: Vec<Place>,
 }
 
@@ -251,6 +264,8 @@ struct Tags<'a> {
     foot: Access,
     bicycle: Access,
     grade: Option<u8>,
+    /// `route_1_name` and its like: the number, the field and the value.
+    routes: Vec<(&'a str, &'a str, &'a str)>,
 }
 
 /// Countries that are smaller than their name on a map of the continent. Their rank does not say so.
@@ -321,6 +336,8 @@ impl<'a> Tags<'a> {
                         if !language.is_empty() && rest.get(1..) == Some(language) {
                             t.wanted = text;
                         }
+                    } else if let Some((number, field)) = key.strip_prefix("route_").and_then(|k| k.split_once('_')) {
+                        t.routes.push((number, field, text));
                     }
                 }
             }
@@ -345,6 +362,17 @@ impl<'a> Tags<'a> {
             () => self.name,
         };
         name.trim().to_string()
+    }
+
+    /// The marked trails with a name. The numbers of roads come in the same tags.
+    fn trails(&self) -> impl Iterator<Item = (&'a str, &'a str, Net)> + '_ {
+        let of = |number: &str, field: &str| {
+            self.routes.iter().find(|r| r.0 == number && r.1 == field).map_or("", |r| r.2.trim())
+        };
+        self.routes.iter().filter(|r| r.1 == "network").filter_map(move |r| {
+            let (net, name) = (Net::read(r.2)?, of(r.0, "name"));
+            (!name.is_empty()).then(|| (name, of(r.0, "ref"), net))
+        })
     }
 
     fn surface(&self) -> Surface {
@@ -423,6 +451,7 @@ impl Features {
             + self.ends.len() * 4
             + self.ways.len() * 24
             + self.names.len() * 80
+            + self.trails.len() * 100
             + self.places.len() * 64
     }
 
@@ -463,6 +492,19 @@ impl Features {
         if feature.geometry == Geometry::Lines && !(text.is_empty() && number.is_empty()) {
             let parts = self.keep(layer, feature);
             self.names.push(Name { line, text, number: number.replace('\n', ", "), parts });
+        }
+    }
+
+    fn marked(&mut self, layer: &mvt::Layer, feature: &Feature, tags: &Tags) {
+        let mut trails = tags.trails().peekable();
+        if feature.geometry == Geometry::Lines && trails.peek().is_some() {
+            let parts = self.keep(layer, feature);
+            self.trails.extend(trails.map(|(name, number, net)| Marked {
+                name: name.into(),
+                number: number.into(),
+                net,
+                parts: parts.clone(),
+            }));
         }
     }
 
@@ -600,6 +642,7 @@ impl Features {
                     _ => Road::Street,
                 };
                 self.name(layer, f, LineName::Road(road), t.name(language), t.number);
+                self.marked(layer, f, t);
             }
             "boundary" => self.border(layer, f, t),
             "place" => {
@@ -964,6 +1007,28 @@ mod tests {
             assert_eq!((f.names[0].line, f.names[0].text.as_str()), (LineName::Road(Road::Street), "Mill Lane"));
             assert_eq!((f.places[0].spot, f.places[0].at), (Spot::Tap, (50, 60)));
         }
+    }
+
+    #[test]
+    fn marked_trails_on_a_line() {
+        let mut w = Writer::default();
+        let tags = [
+            ("class", Text("path")),
+            ("route_1_network", Text("nwn")),
+            ("route_1_name", Text("Ridge Way")),
+            ("route_1_ref", Text("RW")),
+            ("route_2_network", Text("omt-ie-regional")),
+            ("route_2_name", Text("Old Road")),
+            ("route_3_network", Text("lcn")),
+            ("route_3_name", Text("Round the Bay")),
+            ("route_4_network", Text("lwn")),
+        ];
+        w.add("transportation_name", Geometry::Lines, &tags, &line());
+        let f = Features::read(&w.finish(), "").unwrap();
+        assert!(f.names.is_empty());
+        let found: Vec<_> = f.trails.iter().map(|t| (t.name.as_str(), t.number.as_str(), t.net.bike)).collect();
+        assert_eq!(found, [("Ridge Way", "RW", false), ("Round the Bay", "", true)]);
+        assert_eq!(f.parts(&f.trails[1].parts).map(<[Pt]>::to_vec).collect::<Vec<_>>(), line());
     }
 
     #[test]

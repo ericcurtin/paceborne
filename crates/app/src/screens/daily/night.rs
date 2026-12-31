@@ -32,19 +32,33 @@ pub fn read(app: App, from_ms: i64, to_ms: i64, parts: usize) -> Line {
 }
 
 #[component]
-fn HeartLine(line: Line, from_ms: i64, to_ms: i64, offset_min: i32, label: String) -> Element {
+fn HeartLine(
+    line: Line,
+    from_ms: i64,
+    to_ms: i64,
+    offset_min: i32,
+    label: String,
+    /// It shows the oxygen in per cent and not the heart rate.
+    #[props(default)]
+    oxygen: bool,
+) -> Element {
     let at = |ms: i64| local(ms, offset_min).format("%H:%M").to_string();
     let (Some(low), Some(high)) = (line.lowest, line.highest) else { return rsx! {} };
-    let (least, most) = ((low.1 / 10.0).floor() * 10.0, (high.1 / 10.0).ceil() * 10.0);
+    let (least, most) = if oxygen {
+        ((low.1 / 5.0 - 0.1).floor() * 5.0, 100.0)
+    } else {
+        ((low.1 / 10.0).floor() * 10.0, (high.1 / 10.0).ceil() * 10.0)
+    };
+    let (unit, spoken, tone) = if oxygen { ("%", "per cent", "water") } else { ("bpm", "beats a minute", "heart") };
     rsx! {
         div { class: "heart-line",
             div { class: "heart-scale", "aria-hidden": "true", span { "{most:.0}" } span { "{least:.0}" } }
-            charts::Line { values: line.values, label: "{label}, from {low.1:.0} to {high.1:.0} beats a minute", tone: "heart", low: least, high: most, height: 96, fill: false }
+            charts::Line { values: line.values, label: "{label}, from {low.1:.0} to {high.1:.0} {spoken}", tone, low: least, high: most, height: 96, fill: false }
         }
         div { class: "chart-names", span { "{at(from_ms)}" } span { "{at(from_ms + (to_ms - from_ms) / 2)}" } span { "{at(to_ms)}" } }
         dl { class: "stats",
-            Stat { name: "Lowest, at {at(low.0)}", value: "{low.1:.0}", unit: "bpm" }
-            Stat { name: "Highest, at {at(high.0)}", value: "{high.1:.0}", unit: "bpm" }
+            Stat { name: "Lowest, at {at(low.0)}", value: "{low.1:.0}", unit }
+            Stat { name: "Highest, at {at(high.0)}", value: "{high.1:.0}", unit }
         }
     }
 }
@@ -68,6 +82,25 @@ pub fn HeartNight(sleep: Sleep) -> Element {
             h2 { "Heart rate in the night" }
             HeartLine { line: line.clone(), from_ms: sleep.start_ms, to_ms: sleep.end_ms, offset_min: sleep.offset_min, label: "Heart rate in the night" }
             p { class: "fine", "From {crate::system::origin_name(&line.origin)}. It usually falls through the night. A late meal, alcohol, hard training or an illness keep it up." }
+        }
+    }
+}
+
+/// The oxygen through a night, when a device sent more than the one value of the morning.
+#[component]
+pub fn OxygenNight(sleep: Sleep) -> Element {
+    let app = use_context::<App>();
+    let line = use_memo(use_reactive!(|sleep| {
+        let _ = app.origins.read();
+        let readings = app.store().borrow().readings_of(Kind::Oxygen, sleep.start_ms, sleep.end_ms).unwrap_or_default();
+        (readings.len() >= 12).then(|| Line::new(&readings, sleep.start_ms, sleep.end_ms, 60))
+    }));
+    let Some(line) = line.read().clone().filter(|l| l.lowest.is_some()) else { return rsx! {} };
+    rsx! {
+        section { class: "card",
+            h2 { "Oxygen in the night" }
+            HeartLine { line: line.clone(), from_ms: sleep.start_ms, to_ms: sleep.end_ms, offset_min: sleep.offset_min, label: "Oxygen in the night", oxygen: true }
+            p { class: "fine", "From {crate::system::origin_name(&line.origin)}. Devices on the wrist or finger are often a few per cent off, and a single low value mostly comes from an arm that was lain on. This is no test for breathing that stops in sleep. If you snore loudly and are tired by day, ask a doctor." }
         }
     }
 }

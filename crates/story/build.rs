@@ -15,7 +15,7 @@ fn main() {
         writeln!(out, "    ({name:?}, include_str!({path:?})),").unwrap();
     }
     out.push_str("];\n");
-    for name in ["cast", "codex"] {
+    for name in ["cast", "codex", "walk"] {
         let path = story.join(format!("{name}.md"));
         writeln!(out, "static {}: &str = include_str!({path:?});", name.to_uppercase()).unwrap();
     }

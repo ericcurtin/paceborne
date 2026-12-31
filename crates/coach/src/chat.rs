@@ -22,6 +22,7 @@ pub const CARE: &str = "Written by a language model. It can be wrong. It is no d
 
 const MOST_MESSAGES: usize = 12;
 const MOST_LETTERS: usize = 4000;
+const JPEG: &str = "data:image/jpeg;base64,";
 
 /// Kinds of data. Each one is off until it is ticked.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -117,6 +118,8 @@ pub struct Settings {
     pub address: String,
     pub model: String,
     pub share: BTreeSet<Share>,
+    /// Photos of food and of laboratory sheets may go to the model as well.
+    pub photos: bool,
     pub length: Length,
     pub tone: Tone,
 }
@@ -151,6 +154,32 @@ pub enum Refused {
     /// The name of the model is missing.
     Model,
     Empty,
+}
+
+/// What a photo shows.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Photo {
+    Food,
+    /// The paper of a laboratory.
+    Sheet,
+}
+
+impl Photo {
+    fn question(self) -> &'static str {
+        match self {
+            Photo::Food => {
+                "Which foods are in this photo? Write each one on a line of its own: the weight in grams that you \
+estimate, and then a common English name of the food, such as `150 g boiled rice`. Write nothing else. When you see no food, \
+write `none`."
+            }
+            Photo::Sheet => {
+                "This is a photo of a laboratory sheet. Copy the day the sample was taken and every line with a value, \
+each on a line of its own and exactly as printed: name, value, unit, reference range. Leave out names of people, addresses and \
+numbers of patients. Do not explain or correct anything. When you cannot read a value, leave out its line. When this is no \
+laboratory sheet, write `none`."
+            }
+        }
+    }
 }
 
 #[derive(Clone, PartialEq)]
@@ -212,18 +241,26 @@ const RULES: &str = "You help somebody with running, movement and sleep. Answer 
 of the question. Use only the data below, and say so when something is missing. Do not invent values. You are no doctor: do not \
 name illnesses or change medicines, and advise a doctor for pain, chest tightness, fainting or anything that worries.";
 
-/// `key` may be empty, since many servers at home need none.
-pub fn request(s: &Settings, key: &str, chat: &[Message], data: &Data) -> Result<Request, Refused> {
+fn ready(s: &Settings) -> Result<(), Refused> {
     if !s.on {
         return Err(Refused::Off);
     }
-    let base = s.address.trim().trim_end_matches('/');
-    if !address::is_safe(base) {
+    if !address::is_safe(base(s)) {
         return Err(Refused::Address);
     }
     if s.model.trim().is_empty() {
         return Err(Refused::Model);
     }
+    Ok(())
+}
+
+fn base(s: &Settings) -> &str {
+    s.address.trim().trim_end_matches('/')
+}
+
+/// `key` may be empty, since many servers at home need none.
+pub fn request(s: &Settings, key: &str, chat: &[Message], data: &Data) -> Result<Request, Refused> {
+    ready(s)?;
     if chat.last().is_none_or(|m| m.role != Who::User || m.content.trim().is_empty()) {
         return Err(Refused::Empty);
     }
@@ -234,6 +271,24 @@ pub fn request(s: &Settings, key: &str, chat: &[Message], data: &Data) -> Result
         let text: String = m.content.chars().take(MOST_LETTERS).collect();
         messages.push(json!({ "role": m.role, "content": text }));
     }
+    post(s, key, &messages)
+}
+
+/// A question about a photo, a JPEG in base64. Nothing else about the person goes with it.
+pub fn look(s: &Settings, key: &str, what: Photo, jpeg: &str) -> Result<Request, Refused> {
+    ready(s)?;
+    if !s.photos {
+        return Err(Refused::Off);
+    }
+    if jpeg.is_empty() {
+        return Err(Refused::Empty);
+    }
+    let picture = json!({ "type": "image_url", "image_url": { "url": format!("{JPEG}{jpeg}") } });
+    let words = json!({ "type": "text", "text": what.question() });
+    post(s, key, &[json!({ "role": "user", "content": [words, picture] })])
+}
+
+fn post(s: &Settings, key: &str, messages: &[Value]) -> Result<Request, Refused> {
     let body = json!({ "model": s.model.trim(), "messages": messages, "stream": false });
     let mut headers = vec![("Content-Type", "application/json".to_string())];
     // A line break in a key could add a header of its own.
@@ -241,17 +296,24 @@ pub fn request(s: &Settings, key: &str, chat: &[Message], data: &Data) -> Result
         headers.push(("Authorization", format!("Bearer {}", key.trim())));
     }
     let body = serde_json::to_string_pretty(&body).map_err(|_| Refused::Empty)?;
-    Ok(Request { url: format!("{base}/chat/completions"), headers, body })
+    Ok(Request { url: format!("{}/chat/completions", base(s)), headers, body })
 }
 
 impl Request {
-    /// All of it as text. Only the key is covered.
+    /// All of it as text. Only the key is covered, and a photo is given by its size.
     pub fn shown(&self) -> String {
         let headers = self.headers.iter().map(|(name, value)| match *name {
             "Authorization" => format!("{name}: Bearer (your key)\n"),
             _ => format!("{name}: {value}\n"),
         });
-        format!("To {}\n{}\n{}", self.url, headers.collect::<String>(), self.body)
+        let body = match self.body.split_once(JPEG) {
+            Some((before, rest)) => {
+                let end = rest.find('"').unwrap_or(rest.len());
+                format!("{before}{JPEG} (the photo, {} kB){}", (end * 3 / 4).div_ceil(1000), &rest[end..])
+            }
+            None => self.body.clone(),
+        };
+        format!("To {}\n{}\n{body}", self.url, headers.collect::<String>())
     }
 }
 
@@ -272,6 +334,25 @@ pub fn read(status: u16, body: &str) -> Result<String, String> {
         return Err("The answer was empty or in a form that is not known here.".into());
     }
     Ok(text.trim().to_string())
+}
+
+/// The lines of an answer about a photo, without signs of a list. Nothing when the model saw nothing.
+pub fn lines(answer: &str) -> Option<String> {
+    let clean = |l: &str| {
+        let l = l.trim().trim_start_matches(['-', '*', '•', '|', '`']).trim_end_matches(['|', '`']).trim();
+        let l = l.replace("**", "").replace(" | ", " ");
+        // `1. ` and `2) ` count the lines.
+        match l.split_once(' ') {
+            Some((n, rest)) if n.strip_suffix(['.', ')']).is_some_and(|n| n.bytes().all(|b| b.is_ascii_digit())) => {
+                rest.trim().to_string()
+            }
+            _ => l,
+        }
+    };
+    let all: Vec<String> =
+        answer.lines().map(clean).filter(|l| l.chars().any(char::is_alphanumeric)).take(80).collect();
+    let nothing = all.is_empty() || all[0].trim_end_matches('.').eq_ignore_ascii_case("none");
+    (!nothing).then(|| all.join("\n"))
 }
 
 #[cfg(test)]
@@ -347,6 +428,31 @@ mod tests {
         assert!(!some.body.contains("Steps:") && !some.body.contains("asleep:") && !some.body.contains("secret-id"));
         assert_eq!(some.headers.len(), 1);
         assert_eq!(request(&settings(&[]), "a\r\nX: y", &ask("Hi"), &data(&f)).unwrap().headers.len(), 1);
+    }
+
+    #[test]
+    fn a_photo_goes_alone_and_only_when_allowed() {
+        let mut s = settings(&[Share::Person, Share::Training]);
+        assert_eq!(look(&s, "", Photo::Food, "AAAA").unwrap_err(), Refused::Off);
+        s.photos = true;
+        assert_eq!(look(&s, "", Photo::Food, "").unwrap_err(), Refused::Empty);
+        let r = look(&s, "abc", Photo::Food, &"A".repeat(8000)).unwrap();
+        let v: Value = serde_json::from_str(&r.body).unwrap();
+        assert_eq!(v["messages"].as_array().unwrap().len(), 1);
+        assert!(v["messages"][0]["content"][1]["image_url"]["url"].as_str().unwrap().ends_with("AAAA"));
+        let shown = r.shown();
+        assert!(shown.contains("(the photo, 6 kB)\"") && shown.contains("Which foods") && !shown.contains("AAAA"));
+        s.on = false;
+        assert_eq!(look(&s, "", Photo::Sheet, "AAAA").unwrap_err(), Refused::Off);
+    }
+
+    #[test]
+    fn signs_of_a_list_fall_away() {
+        let text = "Here:\n- 150 g boiled rice\n2. **80 g** chicken breast\n\n| TSH | 2.1 | mIU/L |\n---";
+        assert_eq!(lines(text).unwrap(), "Here:\n150 g boiled rice\n80 g chicken breast\nTSH 2.1 mIU/L");
+        assert_eq!(lines("None."), None);
+        assert_eq!(lines(" \n"), None);
+        assert_eq!(lines("1.5 l water").unwrap(), "1.5 l water");
     }
 
     #[test]

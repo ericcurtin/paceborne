@@ -97,6 +97,14 @@ fn below(way: SoFar, course: Signal<Option<Arc<Course>>>) -> Layers {
     Layers::new(all)
 }
 
+/// Half of a way there and back.
+#[component]
+pub fn TurnRound() -> Element {
+    rsx! {
+        div { class: "turn", role: "status", TurnSign { degrees: Some(180.0) } span { b { "Turn round here" } span { "Half of the way is done" } } }
+    }
+}
+
 /// Where to go next on a route, for a short look.
 #[component]
 pub fn NextTurn(way: WayState, units: Units) -> Element {

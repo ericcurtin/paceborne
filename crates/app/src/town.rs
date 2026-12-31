@@ -643,11 +643,21 @@ fn draw(tile: Tile) -> Vec<u8> {
             _ if s.name == "Coast Path" => 11,
             _ => 13,
         };
-        if z < from {
+        let trail = match (s.name, s.detail) {
+            ("Coast Path", _) => Some(("rwn", "Merrow Coast Trail", "MCT")),
+            ("Summit Path", _) | ("", "path") => Some(("lwn", "Lantern Hill Trail", "")),
+            ("Island Road", _) => Some(("lcn", "Round the Island", "1")),
+            _ => None,
+        };
+        let parts = if z < from && (trail.is_none() || z < 12) { vec![] } else { pen.line(&s.line) };
+        if parts.is_empty() {
             continue;
         }
-        let parts = pen.line(&s.line);
-        if parts.is_empty() {
+        let trail = trail.map_or(vec![], |t| {
+            vec![("route_1_network", Text(t.0)), ("route_1_name", Text(t.1)), ("route_1_ref", Text(t.2))]
+        });
+        if z < from {
+            w.add("transportation_name", Geometry::Lines, &trail, &parts);
             continue;
         }
         let mut tags = tags(s.class, s.detail);
@@ -657,9 +667,10 @@ fn draw(tile: Tile) -> Vec<u8> {
         let plain = tags.len();
         tags.extend(grade.map(|g| ("mtb_scale", Text(g.1))));
         w.add("transportation", Geometry::Lines, &tags, &parts);
-        if !s.name.is_empty() {
+        if !s.name.is_empty() || !trail.is_empty() {
             tags.truncate(plain - 1);
             tags.push(("name", Text(s.name)));
+            tags.extend(trail);
             w.add("transportation_name", Geometry::Lines, &tags, &parts);
         }
     }
@@ -804,6 +815,23 @@ mod tests {
         assert_eq!(name(HOME).as_deref(), Some("Merrow Quay"));
         assert_eq!(name(Town::NORTH_RING).as_deref(), Some("Northend"));
         assert_eq!(maps.whereabouts(Pos::from_flat(PLACE, (30_000.0, 0.0))), None);
+    }
+
+    #[test]
+    fn trails_of_the_island() {
+        let (low, high) = (Pos::from_flat(PLACE, (-3000.0, -3000.0)), Pos::from_flat(PLACE, (3000.0, 3000.0)));
+        let area = paceborne_core::geo::Bounds { south: low.lat, west: low.lon, north: high.lat, east: high.lon };
+        let found = paceborne_map::trails::find(&maps(), area).unwrap();
+        assert_eq!(found.gaps, 0);
+        let of = |name: &str| found.trails.iter().find(|t| t.name == name).unwrap();
+        assert_eq!(found.trails.len(), 3);
+        let coast = of("Merrow Coast Trail");
+        assert_eq!((coast.lines.len(), coast.number.as_str()), (1, "MCT"));
+        let path = Town::get().streets.iter().filter(|s| s.name == "Coast Path");
+        let long: f64 = path.flat_map(|s| s.line.windows(2)).map(|w| (w[1].0 - w[0].0).hypot(w[1].1 - w[0].1)).sum();
+        assert!((coast.meters / long - 1.0).abs() < 0.02, "{} {long}", coast.meters);
+        assert!(of("Round the Island").net.bike);
+        assert!(!of("Lantern Hill Trail").lines.is_empty());
     }
 
     #[test]

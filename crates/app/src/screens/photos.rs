@@ -11,10 +11,11 @@ use crate::{
     },
 };
 use base64::{engine::general_purpose::STANDARD, Engine as _};
+use chrono::{Local, NaiveDate, TimeZone as _};
 use dioxus::prelude::*;
 use paceborne_core::{geo::Pos, Activity, Point};
 use paceborne_formats::exif;
-use paceborne_store::{new_id, Photo};
+use paceborne_store::{new_id, Photo, BODY};
 use serde::Deserialize;
 
 /// A photo this long before the start or after the end still belongs to the activity.
@@ -27,6 +28,24 @@ const HEAD: usize = 262_144;
 struct Drawn {
     small: String,
     data: String,
+}
+
+/// Keeps a photo of the body. The place that the camera wrote down is not kept.
+pub async fn keep_body(app: App, picture: &Picture, day: NaiveDate) -> Option<()> {
+    let drawn = pictures::draw::<Drawn>(&picture.bytes, DRAW).await?;
+    let now = paceborne_tracker::link::now_ms();
+    let camera = exif::read(&picture.bytes[..picture.bytes.len().min(HEAD)])
+        .at_ms(Local::now().offset().local_minus_utc() / 60)
+        .filter(|t| *t <= now);
+    let chosen = day.and_hms_opt(12, 0, 0).and_then(|t| Local.from_local_datetime(&t).earliest());
+    let photo = Photo {
+        id: new_id(now),
+        activity: BODY.into(),
+        taken_ms: camera.or(chosen.map(|t| t.timestamp_millis().min(now))),
+        small: STANDARD.decode(&drawn.small).ok()?,
+        ..Photo::default()
+    };
+    app.store().borrow().add_photo(&photo, &STANDARD.decode(&drawn.data).ok()?).ok()
 }
 
 /// Where the camera says, or else where the user was at that time.
@@ -140,7 +159,7 @@ fn keep(app: App, activity: &Activity, picture: &Picture, drawn: &Drawn) -> Opti
 }
 
 #[component]
-fn Large(photo: Photo, offset_min: i32, onclose: EventHandler<()>) -> Element {
+pub fn Large(photo: Photo, offset_min: i32, onclose: EventHandler<()>) -> Element {
     let app = use_context::<App>();
     let id = photo.id.clone();
     let data = use_hook(|| STANDARD.encode(app.store().borrow().photo(&id).ok().flatten().unwrap_or_default()));

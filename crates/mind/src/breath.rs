@@ -101,6 +101,30 @@ pub fn patterns() -> Vec<Pattern> {
     ]
 }
 
+/// The key of the exercise that follows the heart.
+pub const PULSE: &str = "pulse";
+
+/// Whole heartbeats in and out for a pulse, so that a round comes near to eleven seconds, two parts of it in
+/// and three out.
+pub fn beats(bpm: f64) -> (u32, u32) {
+    let round = (bpm.clamp(35.0, 180.0) / 60.0 * 11.0).round() as u32;
+    let into = (f64::from(round) * 0.4).round() as u32;
+    (into, round - into)
+}
+
+/// One round of so many beats at this pulse.
+pub fn by_pulse(bpm: f64) -> Pattern {
+    let (into, out) = beats(bpm);
+    let beat = 60.0 / bpm.clamp(35.0, 180.0);
+    Pattern {
+        key: PULSE.into(),
+        name: "With your heart".into(),
+        text: "Count your heartbeats, fewer in and more out. Each breath fits the pulse of that moment.".into(),
+        phases: vec![(Phase::In, f64::from(into) * beat), (Phase::Out, f64::from(out) * beat)],
+        minutes: 5,
+    }
+}
+
 /// What the circle does at one moment.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
 pub struct Now {
@@ -215,6 +239,16 @@ mod tests {
             assert!(steps.windows(2).all(|w| (w[0] - w[1]).abs() < 0.03), "{} jumps", p.name);
             assert!(steps.iter().all(|s| (0.0..=1.0).contains(s)));
             assert!((2.0..=20.0).contains(&p.rate()));
+        }
+    }
+
+    #[test]
+    fn a_round_of_beats_is_slow_at_every_pulse() {
+        assert_eq!((beats(60.0), beats(75.0)), ((4, 7), (6, 8)));
+        for bpm in 40..=170 {
+            let p = by_pulse(f64::from(bpm));
+            assert!((10.0..12.1).contains(&p.round()), "{bpm}: {}", p.round());
+            assert!(p.phases[0].1 < p.phases[1].1, "{bpm}");
         }
     }
 

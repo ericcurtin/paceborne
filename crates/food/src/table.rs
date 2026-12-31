@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-//! About 300 common foods that need no network.
+//! About 700 common foods that need no network.
 
 use paceborne_diary::food::{Food, Nutrients, Portion};
 use std::sync::OnceLock;
@@ -183,12 +183,14 @@ mod tests {
     #[test]
     fn the_table_is_whole_and_believable() {
         let lines = TEXT.lines().filter(|l| !l.starts_with('#')).count();
-        assert!(common().len() == lines && lines > 250);
+        assert!(common().len() == lines && lines > 650);
         for f in common() {
             let kcal = f.per_100.kcal.unwrap_or_else(|| panic!("{} has no energy", f.name));
             assert_eq!(f.per_100.tidy(), f.per_100, "{}", f.name);
             // Alcohol has energy of its own, and much of cocoa and bran is not digested.
-            let special = ["Beer", "Wine", "Spirits", "Cocoa", "Wheat bran"].iter().any(|w| f.name.starts_with(w));
+            let special = ["Beer", "Wine", "Spirits", "Liqueur", "Cocoa", "Wheat bran", "Oat bran"]
+                .iter()
+                .any(|w| f.name.starts_with(w));
             if let Some(sum) = f.per_100.worked_out_kcal().filter(|_| !special) {
                 assert!((sum - kcal).abs() <= 25.0 + kcal * 0.25, "{}: {kcal} and {sum}", f.name);
             }

@@ -105,6 +105,7 @@ pub fn Live() -> Element {
             if status.steers { Trainer { load: status.load, watts: live.power } }
             if let Some(race) = &state.race { super::segments::RaceStrip { race: race.clone(), units } }
             if let Some(way) = &state.way { super::live_map::NextTurn { way: way.clone(), units } }
+            if state.mission.is_none() && turns(state) { super::live_map::TurnRound {} }
             if let Some(mission) = &state.mission { MissionPanel { mission: mission.clone(), line: status.line, state: state.clone() } }
             if run::uses_gps(app, live.sport) && state.mission.is_none() && state.workout.is_none() { super::live_map::LiveCard {} }
             if locked() && !ended { Unlock { onopen: move |()| locked.set(false) } } else { Controls { phase: live.phase, ended, parts: state.workout.is_some(), lengths: live.lengths, onlock: move |()| locked.set(true) } }
@@ -329,6 +330,11 @@ fn Top(status: Status) -> Element {
     }
 }
 
+/// It is time to turn round, for as long as a note stays.
+fn turns(state: &State) -> bool {
+    state.notices.iter().any(|(t, n)| *n == Notice::TurnRound && state.live.moving_s - t < 25.0)
+}
+
 fn notice(n: &Notice, units: Units) -> Option<String> {
     Some(match n {
         Notice::Found(item, 1) => format!("+ {}", item_name(item)),
@@ -340,6 +346,7 @@ fn notice(n: &Notice, units: Units) -> Option<String> {
         Notice::Codex(page) => {
             format!("New page: {}", library().codex.iter().find(|p| p.id == *page).map_or(page.as_str(), |p| &p.title))
         }
+        Notice::TurnRound => "Turn round here".into(),
         Notice::Lap(n, meters, seconds) => format!("Lap {n}: {} in {}", units.distance_named(*meters), clock(*seconds)),
     })
 }

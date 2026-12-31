@@ -15,7 +15,7 @@ use serde_json::json;
 
 const PREFIX: &str = "android.permission.health.";
 
-const READ: [&str; 22] = [
+const READ: [&str; 28] = [
     "READ_STEPS",
     "READ_DISTANCE",
     "READ_FLOORS_CLIMBED",
@@ -38,6 +38,12 @@ const READ: [&str; 22] = [
     "READ_BLOOD_PRESSURE",
     "READ_BLOOD_GLUCOSE",
     "READ_HYDRATION",
+    "READ_NUTRITION",
+    "READ_MINDFULNESS",
+    "READ_MENSTRUATION",
+    "READ_INTERMENSTRUAL_BLEEDING",
+    "READ_CERVICAL_MUCUS",
+    "READ_OVULATION_TEST",
 ];
 const MORE: [&str; 2] = ["READ_HEALTH_DATA_HISTORY", "READ_HEALTH_DATA_IN_BACKGROUND"];
 const WRITE: [&str; 3] = ["WRITE_EXERCISE", "WRITE_EXERCISE_ROUTE", "WRITE_DISTANCE"];

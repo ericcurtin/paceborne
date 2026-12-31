@@ -590,9 +590,14 @@ impl Maps {
 
     /// The height of the ground, from the finest terrain tiles.
     pub fn height(&self, pos: Pos) -> Result<f64, Missing> {
+        self.height_from(pos, u8::MAX)
+    }
+
+    /// The same from tiles of a zoom that is less fine, which is enough for a large area.
+    pub(crate) fn height_from(&self, pos: Pos, zoom: u8) -> Result<f64, Missing> {
         let source = self.settings().heights.ok_or(Missing::Off)?;
         let mut why = Missing::Off;
-        let found = height(pos, self.deepest(&source), &mut |t| self.heights(t).map_err(|e| why = e).ok());
+        let found = height(pos, zoom.min(self.deepest(&source)), &mut |t| self.heights(t).map_err(|e| why = e).ok());
         found.ok_or(why)
     }
 }

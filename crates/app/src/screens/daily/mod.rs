@@ -20,12 +20,14 @@ pub mod gym;
 mod help;
 pub mod kind;
 pub mod known;
+pub mod look;
 pub mod night;
 mod open;
 mod pairs;
 pub mod parts;
 pub mod remind;
 mod report;
+mod scene;
 pub mod scores;
 pub mod settings;
 pub mod sleep;
@@ -95,6 +97,8 @@ pub enum Page {
     Level,
     Challenges,
     Journey(String),
+    /// The slow story.
+    Tale,
     /// Thirty days of one move.
     Thirty(String),
     Recap,
@@ -107,6 +111,7 @@ pub enum Page {
     Fast,
     Questions,
     Pairs,
+    /// A question about the own values in plain words.
     Talk,
     Tiles,
     Help,
@@ -161,6 +166,7 @@ impl Page {
             Page::Level => "Level",
             Page::Challenges => "Challenges",
             Page::Journey(_) => "Journey",
+            Page::Tale => aims::tale::NAME,
             Page::Thirty(_) => "Thirty days",
             Page::Recap => "Look back",
             Page::Reminders => "Reminders",
@@ -227,6 +233,7 @@ impl Page {
             "level" => Page::Level,
             "challenges" => Page::Challenges,
             "journey" => Page::Journey(rest.into()),
+            "tale" => Page::Tale,
             "thirty" => Page::Thirty(rest.into()),
             "recap" => Page::Recap,
             "reminders" => Page::Reminders,
@@ -299,6 +306,7 @@ pub fn DailyPage(page: Page) -> Element {
         Page::Level => rsx! { aims::LevelPage {} },
         Page::Challenges => rsx! { aims::challenges::ChallengesPage {} },
         Page::Journey(kind) => rsx! { aims::challenges::JourneyPage { kind } },
+        Page::Tale => rsx! { aims::tale::TalePage {} },
         Page::Thirty(kind) => rsx! { aims::thirty_days::ThirtyPage { kind } },
         Page::Recap => rsx! { aims::recap::RecapPage {} },
         Page::Reminders => rsx! { remind::RemindersPage {} },

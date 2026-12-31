@@ -4,6 +4,7 @@
 pub mod backup;
 pub mod code;
 pub mod give;
+pub mod pdf;
 pub mod take;
 pub mod watch;
 

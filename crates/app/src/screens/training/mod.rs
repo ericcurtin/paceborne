@@ -23,6 +23,7 @@ mod zones;
 use dioxus::prelude::*;
 use paceborne_train::plan::Aim;
 pub use {
+    ask::Drawn,
     plan::begin_earlier,
     state::{provide, Training},
 };

@@ -50,6 +50,7 @@ pub fn Routes() -> Element {
         }
         div { class: "rows",
             super::segments::SegmentsRow {}
+            super::trails::TrailsRow {}
             super::heat::HeatRow {}
             Bring {}
             Row { icon: Icon::Map, title: "Maps", text: "Network, heights and storage", onclick: move |()| app.open(Screen::Map(Page::Settings)) }

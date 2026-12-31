@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-use crate::{Result, Store};
+use crate::{diary, Result, Store};
+use paceborne_diary::other;
 use paceborne_health::{connect::Batch, History, Kind, Reading, Sleep, Span};
 use rusqlite::{params, Connection, OptionalExtension as _, Row};
 
@@ -50,6 +51,7 @@ impl Store {
                  WHERE id IN ('hc-' || ?1, 'hk-' || ?1) AND deleted = 0",
                 [record],
             )?;
+            diary::forget(&tx, &format!("phone-{record}"))?;
         }
         for r in &batch.readings {
             insert(&tx, r)?;
@@ -77,6 +79,18 @@ impl Store {
             }
             crate::Borrowed(&tx).insert(activity, points)?;
         }
+        // What the person changed or deleted here stays that way.
+        let meals = batch
+            .meals
+            .iter()
+            .map(|(record, m)| other::meal(format!("phone-{record}"), m, m.offset_min.unwrap_or_default()));
+        let calm = batch.calm.iter().map(|c| {
+            let minutes = (c.end_ms - c.start_ms) as f64 / 60_000.0;
+            other::calm(format!("phone-{}", c.record), c.start_ms, c.offset_min, minutes, &c.title)
+        });
+        diary::add_new(&tx, &meals.chain(calm).collect::<Vec<_>>())?;
+        let signs = batch.signs.iter().map(|s| (s.clone(), s.offset_min.unwrap_or_default()));
+        diary::add_cycle(&tx, &other::days("phone", signs))?;
         tx.commit()?;
         Ok(())
     }

@@ -30,6 +30,7 @@ use paceborne_drive::{
 pub mod badges;
 pub mod challenges;
 pub mod recap;
+pub mod tale;
 pub mod targets;
 pub mod thirty_days;
 
@@ -165,6 +166,7 @@ pub fn AimsPage() -> Element {
                         } else {
                             Row { icon: Icon::Route, tone: "move", title: "Go on a journey", text: "Your steps move you through made-up country", onclick: move |()| open(app, Page::Challenges) }
                         }
+                        tale::TaleRow {}
                         for m in thirty::Move::ALL {
                             if let Some(t) = thirty_days::taken(&settings.challenges, m) { Row { key: "{m.key()}", icon: Icon::Gym, title: "Thirty days of {m.name().to_lowercase()}", text: thirty_days::line(&t), onclick: move |()| open(app, Page::Thirty(m.key().into())) } }
                         }

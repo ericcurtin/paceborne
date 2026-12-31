@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Parts of ways with the times of everybody, and where many people go.
 
-use super::{boards::Board, open, use_ask, view, Friends, Page};
+use super::{account::class_name, boards::Board, open, use_ask, view, Friends, Page};
 use crate::{
     atlas::Atlas,
     model::{year, App, Screen},
@@ -130,10 +130,10 @@ const SINCE: [&str; 3] = ["Always", "This year", "30 days"];
 pub fn SegmentView(id: String) -> Element {
     let app = use_context::<App>();
     let friends = use_context::<Friends>();
-    let units = app.profile.read().units;
+    let (units, scales) = (app.profile.read().units, app.profile.read().scales(false));
     let mut among = use_signal(|| 0usize);
     let mut since = use_signal(|| 0usize);
-    let mut group = use_signal(|| (None::<Sex>, None::<u8>));
+    let mut group = use_signal(|| (None::<Sex>, None::<u8>, None::<u8>));
     let mut club = use_signal(|| None::<String>);
     let mut menu = use_signal(|| false);
     let mut races = use_signal(|| false);
@@ -149,6 +149,7 @@ pub fn SegmentView(id: String) -> Element {
             club: club.read().clone(),
             sex: group.read().0,
             age: group.read().1,
+            weight: group.read().2,
             since_ms: match *since.read() {
                 1 => first,
                 2 => Some(now / 3_600_000 * 3_600_000 - 30 * 86_400_000),
@@ -201,6 +202,12 @@ pub fn SegmentView(id: String) -> Element {
                                     option { value: "", "All" }
                                     for from in (10u8..=80).step_by(10) { option { key: "{from}", value: "{from}", "{from} to {from + 9}" } }
                                 }
+                            }
+                        }
+                        label { class: "field", span { "Weight" }
+                            select { onchange: move |e| group.write().2 = e.value().parse().ok(),
+                                option { value: "", "All" }
+                                for c in CLASSES { option { key: "{c}", value: "{c}", {class_name(c, scales)} } }
                             }
                         }
                         if !mine.is_empty() {

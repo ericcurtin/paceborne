@@ -532,6 +532,15 @@ fn Taken(report: Report) -> Element {
     if report.nights > 0 {
         lines.push(count(report.nights, "night", "nights"));
     }
+    if report.meals > 0 {
+        lines.push(count(report.meals, "meal", "meals"));
+    }
+    if report.calm > 0 {
+        lines.push(count(report.calm, "calm exercise", "calm exercises"));
+    }
+    if report.cycle > 0 {
+        lines.push(count(report.cycle, "day of your cycle", "days of your cycle"));
+    }
     if !report.courses.is_empty() {
         lines.push(count(report.courses.len(), "route", "routes"));
     }

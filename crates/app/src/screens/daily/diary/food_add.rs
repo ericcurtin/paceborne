@@ -10,6 +10,7 @@ use crate::{
     net::{fetch, Ask},
     screens::daily::{
         data::{now, number, Daily},
+        look::FromPhoto,
         open,
         parts::{use_settled, Area, Choice, Field, Typed},
         Page,
@@ -22,6 +23,7 @@ use crate::{
     },
 };
 use dioxus::prelude::*;
+use paceborne_coach::chat::Photo;
 use paceborne_diary::{
     food::{frequent, Food, Meal},
     Item,
@@ -193,6 +195,7 @@ fn Describe(meal: Meal) -> Element {
     let text = use_signal(String::new);
     let settled = use_settled(text);
     let mut left_out = use_signal(Vec::<usize>::new);
+    let mut is_photo = use_signal(|| false);
     let own = own(daily);
     let found = text::understand(&settled.read(), &own);
     let good: Vec<(usize, Food, f64)> = found
@@ -214,6 +217,8 @@ fn Describe(meal: Meal) -> Element {
     };
     rsx! {
         Area { label: "What you ate, for example: two eggs, 80 g oats and a banana", value: text }
+        FromPhoto { what: Photo::Food, title: "From a photo", onread: move |t| { let mut text = text; text.set(t); left_out.set(Vec::new()); is_photo.set(true); } }
+        if is_photo() && !found.is_empty() { p { class: "note", "A language model named these foods and estimated how much there is. Correct the lines above where it is wrong. The values come from the food table of the app." } }
         if !found.is_empty() {
             div { class: "rows entries",
                 for (i, f) in found.iter().enumerate() {
@@ -235,7 +240,7 @@ fn Describe(meal: Meal) -> Element {
             }
             button { class: "button lamp full", disabled: count == 0, onclick: save, if count == 1 { "Add 1 food" } else { "Add {count} foods" } }
         }
-        p { class: "fine", "The sentence stays on this device. Simple rules look for the foods, so check what they found." }
+        p { class: "fine", "What you type stays on this device. Simple rules look for the foods, so check what they found." }
     }
 }
 

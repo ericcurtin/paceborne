@@ -156,6 +156,14 @@ impl Meal {
         }
     }
 
+    /// What to call a meal without a name.
+    fn one(self) -> &'static str {
+        match self {
+            Meal::Snack => "Snack",
+            m => m.name(),
+        }
+    }
+
     /// The meal to offer at a time of day, in minutes after midnight.
     pub fn at(minute: u32) -> Meal {
         match minute / 60 {
@@ -179,7 +187,28 @@ pub struct Eaten {
     pub per_100: Nutrients,
 }
 
+/// Before the name of the app that a meal came from, in `Eaten::source`.
+const APP: &str = "app:";
+
 impl Eaten {
+    /// A meal of another app. It gives sums and no weight, so the values stand for 100 g.
+    pub fn of_app(app: &str, name: &str, meal: Meal, sums: Nutrients) -> Eaten {
+        let name = if name.trim().is_empty() { meal.one() } else { name.trim() };
+        Eaten {
+            food: String::new(),
+            name: name.into(),
+            source: format!("{APP}{app}"),
+            meal,
+            grams: 100.0,
+            per_100: sums,
+        }
+    }
+
+    /// The other app that this came from. The grams mean nothing then.
+    pub fn app(&self) -> Option<&str> {
+        self.source.strip_prefix(APP)
+    }
+
     pub fn nutrients(&self) -> Nutrients {
         self.per_100.times(self.grams / 100.0)
     }
@@ -281,11 +310,18 @@ pub fn day(entries: &[Entry], day: NaiveDate) -> Day {
     out
 }
 
+fn eaten_here(e: &Entry) -> Option<&Eaten> {
+    match &e.item {
+        Item::Meal(eaten) if eaten.app().is_none() => Some(eaten),
+        _ => None,
+    }
+}
+
 /// Foods eaten most in the last entries, the most frequent first and the newest first among equals.
 pub fn frequent(entries: &[Entry], most: usize) -> Vec<Eaten> {
     let mut all: Vec<(usize, i64, &Eaten)> = Vec::new();
     for e in entries {
-        if let Item::Meal(eaten) = &e.item {
+        if let Some(eaten) = eaten_here(e) {
             match all.iter_mut().find(|a| a.2.food == eaten.food && a.2.name == eaten.name) {
                 Some(a) => {
                     a.0 += 1;
@@ -335,6 +371,31 @@ pub fn goals(kcal: f64, weight_kg: Option<f64>, trains: bool) -> Goals {
     }
 }
 
+/// Grams of carbohydrate for each kilogram on a day with so many minutes of training, after the
+/// common advice of the American College of Sports Medicine and two bodies of dietitians (2016).
+pub fn carbs_for(minutes: f64) -> (f64, f64) {
+    match minutes {
+        m if m < 45.0 => (3.0, 5.0),
+        m if m < 75.0 => (5.0, 7.0),
+        m if m < 240.0 => (6.0, 10.0),
+        _ => (8.0, 12.0),
+    }
+}
+
+impl Goals {
+    /// The same energy with the carbohydrate that the training of the day asks for, as far as the least
+    /// protein and a fifth of fat leave room for it.
+    pub fn for_training(mut self, minutes: f64, weight_kg: Option<f64>) -> Goals {
+        let (Some(kcal), Some(kg)) = (self.kcal, weight_kg) else { return self };
+        let (low, high) = carbs_for(minutes);
+        let protein = self.protein.map_or(kcal * 0.10, |p| p.0 * 4.0);
+        let room = ((kcal * 0.80 - protein) / 4.0).max(0.0);
+        let high = (high * kg).min(room);
+        self.carbs = Some(((low * kg).min(high * 0.85).round(), high.round()));
+        self
+    }
+}
+
 /// Kilocalories to eat in a day with a goal for the weight. Never below what the body uses at rest.
 /// The second value says that the wish was cut.
 pub fn energy_goal(uses: f64, resting: f64, change: f64) -> (f64, bool) {
@@ -347,6 +408,19 @@ pub fn energy_goal(uses: f64, resting: f64, change: f64) -> (f64, bool) {
 mod tests {
     use super::*;
     use crate::tests::{at, date};
+
+    #[test]
+    fn long_training_asks_for_more_carbohydrate() {
+        let day = |kcal, minutes| goals(kcal, Some(70.0), true).for_training(minutes, Some(70.0)).carbs.unwrap();
+        assert_eq!(day(2400.0, 0.0), (210.0, 350.0));
+        assert_eq!(day(3000.0, 60.0), (350.0, 490.0));
+        // 700 g do not fit beside the least protein and fat.
+        assert_eq!(day(3400.0, 120.0), (420.0, 596.0));
+        let (low, high) = day(1400.0, 120.0);
+        assert!(low < high && high * 4.0 < 1400.0, "{low} {high}");
+        let plain = goals(2000.0, None, false);
+        assert_eq!(plain.for_training(60.0, None), plain);
+    }
 
     fn bread() -> Food {
         let per_100 = Nutrients {

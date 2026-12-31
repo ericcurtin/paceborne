@@ -3,7 +3,7 @@
 //! Only asked when it is switched on. It gets a place rounded to about ten kilometres and a day.
 
 use chrono::{DateTime, NaiveDate, Utc};
-use paceborne_core::{geo::Pos, Units};
+use paceborne_core::{geo::Pos, units::Scales, Units};
 use serde::{Deserialize, Serialize};
 
 /// The name under which an activity keeps it.
@@ -181,18 +181,18 @@ pub fn read_days(json: &[u8]) -> Vec<Day> {
 
 impl Day {
     /// `Light rain, 2 to 5 \u{b0}C, 82 % chance of rain or snow, wind up to 29 km/h`
-    pub fn text(&self, units: Units) -> String {
-        let imperial = units == Units::Imperial;
-        let warmth = |c: f64| if imperial { c * 1.8 + 32.0 } else { c }.round() as i32;
+    pub fn text(&self, scales: Scales) -> String {
+        let warmth = |c: f64| scales.warmth(c).round() as i32;
         let (low, high) = (warmth(self.low), warmth(self.high));
         let range = if low == high { format!("{high}") } else { format!("{low} to {high}") };
         let mut parts: Vec<String> = self.code.and_then(sky).map(String::from).into_iter().collect();
-        parts.push(format!("{range} {}", if imperial { "\u{b0}F" } else { "\u{b0}C" }));
+        parts.push(format!("{range}\u{a0}{}", scales.warmth_unit()));
         if let Some(c) = self.chance.filter(|c| *c >= 10.0) {
-            parts.push(format!("{c:.0} % chance of rain or snow"));
+            parts.push(format!("{c:.0}\u{a0}% chance of rain or snow"));
         }
         if let Some(w) = self.wind.filter(|w| *w >= 5.0) {
-            let (speed, unit) = if imperial { (w * 2.236_94, "mph") } else { (w * 3.6, "km/h") };
+            let (speed, unit) =
+                if scales.distance == Units::Imperial { (w * 2.236_94, "mph") } else { (w * 3.6, "km/h") };
             parts.push(format!("wind up to {speed:.0} {unit}"));
         }
         parts.join(", ")
@@ -273,14 +273,14 @@ mod tests {
         let days = read_days(json);
         assert_eq!(days.len(), 2);
         assert_eq!(
-            days[0].text(Units::Metric),
-            "Drizzle, 2 to 5 \u{b0}C, 82 % chance of rain or snow, wind up to 29 km/h"
+            days[0].text(Scales::default()),
+            "Drizzle, 2 to 5\u{a0}\u{b0}C, 82\u{a0}% chance of rain or snow, wind up to 29 km/h"
         );
         assert_eq!(
-            days[0].text(Units::Imperial),
-            "Drizzle, 36 to 42 \u{b0}F, 82 % chance of rain or snow, wind up to 18 mph"
+            days[0].text(Scales { distance: Units::Imperial, warmth: Units::Imperial, ..Scales::default() }),
+            "Drizzle, 36 to 42\u{a0}\u{b0}F, 82\u{a0}% chance of rain or snow, wind up to 18 mph"
         );
-        assert_eq!(days[1].text(Units::Metric), "Snow, 0 to 4 \u{b0}C");
+        assert_eq!(days[1].text(Scales::default()), "Snow, 0 to 4\u{a0}\u{b0}C");
         assert!(days[0].care().is_none() && days[1].care().unwrap().contains("Snow"));
         assert!(read_days(b"<html>").is_empty());
     }

@@ -2,7 +2,7 @@
 //! A flight along the way of an activity or a route, over the hills of the map.
 
 use crate::{
-    atlas::Atlas,
+    atlas::{Atlas, Scene},
     model::App,
     ui::{
         icons::{Glyph, Icon},
@@ -27,10 +27,16 @@ const TILES: u64 = 140;
 const PIXELS: f64 = 330_000.0;
 
 /// Even pictures in the shape of the screen.
-fn size(wide: f64, high: f64) -> (u32, u32) {
+pub(super) fn size(wide: f64, high: f64) -> (u32, u32) {
     let scale = (PIXELS / (wide * high).max(1.0)).sqrt().min(1.5);
     let even = |v: f64| ((v * scale / 2.0).round() * 2.0).clamp(64.0, 2000.0) as u32;
     (even(wide), even(high))
+}
+
+/// A number for each ground, so that no picture of an older one is shown.
+pub(super) fn number() -> u64 {
+    static COUNT: AtomicU64 = AtomicU64::new(1);
+    COUNT.fetch_add(1, Ordering::Relaxed)
 }
 
 /// The point after a part of the metres.
@@ -62,11 +68,10 @@ pub fn FlyPage(id: String, route: bool) -> Element {
         let (line, theme, shelf, _) = (source.clone(), atlas.tint(), atlas.shelf(), atlas.turn.read());
         async move {
             let made = tokio::task::spawn_blocking(move || {
-                static COUNT: AtomicU64 = AtomicU64::new(1);
                 let flight = Flight::new(&line)?;
                 let (ground, missing) = shelf.maps().ground(flight.area(), theme, TILES);
-                let number = COUNT.fetch_add(1, Ordering::Relaxed);
-                shelf.fly(Some((number, ground, flight)));
+                let number = number();
+                shelf.fly(Some((number, ground, Scene::Flight(flight))));
                 Some((number, missing.is_some()))
             });
             made.await.ok().flatten()

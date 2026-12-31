@@ -21,6 +21,7 @@ import android.health.connect.datatypes.BloodGlucoseRecord
 import android.health.connect.datatypes.BloodPressureRecord
 import android.health.connect.datatypes.BodyFatRecord
 import android.health.connect.datatypes.BodyTemperatureRecord
+import android.health.connect.datatypes.CervicalMucusRecord
 import android.health.connect.datatypes.Device
 import android.health.connect.datatypes.DistanceRecord
 import android.health.connect.datatypes.ElevationGainedRecord
@@ -31,9 +32,12 @@ import android.health.connect.datatypes.HeartRateRecord
 import android.health.connect.datatypes.HeartRateVariabilityRmssdRecord
 import android.health.connect.datatypes.HydrationRecord
 import android.health.connect.datatypes.InstantRecord
+import android.health.connect.datatypes.IntermenstrualBleedingRecord
 import android.health.connect.datatypes.IntervalRecord
+import android.health.connect.datatypes.MenstruationFlowRecord
 import android.health.connect.datatypes.Metadata
 import android.health.connect.datatypes.NutritionRecord
+import android.health.connect.datatypes.OvulationTestRecord
 import android.health.connect.datatypes.OxygenSaturationRecord
 import android.health.connect.datatypes.Record
 import android.health.connect.datatypes.RespiratoryRateRecord
@@ -121,7 +125,16 @@ object Health {
             r.protein?.let { o.put("protein", it.inGrams) }
             r.totalFat?.let { o.put("fat", it.inGrams) }
             r.totalCarbohydrate?.let { o.put("carbs", it.inGrams) }
+            r.saturatedFat?.let { o.put("saturated", it.inGrams) }
+            r.sugar?.let { o.put("sugar", it.inGrams) }
+            r.dietaryFiber?.let { o.put("fibre", it.inGrams) }
+            // A gram of sodium is in 2.5 g of salt, as labels in the EU count it.
+            r.sodium?.let { o.put("salt", it.inGrams * 2.5) }
         },
+        Kind("bleeding", "READ_MENSTRUATION", MenstruationFlowRecord::class.java) { r, o -> o.put("value", r.flow) },
+        Kind("spotting", "READ_INTERMENSTRUAL_BLEEDING", IntermenstrualBleedingRecord::class.java) { _, _ -> },
+        Kind("mucus", "READ_CERVICAL_MUCUS", CervicalMucusRecord::class.java) { r, o -> o.put("value", r.appearance) },
+        Kind("ovulation", "READ_OVULATION_TEST", OvulationTestRecord::class.java) { r, o -> o.put("value", r.result) },
         Kind("sleep", "READ_SLEEP", SleepSessionRecord::class.java) { r, o ->
             o.put("stages", JSONArray().apply {
                 r.stages.forEach { put(JSONArray().put(it.startTime.toEpochMilli()).put(it.endTime.toEpochMilli()).put(it.type)) }
@@ -131,7 +144,12 @@ object Health {
             o.put("sport", r.exerciseType).put("title", r.title?.toString() ?: "").put("has_route", r.hasRoute())
             r.route?.let { o.put("route", route(it)) }
         },
-    ) + if (Build.VERSION.SDK_INT >= 36) listOf(skin()) else emptyList()
+    ) + if (Build.VERSION.SDK_INT >= 36) listOf(skin(), calm()) else emptyList()
+
+    @TargetApi(36)
+    private fun calm() = Kind(
+        "calm", "READ_MINDFULNESS", android.health.connect.datatypes.MindfulnessSessionRecord::class.java,
+    ) { r, o -> o.put("title", r.title?.toString() ?: "") }
 
     @TargetApi(36)
     private fun skin() = Kind(

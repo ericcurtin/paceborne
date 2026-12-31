@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Even sounds for falling asleep, made on the device while they play.
 
-use super::{data::now, voice};
+use super::{
+    data::now,
+    scene::{Scene, View},
+    voice,
+};
 use crate::ui::{
     icons::{Glyph, Icon},
     parts::{Head, Segments},
@@ -78,6 +82,7 @@ pub fn SoundsPage() -> Element {
             Segments { label: "How long", options: ["15 min", "30 min", "1 h", "8 h"].map(String::from).to_vec(), chosen: *time.read(), onchange: move |i| { time.set(i); let now = *plays.peek(); if let Some(i) = now { start(i); } } }
             p { class: "muted", role: "status", if let Some(i) = on { "{SOUNDS[i].name}, {left} min left" } else { "Nothing plays." } }
         }
+        if let Some(i) = on { Scene { view: View::of_sound(SOUNDS[i].name), runs: true, class: "alone" } }
         div { class: "rows",
             for (i, s) in SOUNDS.iter().enumerate() {
                 button { key: "{s.name}", class: "row", "aria-pressed": "{on == Some(i)}", onclick: move |_| if *plays.peek() == Some(i) { voice::quiet(); plays.set(None); } else { start(i); },

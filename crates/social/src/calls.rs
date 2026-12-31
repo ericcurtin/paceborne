@@ -129,6 +129,8 @@ calls! {
         id: String, among: Among, club: Option<String>, sex: Option<Sex>,
         /// From this age, for ten years.
         age: Option<u8>,
+        /// One of `CLASSES`.
+        weight: Option<u8>,
         since_ms: Option<i64>,
     } -> (Segment, Vec<Place>);
     /// True marks a place where nobody should race: times are no longer kept.

@@ -5,7 +5,9 @@ use super::{
     facts, open, seen_name, use_ask, view, when, Face, Friends, ItemPicture, LinkField, Page, PersonRow, Tell,
 };
 use crate::{
-    model::{ago, App},
+    atlas::Atlas,
+    model::{ago, App, Screen},
+    screens::maps::Page as MapPage,
     ui::{
         charts::{Line, RouteShape},
         icons::{Glyph, Icon},
@@ -13,7 +15,10 @@ use crate::{
     },
 };
 use dioxus::prelude::*;
-use paceborne_core::geo::{Bounds, Pos};
+use paceborne_core::{
+    geo::{Bounds, Pos},
+    Sport,
+};
 use paceborne_social::*;
 
 fn thin(points: &[Spot], value: impl Fn(&Spot) -> Option<f64>) -> Vec<Option<f64>> {
@@ -74,7 +79,7 @@ pub fn ItemPage(id: String) -> Element {
                         if let Some(gear) = &a.gear { p { class: "fine", "With {gear}" } }
                         if a.race { p { class: "fine", "A race" } }
                     }
-                    if item.line.len() > 1 { Tracks { id: item.id.clone() } }
+                    if item.line.len() > 1 { Tracks { id: item.id.clone(), way: item.activity.as_ref().filter(|a| a.sport.is_outdoor()).map(|a| (a.name.clone(), a.sport)) } }
                     if together { Together { item: item.clone() } }
                     if cut.is_some() { button { class: "button second full", onclick: move |_| cutting.set(true), Glyph { icon: Icon::Route, size: 20 } "Make a segment" } }
                 }
@@ -149,8 +154,11 @@ fn Cheering(id: String, onclose: EventHandler<()>) -> Element {
     rsx! { Sheet { title: "Cheers", onclose, {list} } }
 }
 
+/// The way of an activity with its curves. `way` is the name and sport to keep it under as a route.
 #[component]
-fn Tracks(id: String) -> Element {
+fn Tracks(id: String, way: Option<(String, Sport)>) -> Element {
+    let app = use_context::<App>();
+    let atlas = use_context::<Atlas>();
     let got = use_ask(move || GetTrack { id: id.clone() });
     let track = match view(got) {
         Ok(track) => track,
@@ -162,6 +170,14 @@ fn Tracks(id: String) -> Element {
     let has = |v: &[Option<f64>]| v.iter().flatten().count() > 3;
     rsx! {
         RouteShape { points }
+        if let Some((name, sport)) = way.filter(|_| track.points.len() > 1) {
+            button { class: "button second full", onclick: move |_| {
+                let places = track.points.iter().map(|p| (Pos { lat: p.lat, lon: p.lon }, p.alt));
+                atlas.book.add(&[paceborne_formats::course::Course::new(&name, sport, places)]);
+                app.say("The way is among your routes.");
+                app.open(Screen::Map(MapPage::Routes));
+            }, Glyph { icon: Icon::Route, size: 20 } "Keep the way as a route" }
+        }
         if has(&height) { section { class: "card", h2 { "Height" } Line { values: height, label: "Height", tone: "move" } } }
         if has(&heart) { section { class: "card", h2 { "Heart rate" } Line { values: heart, label: "Heart rate", tone: "heart" } } }
     }

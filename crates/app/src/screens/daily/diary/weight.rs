@@ -96,6 +96,7 @@ pub fn WeightPage() -> Element {
                     }
                 }
                 Measures {}
+                super::looks::Looks { weights: numbers.clone() }
             }
         }
     }

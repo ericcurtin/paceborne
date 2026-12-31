@@ -57,6 +57,8 @@ pub struct Library {
     pub missions: Vec<Mission>,
     pub cast: Vec<Person>,
     pub codex: Vec<Page>,
+    /// The parts of the slow story that goes on with the steps of the day.
+    pub walk: Vec<Page>,
 }
 
 impl Library {
@@ -112,7 +114,7 @@ pub fn library() -> &'static Library {
     LIBRARY.get_or_init(|| {
         let mut missions: Vec<Mission> = MISSIONS.iter().filter_map(|(_, text)| parse(text).ok()).collect();
         missions.sort_by(|a, b| (a.season, a.number, &a.id).cmp(&(b.season, b.number, &b.id)));
-        Library { missions, cast: cast(CAST), codex: pages(CODEX) }
+        Library { missions, cast: cast(CAST), codex: pages(CODEX), walk: pages(WALK) }
     })
 }
 

@@ -153,6 +153,8 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 1.5
 .fly-view img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .fly-view .map-credits { position: absolute; left: .75rem; bottom: .5rem; }
 .fly .map-panel { position: relative; }
+.hills .fly-view { touch-action: none; cursor: grab; }
+.hills .fly-view:active { cursor: grabbing; }
 @container (min-width: 760px) { .fly-view { position: absolute; inset: 0; } .fly .map-panel { position: absolute; } .fly-view .map-credits { left: auto; right: 1rem; } }
 
 /* The race on a segment */

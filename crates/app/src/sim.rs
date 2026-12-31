@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 //! A made-up person for the sample mode, and the clock of a run in this process.
 
-use crate::{screens::daily::settings::Settings, town};
+use crate::{
+    screens::daily::settings::{Settings, Tale},
+    town,
+};
 use paceborne_core::{filter::Fix, geo::Pos, track::Activity, Command, Input, Phase, Sport};
 use paceborne_drive::{
     challenges::Taken,
@@ -104,6 +107,7 @@ fn daily(store: &mut Store) -> Result<(), StoreError> {
         challenges: vec![taken("month-distance", 12), taken("push-up:12", 5)],
         won: vec![taken("water", 40)],
         journey: Some(taken("pass", 9)),
+        tale: Some(Tale { from: crate::model::today() - chrono::Days::new(5), read: 3 }),
         cycle: paceborne_diary::cycle::Mode::Natural,
         ..Settings::default()
     };

@@ -69,6 +69,7 @@ pub fn readings(d: &Today) -> Vec<Reading> {
         return out;
     }
     let morning = d.at(up(d));
+    let oxygen = 96.4 + 0.6 * wave(d.n, 7) - 0.9 * d.ill;
     let mut night = |kind, value: f64, digits: i32| {
         let f = 10f64.powi(digits);
         out.push(reading(kind, morning, morning, (value * f).round() / f));
@@ -77,10 +78,17 @@ pub fn readings(d: &Today) -> Vec<Reading> {
     night(Kind::RestingHeart, rest, 0);
     night(Kind::Hrv, (41.0 + 6.0 * d.along + 4.5 * wave(d.n, 5)) * (1.0 - 0.32 * d.ill), 0);
     night(Kind::Breathing, 14.2 + 0.35 * wave(d.n, 6) + 2.4 * d.ill, 1);
-    night(Kind::Oxygen, 96.4 + 0.6 * wave(d.n, 7) - 0.9 * d.ill, 0);
+    night(Kind::Oxygen, oxygen, 0);
     night(Kind::SkinTemperature, 0.18 * wave(d.n, 8) + 1.1 * d.ill, 1);
     if d.n % 7 == 6 {
         night(Kind::Vo2Max, 40.5 + 2.4 * d.along + 0.3 * wave(d.n, 9), 1);
+    }
+    if d.n + 3 >= DAYS as usize {
+        // One value every five minutes for the last nights.
+        out.extend((0..84).map(|i| {
+            let at = morning - (85 - i) * 5 * MINUTE;
+            reading(Kind::Oxygen, at, at, (oxygen + 1.1 * wave(d.n, 3000 + i as u64)).round().min(100.0))
+        }));
     }
     if d.n + HEART_DAYS >= DAYS as usize {
         out.extend(heart(d, rest));
@@ -110,6 +118,8 @@ fn heart(d: &Today, rest: f64) -> Vec<Reading> {
                 _ if hour < up(d) => rest + 3.0 + 0.6 * noise,
                 // Meetings before noon.
                 _ if (9.5..11.5).contains(&hour) => rest + 21.0 + noise,
+                // Bad news on the last day.
+                _ if d.n + 1 == DAYS as usize && (15.4..15.75).contains(&hour) => rest + 52.0 + noise,
                 // The quarter of an hour after a breathing exercise.
                 _ if crate::diary::breathes(d) && (22.0..22.25).contains(&hour) => rest + 6.0 + 0.6 * noise,
                 _ => rest + 12.0 + walk + noise,

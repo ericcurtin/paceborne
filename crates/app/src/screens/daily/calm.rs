@@ -6,10 +6,12 @@ use super::{
     diary::{mind::Faces, Entries},
     open,
     parts::Why,
+    scene::{Scene, View},
     voice, Page,
 };
 use crate::{
-    model::{today, App},
+    model::{today, App, Screen},
+    screens::wrist::use_beat,
     ui::{
         icons::{Glyph, Icon},
         parts::{Head, Row, Segments, Stat, Stepper, Switch},
@@ -38,6 +40,9 @@ fn own(seconds: [f64; 4]) -> Option<Pattern> {
 fn pattern(key: &str, daily: Daily) -> Option<Pattern> {
     if key == "own" {
         return own(daily.settings.peek().breath);
+    }
+    if key == breath::PULSE {
+        return Some(breath::by_pulse(60.0));
     }
     breath::patterns().into_iter().find(|p| p.key == key)
 }
@@ -86,6 +91,7 @@ pub fn CalmPage() -> Element {
                     for p in breath::patterns() {
                         Row { key: "{p.key}", icon: Icon::Lungs, tone: "water", title: p.name.to_string(), text: p.text.to_string(), onclick: { let key = p.key.to_string(); move |()| open(app, Page::Breathe(key.clone())) } }
                     }
+                    Row { icon: Icon::Heart, tone: "heart", title: "With your heart", text: "The breath follows your pulse, with a heart-rate sensor", onclick: move |()| open(app, Page::Breathe(breath::PULSE.into())) }
                     Row { icon: Icon::Edit, title: "Your own rhythm", text: "Set the seconds yourself", onclick: move |()| open(app, Page::Breathe("own".into())) }
                 }
                 p { class: "fine after", "{breath::CARE}" }
@@ -255,8 +261,15 @@ impl Watch {
 
 #[component]
 pub fn BreathePage(kind: String) -> Element {
+    let app = use_context::<App>();
     let daily = use_context::<Daily>();
     let is_own = kind == "own";
+    let by_pulse = kind == breath::PULSE;
+    let beat = use_beat(app, by_pulse);
+    // The round that runs now when each has its own length: its number, when it began, and the pulse.
+    let mut round = use_signal(|| None::<(u32, f64, f64)>);
+    // The pulse of the first and the last seconds.
+    let mut pulses = use_signal(Vec::<f64>::new);
     let seconds = daily.settings.read().breath;
     let found = pattern(&kind, daily);
     let mut minutes = use_signal(|| found.as_ref().map_or(5, |p| p.minutes));
@@ -274,9 +287,31 @@ pub fn BreathePage(kind: String) -> Element {
                 if watch.start.peek().is_none() {
                     continue;
                 }
-                let Some(p) = pattern(&key, daily) else { continue };
+                let Some(mut p) = pattern(&key, daily) else { continue };
                 let t = watch.seconds();
-                if t >= p.seconds(*minutes.peek()) {
+                let mut whole = p.seconds(*minutes.peek());
+                let (mut number, mut from) = (None, 0.0);
+                if by_pulse {
+                    let old = *round.peek();
+                    let ends = old.map_or(0.0, |(_, from, bpm)| from + breath::by_pulse(bpm).round());
+                    let fresh = (*beat.peek()).map(f64::from);
+                    // Without a value the breath goes on as before.
+                    let Some(bpm) = fresh.or(old.map(|o| o.2)) else { continue };
+                    let now = match old {
+                        Some(now) if t < ends => now,
+                        _ => {
+                            pulses.write().extend(fresh);
+                            (old.map_or(0, |o| o.0 + 1), ends, bpm)
+                        }
+                    };
+                    if old != Some(now) {
+                        round.set(Some(now));
+                    }
+                    // It ends with the round in which the time is over.
+                    whole = if now.1 >= f64::from(*minutes.peek()) * 60.0 { now.1 } else { f64::MAX };
+                    (number, from, p) = (Some(now.0), now.1, breath::by_pulse(now.2));
+                }
+                if t >= whole {
                     watch.stop();
                     if daily.settings.peek().bells {
                         voice::bell();
@@ -284,9 +319,10 @@ pub fn BreathePage(kind: String) -> Element {
                     done.set(Some((t, keep(daily, t, &p.name))));
                     continue;
                 }
-                let at = p.at(t);
+                let mut at = p.at(t - from);
+                at.round = number.unwrap_or(at.round);
                 let mut begun = 0.0;
-                let inside = t % p.round();
+                let inside = (t - from) % p.round();
                 let place = p
                     .phases
                     .iter()
@@ -316,7 +352,7 @@ pub fn BreathePage(kind: String) -> Element {
             voice::awake(false)
         }
     });
-    let Some(p) = found else {
+    let Some(mut p) = found else {
         return rsx! {
             Head { title: "Breathing" }
             section { class: "card form",
@@ -330,11 +366,25 @@ pub fn BreathePage(kind: String) -> Element {
         };
     };
     if let Some((spent, saved)) = *done.read() {
-        return rsx! { Head { title: p.name.to_string() } Done { seconds: spent, saved } };
+        let pulses = pulses.read();
+        let mean = |v: &[f64]| v.iter().sum::<f64>() / v.len() as f64;
+        // Three rounds are half a minute.
+        let change = (pulses.len() >= 9).then(|| (mean(&pulses[..3]), mean(&pulses[pulses.len() - 3..])));
+        return rsx! {
+            Head { title: p.name.to_string() }
+            Done { seconds: spent, saved }
+            if let Some((first, last)) = change {
+                p { class: "muted", style: "text-align:center", "Your pulse was {first:.0} at the start and {last:.0} at the end." }
+            }
+        };
     }
     let _ = tick.read();
     let begun = watch.runs() || watch.seconds() > 0.0;
-    let at = p.at(watch.seconds());
+    let mut from = 0.0;
+    if let Some((_, start, bpm)) = *round.read() {
+        (from, p) = (start, breath::by_pulse(bpm));
+    }
+    let at = p.at(watch.seconds() - from);
     let (size, slow) = match (*part.read(), watch.runs()) {
         (Some((_, i)), true) => match p.phases[i].0 {
             Phase::In if p.phases.iter().any(|x| x.0 == Phase::More) => (0.86, p.phases[i].1),
@@ -343,7 +393,11 @@ pub fn BreathePage(kind: String) -> Element {
         },
         _ => (0.5 + at.size * 0.5, 0.3),
     };
-    let left = p.seconds(*minutes.read()) - watch.seconds();
+    let left = if by_pulse { f64::from(*minutes.read()) * 60.0 } else { p.seconds(*minutes.read()) } - watch.seconds();
+    let pulse =
+        beat.read().filter(|_| by_pulse).map(|b| (b, breath::beats(round.read().map_or(f64::from(b), |r| r.2))));
+    let waits = by_pulse && !begun && pulse.is_none();
+    let no_sensor = waits && app.profile.read().sensors.is_empty() && !*app.sample.read();
     let name = p.name.to_string();
     rsx! {
         Head { title: p.name.to_string() }
@@ -355,12 +409,15 @@ pub fn BreathePage(kind: String) -> Element {
                 }
             }
             p { class: "sr", role: "status", if watch.runs() { "{at.phase.word()}" } }
-            p { class: "breath-left", if begun { "{clock(left)} left" } else { "{begin(phases_text(&p))} seconds. {p.rate():.1} breaths a minute." } }
+            if let Some((bpm, (into, out))) = pulse {
+                p { class: "breath-left", b { "{bpm}" } " bpm. " if begun { "{into} beats in, {out} beats out." } }
+            }
+            p { class: "breath-left", if begun { "{clock(left)} left" } else if waits { "Waiting for your pulse" } else if by_pulse { "Ready when you are" } else { "{begin(phases_text(&p))} seconds. {p.rate():.1} breaths a minute." } }
             div { class: "actions center",
                 if watch.runs() {
                     button { class: "button second", onclick: move |_| watch.stop(), Glyph { icon: Icon::Pause, size: 20 } "Pause" }
                 } else {
-                    button { class: "button lamp", onclick: move |_| watch.go(), Glyph { icon: Icon::Go, size: 20 } if begun { "Go on" } else { "Start" } }
+                    button { class: "button lamp", disabled: waits, onclick: move |_| watch.go(), Glyph { icon: Icon::Go, size: 20 } if begun { "Go on" } else { "Start" } }
                 }
                 if begun { button { class: "button second", onclick: move |_| { watch.stop(); let t = watch.seconds(); done.set(Some((t, keep(daily, t, &name)))); }, "Finish" } }
             }
@@ -368,6 +425,10 @@ pub fn BreathePage(kind: String) -> Element {
         if !begun {
             section { class: "card form",
                 p { "{p.text}" }
+                if no_sensor {
+                    p { class: "muted", "It needs a heart-rate strap, arm band or watch that sends its heart rate over Bluetooth." }
+                    button { class: "button second", onclick: move |_| app.open(Screen::Sensors), "Add a sensor" }
+                }
                 if is_own { OwnRhythm { seconds } }
                 div { class: "field", span { "How long" } Stepper { label: "How long", text: "{minutes} min", onstep: move |d: i32| { let v = (*minutes.peek() as i32 + d).clamp(1, 30) as u32; minutes.set(v); } } }
             }
@@ -409,6 +470,9 @@ pub fn SitPage(kind: String) -> Element {
     let session = sessions::find(&kind);
     let (least, most) = session.map_or((1, 120), |s| s.minutes);
     let name = session.map_or("Silence", |s| s.name);
+    let own = if session.is_some() { View::of_session(&kind) } else { View::Nothing };
+    let view = daily.settings.read().scene.unwrap_or(own);
+    let mut whole = use_signal(|| false);
     let mut minutes = use_signal(|| if session.is_some() { least.max(5).min(most) } else { 10 });
     let mut every = use_signal(|| 0usize);
     let watch = use_watch();
@@ -464,12 +528,12 @@ pub fn SitPage(kind: String) -> Element {
     let spoken = daily.settings.read().voice;
     rsx! {
         Head { title: name }
-        section { class: "card sit",
-            div { class: "sit-line", "aria-live": "polite",
+        section { class: if *whole.read() { "card sit whole" } else { "card sit" },
+            Scene { view, runs: watch.runs(), div { class: "sit-line", "aria-live": "polite",
                 if !begun { p { if let Some(s) = session { "{s.text}" } else { "Sit down, and let the time run. A bell rings at the start and at the end." } } }
                 else if line.read().is_empty() { p { class: "muted", "Silence" } }
                 else { p { key: "{line}", class: "sit-word", "{line}" } }
-            }
+            } }
             div { class: "meter", "aria-hidden": "true", i { style: "width:{(watch.seconds() / total * 100.0).min(100.0):.1}%" } }
             p { class: "breath-left", "{clock(total - watch.seconds())}" if begun { " left" } }
             div { class: "actions center",
@@ -479,12 +543,16 @@ pub fn SitPage(kind: String) -> Element {
                     button { class: "button lamp", onclick: move |_| watch.go(), Glyph { icon: Icon::Go, size: 20 } if begun { "Go on" } else { "Start" } }
                 }
                 if begun { button { class: "button second", onclick: move |_| { watch.stop(); voice::hush(); let t = watch.seconds(); done.set(Some((t, keep(daily, t, name)))); }, "Finish" } }
+                if view != View::Nothing && (begun || *whole.read()) {
+                    button { class: "icon-button", "aria-label": if *whole.read() { "Smaller" } else { "Fill the screen" }, onclick: move |_| whole.toggle(), Glyph { icon: if *whole.read() { Icon::Close } else { Icon::Expand }, size: 22 } }
+                }
             }
         }
         if !begun {
             section { class: "card form",
                 div { class: "field", span { "How long" } Stepper { label: "How long", text: "{minutes} min", onstep: move |d: i32| { let v = (*minutes.peek() as i32 + d).clamp(least as i32, most as i32) as u32; minutes.set(v); } } }
                 if session.is_none() { Segments { label: "A bell in between", options: ["Only at the end", "Every 5 min", "Every 10 min"].map(String::from).to_vec(), chosen: *every.read(), onchange: move |i| every.set(i) } }
+                Segments { label: "What you see", options: View::ALL.map(|v| v.name().to_string()).to_vec(), chosen: View::ALL.iter().position(|v| *v == view).unwrap_or(0), onchange: move |i: usize| daily.set(|s| s.scene = Some(View::ALL[i])) }
             }
             if session.is_some() {
                 div { class: "rows", Switch { title: "Spoken words", text: "With the voice of your system, where it has one. The words are also on the screen.", on: spoken, onchange: move |on| daily.set(|s| s.voice = on) } }

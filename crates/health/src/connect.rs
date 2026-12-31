@@ -7,6 +7,7 @@ use paceborne_core::{
     track::{Activity, Point, Summary},
     Sport,
 };
+use paceborne_formats::noted::{Bleeding, Meal, Mucus, Sign, Time, What};
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
@@ -18,8 +19,33 @@ pub struct Batch {
     pub sleeps: Vec<Sleep>,
     /// With the route, when one could be read.
     pub activities: Vec<(Activity, Vec<Point>)>,
+    /// Meals of other apps with the names of their records.
+    pub meals: Vec<(String, Meal)>,
+    pub calm: Vec<Calm>,
+    /// Signs of the cycle.
+    pub signs: Vec<Sign>,
     /// Records that are gone at the source.
     pub deleted: Vec<String>,
+}
+
+/// A calm session of another app.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Calm {
+    pub record: String,
+    pub start_ms: i64,
+    pub end_ms: i64,
+    pub offset_min: i32,
+    /// As that app calls it, often nothing.
+    pub title: String,
+}
+
+/// Shorter ones were begun by mistake.
+const CALM_MS: i64 = 30_000;
+
+impl Calm {
+    pub fn is_real(&self) -> bool {
+        self.end_ms - self.start_ms >= CALM_MS
+    }
 }
 
 #[derive(Deserialize)]
@@ -48,6 +74,63 @@ struct Raw {
     title: String,
     has_route: bool,
     route: Vec<(i64, f64, f64, Option<f64>)>,
+    name: String,
+    meal: i32,
+    protein: Option<f64>,
+    fat: Option<f64>,
+    saturated: Option<f64>,
+    carbs: Option<f64>,
+    sugar: Option<f64>,
+    fibre: Option<f64>,
+    salt: Option<f64>,
+}
+
+/// A meal with at least one value or a name.
+fn meal(raw: Raw) -> Option<(String, Meal)> {
+    let meal = Meal {
+        start_ms: raw.start,
+        offset_min: Some(raw.offset),
+        name: raw.name.trim().into(),
+        time: match raw.meal {
+            1 => Some(Time::Breakfast),
+            2 => Some(Time::Lunch),
+            3 => Some(Time::Dinner),
+            4 => Some(Time::Snack),
+            _ => None,
+        },
+        kcal: raw.value,
+        protein: raw.protein,
+        fat: raw.fat,
+        saturated: raw.saturated,
+        carbs: raw.carbs,
+        sugar: raw.sugar,
+        fibre: raw.fibre,
+        salt: raw.salt,
+        origin: raw.app,
+    };
+    let values = [meal.kcal, meal.protein, meal.fat, meal.carbs];
+    (!meal.name.is_empty() || values.iter().any(Option::is_some)).then_some((raw.id, meal))
+}
+
+/// The signs of the cycle with the numbers of Android.
+fn sign(kind: &str, value: Option<f64>) -> Option<What> {
+    let number = value.map_or(0, |v| v as i64);
+    Some(match (kind, number) {
+        ("bleeding", 1) => What::Bleeding(Bleeding::Light),
+        ("bleeding", 2) => What::Bleeding(Bleeding::Medium),
+        ("bleeding", 3) => What::Bleeding(Bleeding::Heavy),
+        ("bleeding", _) => What::Bleeding(Bleeding::Some),
+        ("spotting", _) => What::Bleeding(Bleeding::Spotting),
+        ("mucus", 1) => What::Mucus(Mucus::Dry),
+        ("mucus", 2) => What::Mucus(Mucus::Sticky),
+        ("mucus", 3) => What::Mucus(Mucus::Creamy),
+        ("mucus", 4) => What::Mucus(Mucus::Watery),
+        ("mucus", 5) => What::Mucus(Mucus::EggWhite),
+        ("ovulation", 1) => What::Ovulation(true),
+        // Number 2 is a high value before the peak: neither of the two.
+        ("ovulation", 3) => What::Ovulation(false),
+        _ => return None,
+    })
 }
 
 /// Stage numbers of `SleepSessionRecord.StageType`.
@@ -144,6 +227,22 @@ pub fn read(json: &str) -> Result<Batch, serde_json::Error> {
             }),
             "exercise" => out.activities.push(activity(raw)),
             "heart" => minutes(&raw, &mut out.readings),
+            "food" => out.meals.extend(meal(raw)),
+            "calm" => {
+                let calm = Calm {
+                    record: raw.id,
+                    start_ms: raw.start,
+                    end_ms: raw.end,
+                    offset_min: raw.offset,
+                    title: raw.title,
+                };
+                out.calm.extend(Some(calm).filter(Calm::is_real));
+            }
+            kind @ ("bleeding" | "spotting" | "mucus" | "ovulation") => {
+                let start_ms = raw.start;
+                let of = |what| Sign { start_ms, offset_min: Some(raw.offset), what, origin: raw.app };
+                out.signs.extend(sign(kind, raw.value).map(of));
+            }
             kind => {
                 let (Some(kind), Some(value)) = (Kind::from_key(kind), raw.value) else { continue };
                 out.readings.push(Reading {
@@ -258,6 +357,34 @@ mod tests {
             assert!(SPORTS.contains(&(number, sport)), "{sport:?}");
         }
         assert_eq!(sport_number(Sport::Garden), OTHER);
+    }
+
+    #[test]
+    fn meals_calm_sessions_and_signs_of_the_cycle() {
+        let food = r#"{"kind":"food","records":[
+            {"id":"m","app":"com.example","start":1000,"end":2000,"offset":60,"value":640,"name":"Rice and beans","meal":2,"protein":22,"salt":1.5},
+            {"id":"empty","app":"com.example","start":1000,"end":2000,"offset":60,"name":"","meal":0}]}"#;
+        let meals = read(food).unwrap().meals;
+        assert_eq!(meals.len(), 1);
+        let (record, m) = &meals[0];
+        assert_eq!((record.as_str(), m.time, m.kcal, m.fat), ("m", Some(Time::Lunch), Some(640.0), None));
+        let calm = r#"{"kind":"calm","records":[{"id":"c","app":"x","start":0,"end":600000,"offset":0,"title":"Evening"},
+            {"id":"d","app":"x","start":0,"end":5000,"offset":0}]}"#;
+        assert_eq!(read(calm).unwrap().calm.iter().map(|c| c.title.as_str()).collect::<Vec<_>>(), ["Evening"]);
+        let signs = |kind: &str, value: i32| {
+            let text = format!(
+                r#"{{"kind":"{kind}","records":[{{"id":"s","app":"x","start":5,"end":5,"offset":0,"value":{value}}}]}}"#
+            );
+            read(&text).unwrap().signs.first().map(|s| s.what)
+        };
+        assert_eq!(signs("bleeding", 0), Some(What::Bleeding(Bleeding::Some)));
+        assert_eq!(signs("spotting", 0), Some(What::Bleeding(Bleeding::Spotting)));
+        assert_eq!(signs("mucus", 5), Some(What::Mucus(Mucus::EggWhite)));
+        assert_eq!((signs("mucus", 6), signs("ovulation", 0)), (None, None));
+        assert_eq!(
+            (signs("ovulation", 1), signs("ovulation", 3)),
+            (Some(What::Ovulation(true)), Some(What::Ovulation(false)))
+        );
     }
 
     #[test]

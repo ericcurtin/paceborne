@@ -36,9 +36,11 @@ impl Part {
     pub fn about(self) -> &'static str {
         match self {
             Part::Activities => "With their ways and photos, and the ones in the bin",
-            Part::Photos => "The activities stay",
+            Part::Photos => "Of activities and of the body. The activities stay",
             Part::Measured => "Steps, sleep, heart rate and more. Health Connect keeps its own copy",
-            Part::Diary => "Food, water, weight, mood, cycle, glucose, blood pressure and doses taken",
+            Part::Diary => {
+                "Food, water, weight and photos of the body, mood, cycle, glucose, blood pressure and doses taken"
+            }
             Part::Medical => "The list of medicines, and vaccinations, results and other records",
             Part::Story => "Missions done, supplies and the base. Your own missions stay",
         }
@@ -70,11 +72,11 @@ impl Store {
         match part {
             // What was worked out from them goes too.
             Part::Activities => {
-                tx.execute_batch("DELETE FROM track; DELETE FROM photo; DELETE FROM activity; DELETE FROM item WHERE kind = 'insight';")?;
+                tx.execute_batch("DELETE FROM track; DELETE FROM photo WHERE activity <> 'body'; DELETE FROM activity; DELETE FROM item WHERE kind = 'insight';")?;
             }
             Part::Photos => tx.execute_batch("DELETE FROM photo;")?,
             Part::Measured => tx.execute_batch("DELETE FROM reading; DELETE FROM sleep;")?,
-            Part::Diary => tx.execute_batch("DELETE FROM entry;")?,
+            Part::Diary => tx.execute_batch("DELETE FROM entry; DELETE FROM photo WHERE activity = 'body';")?,
             Part::Medical => {
                 tx.execute("DELETE FROM item WHERE kind IN (?1, ?2)", params_from_iter(MEDICAL))?;
             }

@@ -20,6 +20,7 @@ pub mod relief;
 pub mod source;
 pub mod style;
 pub mod tile;
+pub mod trails;
 pub mod view;
 
 pub use draw::{Look, Picture};

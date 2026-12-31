@@ -1,13 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
-//! Photos of activities. They stay in the database, so they are in every backup.
+//! Photos of activities and of the body. They stay in the database, so they are in every backup.
 
 use crate::{Result, Store};
 use paceborne_core::{geo::Pos, Activity};
 use rusqlite::{params, OptionalExtension as _, Transaction};
 
+/// Photos of the body belong to no activity.
+pub const BODY: &str = "body";
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Photo {
     pub id: String,
+    /// Or [`BODY`].
     pub activity: String,
     pub taken_ms: Option<i64>,
     /// Where the camera says it was taken.

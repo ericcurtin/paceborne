@@ -20,6 +20,10 @@ pub struct Found {
     pub medicines: Vec<Medicine>,
     /// Entries of a kind that has no place here, or without a name or a value.
     pub left_out: usize,
+    /// The values were read from the paper of a laboratory, so somebody has to compare them with it.
+    pub is_sheet: bool,
+    /// A language model copied them from a photo.
+    pub by_model: bool,
 }
 
 const NOTE: &str = "From a clinic file.";

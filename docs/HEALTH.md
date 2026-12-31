@@ -499,9 +499,9 @@ About how much to drink in a day.
 
 Energy and nutrients of a day beside public advice.
 
-**How.** Energy comes from the daily energy and your goal for the weight, and never goes below what the body uses at rest or 1200 kcal. Protein begins at 0.83 g for each kilogram, or 1.2 g for people who train. Fat is 20 to 35 % and carbohydrate 45 to 60 % of the energy. A total says how many foods did not know a value.
+**How.** Energy comes from the daily energy and your goal for the weight, and never goes below what the body uses at rest or 1200 kcal. Protein begins at 0.83 g for each kilogram, or 1.2 g for people who train. Fat is 20 to 35 % and carbohydrate 45 to 60 % of the energy. For people who train, the energy goes with the training of each day, done or planned, and carbohydrate with its minutes. Over a week that is as much as with the same goal every day. A total says how many foods did not know a value.
 
-**Formula.** `protein from 0.83 g/kg; fibre from 25 g; free sugar and saturated fat below 10 % of energy each; salt below 5 g`
+**Formula.** `carbohydrate on a day with training: under 45 min 3 to 5 g/kg, about an hour 5 to 7, up to 4 h 6 to 10, more 8 to 12; protein from 0.83 g/kg; fibre from 25 g; free sugar and saturated fat below 10 % of energy each; salt below 5 g`
 
 **Source.** EFSA 2017, Dietary reference values for nutrients, EFSA Supporting Publications e15121. World Health Organization 2020, Healthy diet, fact sheet 394. Training: Thomas and others 2016, Med Sci Sports Exerc 48:543-568.
 

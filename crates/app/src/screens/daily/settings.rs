@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! What somebody chose about the daily health. It stays on this device.
 
-use chrono::Weekday;
+use chrono::{NaiveDate, Weekday};
 use paceborne_diary::{body, cycle, glucose};
 use paceborne_drive::{
     challenges,
@@ -12,6 +12,13 @@ use paceborne_gym::Gear;
 use paceborne_health::found::Least;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
+
+/// The slow story: the day on which somebody began it, and how many parts they have read.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Tale {
+    pub from: NaiveDate,
+    pub read: usize,
+}
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -27,6 +34,8 @@ pub struct Settings {
     pub bed: Option<u32>,
     pub water_ml: Option<f64>,
     pub kcal: Option<f64>,
+    /// More food on days with much training and less on the others. The week stays the same.
+    pub food_by_training: bool,
     pub weight: Option<body::Goal>,
     pub cycle: cycle::Mode,
     /// Show the days on which a pregnancy is more likely.
@@ -44,6 +53,7 @@ pub struct Settings {
     /// Finished challenges that were taken off the list, each with the day on which it was done.
     pub won: Vec<challenges::Taken>,
     pub journey: Option<challenges::Taken>,
+    pub tale: Option<Tale>,
     pub muted: paceborne_coach::advice::Muted,
     pub chat: paceborne_coach::chat::Settings,
     /// What an assistant on this device may ask for.
@@ -54,6 +64,8 @@ pub struct Settings {
     pub order: BTreeMap<String, Vec<String>>,
     /// Seconds of the own breathing rhythm: in, hold, out, rest.
     pub breath: [f64; 4],
+    /// What is drawn during a quiet time. Without it the scene that suits the session.
+    pub scene: Option<super::scene::View>,
     pub voice: bool,
     pub bells: bool,
     /// Repetitions are counted from the movement of the phone.
@@ -97,6 +109,7 @@ impl Default for Settings {
             bed: None,
             water_ml: None,
             kcal: None,
+            food_by_training: true,
             weight: None,
             cycle: cycle::Mode::Off,
             fertile: false,
@@ -109,6 +122,7 @@ impl Default for Settings {
             challenges: Vec::new(),
             won: Vec::new(),
             journey: None,
+            tale: None,
             muted: paceborne_coach::advice::Muted::new(),
             chat: paceborne_coach::chat::Settings::default(),
             open: paceborne_coach::open::Settings::default(),
@@ -116,6 +130,7 @@ impl Default for Settings {
             gear: BTreeSet::new(),
             order: BTreeMap::new(),
             breath: [4.0, 0.0, 6.0, 0.0],
+            scene: None,
             voice: true,
             bells: true,
             repeats: false,

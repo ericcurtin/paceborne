@@ -6,6 +6,7 @@ use crate::{
     screens::daily::{
         data::Daily,
         diary::{glucose_text, weight_text},
+        known::Known,
     },
     system,
     ui::{
@@ -15,7 +16,7 @@ use crate::{
 };
 use chrono::{Local, NaiveDateTime, TimeZone as _};
 use dioxus::prelude::*;
-use paceborne_device::{Measure, Reading};
+use paceborne_device::{Measure, Measured, Reading};
 use paceborne_diary::{
     body::Weighing,
     glucose::{self, Glucose},
@@ -72,6 +73,11 @@ fn care(value: Measure) -> Option<&'static str> {
     }
 }
 
+/// A weight this far from the last one of the user may be that of somebody else on the same scale.
+fn is_far(kg: f64, own: f64) -> bool {
+    (kg - own).abs() > (own * 0.05).max(4.0)
+}
+
 fn millis(at: NaiveDateTime) -> i64 {
     Local.from_local_datetime(&at).earliest().map_or_else(|| at.and_utc().timestamp_millis(), |t| t.timestamp_millis())
 }
@@ -82,6 +88,10 @@ fn is_meter(services: &[u16]) -> bool {
 
 pub fn listen(devices: &[Sensor]) {
     system::ask(json!({ "do": "meters", "devices": devices }));
+}
+
+fn own_weight(k: &Known) -> Option<f64> {
+    k.numbers(Kind::Weight).last_key_value().map(|w| *w.1)
 }
 
 #[component]
@@ -126,6 +136,22 @@ pub fn MetersPage() -> Element {
         listen(&[]);
         app.measured.set(paceborne_device::Results::default());
     });
+    // The scale of the made-up person has just weighed two people.
+    use_effect(move || {
+        if !*app.sample.read() || !app.measured.peek().rows.is_empty() {
+            return;
+        }
+        let Some(own) = daily.known.read().as_ref().and_then(|k| own_weight(k)) else { return };
+        let now = Local::now().naive_local();
+        for (kg, minutes) in [(own - 13.6, 3), (own + 0.3, 1)] {
+            let value = Measure::Weight { kg, fat: None };
+            let at = Some(now - chrono::TimeDelta::minutes(minutes));
+            app.measured.write().add("the made-up scale", Measured { value, at, live: false }, now);
+        }
+    });
+    let own = daily.known.read().as_ref().and_then(|k| own_weight(k));
+    let mut others = use_signal(Vec::<i64>::new);
+    let is_other = |item: &Item| matches!((item, own), (Item::Weight(w), Some(own)) if is_far(w.kg, own));
     let results = app.measured.read().rows.clone();
     let rows: Vec<_> = results
         .into_iter()
@@ -135,9 +161,13 @@ pub fn MetersPage() -> Element {
             let saved = daily.diary.read().entries.iter().any(|e| (e.at_ms - ms).abs() < 1000 && e.item == item);
             Some((r, item, ms, saved))
         })
+        .filter(|r| !others.read().contains(&r.2))
         .collect();
-    let open: Vec<_> =
-        rows.iter().filter(|r| !r.3 && !r.0.live).map(|r| (r.0.device.clone(), r.1.clone(), r.2)).collect();
+    let open: Vec<_> = rows
+        .iter()
+        .filter(|r| !r.3 && !r.0.live && !is_other(&r.1))
+        .map(|r| (r.0.device.clone(), r.1.clone(), r.2))
+        .collect();
     let save = move |list: &[(String, Item, i64)]| {
         for (device, item, ms) in list {
             if !daily.add(item.clone(), *ms, &format!("From {device}")) {
@@ -182,9 +212,15 @@ pub fn MetersPage() -> Element {
                                     else if r.on_arrival { "{moment(r.at)}, when it arrived: the clock of {r.device} is not set" }
                                     else { "{moment(r.at)}, from {r.device}" }
                                 }
+                                if let (true, false, Some(own)) = (is_other(&item), saved, own) {
+                                    span { "You weighed {weight_text(own, scales)} last. Was it you?" }
+                                }
                             }
                             if saved { span { class: "muted", "Saved" } }
-                            else { button { class: "chip", onclick: move |_| save(&[(r.device.clone(), item.clone(), ms)]), "Save" } }
+                            else {
+                                if matches!(item, Item::Weight(_)) && !r.live { button { class: "chip", onclick: move |_| others.write().push(ms), "Not me" } }
+                                button { class: "chip", onclick: move |_| save(&[(r.device.clone(), item.clone(), ms)]), "Save" }
+                            }
                         }
                     }
                 }
@@ -267,6 +303,7 @@ mod tests {
         }
         // A share of fat that cannot be is left out, the weight stays.
         assert_eq!(item(all[0]), Some(Item::Weight(Weighing { kg: 70.5, fat: None })));
+        assert!(!is_far(72.5, 70.0) && is_far(75.0, 70.0) && is_far(56.0, 70.0) && !is_far(105.0, 110.0));
         assert!(is_meter(&[0x180F, 0x181D]) && !is_meter(&[0x180D]));
     }
 }

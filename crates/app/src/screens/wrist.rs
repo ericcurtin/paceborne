@@ -50,6 +50,34 @@ pub fn take(app: App, sent: &Sent) {
     }
 }
 
+/// The pulse of this moment for a page that needs it, from the sensors of the user.
+pub fn use_beat(app: App, wanted: bool) -> Signal<Option<u8>> {
+    let mut beat = app.early.beat;
+    use_effect(move || {
+        beat.set(None);
+        let sensors = app.profile.peek().sensors.clone();
+        if wanted && !sensors.is_empty() && !*app.sample.peek() {
+            listen(&sensors);
+        }
+    });
+    use_drop(move || {
+        if wanted {
+            listen(&[]);
+            beat.set(None);
+        }
+    });
+    use_future(move || async move {
+        // The made-up person calms down a little.
+        let mut second = 0.0f64;
+        while wanted && *app.sample.peek() {
+            tokio::time::sleep(Duration::from_secs(1)).await;
+            second += 1.0;
+            beat.set(Some((61.0 + 9.0 * (-second / 90.0).exp() + 2.0 * (second * 0.6).sin()).round() as u8));
+        }
+    });
+    beat
+}
+
 fn tell(app: App, lines: &[&str]) {
     for address in app.early.watches.peek().iter() {
         system::ask(json!({ "do": "tell", "address": address, "number": wrist::TELL, "bytes": wrist::message(lines) }));

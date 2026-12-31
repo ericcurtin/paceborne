@@ -10,6 +10,7 @@ use super::{
 use crate::{
     model::{today, App},
     net::{fetch, Ask},
+    screens::training::Drawn,
     ui::{
         icons::{Glyph, Icon},
         parts::{Head, Segments, Sheet, Switch},
@@ -28,7 +29,7 @@ const CHAT: &str = "daily-chat";
 /// Older messages fall away.
 const KEPT: usize = 60;
 
-fn key_file(dir: &Path) -> PathBuf {
+pub fn key_file(dir: &Path) -> PathBuf {
     dir.join("chat-key")
 }
 
@@ -65,7 +66,7 @@ fn build(app: App, daily: Daily, k: &Known, key: &str, chat: &[Message]) -> Resu
     with_data(app, daily, k, |data| request(&settings, key, chat, data))
 }
 
-fn why(r: Refused) -> &'static str {
+pub fn why(r: Refused) -> &'static str {
     match r {
         Refused::Off => "The chat is off.",
         Refused::Address => {
@@ -167,6 +168,9 @@ pub fn ChatPage() -> Element {
                         if m.role == Who::Assistant { small { "{CARE}" } }
                     }
                 }
+                if let [.., asked, Message { role: Who::Assistant, .. }] = chat.read().as_slice() {
+                    Drawn { text: asked.content.clone() }
+                }
                 if *busy.read() { p { class: "muted", role: "status", "Waiting for the answer. A small computer can take a minute or two." } }
                 if let Some(e) = failed.read().as_ref() { p { class: "said wrong", role: "alert", "{e}" } }
             }
@@ -199,6 +203,7 @@ fn Setup(secret: Signal<String>, onclose: EventHandler<()>) -> Element {
     let old = daily.settings.peek().chat.clone();
     let on = daily.settings.read().chat.on;
     let share = daily.settings.read().chat.share.clone();
+    let photos = daily.settings.read().chat.photos;
     let style = {
         let s = daily.settings.read();
         (s.chat.length, s.chat.tone)
@@ -249,6 +254,7 @@ fn Setup(secret: Signal<String>, onclose: EventHandler<()>) -> Element {
                     for one in Share::ALL {
                         Switch { key: "{one:?}", title: one.name(), on: share.contains(&one), onchange: move |yes| daily.set(|s| if yes { s.chat.share.insert(one); } else { s.chat.share.remove(&one); }) }
                     }
+                    Switch { title: "Photos of food and laboratory sheets", text: "Only when you choose one, and never with its place", on: photos, onchange: move |yes| daily.set(|s| s.chat.photos = yes) }
                 }
                 p { class: "fine", "Without any of these it knows only your question. Your name, places and routes are never sent." }
             }

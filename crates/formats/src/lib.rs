@@ -8,6 +8,7 @@ pub mod export;
 pub mod fit;
 pub mod gpx;
 pub mod names;
+pub mod noted;
 pub mod planned;
 pub mod raw;
 pub mod reading;
@@ -61,13 +62,20 @@ pub struct Found {
     pub courses: Vec<Course>,
     pub readings: Vec<Reading>,
     pub sleeps: Vec<Sleep>,
+    pub meals: Vec<noted::Meal>,
+    pub signs: Vec<noted::Sign>,
     /// What could not be read, in plain words. The rest is still good.
     pub problems: Vec<String>,
 }
 
 impl Found {
     pub fn is_empty(&self) -> bool {
-        self.recordings.is_empty() && self.courses.is_empty() && self.readings.is_empty() && self.sleeps.is_empty()
+        self.recordings.is_empty()
+            && self.courses.is_empty()
+            && self.readings.is_empty()
+            && self.sleeps.is_empty()
+            && self.meals.is_empty()
+            && self.signs.is_empty()
     }
 
     pub fn add(&mut self, other: Found) {
@@ -75,6 +83,8 @@ impl Found {
         self.courses.extend(other.courses);
         self.readings.extend(other.readings);
         self.sleeps.extend(other.sleeps);
+        self.meals.extend(other.meals);
+        self.signs.extend(other.signs);
         self.problems.extend(other.problems);
     }
 

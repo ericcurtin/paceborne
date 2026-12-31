@@ -14,7 +14,9 @@ mod table;
 mod tracker;
 
 use crate::{
-    fit, gpx, tcx,
+    fit, gpx,
+    noted::{Meal, Sign},
+    tcx,
     zip::{Entry, Zip},
     Course, Error, Found, Reading, Recording, Result, Sleep,
 };
@@ -27,6 +29,8 @@ pub enum Item {
     Course(Box<Course>),
     Reading(Reading),
     Sleep(Sleep),
+    Meal(Meal),
+    Sign(Sign),
     /// What could not be read, in plain words. Reading goes on after it.
     Problem(String),
     /// Files done, and files in all.
@@ -84,6 +88,8 @@ pub fn read_all(name: &str, data: &[u8], zone: &Zone) -> Result<Found> {
         Item::Course(c) => found.courses.push(*c),
         Item::Reading(r) => found.readings.push(r),
         Item::Sleep(s) => found.sleeps.push(s),
+        Item::Meal(m) => found.meals.push(m),
+        Item::Sign(s) => found.signs.push(s),
         Item::Problem(p) => found.problems.push(p),
         Item::Progress(..) => {}
     })?;
@@ -106,6 +112,8 @@ pub(crate) fn give(found: Found, sink: &mut Sink) {
     found.courses.into_iter().for_each(|c| sink(Item::Course(Box::new(c))));
     found.readings.into_iter().for_each(|r| sink(Item::Reading(r)));
     found.sleeps.into_iter().for_each(|s| sink(Item::Sleep(s)));
+    found.meals.into_iter().for_each(|m| sink(Item::Meal(m)));
+    found.signs.into_iter().for_each(|s| sink(Item::Sign(s)));
     found.problems.into_iter().for_each(|p| sink(Item::Problem(p)));
 }
 

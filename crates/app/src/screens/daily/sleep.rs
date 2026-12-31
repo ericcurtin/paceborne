@@ -3,7 +3,7 @@
 
 use super::{
     data::{clock, number, Daily},
-    night::{HeartNight, SleepSheet, StageAge, StageCompare, OWN},
+    night::{HeartNight, OxygenNight, SleepSheet, StageAge, StageCompare, OWN},
     open,
     parts::{dots, DayPick, FigureTile, MissingList, PartList, ScoreHead, Trend, Wait, Why},
     scores::hours_text,
@@ -102,7 +102,7 @@ pub fn SleepPage() -> Element {
                         }
                     }
                 }
-                if let Some(n) = night.clone() { HeartNight { sleep: n.sleep } }
+                if let Some(n) = night.clone() { HeartNight { sleep: n.sleep.clone() } OxygenNight { sleep: n.sleep } }
                 if let Some(score) = score {
                     section { class: "card",
                         h2 { "What the score is made of" }

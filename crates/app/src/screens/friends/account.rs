@@ -12,6 +12,7 @@ use crate::{
     },
 };
 use dioxus::prelude::*;
+use paceborne_core::units::Scales;
 use paceborne_social::*;
 
 /// Chooses a picture. It is drawn again and smaller, so nothing that the camera wrote into the file,
@@ -137,6 +138,17 @@ fn export(app: App, friends: Friends) {
 const SEXES: [(Sex, &str); 4] =
     [(Sex::Unsaid, "Not said"), (Sex::Female, "Woman"), (Sex::Male, "Man"), (Sex::Other, "Other")];
 
+/// A group by weight, such as "65 to 75 kg".
+pub fn class_name(from: u8, scales: Scales) -> String {
+    let shown = |kg: u8| (f64::from(kg) / scales.weight_factor()).round();
+    let unit = scales.weight_unit();
+    match CLASSES.iter().find(|c| **c > from) {
+        Some(to) if from == 0 => format!("Under {} {unit}", shown(*to)),
+        Some(to) => format!("{} to {} {unit}", shown(from), shown(*to)),
+        None => format!("{} {unit} or more", shown(from)),
+    }
+}
+
 #[component]
 fn Profile(me: Me) -> Element {
     let app = use_context::<App>();
@@ -173,6 +185,7 @@ fn Profile(me: Me) -> Element {
         });
     };
     let m = mine.read().clone();
+    let scales = app.profile.read().scales(false);
     let sex = SEXES.iter().position(|s| s.0 == m.sex).unwrap_or(0);
     rsx! {
         section { class: "card form",
@@ -197,7 +210,13 @@ fn Profile(me: Me) -> Element {
             label { class: "field", span { "Year of birth" }
                 input { inputmode: "numeric", maxlength: "4", placeholder: "optional", initial_value: "{born}", oninput: move |e| born.set(e.value()) }
             }
-            p { class: "fine", "Nobody is shown these two, but whoever looks at the list of a group can tell that you are in it. Leave them empty to be in no group." }
+            label { class: "field", span { "Weight group" }
+                select { onchange: move |e| mine.write().heavy = e.value().parse().ok(),
+                    option { value: "", selected: m.heavy.is_none(), "Not said" }
+                    for c in CLASSES { option { key: "{c}", value: "{c}", selected: m.heavy == Some(c), {class_name(c, scales)} } }
+                }
+            }
+            p { class: "fine", "Nobody is shown these three, and your weight itself is not sent, but whoever looks at the list of a group can tell that you are in it. Leave them empty to be in no group." }
             button { class: "button", disabled: m.shown.trim().is_empty(), onclick: save, "Save" }
         }
     }

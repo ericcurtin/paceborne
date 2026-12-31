@@ -13,8 +13,10 @@ pub mod glucose;
 pub mod lab;
 pub mod medicine;
 pub mod mood;
+pub mod other;
 pub mod pressure;
 pub mod record;
+pub mod sheet;
 pub mod water;
 
 use chrono::NaiveDate;

@@ -50,6 +50,28 @@ pub fn Stat(name: String, value: String, #[props(default)] unit: String) -> Elem
     }
 }
 
+/// Paragraphs with `*slanted*` and `**heavy**` words, as in the texts of the story.
+#[component]
+pub fn Prose(text: String) -> Element {
+    rsx! {
+        div { class: "prose",
+            for (i, part) in text.split("\n\n").enumerate() {
+                p { key: "{i}",
+                    for (n, piece) in part.split("**").enumerate() {
+                        if n % 2 == 1 {
+                            b { key: "{n}", "{piece}" }
+                        } else {
+                            for (m, word) in piece.split('*').enumerate() {
+                                if m % 2 == 1 { em { key: "{n}-{m}", "{word}" } } else { span { key: "{n}-{m}", "{word}" } }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// A row that opens something.
 #[component]
 pub fn Row(

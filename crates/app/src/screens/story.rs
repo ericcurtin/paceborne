@@ -2,9 +2,10 @@
 use super::builder;
 use crate::{
     model::{App, Screen},
+    screens::daily::aims::tale::TaleRow,
     ui::{
         icons::{Glyph, Icon},
-        parts::{Head, Row, Segments, Sheet, Stat, TabHead},
+        parts::{Head, Prose, Row, Segments, Sheet, Stat, TabHead},
     },
 };
 use dioxus::prelude::*;
@@ -136,6 +137,7 @@ pub fn Story() -> Element {
                     }
                 }
                 div { class: "rows",
+                    TaleRow {}
                     Row { icon: Icon::Book, title: "Codex", text: "People, places and what is known", value: format!("{}", all.codex.iter().filter(|p| story.codex.contains(&p.id)).count()), onclick: move |()| app.open(Screen::Codex) }
                     Row { icon: Icon::Edit, title: "Your missions", text: "Write one, or open one from a friend", onclick: move |()| app.open(Screen::Builder(builder::Page::List)) }
                 }
@@ -393,7 +395,7 @@ pub fn CodexPage() -> Element {
         for page in known {
             details { key: "{page.id}", class: "card",
                 summary { b { "{page.title}" } }
-                div { class: "prose", for (i, part) in page.text.split("\n\n").enumerate() { p { key: "{i}", "{part}" } } }
+                Prose { text: page.text.clone() }
             }
         }
     }

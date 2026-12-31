@@ -6,6 +6,7 @@
 use super::{all_bytes, base, daily::nights, track, Item, Sink};
 use crate::{
     names,
+    noted::{Bleeding, Meal, Mucus, Sign, What},
     raw::{Build, Raw},
     reading::{Kind, Stage, StageKind},
     time,
@@ -46,6 +47,10 @@ struct Reader<'a, 'b> {
     in_bed: BTreeMap<String, Vec<Stage>>,
     /// Upper and lower value by time.
     pressure: BTreeMap<i64, (Option<f64>, Option<f64>)>,
+    /// Every nutrient stands in a record of its own; those of one time and one app are one meal.
+    meals: BTreeMap<(i64, String), Meal>,
+    /// The meal of the record that is open, for the name of the food in it.
+    food: Option<(i64, String)>,
 }
 
 /// What one unit of the file is in ours.
@@ -87,10 +92,38 @@ fn kind(name: &str) -> Option<Kind> {
         "LeanBodyMass" => Kind::LeanMass,
         "Height" => Kind::Height,
         "DietaryWater" => Kind::Water,
-        "DietaryEnergyConsumed" => Kind::Food,
         "BloodGlucose" => Kind::Glucose,
         "VO2Max" => Kind::Vo2Max,
         "AppleExerciseTime" => Kind::ActiveMinutes,
+        _ => return None,
+    })
+}
+
+/// What a category record says about the cycle.
+fn sign(name: &str, value: &str) -> Option<What> {
+    let value = value.trim_start_matches("HKCategoryValue").trim_start_matches(name);
+    Some(match name {
+        "MenstrualFlow" => What::Bleeding(match value.trim_start_matches("VaginalBleeding") {
+            "None" => Bleeding::None,
+            "Light" => Bleeding::Light,
+            "Medium" => Bleeding::Medium,
+            "Heavy" => Bleeding::Heavy,
+            _ => Bleeding::Some,
+        }),
+        "IntermenstrualBleeding" => What::Bleeding(Bleeding::Spotting),
+        "CervicalMucusQuality" => What::Mucus(match value {
+            "Dry" => Mucus::Dry,
+            "Sticky" => Mucus::Sticky,
+            "Creamy" => Mucus::Creamy,
+            "Watery" => Mucus::Watery,
+            "EggWhite" => Mucus::EggWhite,
+            _ => return None,
+        }),
+        "OvulationTestResult" => What::Ovulation(match value {
+            "Positive" | "LuteinizingHormoneSurge" => true,
+            "Negative" => false,
+            _ => return None,
+        }),
         _ => return None,
     })
 }
@@ -111,13 +144,26 @@ impl Reader<'_, '_> {
         let name = a.get("type").unwrap_or("");
         let at = |key| a.get(key).and_then(time::iso);
         let Some((start, end)) = at("startDate").zip(at("endDate")) else { return };
+        let offset = start.offset_min;
         let (start, end) = (start.ms, end.ms.max(start.ms));
         let origin = a.get("sourceName").unwrap_or("");
         if let Some(name) = name.strip_prefix("HKCategoryTypeIdentifier") {
-            return self.category(name, a.get("value").unwrap_or(""), start, end, origin);
+            let value = a.get("value").unwrap_or("");
+            if let Some(what) = sign(name, value).filter(|_| time::is_sane(start)) {
+                return (self.sink)(Item::Sign(Sign {
+                    start_ms: start,
+                    offset_min: offset,
+                    what,
+                    origin: origin.into(),
+                }));
+            }
+            return self.category(name, value, start, end, origin);
         }
         let name = name.strip_prefix("HKQuantityTypeIdentifier").unwrap_or("");
         let Some(value) = a.number("value") else { return };
+        if let Some(name) = name.strip_prefix("Dietary").filter(|n| *n != "Water") {
+            return self.eaten(name, value, a.get("unit").unwrap_or(""), start, offset, origin);
+        }
         match name {
             "BloodPressureSystolic" => self.pressure.entry(start).or_default().0 = Some(value),
             "BloodPressureDiastolic" => self.pressure.entry(start).or_default().1 = Some(value),
@@ -130,6 +176,53 @@ impl Reader<'_, '_> {
                 }
             }
         }
+    }
+
+    fn eaten(&mut self, name: &str, value: f64, unit: &str, start: i64, offset: Option<i32>, origin: &str) {
+        let grams = match unit {
+            "g" => 1.0,
+            "mg" => 0.001,
+            "mcg" => 1e-6,
+            "kg" => 1000.0,
+            "oz" => 28.3495,
+            _ => 0.0,
+        };
+        let energy = if unit == "kJ" { 1.0 / 4.184 } else { 1.0 };
+        let factor = if name == "EnergyConsumed" { energy } else { grams };
+        if !time::is_sane(start) || !(0.0..=20_000.0).contains(&value) || factor == 0.0 {
+            return;
+        }
+        let mut new = Meal { start_ms: start, offset_min: offset, origin: origin.into(), ..Meal::default() };
+        let key = (start, origin.to_string());
+        let meal = self.meals.get_mut(&key).unwrap_or(&mut new);
+        let (to, factor) = match name {
+            "EnergyConsumed" => (&mut meal.kcal, factor),
+            "Protein" => (&mut meal.protein, factor),
+            "FatTotal" => (&mut meal.fat, factor),
+            "FatSaturated" => (&mut meal.saturated, factor),
+            "Carbohydrates" => (&mut meal.carbs, factor),
+            "Sugar" => (&mut meal.sugar, factor),
+            "Fiber" => (&mut meal.fibre, factor),
+            // Salt is two and a half times its sodium.
+            "Sodium" => (&mut meal.salt, factor * 2.5),
+            _ => return,
+        };
+        *to = Some(to.unwrap_or(0.0) + value * factor);
+        self.meals.entry(key.clone()).or_insert(new);
+        self.food = Some(key);
+    }
+
+    fn food_name(&mut self, name: &str) {
+        let Some(meal) = self.food.as_ref().and_then(|key| self.meals.get_mut(key)) else { return };
+        let name = name.trim();
+        // The name stands in the record of every nutrient.
+        if name.is_empty() || meal.name.split(", ").any(|n| n == name) || meal.name.len() + name.len() > 200 {
+            return;
+        }
+        if !meal.name.is_empty() {
+            meal.name.push_str(", ");
+        }
+        meal.name.push_str(name);
     }
 
     fn heart(&mut self, ms: i64, value: f64, origin: &str) {
@@ -225,7 +318,13 @@ impl Visit for Reader<'_, '_> {
     fn open(&mut self, path: &[String], attrs: &Attrs) -> Result<()> {
         match path[path.len() - 1].as_str() {
             // Records inside of a correlation stand outside of it as well.
-            "Record" if path.len() == 2 => self.record(attrs),
+            "Record" if path.len() == 2 => {
+                self.food = None;
+                self.record(attrs);
+            }
+            "MetadataEntry" if path.len() == 3 && attrs.get("key") == Some("HKFoodType") => {
+                self.food_name(attrs.get("value").unwrap_or(""));
+            }
             "Workout" => self.begin_workout(attrs),
             "WorkoutStatistics" => self.statistics(attrs),
             "MetadataEntry" if attrs.get("key") == Some("HKIndoorWorkout") && attrs.get("value") == Some("1") => {
@@ -250,8 +349,10 @@ impl Visit for Reader<'_, '_> {
     }
 
     fn close(&mut self, path: &[String], _text: &str) -> Result<()> {
-        if path[path.len() - 1] == "Workout" {
-            self.workouts.extend(self.workout.take());
+        match path[path.len() - 1].as_str() {
+            "Workout" => self.workouts.extend(self.workout.take()),
+            "Record" => self.food = None,
+            _ => {}
         }
         Ok(())
     }
@@ -271,6 +372,8 @@ fn values(from: impl std::io::BufRead, sink: &mut Sink) -> Result<(Vec<Workout>,
         stages: BTreeMap::new(),
         in_bed: BTreeMap::new(),
         pressure: BTreeMap::new(),
+        meals: BTreeMap::new(),
+        food: None,
     };
     let result = walk(from, &mut r);
     r.end_minute();
@@ -293,6 +396,12 @@ fn values(from: impl std::io::BufRead, sink: &mut Sink) -> Result<(Vec<Workout>,
         if let Some(mut p) = high.and_then(|h| Reading::new(Kind::BloodPressure, ms, ms, h, SOURCE)) {
             p.second = low.filter(|l| number(&l.to_string()).is_some());
             (r.sink)(Item::Reading(p));
+        }
+    }
+    for meal in std::mem::take(&mut r.meals).into_values() {
+        // Vitamins and the like alone make no meal.
+        if meal.kcal.or(meal.protein).or(meal.fat).or(meal.carbs).is_some_and(|v| v > 0.0) {
+            (r.sink)(Item::Meal(meal));
         }
     }
     if let Err(err) = result {
@@ -371,7 +480,9 @@ mod tests {
             read_all,
             tests::{zip, UTC},
         },
-        gpx, raw,
+        gpx,
+        noted::{Bleeding, Mucus, What},
+        raw,
         reading::Kind,
     };
     use paceborne_core::sport::Sport;
@@ -402,6 +513,52 @@ mod tests {
             <WorkoutStatistics type=\"HKQuantityTypeIdentifierDistanceWalkingRunning\" sum=\"2.7\" unit=\"km\"/>
             <WorkoutRoute><FileReference path=\"/workout-routes/route_1.gpx\"/></WorkoutRoute></Workout>\n";
         s + "</HealthData>"
+    }
+
+    #[test]
+    fn reads_meals_and_the_cycle() {
+        let q = |n: &str, unit, at, v| record(&format!("QuantityTypeIdentifierDietary{n}"), unit, at, at, v);
+        let c = |n: &str, at, v: &str| {
+            record(&format!("CategoryTypeIdentifier{n}"), "", at, at, &format!("HKCategoryValue{v}"))
+        };
+        let named = |line: String, name: &str| {
+            line.replace("/>", &format!("><MetadataEntry key=\"HKFoodType\" value=\"{name}\"/></Record>"))
+        };
+        let mut s = String::from("<HealthData locale=\"en\">");
+        s += &named(q("EnergyConsumed", "kcal", "12:30:00", "300"), "Bread");
+        s += &named(q("EnergyConsumed", "kJ", "12:30:00", "418.4"), "Cheese");
+        s += &named(q("Protein", "g", "12:30:00", "9"), "Bread");
+        s += &q("Sodium", "mg", "12:30:00", "800");
+        s += &q("EnergyConsumed", "kcal", "19:00:00", "650");
+        s += &q("VitaminC", "mg", "08:00:00", "80");
+        s += &q("Water", "mL", "08:00:00", "250");
+        s += &format!("<Correlation>{}</Correlation>", q("EnergyConsumed", "kcal", "19:00:00", "650"));
+        s += &c("MenstrualFlow", "09:00:00", "MenstrualFlowMedium");
+        s += &c("MenstrualFlow", "09:01:00", "VaginalBleedingUnspecified");
+        s += &c("IntermenstrualBleeding", "09:02:00", "NotApplicable");
+        s += &c("CervicalMucusQuality", "09:03:00", "CervicalMucusQualityEggWhite");
+        s += &c("OvulationTestResult", "09:04:00", "OvulationTestResultLuteinizingHormoneSurge");
+        s += &c("OvulationTestResult", "09:05:00", "OvulationTestResultIndeterminate");
+        s += &c("MindfulSession", "09:06:00", "NotApplicable");
+        s += "</HealthData>";
+        let f = read_all("export.xml", s.as_bytes(), UTC).unwrap();
+        assert_eq!(f.meals.len(), 2, "{:?}", f.meals);
+        let lunch = &f.meals[0];
+        assert_eq!((lunch.name.as_str(), lunch.offset_min, lunch.protein), ("Bread, Cheese", Some(120), Some(9.0)));
+        assert!((lunch.kcal.unwrap() - 400.0).abs() < 0.01 && (lunch.salt.unwrap() - 2.0).abs() < 1e-9);
+        assert_eq!((f.meals[1].kcal, f.meals[1].name.as_str(), f.meals[1].fat), (Some(650.0), "", None));
+        assert!(f.readings.iter().all(|r| r.kind != Kind::Food));
+        let signs: Vec<What> = f.signs.iter().map(|s| s.what).collect();
+        assert_eq!(
+            signs,
+            [
+                What::Bleeding(Bleeding::Medium),
+                What::Bleeding(Bleeding::Some),
+                What::Bleeding(Bleeding::Spotting),
+                What::Mucus(Mucus::EggWhite),
+                What::Ovulation(true),
+            ]
+        );
     }
 
     #[test]

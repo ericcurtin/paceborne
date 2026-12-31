@@ -8,7 +8,8 @@ use paceborne_core::{
     workout::{Placed, StepKind},
     Live,
 };
-use paceborne_formats::course::Turn;
+use paceborne_formats::course::{Cue, Turn};
+use paceborne_story::format::clip_id;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
@@ -253,6 +254,20 @@ pub fn turn_now(at: Turn) -> Clips {
     turn(at).map(one).unwrap_or_default()
 }
 
+/// The words at a place on the route, with the name of their clip. No voice pack has them, so the
+/// speech engine of the phone says them.
+pub fn place(cue: &Cue) -> Option<(String, String)> {
+    if cue.turn.is_way() {
+        return None;
+    }
+    let kind = if cue.turn == Turn::Note { "" } else { cue.turn.name() };
+    let name = if cue.name.trim().is_empty() { kind } else { cue.name.trim() };
+    let note = if cue.note.trim() == name { "" } else { cue.note.trim() };
+    let words = [name, note].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(". ");
+    let words: String = words.chars().take(200).collect();
+    (!words.is_empty()).then(|| (clip_id("place", "coach", "", &words), words))
+}
+
 /// "One hundred and fifty metres. Turn left."
 pub fn turn_soon(at: Turn, meters: f64, units: Units) -> Clips {
     let Some(turn) = turn(at) else { return Clips::new() };
@@ -416,6 +431,18 @@ mod tests {
         for sport in Sport::ALL {
             assert!([began(*sport), ended(*sport)].iter().all(|c| known.contains(&c.to_string())), "{sport:?}");
         }
+    }
+
+    #[test]
+    fn says_the_name_of_a_place() {
+        let cue = |turn, name: &str, note: &str| Cue { turn, name: name.into(), note: note.into(), ..Cue::default() };
+        let words = |c| place(&c).map(|p| p.1);
+        assert_eq!(words(cue(Turn::Note, "Old pump", "Safe to drink")).as_deref(), Some("Old pump. Safe to drink"));
+        assert_eq!(words(cue(Turn::Water, "", "")).as_deref(), Some("Water"));
+        assert_eq!(words(cue(Turn::Note, " ", "")), None);
+        assert_eq!(words(cue(Turn::Left, "High Street", "")), None);
+        let id = |name| place(&cue(Turn::Note, name, "")).unwrap().0;
+        assert!(id("Pump") == id("Pump") && id("Pump") != id("Bench"));
     }
 
     #[test]
