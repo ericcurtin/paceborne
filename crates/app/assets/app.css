@@ -288,8 +288,8 @@ table.plain th small { display: block; font-weight: 400; }
 .item.short { color: var(--bad); }
 
 /* Live */
-.is-live .page { padding: calc(var(--top) + .5rem) 1rem calc(1rem + var(--bottom)); display: flex; }
-.is-live .screen { width: 100%; animation: none; }
+.is-live .page { padding: calc(var(--top) + .5rem) 1rem 0; display: flex; }
+.is-live .screen { width: 100%; min-height: 100%; align-self: flex-start; animation: none; }
 .live { flex: 1; display: flex; flex-direction: column; gap: .75rem; min-height: 100%; }
 .live-top { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; flex-wrap: wrap; }
 .live-top .sport { flex: 1; font-weight: 600; display: flex; align-items: center; gap: .5rem; min-width: 8rem; }
@@ -323,7 +323,7 @@ table.plain th small { display: block; font-weight: 400; }
 .choice { display: grid; grid-template-columns: 1fr 1fr; gap: .625rem; }
 .choice .button { min-height: 4.5rem; }
 .choice p { grid-column: 1 / -1; }
-.live-bottom { position: sticky; bottom: calc(-1rem - var(--bottom)); background: var(--page); padding-bottom: calc(1rem + var(--bottom)); margin-bottom: calc(-1rem - var(--bottom)); }
+.live-bottom { position: sticky; bottom: 0; background: var(--page); padding-bottom: calc(1rem + var(--bottom)); }
 .live-controls { display: flex; align-items: center; justify-content: center; gap: 1.5rem; margin-top: auto; padding-top: .5rem; }
 .live-controls .main { width: 5.75rem; height: 5.75rem; border-radius: 50%; background: var(--lamp); color: var(--lamp-ink); display: grid; place-items: center; }
 .live-controls .side { width: 4.25rem; height: 4.25rem; border-radius: 50%; background: var(--sunk); display: grid; place-items: center; position: relative; overflow: hidden; }
