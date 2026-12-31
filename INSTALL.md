@@ -56,6 +56,8 @@ Apple lets nobody install an app outside its store without a signature, and this
 
 On the iPhone, the emergency card for the locked phone is not there: iOS has its own, in the Health app.
 
+The file with `ios-with-watch` in its name also holds the small app for an Apple Watch. It needs a tool that signs watch apps too, such as Xcode with a paid account. If your tool stops with an error, take the other file.
+
 The file `ios-simulator-aarch64.zip` is for developers: unpack it and run `xcrun simctl install booted Paceborne.app`.
 
 ## Build it yourself

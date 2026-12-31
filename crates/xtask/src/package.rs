@@ -20,8 +20,8 @@ pub fn package(target: &str) -> Result<Vec<PathBuf>> {
         "linux" => linux(),
         "windows" => windows().map(|p| vec![p]),
         "macos" => macos().map(|p| vec![p]),
-        "ios" => ios(false).map(|p| vec![p]),
-        "ios-sim" => ios(true).map(|p| vec![p]),
+        "ios" => ios_device(),
+        "ios-sim" => ios_simulator().map(|p| vec![p]),
         "watch" => watch::app(false).map(|p| vec![p]),
         "watch-sim" => watch::app(true).map(|p| vec![p]),
         other => Err(format!("unknown target {other}")),
@@ -245,22 +245,38 @@ pub fn ios_app(simulator: bool) -> Result<PathBuf> {
     ));
     write(&app.join("Info.plist"), info.as_bytes())?;
     phone::parts(&app, simulator)?;
-    sign(&app, (!simulator).then(|| rights("phone", &format!("{HEALTH}{}", phone::GROUP))).transpose()?)?;
+    sign_ios(&app, simulator)?;
     Ok(app)
 }
 
-fn ios(simulator: bool) -> Result<PathBuf> {
-    let app = ios_app(simulator)?;
-    let (folder, file, inside) = if simulator {
-        let name = format!("Paceborne-{}-ios-simulator-aarch64.zip", version());
-        (app.parent().unwrap().to_path_buf(), name, "Paceborne.app")
-    } else {
-        let payload = dist().join("ipa/Payload");
-        fresh(&payload)?;
-        crate::run(Command::new("cp").arg("-R").arg(&app).arg(&payload))?;
-        (dist().join("ipa"), format!("Paceborne-{}-ios-aarch64-unsigned.ipa", version()), "Payload")
-    };
-    let out = dist().join(file);
+fn sign_ios(app: &Path, simulator: bool) -> Result {
+    sign(app, (!simulator).then(|| rights("phone", &format!("{HEALTH}{}", phone::GROUP))).transpose()?)
+}
+
+fn ios_simulator() -> Result<PathBuf> {
+    let app = ios_app(true)?;
+    let name = format!("Paceborne-{}-ios-simulator-aarch64.zip", version());
+    zip(app.parent().unwrap(), "Paceborne.app", &name)
+}
+
+/// Two files: many tools that sign an app for its owner cannot sign one for a watch inside of it.
+fn ios_device() -> Result<Vec<PathBuf>> {
+    let app = ios_app(false)?;
+    let plain = ipa(&app, "ios")?;
+    crate::run(Command::new("ditto").arg(watch::app(false)?).arg(app.join("Watch/PaceborneWatch.app")))?;
+    sign_ios(&app, false)?;
+    Ok(vec![plain, ipa(&app, "ios-with-watch")?])
+}
+
+fn ipa(app: &Path, name: &str) -> Result<PathBuf> {
+    let folder = dist().join("ipa");
+    fresh(&folder.join("Payload"))?;
+    crate::run(Command::new("ditto").arg(app).arg(folder.join("Payload/Paceborne.app")))?;
+    zip(&folder, "Payload", &format!("Paceborne-{}-{name}-aarch64-unsigned.ipa", version()))
+}
+
+fn zip(folder: &Path, inside: &str, name: &str) -> Result<PathBuf> {
+    let out = dist().join(name);
     let _ = fs::remove_file(&out);
     crate::run(Command::new("zip").current_dir(folder).args(["-qry"]).arg(&out).arg(inside))?;
     Ok(out)

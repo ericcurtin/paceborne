@@ -27,7 +27,7 @@ The simulator for Bluetooth is a second program that acts as the sensor, with th
 | Health Connect | All-day values that other apps put into the health store of the phone | Android |
 | Apple Health | All-day values that other apps put into the health store of the phone | iPhone |
 | File | Activities and account exports: FIT, TCX, GPX and the archives of some makers | all |
-| Watch app | Our own small app: live heart rate, start, pause, lap, finish and chase alerts | Wear OS 3 or newer. For the Apple Watch it is only planned |
+| Watch app | Our own small app: live heart rate, start, pause, lap, finish and chase alerts | Wear OS 3 or newer, and Apple Watch with watchOS 9 or newer, which you have to sign yourself |
 
 There is also an optional online connection, for a maker who offers one. It is described below.
 
@@ -43,7 +43,7 @@ There is also an optional online connection, for a maker who offers one. It is d
 | Wear OS watch without broadcast | - | should work by the standard | - | should work by the standard | should work by the standard | |
 | Samsung Galaxy Watch with Wear OS | - | should work by the standard | - | should work by the standard | should work by the standard | All-day values come through the maker's app |
 | Other Wear OS 3 watches | - | should work by the standard | - | should work by the standard | should work by the standard | |
-| Apple Watch | - | - | should work by the standard | should work by the standard | planned | Our watch app cannot be installed without own signing |
+| Apple Watch | - | - | should work by the standard | should work by the standard | tested with a simulator | You have to sign our watch app yourself |
 | Garmin watches | should work by the standard | should work by the standard | should work by the standard | should work by the standard | - | Live only on models that can broadcast heart rate over Bluetooth |
 | Polar watches | should work by the standard | should work by the standard | should work by the standard | should work by the standard | - | Live only on models with a heart-rate sensor mode |
 | COROS watches | should work by the standard | should work by the standard | should work by the standard | should work by the standard | - | Live only when the model offers heart-rate broadcast |
