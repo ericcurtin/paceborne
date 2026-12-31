@@ -19,6 +19,7 @@ mod help;
 pub mod kind;
 pub mod known;
 pub mod night;
+mod open;
 mod pairs;
 pub mod parts;
 pub mod remind;
@@ -96,6 +97,7 @@ pub enum Page {
     Reminders,
     Coach,
     Chat,
+    Open,
     Report,
     Tools,
     Fast,
@@ -158,6 +160,7 @@ impl Page {
             Page::Reminders => "Reminders",
             Page::Coach => "Coach",
             Page::Chat => "Ask a language model",
+            Page::Open => "Other assistants",
             Page::Report => "Report",
             Page::Tools => "Tools",
             Page::Tiles => "Your values",
@@ -222,6 +225,7 @@ impl Page {
             "reminders" => Page::Reminders,
             "coach" => Page::Coach,
             "chat" => Page::Chat,
+            "open" => Page::Open,
             "report" => Page::Report,
             "tools" => Page::Tools,
             "tiles" => Page::Tiles,
@@ -292,6 +296,7 @@ pub fn DailyPage(page: Page) -> Element {
         Page::Reminders => rsx! { remind::RemindersPage {} },
         Page::Coach => rsx! { coach::CoachPage {} },
         Page::Chat => rsx! { chat::ChatPage {} },
+        Page::Open => rsx! { open::OpenPage {} },
         Page::Report => rsx! { report::ReportPage {} },
         Page::Pairs => rsx! { pairs::PairsPage {} },
         Page::Talk => rsx! { talk::TalkPage {} },

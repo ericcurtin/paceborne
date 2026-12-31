@@ -72,6 +72,7 @@ const PARTS: [(&str, &[Answer]); 5] = [
             a("I missed a day. Is my row gone?", "No. Two of twelve days may be free, for illness and holidays. The same holds for weeks and months.", "streak rest lost", Some(("daily:aims", "Open goals"))),
             a("Is the coach a person or a language model?", "Neither. It is a set of rules on this device, and each piece of advice shows the numbers behind it.", "ai advice", Some(("daily:coach", "Open the coach"))),
             a("Can I ask questions freely?", "Yes, if you enter the address of a language model yourself. It is off at first, and you see the whole text before it is sent.", "chat ai model", Some(("daily:chat", "Set it up"))),
+            a("Can another assistant read my values?", "Yes, if it runs on this device and understands the Model Context Protocol. You tick what it may ask for. It is closed at first, and it can change nothing.", "mcp ai connect local", Some(("daily:open", "Set it up"))),
         ],
     ),
     (

@@ -48,13 +48,13 @@ dioxus = { version = "=0.7.10", default-features = false, features = ["macro", "
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 serde.workspace = true
 serde_json.workspace = true
-tokio = { version = "1", features = ["rt", "sync", "time"] }
+tokio = { version = "1", features = ["io-util", "net", "rt", "sync", "time"] }
 ureq = { version = "3.6", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
 
 [dev-dependencies]
 paceborne-server = { path = "../server" }
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
-tokio = { version = "1", features = ["rt-multi-thread", "net"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 [target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
 dioxus = { version = "=0.7.10", default-features = false, features = ["mobile"] }

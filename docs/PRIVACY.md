@@ -12,6 +12,7 @@ These parts use the network. Each is off until you switch it on, except where th
 | More voices for the story | github.com | which pack you load | a button |
 | Packaged food by bar code or name | world.openfoodfacts.org | the bar code or the words | a button |
 | An assistant for the coach | the address you enter | your question and the values you allow | you connect it |
+| Other assistants | nobody: a program on the same device asks the app, with a key | the kinds of values you tick; it may pass them on, as you set it up | a switch |
 | Friends, clubs and boards | the server you choose, see [SERVER.md](SERVER.md) | what you share, value by value | you sign in |
 
 As with every website, each of them also sees your internet address and that the request comes from Paceborne.

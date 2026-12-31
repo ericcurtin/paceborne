@@ -15,9 +15,9 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 319 |
-| partial | 69 |
-| planned | 122 |
+| done | 325 |
+| partial | 67 |
+| planned | 118 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
@@ -70,7 +70,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Crop start and end | Slider on map and chart, original kept | done |  |
 | Split one activity into several | Split at any point | done |  |
 | Merge several activities | Join parts of one outing | done |  |
-| Link a watch recording to the planned workout | Match by time, fix by hand | planned |  |
+| Link a watch recording to the planned workout | Match by time, fix by hand | done | By time, and by hand from the session or the activity |
 | Undo an edit or restore a deleted activity | Trash kept for 30 days | done |  |
 | Correct distance or height from map data | Recalculate button, original kept | done |  |
 | Photos and short videos on an activity | Kept on the device, placed on the map | done |  |
@@ -250,7 +250,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Full leaderboard with filters by date, sex, age, weight, club and followed people | Same filters on the server | partial | Date, sex, age, club and followed people; no weight. Sex and age were not seen with people in the list |
 | Best of all time on a segment | Course record of one server | done |  |
 | Most visits in 90 days | Regular of the segment | planned |  |
-| Live segment with time ahead or behind | Against own best, last time or a chosen person | partial | Against the own best or the last time; not against another person |
+| Live segment with time ahead or behind | Against own best, last time or a chosen person | done | Against the own best, the last time or a person with a time you enter |
 | Chime or voice at start, half and end of a segment | Part of the audio cues | partial | Not yet tried on a phone |
 | Two efforts compared on map and chart | Own efforts or shared ones | done |  |
 | Segment goal | Target time | done |  |
@@ -535,19 +535,19 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | First talk about goals, limits and equipment | Short guided questions | done |  |
 | Coach that explains your data | Rules on the device with the numbers used | done |  |
 | Free chat | Through any model address you enter | done | Off by default, shows what would be sent |
-| Morning, after-workout and evening notes | Short notes, each can be switched off | partial | Notes on the coach page; no switch for each |
+| Morning, after-workout and evening notes | Short notes, each can be switched off | done | On the coach page, each with its own switch |
 | Questions about trends and links | Fixed questions work offline | done |  |
-| Answers with charts | Charts from the app itself | planned |  |
+| Answers with charts | Charts from the app itself | done | Columns under the answers of the built-in questions |
 | Next step suggested | Session, rest or sleep advice | done |  |
 | Remember preferences | List you can read and delete | done |  |
 | Tone and length of answers | Setting | done |  |
 | Log by talking or typing | Simple sentences understood on the device | done |  |
 | Log from pictures and PDF files | Only with a connected model | planned | Off by default |
 | Advice that knows weather and place | Weather lookup when allowed | planned |  |
-| Questions about health records | Lists and trends only | planned | No medical advice |
+| Questions about health records | Lists and trends only | done | Lists and trends only, no medical advice |
 | Help with the app | Help pages with search | done |  |
 | Conversation history with delete | On the device | done |  |
-| Data open to other assistants | Local interface that is off by default | planned | You choose the values |
+| Data open to other assistants | Local interface that is off by default | done | For programs on the same device, read only, with a key; you tick the values |
 | Coach with a human trainer | None | not possible | A paid service by people |
 
 ## Story running

@@ -3558,6 +3558,7 @@ name = "paceborne-coach"
 version = "0.1.0"
 dependencies = [
  "chrono",
+ "getrandom 0.3.4",
  "paceborne-core",
  "paceborne-drive",
  "paceborne-health",

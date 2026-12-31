@@ -337,8 +337,8 @@ impl Data {
     }
 }
 
-const OWN_FILES: [&str; 7] =
-    ["live.json", "glance.json", "launch.json", "spoken", "run.journal", "run.sock", "chat-key"];
+const OWN_FILES: [&str; 8] =
+    ["live.json", "glance.json", "launch.json", "spoken", "run.journal", "run.sock", "chat-key", "open-key"];
 
 /// What the app has put into its folder beside the database. The folder may be one that somebody
 /// chose, so nothing else in it is touched.

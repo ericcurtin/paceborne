@@ -167,45 +167,45 @@ impl std::fmt::Debug for Request {
     }
 }
 
-/// The ticked data as plain text.
-pub fn context(share: &BTreeSet<Share>, d: &Data) -> String {
+/// One kind of data as plain text, for so many days back from today. Empty when nothing is known.
+pub(crate) fn part(share: Share, days: u64, d: &Data) -> String {
     let mut out = String::new();
     let mut add = |title: &str, lines: Vec<String>| {
         if !lines.is_empty() {
             out.push_str(&format!("\n{title}:\n{}\n", lines.join("\n")));
         }
     };
-    let days = |what: What| -> Vec<String> {
-        let from = d.today - Days::new(13);
-        d.facts
-            .numbers(what)
-            .range(from..=d.today)
-            .map(|(day, v)| format!("{day}: {}", what.text(*v, d.units)))
-            .collect()
+    let from = d.today - Days::new(days.saturating_sub(1));
+    let of = |what: What| -> Vec<String> {
+        let all = d.facts.numbers(what).range(from..=d.today);
+        all.map(|(day, v)| format!("{day}: {}", what.text(*v, d.units))).collect()
     };
-    if let (true, Some(p)) = (share.contains(&Share::Person), &d.person) {
-        add("Person", vec![p.clone()]);
-    }
-    if share.contains(&Share::Training) {
-        let from = d.today - Days::new(27);
-        let line = |e: &paceborne_train::totals::Entry| {
-            let far = What::Meters.text(e.meters, d.units);
-            format!("{}: {}, {far}, {:.0} min", e.day, e.sport.name(), e.moving_s / 60.0)
-        };
-        add("Training", d.facts.entries.iter().filter(|e| e.day >= from && e.day <= d.today).map(line).collect());
-    }
-    if share.contains(&Share::Movement) {
-        add("Steps", days(What::Steps));
-        add("Active minutes", days(What::Active));
-    }
-    if share.contains(&Share::Sleep) {
-        add("Time asleep", days(What::Sleep));
-    }
-    if share.contains(&Share::Advice) {
-        let line = |a: &Advice| format!("{}: {} ({})", a.title, a.text, a.because.join("; "));
-        add("Advice of today by fixed rules", d.advice.iter().map(line).collect());
+    match share {
+        Share::Person => add("Person", d.person.iter().cloned().collect()),
+        Share::Training => {
+            let line = |e: &paceborne_train::totals::Entry| {
+                let far = What::Meters.text(e.meters, d.units);
+                format!("{}: {}, {far}, {:.0} min", e.day, e.sport.name(), e.moving_s / 60.0)
+            };
+            add("Training", d.facts.entries.iter().filter(|e| e.day >= from && e.day <= d.today).map(line).collect());
+        }
+        Share::Movement => {
+            add("Steps", of(What::Steps));
+            add("Active minutes", of(What::Active));
+        }
+        Share::Sleep => add("Time asleep", of(What::Sleep)),
+        Share::Advice => {
+            let line = |a: &Advice| format!("{}: {} ({})", a.title, a.text, a.because.join("; "));
+            add("Advice of today by fixed rules", d.advice.iter().map(line).collect());
+        }
     }
     out
+}
+
+/// The ticked data as plain text.
+pub fn context(share: &BTreeSet<Share>, d: &Data) -> String {
+    let days = |one: Share| if one == Share::Training { 28 } else { 14 };
+    share.iter().map(|one| part(*one, days(*one), d)).collect()
 }
 
 const RULES: &str = "You help somebody with running, movement and sleep. Answer in plain words and in the language \

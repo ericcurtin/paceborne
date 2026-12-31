@@ -46,6 +46,8 @@ pub struct Settings {
     pub journey: Option<challenges::Taken>,
     pub muted: paceborne_coach::advice::Muted,
     pub chat: paceborne_coach::chat::Settings,
+    /// What an assistant on this device may ask for.
+    pub open: paceborne_coach::open::Settings,
     pub reminders: reminders::Settings,
     pub gear: BTreeSet<Gear>,
     /// The order of the sources for one kind of value, where it is not the general one.
@@ -107,6 +109,7 @@ impl Default for Settings {
             journey: None,
             muted: paceborne_coach::advice::Muted::new(),
             chat: paceborne_coach::chat::Settings::default(),
+            open: paceborne_coach::open::Settings::default(),
             reminders: reminders::Settings { on: Vec::new(), ..reminders::Settings::default() },
             gear: BTreeSet::new(),
             order: BTreeMap::new(),

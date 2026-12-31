@@ -12,6 +12,7 @@ publish = false
 
 [dependencies]
 chrono.workspace = true
+getrandom = "0.3"
 paceborne-core.workspace = true
 paceborne-drive.workspace = true
 paceborne-health.workspace = true

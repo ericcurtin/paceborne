@@ -33,8 +33,7 @@ fn key_file(dir: &Path) -> PathBuf {
 }
 
 /// The key lies in a file of its own that only this user can read. It is in no export.
-fn keep_key(dir: &Path, key: &str) -> std::io::Result<()> {
-    let file = key_file(dir);
+pub fn keep_key(file: &Path, key: &str) -> std::io::Result<()> {
     if key.is_empty() {
         return match std::fs::remove_file(file) {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
@@ -48,17 +47,22 @@ fn keep_key(dir: &Path, key: &str) -> std::io::Result<()> {
     std::io::Write::write_all(&mut open.open(file)?, key.as_bytes())
 }
 
-fn build(app: App, daily: Daily, k: &Known, key: &str, chat: &[Message]) -> Result<Request, Refused> {
+/// The values that a chat or another assistant may be given.
+pub fn with_data<T>(app: App, daily: Daily, k: &Known, go: impl FnOnce(&Data) -> T) -> T {
     let profile = app.profile.peek();
-    let settings = daily.settings.peek().clone();
+    let muted = daily.settings.peek().muted.clone();
     let person = body(&profile, k.today).age.map(|age| match profile.sex {
         Sex::Man => format!("{age:.0} years, male"),
         Sex::Woman => format!("{age:.0} years, female"),
         Sex::Unsaid => format!("{age:.0} years"),
     });
-    let advice = told(daily, k, |t| advise(t, &settings.muted, 3));
-    let data = Data { today: today(), person, facts: &k.facts, advice: &advice, units: profile.units };
-    request(&settings.chat, key, chat, &data)
+    let advice = told(daily, k, |t| advise(t, &muted, 3));
+    go(&Data { today: today(), person, facts: &k.facts, advice: &advice, units: profile.units })
+}
+
+fn build(app: App, daily: Daily, k: &Known, key: &str, chat: &[Message]) -> Result<Request, Refused> {
+    let settings = daily.settings.peek().chat.clone();
+    with_data(app, daily, k, |data| request(&settings, key, chat, data))
 }
 
 fn why(r: Refused) -> &'static str {
@@ -212,7 +216,7 @@ fn Setup(secret: Signal<String>, onclose: EventHandler<()>) -> Element {
             return app.warn(why(Refused::Model));
         }
         let k = key.peek().trim().to_string();
-        if keep_key(&app.dir(), &k).is_err() {
+        if keep_key(&key_file(&app.dir()), &k).is_err() {
             return app.warn("The key could not be saved.");
         }
         secret.set(k);
@@ -260,15 +264,15 @@ mod tests {
     fn the_key_is_private_and_can_go() {
         let dir = std::env::temp_dir().join(format!("paceborne-key-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        keep_key(&dir, "abc").unwrap();
+        keep_key(&key_file(&dir), "abc").unwrap();
         assert_eq!(std::fs::read_to_string(key_file(&dir)).unwrap(), "abc");
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt as _;
             assert_eq!(std::fs::metadata(key_file(&dir)).unwrap().permissions().mode() & 0o777, 0o600);
         }
-        keep_key(&dir, "").unwrap();
-        keep_key(&dir, "").unwrap();
+        keep_key(&key_file(&dir), "").unwrap();
+        keep_key(&key_file(&dir), "").unwrap();
         assert!(!key_file(&dir).exists());
         std::fs::remove_dir_all(&dir).unwrap();
     }
