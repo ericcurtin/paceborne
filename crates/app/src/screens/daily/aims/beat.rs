@@ -138,7 +138,7 @@ pub fn BeatPage() -> Element {
         let (day, best) = s.best()?;
         let key = s.key.clone();
         Some(
-            rsx! { Row { key: "{s.key}", icon: if s.key.starts_with("segment:") { Icon::Flag } else { Icon::Clock }, title: "{s.name}", text: "Your best is from {day_inside(day)}", value: s.text(best, units), onclick: move |()| chosen.set(Some(key.clone())) } },
+            rsx! { Row { key: "{s.key}", icon: if s.key.starts_with("segment:") { Icon::Flag } else { Icon::Clock }, title: "{s.name}", text: "From {day_inside(day)}", value: s.text(best, units), onclick: move |()| chosen.set(Some(key.clone())) } },
         )
     };
     rsx! {

@@ -280,7 +280,7 @@ fn Before(id: String) -> Element {
     let list: Vec<&Mission> = led_to(&id).into_iter().filter(|m| story.is_done(&m.id)).rev().collect();
     rsx! {
         if !list.is_empty() {
-            details {
+            details { class: "fold",
                 summary { b { "What came before" } }
                 div { class: "prose",
                     for m in list { p { key: "{m.id}", b { "{m.title}. " } "{m.summary}" } }
@@ -563,7 +563,7 @@ fn CodexEntry(page: &'static Page, hear: Signal<Option<String>>) -> Element {
     let from = use_hook(|| library().opened_in(&page.id)).filter(|(m, _)| app.story.read().is_done(&m.id));
     let wanted = hear.read().as_deref() == Some(page.id.as_str());
     rsx! {
-        details { class: "card",
+        details { class: "card fold",
             summary { b { "{page.title}" } }
             div { class: "prose", for (i, part) in page.text.split("\n\n").enumerate() { p { key: "{i}", {rich(part)} } } }
             if let Some((mission, scene)) = from {
@@ -633,7 +633,7 @@ fn PuzzleEntry(puzzle: &'static Puzzle) -> Element {
         }
     };
     rsx! {
-        details { class: "card",
+        details { class: "card fold",
             summary { b { "{page.title}" } if solved { span { class: "muted", " solved" } } }
             div { class: "prose", for (i, part) in page.text.split("\n\n").enumerate() { p { key: "{i}", {rich(part)} } } }
             if solved {

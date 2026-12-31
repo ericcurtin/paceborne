@@ -352,6 +352,7 @@ textarea { resize: vertical; line-height: 1.45; }
 .careful li { display: flex; align-items: center; justify-content: space-between; gap: .5rem; overflow-wrap: anywhere; }
 .icon-button.down .glyph { transform: rotate(-90deg); }
 
+.rows + .rows { margin-top: .75rem; }
 .rows + .fine { margin: .625rem .25rem 0; }
 .rows.inside { box-shadow: none; background: var(--sunk); }
 .row.out .badge { opacity: .5; }

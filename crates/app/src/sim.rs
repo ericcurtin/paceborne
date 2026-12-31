@@ -77,7 +77,7 @@ pub fn fill(store: &mut Store) -> Result<(), StoreError> {
     }
     story.base.built.insert("lamp".into(), 1);
     story.base.built.insert("kitchen".into(), 1);
-    story.codex.insert("drift".into());
+    story.codex.extend(["drift".into(), "low-harrow".into()]);
     store.put("story", &story)?;
     daily(store)
 }
