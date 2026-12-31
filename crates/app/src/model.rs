@@ -55,6 +55,8 @@ pub enum Screen {
     Picture(String),
     /// The certificate of a race, to print.
     Certificate(String),
+    /// A video with the values of an activity drawn on it.
+    Film(String),
     /// Files in and out, and backups.
     Data,
     NewActivity,
@@ -103,6 +105,7 @@ impl Screen {
             Screen::Change(_) => "change",
             Screen::Picture(_) => "picture",
             Screen::Certificate(_) => "certificate",
+            Screen::Film(_) => "film",
             Screen::Data => "data",
             Screen::NewActivity => "add",
             Screen::Bin => "deleted",
@@ -161,6 +164,9 @@ impl Screen {
                 }
                 if let Some(id) = name.strip_prefix("certificate:") {
                     return Some(Screen::Certificate(id.into()));
+                }
+                if let Some(id) = name.strip_prefix("film:") {
+                    return Some(Screen::Film(id.into()));
                 }
                 if let Some(id) = name.strip_prefix("change:") {
                     return Some(Screen::Change(id.into()));

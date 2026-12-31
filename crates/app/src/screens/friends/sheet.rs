@@ -7,7 +7,7 @@ use crate::{
     model::{local, App},
     screens::{
         paper::{escape, Printed},
-        picture::{map, paint},
+        picture::{frame, map, paint, SHAPES},
     },
     system,
     ui::{
@@ -18,7 +18,7 @@ use crate::{
 use base64::{engine::general_purpose::STANDARD, Engine as _};
 use dioxus::prelude::*;
 use paceborne_core::{units::duration, Units};
-use paceborne_report::card::{Card, Ground, Value};
+use paceborne_report::card::{Card, Ground, Shape, Value};
 use paceborne_social::{Event, Events, Seen};
 use std::fmt::Write as _;
 
@@ -37,7 +37,7 @@ fn again(e: &Event) -> Option<String> {
     })
 }
 
-fn card(e: &Event, units: Units, ground: Ground, tall: bool) -> Card {
+fn card(e: &Event, units: Units, ground: Ground, shape: Shape) -> Card {
     let at = local(e.at_ms, e.offset_min);
     let mut values = vec![
         Value { name: at.format("%A").to_string(), text: at.format("%-d %b").to_string(), ..Value::default() },
@@ -48,7 +48,7 @@ fn card(e: &Event, units: Units, ground: Ground, tall: bool) -> Card {
     }
     values.push(Value { name: "Takes about".into(), text: duration(f64::from(e.minutes) * 60.0), ..Value::default() });
     let way = if e.way.len() > 1 { vec![e.way.clone()] } else { Vec::new() };
-    Card { title: e.title.clone(), sub: e.place.clone(), values, way, ground, tall, ..Card::default() }
+    Card { title: e.title.clone(), sub: e.place.clone(), values, way, ground, shape, ..Card::default() }
 }
 
 /// The page for a wall. `map` is SVG that was made here.
@@ -94,14 +94,14 @@ pub fn EventSheet(id: String) -> Element {
     let atlas = use_context::<Atlas>();
     let units = app.profile.read().units;
     let mut ground = use_signal(|| 1usize);
-    let mut tall = use_signal(|| false);
+    let mut shape = use_signal(Shape::default);
     let busy = use_signal(|| false);
     let got = use_ask(|| Events { near: None });
     let of = id.clone();
     let event = use_memo(move || got.read().as_ref()?.as_ref().ok()?.iter().find(|e| e.id == of).cloned());
     let plain = use_memo(move || {
         let ground = if ground() == 0 { Ground::Dark } else { Ground::Light };
-        Some(card(event.read().as_ref()?, units, ground, tall()))
+        Some(card(event.read().as_ref()?, units, ground, shape()))
     });
     let made = use_resource(move || {
         let (card, pos, shelf) = (plain(), event.read().as_ref().and_then(|e| e.pos), atlas.shelf());
@@ -136,19 +136,19 @@ pub fn EventSheet(id: String) -> Element {
     let link = (e.seen == Seen::All).then(|| format!("{}/event/{}", friends.kept.read().address, e.id));
     let drawing = format!("data:image/svg+xml;base64,{}", STANDARD.encode(card.svg()));
     let send = {
-        let (drawing, high) = (drawing.clone(), card.high());
-        move |_| paint(app, drawing.clone(), None, high, "paceborne-event".into(), busy)
+        let (drawing, size) = (drawing.clone(), card.shape.size());
+        move |_| paint(app, drawing.clone(), None, size, "paceborne-event".into(), busy)
     };
     rsx! {
         Head { title: "Event sheet", sub: e.title.clone() }
         div { class: "columns",
             div {
-                div { class: if tall() { "card-picture tall" } else { "card-picture" },
+                div { class: "{frame(shape())}",
                     if wait { p { class: "drawing", role: "status", "Drawing the map\u{2026}" } }
                     img { src: "{drawing}", alt: "{card.title}, {card.sub}" }
                 }
                 Segments { label: "Background", options: vec!["Dark".into(), "Light".into()], chosen: ground(), onchange: move |i| ground.set(i) }
-                Segments { label: "Size", options: vec!["Post".into(), "Full height".into()], chosen: usize::from(tall()), onchange: move |i| tall.set(i == 1) }
+                Segments { label: "Size", options: SHAPES.map(|s| s.1.into()).to_vec(), chosen: SHAPES.iter().position(|s| s.0 == shape()).unwrap_or(0), onchange: move |i: usize| shape.set(SHAPES[i].0) }
                 if gaps { p { class: "muted", "Parts of the map are not on this device, so they are empty here." } }
                 button { class: "button full", disabled: busy() || wait, onclick: send, if busy() { "One moment\u{2026}" } else if system::IS_PHONE { "Send the picture" } else { "Save the picture" } }
             }

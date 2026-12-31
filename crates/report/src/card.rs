@@ -5,7 +5,6 @@
 use paceborne_core::geo::Pos;
 use std::fmt::Write as _;
 
-pub const WIDE: u32 = 1080;
 /// Pixels of the picture for each one of the map, so that its names can be read on a phone.
 pub const MAP_SCALE: f64 = 2.0;
 const MARGIN: f64 = 80.0;
@@ -60,6 +59,10 @@ pub struct Card {
     /// Bars in place of the way, each with a short name below it. What they show is in `bars_name`.
     pub bars: Vec<(String, f64)>,
     pub bars_name: String,
+    /// A dot on the way.
+    pub at: Option<Pos>,
+    /// The way in a corner, so that what is below can be seen.
+    pub small: bool,
     pub ground: Ground,
     pub shape: Shape,
 }
@@ -139,17 +142,9 @@ fn shape(way: &[Vec<Pos>], place: impl Fn(&Pos) -> Spot) -> Vec<Vec<Spot>> {
 }
 
 impl Card {
-    pub fn high(&self) -> u32 {
-        if self.tall {
-            1920
-        } else {
-            1350
-        }
-    }
-
     /// Room for the bars that apps lay over a full-height picture.
     fn rim(&self) -> f64 {
-        if self.tall {
+        if self.shape == Shape::Tall {
             230.0
         } else {
             MARGIN
@@ -160,19 +155,37 @@ impl Card {
         &self.values[..self.values.len().min(6)]
     }
 
+    /// How many values stand beside each other.
+    fn across(&self) -> usize {
+        if self.shape == Shape::Wide {
+            4
+        } else {
+            2
+        }
+    }
+
     /// The top of the values.
     fn first(&self) -> f64 {
-        f64::from(self.high()) - self.rim() - 90.0 - self.values().len().div_ceil(2) as f64 * 170.0
+        let rows = self.values().len().div_ceil(self.across());
+        f64::from(self.shape.size().1) - self.rim() - 90.0 - rows as f64 * 170.0
     }
 
     /// Where the way or the map goes: left, top, width and height.
     pub fn room(&self) -> (f64, f64, f64, f64) {
         let sub = if self.sub.is_empty() { 0.0 } else { 54.0 };
         let top = self.rim() + wrap(&self.title, 26, 2).len() as f64 * 68.0 + sub + 70.0;
-        (MARGIN, top, f64::from(WIDE) - 2.0 * MARGIN, self.first() - 40.0 - top)
+        let (right, bottom) = (f64::from(self.shape.size().0) - MARGIN, self.first() - 40.0);
+        match (self.shape, self.small) {
+            (Shape::Wide, true) => (right - 360.0, self.rim(), 360.0, 360.0),
+            (Shape::Wide, false) => (1080.0, self.rim(), right - 1080.0, bottom - self.rim()),
+            (_, true) => (MARGIN, bottom - 360.0, 360.0, 360.0),
+            (_, false) => (MARGIN, top, right - MARGIN, bottom - top),
+        }
     }
 
     pub fn svg(&self) -> String {
+        let (w, h) = self.shape.size();
+        let (wide, high) = (f64::from(w), f64::from(h));
         let (ink, soft, line) = match self.ground {
             Ground::Light => ("#171c23", "#545c66", "#c26a00"),
             _ => ("#ffffff", "#d5dbe1", "#f5ad4b"),
@@ -216,11 +229,11 @@ impl Card {
             y += 54.0;
             text(margin, y, 36.0, 400, soft, &escape(&self.sub));
         }
-        let foot = f64::from(self.high()) - rim;
+        let foot = high - rim;
         text(margin, foot, 32.0, 600, soft, "Paceborne");
-        let first = self.first();
+        let (first, across) = (self.first(), self.across());
         for (i, v) in self.values().iter().enumerate() {
-            let (x, y) = (margin + (i % 2) as f64 * 480.0, first + (i / 2) as f64 * 170.0 + 40.0);
+            let (x, y) = (margin + (i % across) as f64 * 480.0, first + (i / across) as f64 * 170.0 + 40.0);
             text(x, y, 34.0, 500, soft, &escape(&v.name));
             let unit = if v.unit.is_empty() {
                 String::new()
@@ -257,8 +270,10 @@ impl Card {
                 "<clipPath id=\"m\"><rect x=\"{left}\" y=\"{top}\" width=\"{wide}\" height=\"{high}\" rx=\"36\"/></clipPath>\
                  <g clip-path=\"url(#m)\"><g transform=\"translate({left} {top}) scale({MAP_SCALE})\">{map}</g></g>"
             );
-        } else if high > 150.0 {
-            let pieces = shape(&self.way, (left + 20.0, top + 20.0, wide - 40.0, high - 40.0));
+        } else if let Some(place) =
+            fit(&self.way, (left + 20.0, top + 20.0, wide - 40.0, high - 40.0)).filter(|_| high > 150.0)
+        {
+            let pieces = shape(&self.way, &place);
             let mut d = String::new();
             for piece in &pieces {
                 for (i, (x, y)) in piece.iter().enumerate() {
@@ -342,7 +357,7 @@ mod tests {
         assert!(left >= 80.0 && top > 250.0 && left + wide <= 1000.0 && top + high < 1350.0 - 80.0 - 340.0);
         let svg = with.svg();
         assert!(svg.contains("id=\"map\"") && !svg.contains("<path"));
-        assert!(Card { tall: true, ..card() }.room().3 > high);
+        assert!(Card { shape: Shape::Tall, ..card() }.room().3 > high);
     }
 
     #[test]

@@ -235,6 +235,7 @@ fn Main(app: App) -> Element {
                             Screen::Allowed => rsx! { screens::allowed::Allowed {} },
                             Screen::Picture(id) => rsx! { screens::picture::Picture { key: "{id}", id } },
                             Screen::Certificate(id) => rsx! { screens::certificate::CertificatePage { key: "{id}", id } },
+                            Screen::Film(id) => rsx! { screens::film::Film { key: "{id}", id } },
                             Screen::Change(id) => rsx! { screens::edit::change::Change { key: "{id}", id } },
                             Screen::Data => rsx! { screens::data::YourData {} },
                             Screen::NewActivity => rsx! { screens::edit::manual::Manual {} },

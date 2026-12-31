@@ -25,7 +25,7 @@ use paceborne_map::{
     view::{Camera, Margin},
     Maps, Overlay, Tone, View,
 };
-use paceborne_report::card::{Card, Ground, Value, MAP_SCALE, WIDE};
+use paceborne_report::card::{Card, Ground, Shape, Value, MAP_SCALE};
 
 /// Lays the drawing over the photo, if there is one, and hands the picture over in base64.
 const PAINT: &str = "
@@ -102,11 +102,18 @@ pub fn pieces(points: &[Point]) -> Vec<Vec<Pos>> {
     out
 }
 
-/// Makes the picture, `high` pixels tall, and offers it to other apps, or saves it on a computer.
+/// Makes the picture, `size` pixels wide and high, and offers it to other apps, or saves it on a computer.
 /// The drawing and the photo are addresses that hold the data.
-pub fn paint(app: App, drawing: String, photo: Option<String>, high: u32, name: String, mut busy: Signal<bool>) {
+pub fn paint(
+    app: App,
+    drawing: String,
+    photo: Option<String>,
+    (wide, high): (u32, u32),
+    name: String,
+    mut busy: Signal<bool>,
+) {
     let script = PAINT
-        .replace("WIDE", &WIDE.to_string())
+        .replace("WIDE", &wide.to_string())
         .replace("HIGH", &high.to_string())
         .replace("DRAWING", &serde_json::json!(drawing).to_string())
         .replace("PHOTO", &serde_json::json!(photo).to_string());
@@ -149,7 +156,7 @@ pub fn Picture(id: String) -> Element {
     let app = use_context::<App>();
     let atlas = use_context::<Atlas>();
     let mut ground = use_signal(|| 0usize);
-    let mut tall = use_signal(|| false);
+    let mut shape = use_signal(Shape::default);
     let mut way = use_signal(|| 0usize);
     let busy = use_signal(|| false);
     let mut flipped = use_signal(Vec::<String>::new);
@@ -173,7 +180,7 @@ pub fn Picture(id: String) -> Element {
             way: if way() == NO_WAY { Vec::new() } else { pieces(points) },
             map: None,
             ground: GROUNDS[ground()],
-            tall: tall(),
+            shape: shape(),
             ..Card::default()
         })
     });
@@ -218,7 +225,7 @@ pub fn Picture(id: String) -> Element {
         .filter(|_| card.ground == Ground::Photo)
         .and_then(|p| app.store().borrow().photo(&p.id).ok().flatten());
     let below = below.map(|data| format!("data:image/jpeg;base64,{}", STANDARD.encode(data)));
-    let high = card.high();
+    let size = card.shape.size();
     let send = {
         let (drawing, below, id) = (drawing.clone(), below.clone(), a.id.clone());
         move |_| {
@@ -226,13 +233,13 @@ pub fn Picture(id: String) -> Element {
                 "paceborne-{}",
                 id.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').take(40).collect::<String>()
             );
-            paint(app, drawing.clone(), below.clone(), high, name, busy);
+            paint(app, drawing.clone(), below.clone(), size, name, busy);
         }
     };
     rsx! {
         Head { title: "Picture", sub: "To send to others or to keep" }
         div { class: "columns",
-            div { class: if tall() { "card-picture tall" } else { "card-picture" },
+            div { class: "{frame(shape())}",
                 if wait { p { class: "drawing", role: "status", "Drawing the map\u{2026}" } }
                 if let Some(photo) = below { img { class: "below", src: "{photo}", alt: "" } }
                 img { src: "{drawing}", alt: "{card.title}, {card.sub}" }

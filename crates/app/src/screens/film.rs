@@ -326,6 +326,7 @@ pub fn Film(id: String) -> Element {
                 small: true,
                 ground: Ground::Photo,
                 shape: *shape.peek(),
+                ..Card::default()
             };
             format!("data:image/svg+xml;base64,{}", STANDARD.encode(card.svg()))
         }

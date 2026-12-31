@@ -10,6 +10,8 @@ use dioxus::mobile as shell;
 use dioxus::prelude::*;
 use serde::de::DeserializeOwned;
 use std::{
+    fs::File,
+    io::{Read, Seek, SeekFrom},
     path::{Path, PathBuf},
     sync::{
         atomic::{AtomicU32, Ordering},
@@ -109,10 +111,7 @@ pub fn scanned(code: String) {
 
 /// Lets the user choose a video. The page then gets it at `/film/…`. `None` when nothing was chosen.
 pub async fn choose_film() -> Option<PathBuf> {
-    let (send, files) = channel();
-    *lock(&WAITS) = Some(send);
-    system::act("pick");
-    let path = PathBuf::from(files.await.unwrap_or_default().into_iter().flatten().next()?);
+    let path = files().await.into_iter().next()?;
     *lock(&FILM) = Some(path.clone());
     Some(path)
 }

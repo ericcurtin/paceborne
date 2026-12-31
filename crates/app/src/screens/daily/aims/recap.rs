@@ -6,7 +6,7 @@ use crate::{
     model::{today, App, Screen},
     screens::{
         daily::{data::Daily, parts::Wait},
-        picture::paint,
+        picture::{frame, paint, SHAPES},
     },
     system,
     ui::{
@@ -23,7 +23,7 @@ use paceborne_drive::{
     recap::{bars, figures, recap},
     What,
 };
-use paceborne_report::card::{Card, Ground, Value};
+use paceborne_report::card::{Card, Ground, Shape, Value};
 use paceborne_train::totals::Period;
 
 const PERIODS: [Period; 3] = [Period::Week, Period::Month, Period::Year];
@@ -130,7 +130,7 @@ fn PictureSheet(
 ) -> Element {
     let app = use_context::<App>();
     let mut light = use_signal(|| false);
-    let mut tall = use_signal(|| false);
+    let mut shape = use_signal(Shape::default);
     let mut on = use_signal(|| values.iter().map(|v| v.0).filter(|w| is_plain(*w)).collect::<Vec<_>>());
     let busy = use_signal(|| false);
     let picked = values.iter().filter(|v| on.read().contains(&v.0));
@@ -140,18 +140,18 @@ fn PictureSheet(
         bars,
         bars_name: "Time of activities".into(),
         ground: if light() { Ground::Light } else { Ground::Dark },
-        tall: tall(),
+        shape: shape(),
         ..Card::default()
     };
     let drawing = format!("data:image/svg+xml;base64,{}", STANDARD.encode(card.svg()));
-    let high = card.high();
+    let size = card.shape.size();
     let name = format!("paceborne-{}", title.to_lowercase().replace(' ', "-"));
     let full = on.read().len() >= 6;
     rsx! {
         Sheet { title: "As a picture", onclose,
-            div { class: if tall() { "card-picture tall" } else { "card-picture" }, img { src: "{drawing}", alt: "{title}" } }
+            div { class: "{frame(shape())}", img { src: "{drawing}", alt: "{title}" } }
             Segments { label: "Background", options: vec!["Dark".into(), "Light".into()], chosen: usize::from(light()), onchange: move |i| light.set(i == 1) }
-            Segments { label: "Size", options: vec!["Post".into(), "Full height".into()], chosen: usize::from(tall()), onchange: move |i| tall.set(i == 1) }
+            Segments { label: "Size", options: SHAPES.map(|s| s.1.into()).to_vec(), chosen: SHAPES.iter().position(|s| s.0 == shape()).unwrap_or(0), onchange: move |i: usize| shape.set(SHAPES[i].0) }
             p { class: "muted", "Up to six values fit on it." }
             div { class: "rows",
                 for (what, name, number, unit) in values.clone() {
@@ -160,7 +160,7 @@ fn PictureSheet(
                     } }
                 }
             }
-            button { class: "button full", disabled: busy(), onclick: move |_| paint(app, drawing.clone(), None, high, name.clone(), busy), if busy() { "One moment\u{2026}" } else if system::IS_PHONE { "Send the picture" } else { "Save the picture" } }
+            button { class: "button full", disabled: busy(), onclick: move |_| paint(app, drawing.clone(), None, size, name.clone(), busy), if busy() { "One moment\u{2026}" } else if system::IS_PHONE { "Send the picture" } else { "Save the picture" } }
         }
     }
 }
