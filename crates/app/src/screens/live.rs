@@ -38,7 +38,11 @@ pub fn Live() -> Element {
     let units = state.units;
     let ended = live.phase == Phase::Finished;
     let distance = live.sport.rate() != Rate::None;
-    let fields = app.profile.read().fields.clone();
+    let mut fields = app.profile.read().fields.clone();
+    // Whoever has a power meter on the bike wants to see it.
+    if live.power.is_some() && !fields.contains(&Field::Power) {
+        fields.extend([Field::Power, Field::Cadence].into_iter().filter(|f| !app.profile.peek().fields.contains(f)));
+    }
     let mut locked = use_signal(|| false);
     rsx! {
         div { class: if locked() && !ended { "live locked" } else { "live" },
@@ -238,6 +242,25 @@ fn Trainer(load: Option<Load>, watts: Option<u16>) -> Element {
     }
 }
 
+/// What a connected device measures, as a picture.
+fn device_icon(app: App, address: &str) -> Icon {
+    let profile = app.profile.read();
+    let services = profile.sensors.iter().find(|s| s.address == address).map_or(&[][..], |s| &s.services);
+    services
+        .iter()
+        .find_map(|s| {
+            Some(match s {
+                0x180D => Icon::Heart,
+                0x1814 => Icon::Steps,
+                0x1816 => Icon::Ride,
+                0x1818 => Icon::Power,
+                0x1826 => Icon::Gym,
+                _ => return None,
+            })
+        })
+        .unwrap_or(Icon::Bluetooth)
+}
+
 #[component]
 fn Top(status: Status) -> Element {
     let live = &status.state.live;
@@ -291,7 +314,9 @@ fn Top(status: Status) -> Element {
             }
             for d in &status.devices {
                 span { key: "{d.address}", class: if d.state == DeviceState::Connected { "signal good" } else { "signal poor" },
-                    Glyph { icon: Icon::Bluetooth, size: 16 }
+                    title: "{d.name}",
+                    Glyph { icon: device_icon(app, &d.address), size: 16 }
+                    span { class: "unseen", "{d.name}: " }
                     match (d.state, d.battery) {
                         (DeviceState::Connected, Some(b)) => format!("{b} %"),
                         (DeviceState::Connected, None) => "On".into(),
