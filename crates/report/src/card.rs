@@ -185,7 +185,7 @@ impl Card {
 
     pub fn svg(&self) -> String {
         let (w, h) = self.shape.size();
-        let (wide, high) = (f64::from(w), f64::from(h));
+        let high = f64::from(h);
         let (ink, soft, line) = match self.ground {
             Ground::Light => ("#171c23", "#545c66", "#c26a00"),
             _ => ("#ffffff", "#d5dbe1", "#f5ad4b"),

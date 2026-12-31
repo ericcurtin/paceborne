@@ -179,7 +179,7 @@ mod tests {
         let text = page(&e, Some("<svg></svg>"), Some("https://example.org/event/1"), Units::Metric);
         assert!(text.contains("<h1>Long &lt;run&gt;</h1>") && text.contains("<b>Gate &amp; bridge</b>"), "{text}");
         assert!(text.contains("Fast &lt;b&gt;") && text.contains("every week") && text.contains("event/1"), "{text}");
-        let card = card(&e, Units::Metric, Ground::Light, false);
+        let card = card(&e, Units::Metric, Ground::Light, Shape::Post);
         assert_eq!((card.values.len(), card.values[2].text.as_str()), (4, Units::Metric.distance(15_000.0).as_str()));
     }
 }
