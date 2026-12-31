@@ -349,7 +349,7 @@ pub fn Start(mission: Option<String>) -> Element {
                                 onchange: move |on| app.set(|p| p.chase.on = on),
                             }
                         }
-                        if !home {
+                        if !home && !m.is_led() {
                             Switch {
                                 title: "With intervals",
                                 text: "The voice also leads you through intervals. There are no chases then.",

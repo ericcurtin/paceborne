@@ -539,8 +539,16 @@ impl Mission {
     }
 
     /// A short series says on its page whether somebody comes after the runner. Then nobody else does.
+    /// Neither does anybody where the voices lead through runs and rests.
     pub fn is_quiet(&self) -> bool {
-        self.series.is_some() && self.chases() == 0
+        (self.series.is_some() || self.is_led()) && self.chases() == 0
+    }
+
+    /// Its voices say when to run and when to walk.
+    pub fn is_led(&self) -> bool {
+        let mut led = false;
+        self.walk(&mut |b| led |= matches!(b, Beat::Effort { .. }));
+        led
     }
 
     pub fn chases(&self) -> usize {

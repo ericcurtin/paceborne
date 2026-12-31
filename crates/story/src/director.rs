@@ -740,6 +740,16 @@ scene end
         assert!(chases(HowMany::Many, 3) > 3);
     }
 
+    #[test]
+    fn nobody_comes_while_the_voices_lead() {
+        let text = "mission t\ntitle T\nscene start\n  IONA: Run.\n  effort steady 60\n  IONA: Walk.\nscene end\n  IONA: Home.\n";
+        let mut setup = setup(30.0);
+        setup.chase.many = HowMany::Many;
+        let mut d = Director::new(parse(text).unwrap(), setup);
+        let (_, all) = play(&mut d, 2000, |_, _| 2.5);
+        assert!(d.is_finished() && !all.iter().any(|a| matches!(a, Action::ChaseStarted { .. })));
+    }
+
     fn setup(minutes: f64) -> Setup {
         Setup {
             plan: Plan::Seconds(minutes * 60.0),
