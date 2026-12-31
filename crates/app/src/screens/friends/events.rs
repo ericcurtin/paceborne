@@ -132,6 +132,7 @@ fn OneEvent(id: String) -> Element {
     let change = e.clone();
     let way = e.way.clone();
     let end = e.id.clone();
+    let sheet = e.id.clone();
     let title = e.title.clone();
     let repeat = match e.every_days {
         Some(1) => " \u{b7} every day".into(),
@@ -153,6 +154,7 @@ fn OneEvent(id: String) -> Element {
                     if !e.text.is_empty() { p { class: "prose", "{e.text}" } }
                     p { class: "fine", "From {e.by.shown}" if let Some(c) = &e.club { ", {c.name}" } " \u{b7} {seen_name(e.seen)}" }
                 }
+                button { class: "button second full", onclick: move |_| open(app, Page::EventSheet(sheet.clone())), Glyph { icon: Icon::Share, size: 20 } "Print or send the sheet" }
                 if way.len() > 1 {
                     button { class: "button second full", onclick: move |_| {
                         let course = paceborne_formats::course::Course::new(&title, e.sport, way.iter().map(|p| (*p, None)));

@@ -1,0 +1,184 @@
+// SPDX-License-Identifier: Apache-2.0
+//! An event as a sheet: a picture to send round, and a page for the wall.
+
+use super::{use_ask, view};
+use crate::{
+    atlas::Atlas,
+    model::{local, App},
+    screens::{
+        paper::{escape, Printed},
+        picture::{map, paint},
+    },
+    system,
+    ui::{
+        icons::Icon,
+        parts::{Empty, Head, Segments},
+    },
+};
+use base64::{engine::general_purpose::STANDARD, Engine as _};
+use dioxus::prelude::*;
+use paceborne_core::{units::duration, Units};
+use paceborne_report::card::{Card, Ground, Value};
+use paceborne_social::{Event, Events, Seen};
+use std::fmt::Write as _;
+
+const STYLE: &str = "@page{margin:14mm}body{margin:0 auto;max-width:45rem;padding:1rem;font:17px/1.5 system-ui,sans-serif;color:#171c23;background:#fff}\
+@media print{body{padding:0}}h1{font-size:2.6rem;line-height:1.1;margin:0 0 .5rem;overflow-wrap:anywhere}p{margin:0 0 1rem;white-space:pre-line;overflow-wrap:anywhere}\
+.when{font-size:1.5rem;font-weight:600;margin-bottom:.25rem}.map svg{display:block;width:100%;height:auto;border-radius:8px}ul{margin:0 0 1rem;padding-left:1.2rem}\
+h2{font-size:1.1rem;margin:1.25rem 0 .25rem}.small{font-size:.9rem;color:#4b5560;margin-top:1.5rem}";
+
+/// How often it comes again, in words, or nothing.
+fn again(e: &Event) -> Option<String> {
+    Some(match e.every_days? {
+        1 => "Every day".into(),
+        7 => "Every week".into(),
+        d => format!("Every {d} days"),
+    })
+}
+
+fn card(e: &Event, units: Units, ground: Ground, tall: bool) -> Card {
+    let at = local(e.at_ms, e.offset_min);
+    let mut values = vec![
+        Value { name: at.format("%A").to_string(), text: at.format("%-d %b").to_string(), ..Value::default() },
+        Value { name: "Begins at".into(), text: at.format("%H:%M").to_string(), ..Value::default() },
+    ];
+    if let Some(m) = e.meters {
+        values.push(Value { name: "Distance".into(), text: units.distance(m), unit: units.long_name().into() });
+    }
+    values.push(Value { name: "Takes about".into(), text: duration(f64::from(e.minutes) * 60.0), ..Value::default() });
+    let way = if e.way.len() > 1 { vec![e.way.clone()] } else { Vec::new() };
+    Card { title: e.title.clone(), sub: e.place.clone(), values, way, ground, tall, ..Card::default() }
+}
+
+/// The page for a wall. `map` is SVG that was made here.
+fn page(e: &Event, map: Option<&str>, link: Option<&str>, units: Units) -> String {
+    let title = escape(&e.title);
+    let mut out = format!(
+        "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">\
+         <title>{title}</title><style>{STYLE}</style></head><body><h1>{title}</h1><p class=\"when\">{}</p><p>",
+        local(e.at_ms, e.offset_min).format("%A, %-d %B %Y, %H:%M")
+    );
+    let mut facts: Vec<String> = vec![e.sport.name().into()];
+    facts.extend(e.meters.map(|m| units.distance_named(m)));
+    facts.push(format!("about {}", duration(f64::from(e.minutes) * 60.0)));
+    facts.extend(again(e).map(|a| a.to_lowercase()));
+    if !e.place.is_empty() {
+        let _ = writeln!(out, "<b>{}</b>", escape(&e.place));
+    }
+    let _ = write!(out, "{}</p>", escape(&facts.join(", ")));
+    if let Some(map) = map {
+        let _ = write!(out, "<div class=\"map\">{map}</div>");
+    }
+    if e.groups.len() > 1 {
+        out += "<h2>Groups</h2><ul>";
+        for group in &e.groups {
+            let _ = write!(out, "<li>{}</li>", escape(group));
+        }
+        out += "</ul>";
+    }
+    if !e.text.is_empty() {
+        let _ = write!(out, "<h2>More about it</h2><p>{}</p>", escape(&e.text));
+    }
+    let _ = write!(out, "<p class=\"small\">From {}", escape(&e.by.shown));
+    if let Some(link) = link {
+        let _ = write!(out, "\nSay that you come, or put it in your calendar: {}", escape(link));
+    }
+    out + "</p></body></html>"
+}
+
+#[component]
+pub fn EventSheet(id: String) -> Element {
+    let app = use_context::<App>();
+    let friends = use_context::<super::Friends>();
+    let atlas = use_context::<Atlas>();
+    let units = app.profile.read().units;
+    let mut ground = use_signal(|| 1usize);
+    let mut tall = use_signal(|| false);
+    let busy = use_signal(|| false);
+    let got = use_ask(|| Events { near: None });
+    let of = id.clone();
+    let event = use_memo(move || got.read().as_ref()?.as_ref().ok()?.iter().find(|e| e.id == of).cloned());
+    let plain = use_memo(move || {
+        let ground = if ground() == 0 { Ground::Dark } else { Ground::Light };
+        Some(card(event.read().as_ref()?, units, ground, tall()))
+    });
+    let made = use_resource(move || {
+        let (card, pos, shelf) = (plain(), event.read().as_ref().and_then(|e| e.pos), atlas.shelf());
+        async move {
+            let card = card?;
+            tokio::task::spawn_blocking(move || {
+                let map = map(&card, pos, &shelf.maps(), units);
+                (card, map)
+            })
+            .await
+            .ok()
+        }
+    });
+    if let Err(wait) = view(got) {
+        return rsx! { Head { title: "Event sheet" } {wait} };
+    }
+    let (Some(e), Some(mut card)) = (event(), plain()) else {
+        return rsx! {
+            Head { title: "Event sheet" }
+            Empty { icon: Icon::Clock, title: "Nothing to show", text: "This event is over, or not for you." }
+        };
+    };
+    let mut wait = true;
+    let mut gaps = false;
+    if let Some(Some((of, map))) = made.read().as_ref() {
+        if *of == card {
+            wait = false;
+            card.map = map.as_ref().map(|m| m.0.clone());
+            gaps = map.as_ref().is_some_and(|m| m.1);
+        }
+    }
+    let link = (e.seen == Seen::All).then(|| format!("{}/event/{}", friends.kept.read().address, e.id));
+    let drawing = format!("data:image/svg+xml;base64,{}", STANDARD.encode(card.svg()));
+    let send = {
+        let (drawing, high) = (drawing.clone(), card.high());
+        move |_| paint(app, drawing.clone(), None, high, "paceborne-event".into(), busy)
+    };
+    rsx! {
+        Head { title: "Event sheet", sub: e.title.clone() }
+        div { class: "columns",
+            div {
+                div { class: if tall() { "card-picture tall" } else { "card-picture" },
+                    if wait { p { class: "drawing", role: "status", "Drawing the map\u{2026}" } }
+                    img { src: "{drawing}", alt: "{card.title}, {card.sub}" }
+                }
+                Segments { label: "Background", options: vec!["Dark".into(), "Light".into()], chosen: ground(), onchange: move |i| ground.set(i) }
+                Segments { label: "Size", options: vec!["Post".into(), "Full height".into()], chosen: usize::from(tall()), onchange: move |i| tall.set(i == 1) }
+                if gaps { p { class: "muted", "Parts of the map are not on this device, so they are empty here." } }
+                button { class: "button full", disabled: busy() || wait, onclick: send, if busy() { "One moment\u{2026}" } else if system::IS_PHONE { "Send the picture" } else { "Save the picture" } }
+            }
+            div {
+                div { class: "section-head", h2 { "For a wall" } }
+                if !wait { Printed { name: "event", text: page(&e, card.map.as_deref(), link.as_deref(), units) } }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_sheet_says_when_and_where_and_has_no_foreign_code() {
+        let e = Event {
+            title: "Long <run>".into(),
+            place: "Gate & bridge".into(),
+            at_ms: 1_788_892_200_000,
+            minutes: 90,
+            meters: Some(15_000.0),
+            every_days: Some(7),
+            groups: vec!["Easy".into(), "Fast <b>".into()],
+            ..Event::default()
+        };
+        let text = page(&e, Some("<svg></svg>"), Some("https://example.org/event/1"), Units::Metric);
+        assert!(text.contains("<h1>Long &lt;run&gt;</h1>") && text.contains("<b>Gate &amp; bridge</b>"), "{text}");
+        assert!(text.contains("Fast &lt;b&gt;") && text.contains("every week") && text.contains("event/1"), "{text}");
+        let card = card(&e, Units::Metric, Ground::Light, false);
+        assert_eq!((card.values.len(), card.values[2].text.as_str()), (4, Units::Metric.distance(15_000.0).as_str()));
+    }
+}

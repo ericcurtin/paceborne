@@ -4,6 +4,7 @@
 mod account;
 mod boards;
 mod clubs;
+mod copy;
 mod events;
 mod home;
 mod item;
@@ -14,6 +15,7 @@ mod owner;
 mod people;
 mod segments;
 pub mod share;
+mod sheet;
 pub mod threads;
 
 pub use net::Friends;
@@ -46,6 +48,8 @@ pub enum Page {
     Club(String),
     Events,
     Event(String),
+    /// The sheet of an event, for a wall and to send.
+    EventSheet(String),
     Challenges,
     Challenge(String),
     Week,
@@ -72,7 +76,7 @@ impl Page {
             Page::Item(_) => "Shared",
             Page::Share(_) => "Share",
             Page::Clubs | Page::Club(_) => "Clubs",
-            Page::Events | Page::Event(_) => "Events",
+            Page::Events | Page::Event(_) | Page::EventSheet(_) => "Events",
             Page::Challenges | Page::Challenge(_) => "Challenges",
             Page::Week => "This week",
             Page::Segments | Page::Segment(_) => "Segments",
@@ -91,6 +95,7 @@ impl Page {
                 "share" => Page::Share(id),
                 "club" => Page::Club(id),
                 "event" => Page::Event(id),
+                "event-sheet" => Page::EventSheet(id),
                 "challenge" => Page::Challenge(id),
                 "segment" => Page::Segment(id),
                 "thread" => Page::Thread(id),
@@ -162,6 +167,7 @@ pub fn FriendsPage(page: Page) -> Element {
         Page::Club(id) => rsx! { clubs::ClubView { key: "{id}", id } },
         Page::Events => rsx! { events::EventsPage {} },
         Page::Event(id) => rsx! { events::EventView { key: "{id}", id } },
+        Page::EventSheet(id) => rsx! { sheet::EventSheet { key: "{id}", id } },
         Page::Challenges => rsx! { boards::ChallengesPage {} },
         Page::Challenge(id) => rsx! { boards::ChallengeView { key: "{id}", id } },
         Page::Week => rsx! { boards::WeekPage {} },

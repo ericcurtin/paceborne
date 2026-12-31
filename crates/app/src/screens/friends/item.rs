@@ -39,6 +39,7 @@ pub fn ItemPage(id: String) -> Element {
     let key = id.clone();
     let got = use_ask(move || GetItem { id: key.clone() });
     let mut menu = use_signal(|| false);
+    let mut copying = use_signal(|| false);
     let mut text = use_signal(String::new);
     let mut telling = use_signal(|| None::<(About, String)>);
     let mut cheering = use_signal(|| false);
@@ -115,7 +116,8 @@ pub fn ItemPage(id: String) -> Element {
         }
         if let Some((id, sport)) = cut.filter(|_| *cutting.read()) { super::segments::CutSegment { id, sport, onclose: move |()| cutting.set(false) } }
         if *cheering.read() { Cheering { id: item.id.clone(), onclose: move |()| cheering.set(false) } }
-        if *menu.read() { Menu { item: item.clone(), onclose: move |()| menu.set(false), ontell: move |()| telling.set(Some((About::Item, id.clone()))) } }
+        if *menu.read() { Menu { item: item.clone(), onclose: move |()| menu.set(false), ontell: move |()| telling.set(Some((About::Item, id.clone()))), oncopy: move |()| copying.set(true) } }
+        if *copying.read() { super::copy::CopySheet { item: item.clone(), onclose: move |()| copying.set(false) } }
         if let Some((about, target)) = telling.read().clone() { Tell { about, target, onclose: move |()| telling.set(None) } }
     }
 }
@@ -292,7 +294,7 @@ fn Together(item: Item) -> Element {
 }
 
 #[component]
-fn Menu(item: Item, onclose: EventHandler<()>, ontell: EventHandler<()>) -> Element {
+fn Menu(item: Item, onclose: EventHandler<()>, ontell: EventHandler<()>, oncopy: EventHandler<()>) -> Element {
     let app = use_context::<App>();
     let friends = use_context::<Friends>();
     let mut sure = use_signal(|| false);
@@ -317,6 +319,10 @@ fn Menu(item: Item, onclose: EventHandler<()>, ontell: EventHandler<()>) -> Elem
                     }
                     p { class: "fine", "Your own activity on this device stays as it is." }
                 } else {
+                    if super::copy::can(&item) {
+                        button { class: "button second", onclick: move |_| { onclose.call(()); oncopy.call(()); }, Glyph { icon: Icon::Plus, size: 20 } "I was there too" }
+                        p { class: "fine", "For when your own device did not record: you get a copy of it among your activities." }
+                    }
                     button { class: "button second", onclick: move |_| { onclose.call(()); ontell.call(()); }, Glyph { icon: Icon::Alert, size: 20 } "Report" }
                 }
                 button { class: "button second", onclick: move |_| { friends.send(MuteItem { id: id.clone(), on: mute }, if mute { "You get no more news about it." } else { "You get news about it again." }); onclose.call(()); },
