@@ -144,7 +144,7 @@ fn Main(app: App) -> Element {
     meet.follow();
     glance::follow(app, use_context::<screens::daily::Daily>(), use_context::<screens::training::Training>());
     let lock = Lock::provide(app);
-    use_future(move || listen(app, atlas, data, watch, meet, lock));
+    use_future(move || listen(app, atlas, data, training, watch, meet, lock));
     use_future(move || run::follow(app));
     crate::looks::follow(app);
     #[cfg(debug_assertions)]
@@ -259,6 +259,7 @@ async fn listen(
     mut app: App,
     atlas: crate::atlas::Atlas,
     data: screens::data::Data,
+    training: screens::training::Training,
     watch: Watch,
     meet: Meet,
     lock: Lock,

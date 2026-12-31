@@ -19,7 +19,12 @@ use crate::{
 };
 use chrono::Timelike as _;
 use dioxus::prelude::*;
-use paceborne_core::{sport::Rate, units::Units, workout::Goal as Limits, Sport};
+use paceborne_core::{
+    sport::Rate,
+    units::Units,
+    workout::{Goal as Limits, Workout},
+    Sport,
+};
 use paceborne_session::{in_words, Music, Target};
 use paceborne_story::{director::Plan as Length, format::Kind, library::library, time_of_day};
 use paceborne_train::zones::Zones;
@@ -50,15 +55,6 @@ const GOALS: [(Goal, &str); 5] = [
     (Goal::Energy, "Energy"),
     (Goal::Minutes, "Effort"),
 ];
-
-fn minutes(seconds: f64) -> String {
-    let s = seconds as u32;
-    match (s / 60, s % 60) {
-        (0, s) => format!("{s} s"),
-        (m, 0) => format!("{m} min"),
-        (m, s) => format!("{m}:{s:02}"),
-    }
-}
 
 fn quoted<'a>(titles: impl Iterator<Item = &'a str>) -> String {
     let titles: Vec<String> = titles.map(|t| format!("\u{201c}{t}\u{201d}")).collect();
@@ -211,8 +207,8 @@ pub fn Start(mission: Option<String>) -> Element {
                 and_back: mode == Mode::Free && sport.read().is_outdoor() && *and_back.read(),
                 workout: match mode {
                     Mode::Plan => session.as_ref().map(|s| s.1.clone()),
-                    Mode::Intervals => Some(intervals()),
-                    Mode::Story if *with_intervals.read() && !home => Some(intervals()),
+                    Mode::Intervals => intervals(),
+                    Mode::Story if *with_intervals.read() && !at_home => intervals(),
                     _ => None,
                 },
                 hold: keep.read().filter(|_| mode == Mode::Free).map(|k| k.goal),
@@ -371,7 +367,7 @@ pub fn Start(mission: Option<String>) -> Element {
                         }
                         Row { title: "Another mission", onclick: move |()| app.open(Screen::Story) }
                     }
-                    if *with_intervals.read() && !home { Intervals { mine: mine.clone(), chosen: *interval.read(), onchange: move |i| interval.set(i) } }
+                    if *with_intervals.read() && !at_home { Intervals { choices: workouts::choices(*sport.read(), &mine), chosen: *interval.read(), onchange: move |i| interval.set(i) } }
                 },
                 None => rsx! { p { class: "muted", "You have finished every mission." } },
             },
