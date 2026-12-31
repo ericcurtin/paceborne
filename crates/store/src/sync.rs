@@ -78,7 +78,7 @@ impl Store {
         }
         tx.execute(
             "INSERT OR IGNORE INTO change (what, key, at_ms)
-             SELECT DISTINCT 'reading', kind || ' ' || start_ms / 86400000, 1 FROM reading",
+             SELECT DISTINCT 'reading', kind || ' ' || (start_ms / 86400000), 1 FROM reading",
             [],
         )?;
         // It also passes on what it once got from a device that may be gone.
@@ -99,7 +99,7 @@ impl Store {
 
     /// The numbers of the files that hold the last state of something.
     pub fn needed(&self) -> Result<Vec<u32>> {
-        let mut query = self.db.prepare("SELECT DISTINCT sent FROM change WHERE author = '' AND sent > 0")?;
+        let mut query = self.db.prepare("SELECT DISTINCT sent FROM change WHERE author = '' AND sent > 0 ORDER BY sent")?;
         let rows = query.query_map([], |r| r.get(0))?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }

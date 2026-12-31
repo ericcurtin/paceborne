@@ -151,9 +151,9 @@ const STEPS: &[&str] = &[
         mark!("kv_new", "INSERT ON kv WHEN 1", "kv", "new.key"),
         mark!("kv_set", "UPDATE ON kv WHEN old.json IS NOT new.json", "kv", "new.key"),
         mark!("kv_gone", "DELETE ON kv WHEN 1", "kv", "old.key"),
-        mark!("reading_new", "INSERT ON reading WHEN 1", "reading", "new.kind || ' ' || new.start_ms / 86400000"),
-        mark!("reading_set", "UPDATE ON reading WHEN 1", "reading", "new.kind || ' ' || new.start_ms / 86400000"),
-        mark!("reading_gone", "DELETE ON reading WHEN 1", "reading", "old.kind || ' ' || old.start_ms / 86400000"),
+        mark!("reading_new", "INSERT ON reading WHEN 1", "reading", "new.kind || ' ' || (new.start_ms / 86400000)"),
+        mark!("reading_set", "UPDATE ON reading WHEN 1", "reading", "new.kind || ' ' || (new.start_ms / 86400000)"),
+        mark!("reading_gone", "DELETE ON reading WHEN 1", "reading", "old.kind || ' ' || (old.start_ms / 86400000)"),
     ),
 ];
 

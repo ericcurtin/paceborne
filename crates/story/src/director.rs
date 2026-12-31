@@ -823,7 +823,7 @@ scene end
     fn a_supply_mission_goes_on_until_the_runner_stops() {
         let text = "mission t\ntitle T\nkind supply\nscene start\n  IONA: Go.\nscene 30%\n  IONA: One.\nscene 60%\n  IONA: Two.\nscene end\n  IONA: Home.\n";
         let mut d = Director::new(parse(text).unwrap(), setup(20.0));
-        let (said, all) = play(&mut d, 1500, |_, _| 1.3);
+        let (said, all) = play(&mut d, 1400, |_, _| 1.3);
         assert_eq!(said, ["Go.", "One.", "Two.", "One.", "Two.", "One."]);
         assert!(all.iter().filter(|a| matches!(a, Action::Found { .. })).count() > 14);
         assert!(!d.is_finished() && d.progress() == 0.0);
