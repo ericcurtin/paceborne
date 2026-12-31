@@ -13,7 +13,7 @@ use paceborne_formats::{
     twin, Course, Reading as FromReading, Recording, Sleep as FromSleep,
 };
 use paceborne_health::{connect::Batch, Kind, Reading, Sleep, Stage, StageKind};
-use paceborne_store::{new_id, Photo, Store, StoreError};
+use paceborne_store::{new_id, Part, Photo, Store, StoreError};
 use std::{
     collections::{BTreeMap, HashMap, HashSet},
     io::{Read, Seek},
@@ -39,6 +39,8 @@ pub struct Report {
     pub fuller: usize,
     pub readings: usize,
     pub nights: usize,
+    /// How many of the values and nights were there already.
+    pub again: usize,
     pub photos: usize,
     pub meals: usize,
     /// Calm exercises.
@@ -66,6 +68,7 @@ impl Report {
         self.fuller += r.fuller;
         self.readings += r.readings;
         self.nights += r.nights;
+        self.again += r.again;
         self.photos += r.photos;
         self.meals += r.meals;
         self.calm += r.calm;
@@ -412,6 +415,7 @@ pub fn take(
     tell: &mut dyn FnMut(&Report) -> bool,
 ) -> Result<Report> {
     let known = store.activities()?.into_iter().map(|a| ((a.start_ms, a.id.clone()), a)).collect();
+    let before = store.count(Part::Measured)?;
     let mut taking = Taking {
         store,
         zone,
@@ -448,6 +452,8 @@ pub fn take(
     }
     if on {
         read?;
+        let added = taking.store.count(Part::Measured)?.saturating_sub(before) as usize;
+        taking.report.again = (taking.report.readings + taking.report.nights).saturating_sub(added);
         Ok(taking.report)
     } else {
         Err(crate::Error::Stopped)
@@ -530,6 +536,17 @@ mod tests {
         let r = bring(&mut store, "a.gpx", gpx::write(&run()).unwrap().as_bytes()).unwrap();
         assert_eq!((r.activities, r.known), (0, 1));
         assert_eq!(store.activities().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn values_that_were_here_are_counted_apart() {
+        let mut store = Store::in_memory().unwrap();
+        let table = "Date,Steps\n2026-05-01,8000\n2026-05-02,9000\n";
+        let r = bring(&mut store, "a.csv", table.as_bytes()).unwrap();
+        assert_eq!((r.readings, r.again), (2, 0));
+        let more = format!("{table}2026-05-03,7000\n");
+        let r = bring(&mut store, "a.csv", more.as_bytes()).unwrap();
+        assert_eq!((r.readings, r.again), (3, 2));
     }
 
     #[test]

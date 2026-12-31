@@ -107,7 +107,7 @@ fn count(n: usize, one: &str, many: &str) -> String {
     if n == 1 {
         format!("1 {one}")
     } else {
-        format!("{n} {many}")
+        format!("{} {many}", paceborne_core::units::count(n as i64))
     }
 }
 
@@ -706,6 +706,12 @@ fn Taken(report: Report) -> Element {
     if report.nights > 0 {
         lines.push(count(report.nights, "night", "nights"));
     }
+    if report.again > 0 {
+        lines.push(match report.again {
+            n if n == report.readings + report.nights => "All of these values were here already".into(),
+            n => count(n, "of these values was here already", "of these values were here already"),
+        });
+    }
     if report.photos > 0 {
         lines.push(count(report.photos, "photo", "photos"));
     }
@@ -735,13 +741,13 @@ fn Taken(report: Report) -> Element {
             ul { class: "data-list", for line in lines { li { key: "{line}", "{line}" } } }
             if let Some((from, to)) = span { p { class: "fine", if from == to { "{from}." } else { "From {from} to {to}." } } }
             if !report.left_out.is_empty() {
-                details {
+                details { class: "fold",
                     summary { "Left out" }
                     ul { class: "data-list", for (what, n) in &report.left_out { li { key: "{what}", "{n} \u{d7} {what}" } } }
                 }
             }
             if !report.problems.is_empty() {
-                details { open: report.is_empty(),
+                details { class: "fold", open: report.is_empty(),
                     summary { {count(report.problems.len(), "file with a problem", "problems")} }
                     ul { class: "data-list", for (i, p) in report.problems.iter().enumerate() { li { key: "{i}", "{p}" } } }
                 }

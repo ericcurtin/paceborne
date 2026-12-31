@@ -5,7 +5,7 @@
 use super::{Item, Sink, Zone};
 use crate::{names, raw::Build, reading::Kind, time, xml::number, Error, Reading, Result};
 use csv::{ReaderBuilder, StringRecord};
-use paceborne_core::track::Summary;
+use paceborne_core::{sport::Sport, track::Summary};
 
 pub struct Table {
     /// In small letters.
@@ -62,6 +62,13 @@ impl<'a> Row<'a> {
 
     pub fn at(&self, column: usize) -> Option<&'a str> {
         self.row.get(column).map(str::trim).filter(|t| !t.is_empty())
+    }
+
+    /// The day, with the time of day from a column of its own.
+    fn when(&self, day: usize, clock: Option<usize>) -> Option<String> {
+        let day = self.at(day)?;
+        let clock = clock.and_then(|c| self.at(c)).filter(|_| time::day(day).is_some());
+        Some(clock.map_or_else(|| day.to_string(), |c| format!("{day} {c}")))
     }
 
     pub fn number(&self, name: &str) -> Option<f64> {
@@ -131,16 +138,23 @@ fn kind_of(name: &str) -> Option<(Kind, f64)> {
 const TIMES: &[&str] =
     &["timestamp", "datetime", "date time", "date/time", "start time", "start", "start date", "date", "day", "time"];
 
+/// Columns that name a run.
+const RUNS: &[&str] = &["mission", "episode", "workout", "pace", "title", "name", "route"];
+
 /// Daily values or activities from any table whose column names can be understood.
 pub fn read(data: &[u8], zone: &Zone, sink: &mut Sink) -> Result<()> {
     let table = Table::read(data)?;
     let when = TIMES.iter().find_map(|n| table.place(n)).ok_or(Error::Unknown)?;
     // The day and the time of day may stand in two columns.
     let clock = table.place("time").filter(|t| *t != when && table.names[when].contains("date"));
-    if let Some(sport) = ["sport", "activity type", "type", "activity"].iter().find_map(|n| table.place(n)) {
-        if table.names.iter().any(|n| n.contains("distance") || n.contains("duration") || n.contains("time")) {
-            return activities(&table, when, sport, zone, sink);
-        }
+    let sport = ["sport", "activity type", "type", "activity"].iter().find_map(|n| table.place(n));
+    let has = |parts: &[&str]| table.names.iter().any(|n| parts.iter().any(|p| n.contains(p)));
+    if sport.is_some() && has(&["distance", "duration", "time"]) {
+        return activities(&table, when, clock, sport, zone, sink);
+    }
+    // A log of a running app has no column for the sport, but it says what each run was.
+    if has(&["distance"]) && has(&["duration", "moving", "elapsed"]) && has(RUNS) {
+        return activities(&table, when, clock, None, zone, sink);
     }
     let columns: Vec<(usize, Kind, f64)> = table
         .names
@@ -153,11 +167,7 @@ pub fn read(data: &[u8], zone: &Zone, sink: &mut Sink) -> Result<()> {
         return Err(Error::Unknown);
     }
     for row in table.rows() {
-        let Some(text) = row.at(when) else { continue };
-        let text = match clock.and_then(|c| row.at(c)) {
-            Some(c) => format!("{text} {c}"),
-            None => text.to_string(),
-        };
+        let Some(text) = row.when(when, clock) else { continue };
         let Some(ms) = moment(&text, zone) else { continue };
         let day = time::day(&text).is_some();
         for (i, kind, factor) in &columns {
@@ -176,12 +186,23 @@ pub fn read(data: &[u8], zone: &Zone, sink: &mut Sink) -> Result<()> {
     Ok(())
 }
 
-fn activities(table: &Table, when: usize, sport: usize, zone: &Zone, sink: &mut Sink) -> Result<()> {
+fn activities(
+    table: &Table,
+    when: usize,
+    clock: Option<usize>,
+    sport: Option<usize>,
+    zone: &Zone,
+    sink: &mut Sink,
+) -> Result<()> {
     let find = |parts: &[&str]| table.names.iter().position(|n| parts.iter().all(|p| n.contains(p)));
     let distance = find(&["distance"]);
     let length = find(&["moving"]).or(find(&["duration"])).or(find(&["elapsed"]));
+    // Without any of these, a column "time" beside a date is how long it took.
+    let (length, clock) = if length.is_none() { (clock, None) } else { (length, clock) };
     let whole = find(&["elapsed"]);
-    let title = find(&["title"]).or(find(&["name"]));
+    let title = ["title", "name", "mission", "episode", "workout"].iter().find_map(|n| find(&[*n]));
+    let words = find(&["note"]).or(find(&["comment"])).or(find(&["description"]));
+    let energy = find(&["calories"]).or(find(&["kcal"]));
     let heart = find(&["av", "h", "r"]).filter(|i| table.names[*i].contains("hr") || table.names[*i].contains("heart"));
     // Without a unit in the name, a mean above 1000 can only be metres.
     let mean = {
@@ -201,18 +222,20 @@ fn activities(table: &Table, when: usize, sport: usize, zone: &Zone, sink: &mut 
         Some(if minutes && !text.contains(':') { v * 60.0 } else { v })
     };
     for row in table.rows() {
-        let Some(start) = row.at(when).and_then(|t| moment(t, zone)) else { continue };
+        let Some(start) = row.when(when, clock).and_then(|t| moment(&t, zone)) else { continue };
         let moving = length.and_then(|i| seconds(row.at(i)?)).unwrap_or(0.0);
         let said = Summary {
             meters: distance.and_then(|i| number(row.at(i)?)).unwrap_or(0.0).max(0.0) * factor,
             moving_s: moving,
             elapsed_s: whole.and_then(|i| seconds(row.at(i)?)).unwrap_or(moving),
+            kcal: energy.and_then(|i| number(row.at(i)?)).filter(|k| *k > 0.0),
             avg_heart: heart.and_then(|i| number(row.at(i)?)).filter(|h| (30.0..240.0).contains(h)),
             ..Summary::default()
         };
         let build = Build {
-            sport: names::sport_like(row.at(sport).unwrap_or("")),
-            name: title.filter(|t| *t != sport).and_then(|i| row.at(i)).unwrap_or("").into(),
+            sport: sport.map_or(Sport::Run, |i| names::sport_like(row.at(i).unwrap_or(""))),
+            note: words.and_then(|i| row.at(i)).unwrap_or("").into(),
+            name: title.filter(|t| Some(*t) != sport).and_then(|i| row.at(i)).unwrap_or("").into(),
             start_ms: Some(start),
             offset_min: Some(zone(start)),
             said,
@@ -261,6 +284,17 @@ mod tests {
         assert_eq!((a.sport, a.name.as_str(), a.summary.meters), (Sport::TrailRun, "Hill", 10_500.0));
         assert_eq!((a.summary.moving_s, a.summary.elapsed_s, a.summary.avg_heart), (3723.0, 4200.0, Some(151.0)));
         assert_eq!(found.recordings[1].activity.sport, Sport::Ride);
+    }
+
+    #[test]
+    fn a_log_of_runs_needs_no_column_for_the_sport() {
+        let text = "Date,Time,Mission,Distance (km),Duration,Average pace,Calories,Notes\n2026-05-01,18:10:00,The first one,4.25,00:26:12,6:10,309,Rain\n2026-05-02,18:10,,3,00:20:00,,,\n";
+        let found = read_all("log.csv", text.as_bytes(), UTC).unwrap();
+        assert_eq!((found.recordings.len(), found.readings.len()), (2, 0));
+        let a = &found.recordings[0].activity;
+        assert_eq!((a.sport, a.name.as_str(), a.note.as_str()), (Sport::Run, "The first one", "Rain"));
+        assert_eq!((a.summary.meters, a.summary.moving_s, a.summary.kcal), (4250.0, 1572.0, Some(309.0)));
+        assert_eq!(a.start_ms, 1_777_659_000_000);
     }
 
     #[test]
