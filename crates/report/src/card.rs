@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-//! A picture of an activity to send to others: a name, some values and the shape of the way. Unless
-//! a map is asked for, it has no names of places, so it does not say where it was.
+//! A picture to send to others: a name, some values and the shape of the way, or bars for a longer
+//! time. Unless a map is asked for, it has no names of places, so it does not say where it was.
 
 use paceborne_core::geo::Pos;
 use std::fmt::Write as _;
@@ -57,6 +57,9 @@ pub struct Card {
     pub way: Vec<Vec<Pos>>,
     /// SVG of a map in place of the shape, made for [`Card::room`].
     pub map: Option<String>,
+    /// Bars in place of the way, each with a short name below it. What they show is in `bars_name`.
+    pub bars: Vec<(String, f64)>,
+    pub bars_name: String,
     pub ground: Ground,
     pub shape: Shape,
 }
@@ -197,6 +200,7 @@ impl Card {
             Ground::Clear => {}
         }
         let (margin, rim) = (MARGIN, self.rim());
+        let mut bars = String::new();
         let mut text = |x: f64, y: f64, size: f64, weight: u16, color: &str, words: &str| {
             let _ = write!(
                 out,
@@ -223,10 +227,31 @@ impl Card {
             } else {
                 format!("<tspan font-size=\"40\" font-weight=\"500\" dx=\"10\">{}</tspan>", escape(&v.unit))
             };
-            text(x, y + 94.0, 96.0, 700, ink, &format!("{}{unit}", escape(&v.text)));
+            // Long numbers stay in their half.
+            let size =
+                96.0 * (440.0 / (v.text.chars().count() as f64 * 56.0 + v.unit.chars().count() as f64 * 24.0)).min(1.0);
+            text(x, y + 94.0, size, 700, ink, &format!("{}{unit}", escape(&v.text)));
         }
         let (left, top, wide, high) = self.room();
-        if let Some(map) = self.map.as_ref().filter(|_| high > 150.0) {
+        let most = self.bars.iter().map(|b| b.1).fold(0.0, f64::max);
+        if most > 0.0 && high > 150.0 {
+            text(left, top + 10.0, 34.0, 500, soft, &escape(&self.bars_name));
+            let step = wide / self.bars.len() as f64;
+            let (base, full) = (top + high - 60.0, high - 130.0);
+            for (i, (name, value)) in self.bars.iter().enumerate() {
+                let (x, tall) = (left + i as f64 * step, (value / most * full).max(6.0));
+                let color = if *value > 0.0 { line } else { soft };
+                bars += &format!(
+                    "<rect x=\"{:.1}\" y=\"{:.1}\" width=\"{:.1}\" height=\"{tall:.1}\" rx=\"{:.1}\" fill=\"{color}\"/>",
+                    x + step * 0.14,
+                    base - tall,
+                    step * 0.72,
+                    (step * 0.2).min(12.0).min(tall / 2.0)
+                );
+                text(x + step * 0.14, base + 46.0, 32.0, 500, soft, &escape(name));
+            }
+            out += &bars;
+        } else if let Some(map) = self.map.as_ref().filter(|_| high > 150.0) {
             let _ = write!(
                 out,
                 "<clipPath id=\"m\"><rect x=\"{left}\" y=\"{top}\" width=\"{wide}\" height=\"{high}\" rx=\"36\"/></clipPath>\
@@ -318,6 +343,13 @@ mod tests {
         let svg = with.svg();
         assert!(svg.contains("id=\"map\"") && !svg.contains("<path"));
         assert!(Card { tall: true, ..card() }.room().3 > high);
+    }
+
+    #[test]
+    fn bars_take_the_room_of_the_way() {
+        let bars = vec![("J".to_string(), 0.0), ("F".into(), 300.0), ("M".into(), 150.0)];
+        let svg = Card { bars, bars_name: "Hours".into(), ground: Ground::Clear, ..card() }.svg();
+        assert!(svg.matches("<rect").count() == 3 && !svg.contains("<path") && svg.contains(">Hours<"));
     }
 
     #[test]

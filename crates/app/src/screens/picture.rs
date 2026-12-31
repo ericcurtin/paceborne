@@ -102,20 +102,44 @@ pub fn pieces(points: &[Point]) -> Vec<Vec<Pos>> {
     out
 }
 
+/// Makes the picture, `high` pixels tall, and offers it to other apps, or saves it on a computer.
+/// The drawing and the photo are addresses that hold the data.
+pub fn paint(app: App, drawing: String, photo: Option<String>, high: u32, name: String, mut busy: Signal<bool>) {
+    let script = PAINT
+        .replace("WIDE", &WIDE.to_string())
+        .replace("HIGH", &high.to_string())
+        .replace("DRAWING", &serde_json::json!(drawing).to_string())
+        .replace("PHOTO", &serde_json::json!(photo).to_string());
+    let (kind, media) = if photo.is_some() { ("jpg", "image/jpeg") } else { ("png", "image/png") };
+    let name = format!("{name}.{kind}");
+    busy.set(true);
+    spawn(async move {
+        let made = document::eval(&script).recv::<Option<String>>().await.ok().flatten();
+        busy.set(false);
+        let data = made.and_then(|m| STANDARD.decode(m).ok());
+        if !data.is_some_and(|d| std::fs::write(system::share_dir().join(&name), d).is_ok()) {
+            return app.warn("The picture could not be made.");
+        }
+        let what = if system::IS_PHONE { "share" } else { "save" };
+        system::ask(serde_json::json!({ "do": what, "name": name, "type": media }));
+    });
+}
+
 const GROUNDS: [Ground; 4] = [Ground::Dark, Ground::Light, Ground::Clear, Ground::Photo];
 /// Choices of what is shown of the way. The first is its shape.
 const MAP: usize = 1;
 const NO_WAY: usize = 2;
 
-/// The map with the way of the card, and whether parts of it are missing.
-fn map(card: &Card, maps: &Maps, units: Units) -> Option<(String, bool)> {
+/// The map with the way of the card and a place, and whether parts of it are missing.
+pub fn map(card: &Card, pin: Option<Pos>, maps: &Maps, units: Units) -> Option<(String, bool)> {
     let (_, _, wide, high) = card.room();
-    let area = Bounds::of(card.way.iter().flatten().copied())?;
+    let area = Bounds::of(card.way.iter().flatten().copied().chain(pin))?;
     let camera = Camera::fit(area, wide / MAP_SCALE, high.max(200.0) / MAP_SCALE, Margin::all(32.0), 16.0);
     let theme = if card.ground == Ground::Light { Theme::Light } else { Theme::Dark };
     let mut view = View::new(camera, Look { theme, side: 1024, contours: None, ..Look::default() });
     view.units = units;
     view.overlays = card.way.iter().map(|piece| Overlay::route(piece.iter().copied(), Tone::Strong)).collect();
+    view.overlays.extend(pin.map(|pos| Overlay::Pin { pos, text: String::new() }));
     let (map, missing) = maps.svg(&maps.frame(&view));
     Some((map, missing.is_some()))
 }
@@ -127,7 +151,7 @@ pub fn Picture(id: String) -> Element {
     let mut ground = use_signal(|| 0usize);
     let mut tall = use_signal(|| false);
     let mut way = use_signal(|| 0usize);
-    let mut busy = use_signal(|| false);
+    let busy = use_signal(|| false);
     let mut flipped = use_signal(Vec::<String>::new);
     let photos = use_hook(|| app.store().borrow().photos(&id).unwrap_or_default());
     let mut photo = use_signal(|| 0usize);
@@ -150,6 +174,7 @@ pub fn Picture(id: String) -> Element {
             map: None,
             ground: GROUNDS[ground()],
             tall: tall(),
+            ..Card::default()
         })
     });
     let made = use_resource(move || {
@@ -158,7 +183,7 @@ pub fn Picture(id: String) -> Element {
         async move {
             let card = card?;
             let work = move || {
-                let (map, gaps) = map(&card, &shelf.maps(), units)?;
+                let (map, gaps) = map(&card, None, &shelf.maps(), units)?;
                 Some((card, map, gaps))
             };
             tokio::task::spawn_blocking(work).await.ok().flatten()
@@ -193,31 +218,15 @@ pub fn Picture(id: String) -> Element {
         .filter(|_| card.ground == Ground::Photo)
         .and_then(|p| app.store().borrow().photo(&p.id).ok().flatten());
     let below = below.map(|data| format!("data:image/jpeg;base64,{}", STANDARD.encode(data)));
-    let (wide, high) = card.shape.size();
-    let paint = {
+    let high = card.high();
+    let send = {
         let (drawing, below, id) = (drawing.clone(), below.clone(), a.id.clone());
         move |_| {
-            let script = PAINT
-                .replace("WIDE", &wide.to_string())
-                .replace("HIGH", &high.to_string())
-                .replace("DRAWING", &serde_json::json!(drawing).to_string())
-                .replace("PHOTO", &serde_json::json!(below).to_string());
-            let (kind, media) = if below.is_some() { ("jpg", "image/jpeg") } else { ("png", "image/png") };
             let name = format!(
-                "paceborne-{}.{kind}",
+                "paceborne-{}",
                 id.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').take(40).collect::<String>()
             );
-            busy.set(true);
-            spawn(async move {
-                let made = document::eval(&script).recv::<Option<String>>().await.ok().flatten();
-                busy.set(false);
-                let data = made.and_then(|m| STANDARD.decode(m).ok());
-                if !data.is_some_and(|d| std::fs::write(system::share_dir().join(&name), d).is_ok()) {
-                    return app.warn("The picture could not be made.");
-                }
-                let what = if system::IS_PHONE { "share" } else { "save" };
-                system::ask(serde_json::json!({ "do": what, "name": name, "type": media }));
-            });
+            paint(app, drawing.clone(), below.clone(), high, name, busy);
         }
     };
     rsx! {
@@ -271,7 +280,7 @@ pub fn Picture(id: String) -> Element {
             }
         }
         div { class: "dock",
-            button { class: "button full", disabled: busy() || wait, onclick: paint, if busy() { "One moment\u{2026}" } else if system::IS_PHONE { "Send the picture" } else { "Save the picture" } }
+            button { class: "button full", disabled: busy() || wait, onclick: send, if busy() { "One moment\u{2026}" } else if system::IS_PHONE { "Send the picture" } else { "Save the picture" } }
         }
     }
 }

@@ -153,6 +153,53 @@ fn summary(r: &Recap, units: Units) -> String {
     out.join(" ")
 }
 
+/// What a picture of the time can say, the most telling first: what it is, its name, number and unit.
+pub fn figures(r: &Recap, units: Units) -> Vec<(What, String, String, String)> {
+    const FIRST: [What; 6] = [What::Activities, What::Meters, What::Minutes, What::Ascent, What::Steps, What::Missions];
+    let mut lines: Vec<&Line> = r.lines.iter().collect();
+    lines.sort_by_key(|l| FIRST.iter().position(|f| *f == l.what).unwrap_or(FIRST.len()));
+    lines
+        .into_iter()
+        .map(|l| {
+            let text = l.what.text(l.value, units);
+            let (number, unit) = text.split_once(' ').unwrap_or((&text, ""));
+            let (name, number, unit) = match l.what {
+                What::Sleep => ("Sleep a night".into(), text, String::new()),
+                What::Minutes if l.value >= 600.0 => (l.what.name().into(), number.into(), "hours".into()),
+                What::Minutes => (l.what.name().into(), text, String::new()),
+                What::Distance | What::Meters | What::Ascent | What::Energy | What::Water => {
+                    (l.what.name().to_string(), number.into(), unit.into())
+                }
+                _ => (l.what.name().into(), number.into(), String::new()),
+            };
+            (l.what, name, number, unit)
+        })
+        .collect()
+}
+
+/// Minutes of activities by month of a year, or else by day, each with a short name.
+pub fn bars(facts: &Facts, r: &Recap, period: Period) -> Vec<(String, f64)> {
+    let mut out = Vec::new();
+    let format = match period {
+        Period::Year => "%b",
+        Period::Week => "%a",
+        Period::Month => "%-d",
+    };
+    let mut at = r.from;
+    while at <= r.to {
+        let next = if period == Period::Year { Period::Month.next(at) } else { at + Days::new(1) };
+        let mut name = at.format(format).to_string();
+        match period {
+            Period::Year => name.truncate(1),
+            Period::Month if chrono::Datelike::day(&at) % 7 != 1 => name.clear(),
+            _ => {}
+        }
+        out.push((name, facts.sum(What::Minutes, at, next - Days::new(1))));
+        at = next;
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -199,5 +246,22 @@ mod tests {
             |day: &str| recap(&facts(), Period::Year, date(day), Weekday::Mon, date("2026-02-18"), Units::default());
         assert!(nothing("2025-05-01").is_none() && nothing("2027-05-01").is_none());
         assert_eq!(nothing("2026-05-01").unwrap().title, "2026");
+    }
+
+    #[test]
+    fn a_picture_of_a_year_has_twelve_bars_and_short_numbers() {
+        let days: Vec<_> = ["2026-01-05", "2026-03-01", "2026-03-09"].iter().map(|d| entry(d, 120.0)).collect();
+        let f = Facts::new(days).with(What::Steps, even("2026-01-01", 300, 8000.0));
+        let (day, today) = (date("2026-05-01"), date("2026-12-31"));
+        let of = |period| recap(&f, period, day, Weekday::Mon, today, Units::default()).unwrap();
+        let year = of(Period::Year);
+        let got = bars(&f, &year, Period::Year);
+        assert_eq!((got.len(), got[0].clone(), got[1].1, got[2].1), (12, ("J".into(), 720.0), 0.0, 1440.0));
+        assert_eq!(bars(&f, &of(Period::Month), Period::Month).len(), 31);
+        assert_eq!(bars(&f, &of(Period::Week), Period::Week)[0].0, "Mon");
+        let figures = figures(&year, Units::default());
+        let text: Vec<String> = figures.iter().map(|f| format!("{} {}", f.2, f.3)).collect();
+        assert_eq!(text[..3], ["3 ", "360.0 km", "36 hours"].map(String::from), "{text:?}");
+        assert_eq!(figures[3].2, "2,400,000");
     }
 }

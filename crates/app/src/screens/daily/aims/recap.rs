@@ -4,16 +4,26 @@
 use super::{badges::Medal, row_text, WEEK};
 use crate::{
     model::{today, App, Screen},
-    screens::daily::{data::Daily, parts::Wait},
+    screens::{
+        daily::{data::Daily, parts::Wait},
+        picture::paint,
+    },
+    system,
     ui::{
         icons::{sport as sport_icon, Glyph, Icon},
-        parts::{Empty, Head, Row, Segments},
+        parts::{Empty, Head, Row, Segments, Sheet, Switch},
     },
 };
+use base64::{engine::general_purpose::STANDARD, Engine as _};
 use chrono::Days;
 use dioxus::prelude::*;
 use paceborne_core::units::duration;
-use paceborne_drive::{goals::Every, recap::recap};
+use paceborne_drive::{
+    goals::Every,
+    recap::{bars, figures, recap},
+    What,
+};
+use paceborne_report::card::{Card, Ground, Value};
 use paceborne_train::totals::Period;
 
 const PERIODS: [Period; 3] = [Period::Week, Period::Month, Period::Year];
@@ -29,6 +39,7 @@ pub fn RecapPage() -> Element {
     // On Monday the week before says more than an empty one.
     let mut day =
         use_signal(|| if today() == Period::Week.start(today(), WEEK) { today() - Days::new(1) } else { today() });
+    let mut picture = use_signal(|| false);
     let period = PERIODS[*which.read()];
     let start = period.start(*day.read(), WEEK);
     let Some(k) = known.as_ref() else {
@@ -52,6 +63,15 @@ pub fn RecapPage() -> Element {
                 if r.open { p { class: "over", "Not over yet, so it is held against as many days of the time before" } }
                 p { class: "lead", "{r.summary}" }
                 if r.streak > 1 { p { class: "muted", "Active {row_text(r.streak, Every::Week)}." } }
+                button { class: "button", onclick: move |_| picture.set(true), Glyph { icon: Icon::Share, size: 20 } "As a picture" }
+            }
+            if picture() {
+                PictureSheet {
+                    title: match period { Period::Year => format!("My year {}", r.title), Period::Month => format!("My {}", r.title), Period::Week => r.title.clone() },
+                    values: figures(&r, units),
+                    bars: bars(&k.facts, &r, period),
+                    onclose: move |()| picture.set(false),
+                }
             }
             div { class: "columns",
                 section { class: "card",
@@ -91,6 +111,56 @@ pub fn RecapPage() -> Element {
             }
         } else {
             section { class: "card", Empty { icon: Icon::Clock, title: "Nothing is known about this time", text: "Go to a later one, or bring in older data from your tracker." } }
+        }
+    }
+}
+
+/// Values about the body are left out until they are asked for.
+fn is_plain(what: What) -> bool {
+    matches!(what, What::Activities | What::Meters | What::Minutes | What::Ascent | What::Steps | What::Missions)
+}
+
+/// The time as a picture to send to others.
+#[component]
+fn PictureSheet(
+    title: String,
+    values: Vec<(What, String, String, String)>,
+    bars: Vec<(String, f64)>,
+    onclose: EventHandler<()>,
+) -> Element {
+    let app = use_context::<App>();
+    let mut light = use_signal(|| false);
+    let mut tall = use_signal(|| false);
+    let mut on = use_signal(|| values.iter().map(|v| v.0).filter(|w| is_plain(*w)).collect::<Vec<_>>());
+    let busy = use_signal(|| false);
+    let picked = values.iter().filter(|v| on.read().contains(&v.0));
+    let card = Card {
+        title: title.clone(),
+        values: picked.map(|v| Value { name: v.1.clone(), text: v.2.clone(), unit: v.3.clone() }).collect(),
+        bars,
+        bars_name: "Time of activities".into(),
+        ground: if light() { Ground::Light } else { Ground::Dark },
+        tall: tall(),
+        ..Card::default()
+    };
+    let drawing = format!("data:image/svg+xml;base64,{}", STANDARD.encode(card.svg()));
+    let high = card.high();
+    let name = format!("paceborne-{}", title.to_lowercase().replace(' ', "-"));
+    let full = on.read().len() >= 6;
+    rsx! {
+        Sheet { title: "As a picture", onclose,
+            div { class: if tall() { "card-picture tall" } else { "card-picture" }, img { src: "{drawing}", alt: "{title}" } }
+            Segments { label: "Background", options: vec!["Dark".into(), "Light".into()], chosen: usize::from(light()), onchange: move |i| light.set(i == 1) }
+            Segments { label: "Size", options: vec!["Post".into(), "Full height".into()], chosen: usize::from(tall()), onchange: move |i| tall.set(i == 1) }
+            p { class: "muted", "Up to six values fit on it." }
+            div { class: "rows",
+                for (what, name, number, unit) in values.clone() {
+                    Switch { key: "{name}", title: name, text: format!("{number} {unit}"), on: on.read().contains(&what), onchange: move |now: bool| {
+                        if !now { on.with_mut(|o| o.retain(|w| *w != what)) } else if full { app.say("Take another one off first.") } else { on.with_mut(|o| o.push(what)) }
+                    } }
+                }
+            }
+            button { class: "button full", disabled: busy(), onclick: move |_| paint(app, drawing.clone(), None, high, name.clone(), busy), if busy() { "One moment\u{2026}" } else if system::IS_PHONE { "Send the picture" } else { "Save the picture" } }
         }
     }
 }

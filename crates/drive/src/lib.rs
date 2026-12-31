@@ -12,6 +12,7 @@ pub mod journeys;
 pub mod levels;
 pub mod recap;
 pub mod reminders;
+pub mod targets;
 pub mod thirty;
 
 pub use facts::{Facts, What};

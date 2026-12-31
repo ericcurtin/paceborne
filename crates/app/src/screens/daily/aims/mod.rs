@@ -28,6 +28,7 @@ use paceborne_drive::{
 };
 
 pub mod badges;
+pub mod beat;
 pub mod challenges;
 pub mod recap;
 pub mod tale;
@@ -151,6 +152,10 @@ pub fn AimsPage() -> Element {
                     }
                 }
                 targets::Targets {}
+                section {
+                    div { class: "section-head sub", h2 { "Your own bests" } button { class: "text-button", onclick: move |_| open(app, Page::Beat), "Choose" } }
+                    beat::BeatRows { onopen: move |()| open(app, Page::Beat) }
+                }
                 section {
                     div { class: "section-head sub", h2 { "Look back" } }
                     div { class: "rows",

@@ -102,6 +102,8 @@ pub enum Page {
     Badges,
     Level,
     Challenges,
+    /// Own bests to beat by a date.
+    Beat,
     Journey(String),
     /// The slow story.
     Tale,
@@ -173,6 +175,7 @@ impl Page {
             Page::Badges => "Badges",
             Page::Level => "Level",
             Page::Challenges => "Challenges",
+            Page::Beat => "Beat your own best",
             Page::Journey(_) => "Journey",
             Page::Tale => aims::tale::NAME,
             Page::Thirty(_) => "Thirty days",
@@ -242,6 +245,7 @@ impl Page {
             "badges" => Page::Badges,
             "level" => Page::Level,
             "challenges" => Page::Challenges,
+            "beat" => Page::Beat,
             "journey" => Page::Journey(rest.into()),
             "tale" => Page::Tale,
             "thirty" => Page::Thirty(rest.into()),
@@ -317,6 +321,7 @@ pub fn DailyPage(page: Page) -> Element {
         Page::Badges => rsx! { aims::badges::BadgesPage {} },
         Page::Level => rsx! { aims::LevelPage {} },
         Page::Challenges => rsx! { aims::challenges::ChallengesPage {} },
+        Page::Beat => rsx! { aims::beat::BeatPage {} },
         Page::Journey(kind) => rsx! { aims::challenges::JourneyPage { kind } },
         Page::Tale => rsx! { aims::tale::TalePage {} },
         Page::Thirty(kind) => rsx! { aims::thirty_days::ThirtyPage { kind } },
