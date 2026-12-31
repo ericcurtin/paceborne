@@ -24,6 +24,11 @@ use std::rc::Rc;
 /// What the last file held, until it is kept or left.
 static FOUND: GlobalSignal<Option<Rc<Found>>> = Signal::global(|| None);
 
+/// A file that was left without saving does not come back.
+pub fn forget() {
+    *FOUND.write() = None;
+}
+
 const LONGEST: u64 = 64 << 20;
 
 /// Takes the files that hold health records, and gives back the others.

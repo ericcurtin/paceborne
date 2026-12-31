@@ -353,11 +353,22 @@ pub fn when(w: &[String], today: NaiveDate) -> Option<When> {
     if any(&["yesterday"]) {
         return some(today - Days::new(1), today, "yesterday", None);
     }
-    // `last 4 weeks`, `past ten days`
-    let span = w.windows(3).find(|p| matches!(p[0].as_str(), "last" | "past" | "previous"));
-    if let Some((n, unit)) =
-        span.and_then(|p| Some((p[1].parse::<u32>().ok().filter(|n| (1..=1000).contains(n))?, &p[2])))
-    {
+    // `last 4 weeks`, `past ten days`, and `the last weeks` without a number
+    let span = w.iter().position(|w| matches!(w.as_str(), "last" | "past" | "previous")).and_then(|i| {
+        let rest = &w[i + 1..];
+        if let Some(n) = rest.first()?.parse::<u32>().ok().filter(|n| (1..=1000).contains(n)) {
+            return Some((n, rest.get(1)?));
+        }
+        let unit = rest.iter().find(|w| !matches!(w.as_str(), "few" | "couple" | "of" | "several"))?;
+        let n = match unit.as_str() {
+            "days" => 7,
+            "weeks" => 4,
+            "months" | "years" => 3,
+            _ => return None,
+        };
+        Some((n, unit))
+    });
+    if let Some((n, unit)) = span {
         let from = match unit.trim_end_matches('s') {
             "day" => Some(end - Days::new(n.into())),
             "week" => Some(end - Days::new(u64::from(n) * 7)),
@@ -779,6 +790,10 @@ mod tests {
         assert_eq!(ask("How often did I train in the last 10 days?").value, "3 times");
         assert_eq!(ask("How often did I train last week?").read, "All sports, number of activities, last week");
         assert_eq!(ask("What was my average pace in the last 4 weeks?").value, "5:26/km");
+        let of = |q: &str| when(&words(q), d("2026-06-17")).map(|w| w.name);
+        assert_eq!(of("How far did I run in the last weeks?").as_deref(), Some("the last 4 weeks"));
+        assert_eq!(of("How far did I run in the last few months?").as_deref(), Some("the last 3 months"));
+        assert_eq!(of("How far did I run last week?").as_deref(), Some("last week"));
         assert_eq!(ask("How far did I run this month?").lines, ["2 activities on 2 days."]);
         assert_eq!(ask("How long did I ride today?").value, "Nothing found");
     }
