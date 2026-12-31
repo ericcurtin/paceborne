@@ -10,5 +10,7 @@ import java.io.File
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (File(context.filesDir, "run.journal").isFile) TrackService.interrupted(context)
+        // The phone forgot its alarms as well.
+        if (NightService.waits(context)) context.startForegroundService(NightService.intent(context, "resume"))
     }
 }

@@ -65,6 +65,7 @@ object Bridge {
                 activity.runOnUiThread { activity.ask(all) }
             }
             "begin", "resume" -> activity.startForegroundService(TrackService.intent(activity, what))
+            "night" -> activity.startForegroundService(NightService.intent(activity, ask.getString("action")))
             "phone" -> phone(activity, out)
             "battery" -> open(activity, batteryScreens(activity, ask.optString("which")))
             "app-settings" -> open(activity, listOf(details(activity)))
@@ -155,6 +156,9 @@ object Bridge {
             .put("location_on", Build.VERSION.SDK_INT < 28 || location.isLocationEnabled)
             .put("steps", sensors.getDefaultSensor(android.hardware.Sensor.TYPE_STEP_DETECTOR) != null)
             .put("pressure", sensors.getDefaultSensor(android.hardware.Sensor.TYPE_PRESSURE) != null)
+            .put("movement", sensors.getDefaultSensor(android.hardware.Sensor.TYPE_ACCELEROMETER) != null)
+            .put("light", sensors.getDefaultSensor(android.hardware.Sensor.TYPE_LIGHT) != null)
+            .put("microphone", activity.packageManager.hasSystemFeature(PackageManager.FEATURE_MICROPHONE))
             .put("battery_free", power.isIgnoringBatteryOptimizations(activity.packageName))
             .put("notifications", activity.getSystemService(NotificationManager::class.java).areNotificationsEnabled())
             .put("bluetooth", bluetooth?.adapter != null)

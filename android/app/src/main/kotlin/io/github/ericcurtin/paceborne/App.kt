@@ -31,6 +31,19 @@ class App : Application() {
             },
         )
         manager.createNotificationChannel(
+            NotificationChannel(NIGHT, "Your night", NotificationManager.IMPORTANCE_LOW).apply {
+                description = "Shown while the phone measures your night"
+                setShowBadge(false)
+            },
+        )
+        // The service plays the sound itself, louder and louder.
+        manager.createNotificationChannel(
+            NotificationChannel(WAKE, "Alarm in the morning", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "The buttons of the alarm that you set for your night"
+                setSound(null, null)
+            },
+        )
+        manager.createNotificationChannel(
             NotificationChannel(CARD, "Emergency card", NotificationManager.IMPORTANCE_DEFAULT).apply {
                 description = "The card on the lock screen, when you switched it on"
                 setShowBadge(false)
@@ -44,6 +57,8 @@ class App : Application() {
         const val TRACK = "live"
         const val ALERT = "alert"
         const val REMIND = "remind"
+        const val NIGHT = "night"
+        const val WAKE = "wake"
         const val CARD = "card"
 
         /** Copies the voices out of the package once for each version. */

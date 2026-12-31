@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-//! The library inside the Android package. It is loaded by two processes: the screen, and the
-//! service that records.
+//! The library inside the Android package. It is loaded by three processes: the screen, the service
+//! that records, and the one that measures a night.
 #![cfg(target_os = "android")]
 
+mod night;
 mod screen;
 mod track;
 

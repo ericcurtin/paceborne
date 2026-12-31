@@ -59,4 +59,27 @@ object Native {
     @JvmStatic external fun fill(buffer: ShortArray): Boolean
 
     @JvmStatic external fun hold(held: Boolean)
+
+    // The process of the night. Times are in milliseconds since 1970.
+
+    /** Goes on with the night whose plan the screen has written to the data folder. Returns JSON. */
+    @JvmStatic external fun nightStart(dir: String, ms: Long): String
+
+    /** The acceleration in g. */
+    @JvmStatic external fun nightMove(ms: Long, x: Float, y: Float, z: Float)
+
+    @JvmStatic external fun nightLight(ms: Long, lux: Float)
+
+    /** Somebody unlocked the phone, or the screen went dark. */
+    @JvmStatic external fun nightScreen(ms: Long, on: Boolean)
+
+    /** A tenth of a second of sound. It is measured and forgotten. */
+    @JvmStatic external fun nightSound(ms: Long, samples: ShortArray, rate: Int)
+
+    /** A few times a minute, and when the alarm clock goes off. Returns what to do, as JSON. */
+    @JvmStatic external fun nightTick(dir: String, ms: Long): String
+
+    @JvmStatic external fun nightSnooze(dir: String, ms: Long)
+
+    @JvmStatic external fun nightStop(dir: String, ms: Long)
 }

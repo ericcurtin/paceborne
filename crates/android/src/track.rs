@@ -27,7 +27,7 @@ fn host() -> Option<Arc<Host>> {
     HOST.lock().unwrap_or_else(PoisonError::into_inner).clone()
 }
 
-fn text(env: &mut JNIEnv, s: &JString) -> String {
+pub(crate) fn text(env: &mut JNIEnv, s: &JString) -> String {
     env.get_string(s).map(Into::into).unwrap_or_default()
 }
 
@@ -109,7 +109,7 @@ extern "system" fn Java_io_github_ericcurtin_paceborne_Native_unrecorded(mut env
     give(&mut env, &json)
 }
 
-fn give(env: &mut JNIEnv, text: &str) -> jstring {
+pub(crate) fn give(env: &mut JNIEnv, text: &str) -> jstring {
     env.new_string(text).map_or(std::ptr::null_mut(), |s| s.into_raw())
 }
 
