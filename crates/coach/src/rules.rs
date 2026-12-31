@@ -192,7 +192,7 @@ fn strength(k: &Known) -> Option<Advice> {
         key: "strength",
         title: "Something for your muscles",
         text:
-            "You run a lot and do nothing else. Ten minutes for legs and core, twice a week, are enough to begin with."
+            "You run often, but without any strength training. Ten minutes for legs and core, twice a week, are enough to begin with."
                 .into(),
         because: vec![format!("{runs} runs and no strength in 14 days")],
         rule: "The World Health Organization advises exercises for all big muscles on two or more days a week (2020 \

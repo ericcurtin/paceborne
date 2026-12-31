@@ -7,6 +7,7 @@ mod compare;
 pub mod curves;
 mod explain;
 pub mod extra;
+pub mod find;
 mod fitness;
 pub mod found;
 pub mod home;
@@ -36,6 +37,7 @@ pub enum Page {
     Vo2,
     Zones,
     Log,
+    Find,
     Ask,
     /// The plan, or the choice of one.
     Plan,
@@ -55,6 +57,7 @@ impl Page {
             Page::Vo2 => "VO₂ max",
             Page::Zones => "Zones",
             Page::Log => "Training log",
+            Page::Find => "Find an activity",
             Page::Ask => "Ask about your data",
             Page::Plan => "Training plan",
             Page::New(aim) => aim.name(),
@@ -71,6 +74,7 @@ impl Page {
             "vo2" => Page::Vo2,
             "zones" => Page::Zones,
             "log" => Page::Log,
+            "find" => Page::Find,
             "ask" => Page::Ask,
             "plan" => Page::Plan,
             "explain" => Page::Explain(None),
@@ -96,6 +100,7 @@ pub fn TrainingPage(page: Page) -> Element {
         Page::Vo2 => rsx! { vo2::Vo2 {} },
         Page::Zones => rsx! { zones::ZonesPage {} },
         Page::Log => rsx! { log::Log {} },
+        Page::Find => rsx! { find::Find {} },
         Page::Ask => rsx! { ask::Ask {} },
         Page::Plan => rsx! { plan::PlanPage {} },
         Page::New(aim) => rsx! { plan::New { aim } },

@@ -84,6 +84,7 @@ pub fn Train() -> Element {
             div { home::PlanCard {} training::advice::AdviceCard {} home::WeekCard {} }
             div { home::Tiles {} home::Links {} }
         }
+        if activities.len() > 5 { training::find::FindButton {} }
         for (name, meters, list) in groups {
             section { key: "{name}",
                 div { class: "section-head", style: "margin-bottom:.5rem",

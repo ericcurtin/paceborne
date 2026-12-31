@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 use super::{
     compare::Compare,
+    find::look_for,
     parts::{Nothing, Working},
     Training,
 };
@@ -83,7 +84,8 @@ pub fn Log() -> Element {
     let list = log(&entries, from, now, Weekday::Mon);
     let streak = week_streak(&entries, Weekday::Mon, now);
     let year = sum(entries.iter().filter(|e| e.day >= Period::Year.start(now, Weekday::Mon)));
-    let period = if *view.read() == 1 { Period::Month } else { Period::Year };
+    let month = *view.read() == 1;
+    let period = if month { Period::Month } else { Period::Year };
     let mut periods = by_period(&entries, period, Weekday::Mon, now);
     periods.sort_by_key(|p| std::cmp::Reverse(p.0));
     let most = periods.iter().map(|p| p.1.moving_s).fold(1.0, f64::max);
@@ -148,9 +150,9 @@ pub fn Log() -> Element {
         } else {
             section { class: "card",
                 for (start, t) in periods {
-                    div { key: "{start}", class: "log-period",
-                        div { class: "section-head", style: "margin:0",
-                            b { if *view.read() == 1 { "{start.format(\"%B %Y\")}" } else { "{start.format(\"%Y\")}" } }
+                    button { key: "{start}", class: "log-period", onclick: move |_| look_for(app, training, start.format(if month { "%B %Y" } else { "%Y" }).to_string(), *only.peek()),
+                        span { class: "section-head", style: "margin:0",
+                            b { if month { "{start.format(\"%B %Y\")}" } else { "{start.format(\"%Y\")}" } }
                             span { class: "fine", if t.count == 1 { "1 activity" } else { "{t.count} activities" } }
                         }
                         span { class: "meter", i { style: "width:{t.moving_s / most * 100.0:.0}%" } }

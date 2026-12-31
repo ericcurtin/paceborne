@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! What to do today and how much this week.
 
-use super::{parts::Why, session::Steps, Training};
+use super::{extra::AgeRow, parts::Why, session::Steps, Training};
 use crate::{
     model::{today, week_of, App, Screen},
     screens::daily::{self, data::Daily},
@@ -115,6 +115,7 @@ pub fn AdviceCard() -> Element {
                     }
                 }
             }
+            if app.activities.read().iter().take(20).any(|a| a.summary.avg_heart.is_some()) { AgeRow {} }
             if let Some(w) = week {
                 div { class: "card week-aim",
                     div { class: "week-aim-head",

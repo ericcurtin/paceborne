@@ -2,6 +2,7 @@
 //! What is worked out from all activities. It is kept in the database, so only new activities need
 //! their points read, and that happens beside the screen.
 
+use super::find::Look;
 use crate::model::{midnight, today, year, App};
 use chrono::{Days, NaiveDate};
 use dioxus::prelude::*;
@@ -72,6 +73,7 @@ pub struct Training {
     pub course: Signal<Course>,
     /// A session that was chosen to be recorded next.
     pub next: Signal<Option<(Sport, Workout)>>,
+    pub look: Signal<Look>,
     turn: Signal<u32>,
 }
 
@@ -136,6 +138,7 @@ pub fn provide(app: App) {
             left: Signal::new(0),
             course: Signal::new(course),
             next: Signal::new(None),
+            look: Signal::new(Look::default()),
             turn: Signal::new(0),
         }
     });

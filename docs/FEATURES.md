@@ -15,13 +15,13 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 358 |
+| done | 359 |
 | partial | 60 |
 | planned | 92 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
-| **total** | **550** |
+| **total** | **551** |
 
 Nothing in Paceborne costs money.
 
@@ -162,6 +162,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Fitness level for age and sex | Published reference table | done |  |
 | Repeated routes grouped and compared | Same route found by shape, trend chart | done | Times on the same course, a chart of the speed and the trend in words |
 | Training log by week with filters | Calendar of circles by size and sport | done |  |
+| Find an activity | By words of its name or note, tag, sport, gear, month or day, with the newest, longest or fastest first | done |  |
 | Totals by week, month, year and all time | Progress page with comparison of periods | done |  |
 | Compare any two periods | Date range against date range | done |  |
 | Text summary of an activity | Written on the device by clear rules | done |  |

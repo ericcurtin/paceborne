@@ -161,7 +161,7 @@ fn is_low(status: &Status) -> bool {
 
 pub fn week(facts: &Facts) -> Option<Week> {
     let usual = week_range(facts.loads, facts.week)?.0 / 0.8;
-    let done: f64 = facts.loads.range(facts.week..=facts.today).map(|(_, l)| l).sum();
+    let done = facts.loads.range(facts.week..=facts.today).map(|(_, l)| l).sum::<f64>() + 0.0;
     let (from, to) = facts.focus.share();
     let (mut low, mut high) = (usual * from, usual * to);
     let mut reasons = vec![format!("Your last three weeks had {usual:.0} on average.")];

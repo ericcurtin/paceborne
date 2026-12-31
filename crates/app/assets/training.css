@@ -64,9 +64,13 @@
 .log-dots .today { background: var(--sunk); }
 .log-dots i { border-radius: 50%; background: var(--lamp); }
 .log-dots i.none { width: .3125rem; height: .3125rem; background: var(--hold); }
-.log-period { display: flex; flex-direction: column; gap: .375rem; }
+.log-period { width: 100%; text-align: start; display: flex; flex-direction: column; gap: .375rem; }
 .log-period + .log-period { border-top: 1px solid var(--line); padding-top: .75rem; }
 .log-period .muted { font-size: .9375rem; }
+.find-button { width: 100%; min-height: 3rem; padding: 0 1rem; display: flex; align-items: center; gap: .75rem; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); color: var(--soft); text-align: start; }
+.find-field input { min-height: 3.25rem; }
+.find-sum { margin: 0 0 .5rem; }
+.chip small { opacity: .7; font-variant-numeric: tabular-nums; }
 
 .workout { display: flex; flex-direction: column; gap: .5rem; }
 .workout-step { background: var(--sunk); border-radius: 13px; padding: .625rem .875rem; display: grid; grid-template-columns: 1fr auto; gap: 0 .75rem; }

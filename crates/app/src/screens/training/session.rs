@@ -163,13 +163,13 @@ pub fn SessionPage(id: u32) -> Element {
                     div { class: "rows", crate::screens::train::ActivityRow { activity: a } }
                 }
                 div { class: "actions",
-                    if can_link { button { class: "button small", onclick: move |_| linking.set(true), "It was another one" } }
-                    button { class: "button small", onclick: move |_| link(None), "It was none" }
+                    if can_link { button { class: "button second small", onclick: move |_| linking.set(true), "It was another one" } }
+                    button { class: "button second small", onclick: move |_| link(None), "It was not this one" }
                 }
             },
             State::Missed => rsx! {
                 p { class: "muted", "This day has passed. Nothing has to be made up; the plan goes on from here." }
-                if can_link { div { class: "actions", button { class: "button small", onclick: move |_| linking.set(true), "I did it" } } }
+                if can_link { div { class: "actions", button { class: "button second small", onclick: move |_| linking.set(true), "I did it" } } }
             },
             State::Dropped => rsx! { p { class: "muted", "The plan has left this session out." } },
             State::Planned => rsx! {

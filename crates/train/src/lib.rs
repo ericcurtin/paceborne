@@ -10,6 +10,7 @@ pub mod critical;
 pub mod effort;
 pub mod explain;
 pub mod facts;
+pub mod find;
 pub mod fitness;
 pub mod grade;
 pub mod insight;

@@ -52,6 +52,21 @@ pub fn InShort(id: String, points: Memo<Vec<Point>>) -> Element {
     }
 }
 
+/// Heart rates were measured, but nothing is known to hold them against.
+#[component]
+pub fn AgeRow() -> Element {
+    let app = use_context::<App>();
+    let training = use_context::<Training>();
+    if training.who.read().max_heart().is_some() {
+        return rsx! {};
+    }
+    rsx! {
+        div { class: "rows",
+            Row { icon: Icon::Heart, title: "Make your heart rate count", text: "Your year of birth or your highest heart rate is needed for zones and effort", onclick: move |()| app.open(Screen::Settings) }
+        }
+    }
+}
+
 /// Power from a meter, or a rough estimate for a ride without one.
 #[component]
 pub fn PowerCard(sport: Sport, points: Memo<Vec<Point>>) -> Element {
@@ -133,6 +148,7 @@ pub fn Extra(id: String) -> Element {
                 }
             }
         }
+        if app.activity(&id).is_some_and(|a| a.summary.avg_heart.is_some()) { AgeRow {} }
         if i.effort.is_some() || i.intensity.total() >= 1.0 || i.vo2.is_some() || flat.is_some() {
             section { class: "card",
                 h2 { "Training effect" }
