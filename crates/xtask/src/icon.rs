@@ -20,10 +20,55 @@ fn mix(a: [f32; 3], b: [f32; 3], t: f32) -> [f32; 3] {
     [0, 1, 2].map(|i| a[i] + (b[i] - a[i]) * t)
 }
 
-const NIGHT: [f32; 3] = [16.0, 24.0, 38.0];
-const DUSK: [f32; 3] = [34.0, 58.0, 84.0];
-const PATH: [f32; 3] = [240.0, 244.0, 248.0];
-const LAMP: [f32; 3] = [255.0, 176.0, 58.0];
+/// The colours of one drawing: the sky at the top and at the bottom, the path and the light.
+#[derive(Clone, Copy)]
+pub struct Look {
+    pub name: &'static str,
+    top: [f32; 3],
+    bottom: [f32; 3],
+    path: [f32; 3],
+    lamp: [f32; 3],
+}
+
+pub const NIGHT: Look = Look {
+    name: "night",
+    top: [34.0, 58.0, 84.0],
+    bottom: [16.0, 24.0, 38.0],
+    path: [240.0, 244.0, 248.0],
+    lamp: [255.0, 176.0, 58.0],
+};
+
+/// What people can choose instead. The app draws the same colours in `screens/symbol.rs`.
+pub const OTHERS: [Look; 4] = [
+    Look {
+        name: "dawn",
+        top: [240.0, 138.0, 92.0],
+        bottom: [92.0, 44.0, 84.0],
+        path: [255.0, 246.0, 236.0],
+        lamp: [255.0, 224.0, 138.0],
+    },
+    Look {
+        name: "day",
+        top: [252.0, 252.0, 250.0],
+        bottom: [216.0, 228.0, 238.0],
+        path: [28.0, 48.0, 72.0],
+        lamp: [238.0, 132.0, 16.0],
+    },
+    Look {
+        name: "forest",
+        top: [38.0, 98.0, 80.0],
+        bottom: [10.0, 34.0, 32.0],
+        path: [236.0, 248.0, 240.0],
+        lamp: [255.0, 208.0, 88.0],
+    },
+    Look {
+        name: "plain",
+        top: [44.0, 44.0, 46.0],
+        bottom: [12.0, 12.0, 14.0],
+        path: [255.0, 255.0, 255.0],
+        lamp: [255.0, 255.0, 255.0],
+    },
+];
 
 /// The path: from the lower left over two bends up to the light.
 fn path(t: f32) -> P {
@@ -49,7 +94,7 @@ pub enum Shape {
 }
 
 /// RGBA pixels.
-pub fn draw(size: u32, shape: Shape) -> Vec<u8> {
+pub fn draw(size: u32, shape: Shape, look: &Look) -> Vec<u8> {
     let px = 1.0 / size as f32;
     let mut out = Vec::with_capacity((size * size * 4) as usize);
     let zoom = match shape {
@@ -63,7 +108,7 @@ pub fn draw(size: u32, shape: Shape) -> Vec<u8> {
             let p = ((x as f32 + 0.5) * px, (y as f32 + 0.5) * px);
             let cover = |d: f32| (0.5 - d / px).clamp(0.0, 1.0);
             let alpha = if shape != Shape::Rounded { 1.0 } else { cover(rounded_square(p, 0.47, 0.22)) };
-            let mut c = mix(DUSK, NIGHT, (p.1 * 1.05 + p.0 * 0.15).min(1.0));
+            let mut c = mix(look.top, look.bottom, (p.1 * 1.05 + p.0 * 0.15).min(1.0));
 
             let a = ((p.0 - 0.5) * zoom + 0.5, (p.1 - 0.5) * zoom + 0.5);
             let cover = |d: f32| (0.5 - d / (px * zoom)).clamp(0.0, 1.0);
@@ -72,14 +117,14 @@ pub fn draw(size: u32, shape: Shape) -> Vec<u8> {
             if dx > 0.0 {
                 let spread = (dy + dx * 0.10).abs() / dx.max(1e-3);
                 let beam = (1.0 - spread / 0.30).clamp(0.0, 1.0) * (1.0 - dx / 0.95).clamp(0.0, 1.0);
-                c = mix(c, LAMP, beam * 0.42);
+                c = mix(c, look.lamp, beam * 0.42);
             }
             let glow = (1.0 - (a.0 - end.0).hypot(a.1 - end.1) / 0.24).clamp(0.0, 1.0);
-            c = mix(c, LAMP, glow * glow * 0.55);
-            c = mix(c, PATH, cover(path_distance(a) - 0.041));
+            c = mix(c, look.lamp, glow * glow * 0.55);
+            c = mix(c, look.path, cover(path_distance(a) - 0.041));
             let lamp = (a.0 - end.0).hypot(a.1 - end.1);
-            c = mix(c, NIGHT, cover(lamp - 0.108));
-            c = mix(c, LAMP, cover(lamp - 0.079));
+            c = mix(c, look.bottom, cover(lamp - 0.108));
+            c = mix(c, look.lamp, cover(lamp - 0.079));
 
             out.extend(c.map(|v| v.round() as u8));
             out.push((alpha * 255.0).round() as u8);

@@ -110,6 +110,11 @@ object Bridge {
                 out.put("name", Symbol.chosen(activity))
             }
             "bars" -> bars(ask.getBoolean("dark"))
+            "camera" -> {
+                camera?.close()
+                camera = if (ask.getBoolean("on")) Camera(activity, ask.getBoolean("front")) else null
+            }
+            "camera-hold" -> camera?.hold(ask.getBoolean("on"))
             "awake" -> activity.runOnUiThread { activity.window.decorView.keepScreenOn = ask.getBoolean("on") }
             "say" -> Speech.say(activity, ask.getString("text"))
             "remind" -> Remind.set(activity.applicationContext, ask.getJSONArray("list"))

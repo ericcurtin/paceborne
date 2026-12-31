@@ -13,7 +13,7 @@ fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-env-changed=PACEBORNE_VERSION");
     let out = PathBuf::from(std::env::var_os("OUT_DIR").unwrap());
-    fs::write(out.join("icon.rgba"), icon::draw(128, icon::Shape::Rounded)).unwrap();
+    fs::write(out.join("icon.rgba"), icon::draw(128, icon::Shape::Rounded, &icon::NIGHT)).unwrap();
     fs::write(out.join("packs.rs"), packs()).unwrap();
     fs::write(out.join("licences.txt"), licences()).unwrap();
     #[cfg(windows)]
@@ -65,7 +65,7 @@ fn ico(sizes: &[u32]) -> Vec<u8> {
     let mut head = vec![0, 0, 1, 0, sizes.len() as u8, 0];
     let mut body = Vec::new();
     for &size in sizes {
-        let pixels = icon::draw(size, icon::Shape::Rounded);
+        let pixels = icon::draw(size, icon::Shape::Rounded, &icon::NIGHT);
         let mask = (size.div_ceil(32) * 4 * size) as usize;
         let start = 6 + 16 * sizes.len() + body.len();
         let length = 40 + pixels.len() + mask;

@@ -4,7 +4,7 @@ use paceborne_audio::{songs, Beat, Own, Pack, Player, Playing, Songs, Voices};
 use paceborne_core::{geo::Pos, sport::Rate, track::way_live, Command, Input, Phase};
 use paceborne_device::{wrist, Load, Reading, Sensors, Wish};
 use paceborne_formats::course::Course;
-use paceborne_session::{Buzz, Coach, Effect, Journal, Music, Plan, Session, SessionInput, State};
+use paceborne_session::{cues, Buzz, Coach, Effect, Journal, Music, Plan, Session, SessionInput, State};
 use paceborne_store::{
     profile::{Headset, OtherSound, Sensor},
     Store, StoreError,
@@ -111,6 +111,8 @@ pub struct Launch {
     pub headset: Headset,
     /// The notification shows no values.
     pub plain: bool,
+    /// Gym machines nearby can read the heart rate.
+    pub share_heart: bool,
 }
 
 const LAUNCH: &str = "launch.json";

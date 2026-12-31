@@ -3,8 +3,9 @@
 //! the project in `android/` around it.
 
 use crate::{
-    assets, copy, copy_all, dist, fresh, icon::Shape, images, make_dir, notices, root, run, target_dir, version, write,
-    Result,
+    assets, copy, copy_all, dist, fresh,
+    icon::{self, Shape},
+    images, make_dir, notices, root, run, target_dir, version, write, Result,
 };
 use std::{
     env,

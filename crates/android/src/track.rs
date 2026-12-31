@@ -104,6 +104,7 @@ extern "system" fn Java_io_github_ericcurtin_paceborne_Native_launch<'a>(
         "gps": launch.plan.settings.by_gps(),
         "devices": launch.devices,
         "other_sound": if own { serde_json::json!("own") } else { serde_json::json!(launch.other_sound) },
+        "share_heart": launch.share_heart,
     });
     give(&mut env, &json.to_string())
 }

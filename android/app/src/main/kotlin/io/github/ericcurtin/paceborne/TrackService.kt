@@ -40,6 +40,7 @@ class TrackService : Service(), LocationListener, SensorEventListener {
     private var sensors: Sensors? = null
     private var talk: Talk? = null
     private var button: HeadsetButton? = null
+    private var pulse: Pulse? = null
     private var running = false
     private var listening = false
     private var shown = ""
@@ -152,6 +153,7 @@ class TrackService : Service(), LocationListener, SensorEventListener {
             val now = JSONObject(Native.tick())
             sound?.want(now.optBoolean("sound"))
             button?.want(now.optBoolean("button"))
+            pulse?.send(if (now.isNull("heart")) null else now.getInt("heart"))
             val orders = now.optJSONArray("orders") ?: JSONArray()
             for (i in 0 until orders.length()) {
                 when (val order = orders.get(i)) {
@@ -262,6 +264,7 @@ class TrackService : Service(), LocationListener, SensorEventListener {
         sound?.close()
         talk?.close()
         button?.close()
+        pulse?.close()
         if (wake.isHeld) wake.release()
         listening = false
     }
