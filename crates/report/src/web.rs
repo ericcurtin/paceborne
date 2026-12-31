@@ -83,7 +83,7 @@ fn bars(outings: &[Outing], from: NaiveDate, to: NaiveDate) -> String {
     }
     let wide = 340.0 / hours.len() as f64;
     let mut out = format!(
-        "<figure><figcaption>Hours of each month, at most {most:.1}</figcaption>\n<svg class=\"bars\" viewBox=\"0 0 340 90\" \
+        "<figure><figcaption>Hours of each month, at most {most:.1}</figcaption>\n<svg class=\"bars\" viewBox=\"0 0 340 78\" \
 role=\"img\" aria-label=\"Hours of each month\">\n"
     );
     for (i, ((year, month), h)) in hours.iter().enumerate() {
@@ -100,7 +100,7 @@ role=\"img\" aria-label=\"Hours of each month\">\n"
     let name = |k: Option<&(i32, u32)>| k.map_or(String::new(), |k| month_name(k.0, k.1));
     let _ = writeln!(
         out,
-        "<text x=\"0\" y=\"88\">{}</text><text x=\"340\" y=\"88\" text-anchor=\"end\">{}</text>\n</svg></figure>",
+        "</svg>\n<p class=\"ends\"><span>{}</span><span>{}</span></p></figure>",
         name(hours.keys().next()),
         name(hours.keys().next_back())
     );
@@ -211,7 +211,8 @@ body { font-size: 16px; max-width: 900px; padding: 24px 16px 48px; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 12px 0; }
 .tiles div { border: 1px solid #d5dae0; border-radius: 12px; padding: 12px; }
 dt { color: #4b535d; font-size: 14px; } dd { margin: 0; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
-svg.bars { max-width: none; } svg.bars rect { fill: #1f5f99; } svg.bars text { font: 9px system-ui, sans-serif; fill: #4b535d; }
+svg.bars { max-width: none; } svg.bars rect { fill: #1f5f99; } .ends { display: flex; justify-content: space-between; margin: 4px 0; font-size: 14px; color: #4b535d; }
+.charts svg { max-width: none; width: 100%; height: auto; }
 summary { font-weight: 700; font-size: 18px; padding: 12px 0; cursor: pointer; }
 .outings { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px 16px; margin: 8px 0 16px; }
 article { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid #d5dae0; break-inside: avoid; }
@@ -219,8 +220,8 @@ article div { min-width: 0; } article b, article span { display: block; overflow
 svg.way { flex: none; width: 64px; height: 64px; } svg.way path { fill: none; stroke: #c2410c; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
 @media screen and (prefers-color-scheme: dark) {
   body { background: #141210; color: #f3efe8; } h2 { border-color: #f3efe8; }
-  th, dt, .small, footer, article span { color: #aaa297; } .tiles div, article, th, td, footer { border-color: #3a3530; }
-  .charts svg { background: #f6f4ef; border-radius: 8px; } svg.bars rect { fill: #7db4e6; } svg.bars text { fill: #aaa297; } svg.way path { stroke: #fb923c; }
+  th, dt, .small, footer, .ends, article span { color: #aaa297; } .tiles div, article, th, td, footer { border-color: #3a3530; }
+  .charts svg { background: #f6f4ef; border-radius: 8px; } svg.bars rect { fill: #7db4e6; } svg.way path { stroke: #fb923c; }
 }
 ";
 

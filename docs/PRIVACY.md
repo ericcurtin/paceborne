@@ -21,3 +21,5 @@ As with every website, each of them also sees your internet address and that the
 Weather data comes from [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It is the value of a weather model for the area and the hour or the day, not a measurement at your place.
 
 Other apps on the phone get data in two ways only: through Health Connect or Apple Health when you allow writing there, and when you send a file or a picture yourself. Notifications can be set to say nothing about your values. If you join several devices of your own, they exchange encrypted files in a folder or an account that you choose. Private places cut the ends off a route before it is shared.
+
+The web page with your data is a file that you make and save yourself. It holds no notes, no diary, no cycle and no body temperature, and the ways and values only when you switch them on. It loads nothing and contains no scripts. If you put it on a server, everybody who can open it there can read it.

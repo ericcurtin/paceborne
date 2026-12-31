@@ -19,6 +19,7 @@ use paceborne_files::{
     take::{take, Report},
     Error,
 };
+use paceborne_health::Kind;
 use paceborne_report::web;
 use paceborne_store::{Part, Span, Store, Take};
 use paceborne_tracker::link::now_ms;
@@ -301,7 +302,10 @@ impl Data {
         let Some(zones) = zones else { return };
         let known = self.daily.known.peek();
         let known = known.as_ref().filter(|_| values);
-        let histories: Vec<_> = known.map_or(Vec::new(), |k| k.histories.values().cloned().collect());
+        // The warmth of the body shows the cycle, which is not on the page.
+        let shows = |k: &Kind| !matches!(k, Kind::SkinTemperature | Kind::BodyTemperature);
+        let histories = known.map(|k| k.histories.values().filter(|h| shows(&h.kind)).cloned().collect::<Vec<_>>());
+        let histories = histories.unwrap_or_default();
         let nights = known.map_or(Vec::new(), |k| k.nights.clone());
         let (person, units) = {
             let p = self.app.profile.peek();
@@ -331,7 +335,7 @@ impl Data {
             let oldest = outings.iter().map(|o| day(&o.activity));
             let oldest = oldest.chain(histories.iter().filter_map(|h| h.days.keys().next().copied())).min();
             let input = paceborne_report::Input {
-                from: from.or(oldest).unwrap_or(made),
+                from: from.max(oldest).unwrap_or(made),
                 to: made,
                 made,
                 person: &person,
