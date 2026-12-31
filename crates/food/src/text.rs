@@ -82,9 +82,29 @@ fn apart(text: &str) -> Vec<String> {
     out
 }
 
+/// How a food is made. Such a word after a comma belongs to the food before it.
+const MADE: [&str; 27] = [
+    "raw", "cooked", "boiled", "fried", "grilled", "roasted", "roast", "baked", "steamed", "poached", "scrambled",
+    "mashed", "toasted", "smoked", "dried", "fresh", "frozen", "canned", "tinned", "plain", "sliced", "chopped",
+    "diced", "peeled", "skinless", "salted", "unsalted",
+];
+
+/// `rice, cooked` is one food and not two.
+pub(crate) fn glued(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for (i, piece) in text.split(", ").enumerate() {
+        let mut said = piece.split(['\n', ';']).next().unwrap_or(piece).split_whitespace().peekable();
+        let is_same = said.peek().is_some()
+            && said.all(|w| MADE.contains(&w.trim_end_matches('.').to_lowercase().as_str()));
+        out.push_str(if i == 0 { "" } else if is_same { " " } else { ", " });
+        out.push_str(piece);
+    }
+    out
+}
+
 /// One entry for each food in the text. Commas in numbers stay, the others part two foods.
 pub fn understand(text: &str, own: &[Food]) -> Vec<Found> {
-    let text = text.replace(" and ", "\n").replace(" with ", "\n").replace(" + ", "\n").replace(", ", "\n");
+    let text = glued(text).replace(" and ", "\n").replace(" with ", "\n").replace(" + ", "\n").replace(", ", "\n");
     let parts = text.split(['\n', ';']).map(|p| p.trim().trim_end_matches(['.', ','])).filter(|p| !p.is_empty());
     parts.map(|p| one(p, own)).collect()
 }
@@ -108,7 +128,9 @@ fn one(text: &str, own: &[Food]) -> Found {
     if list.first().is_some_and(|w| w == "of") {
         list.remove(0);
     }
-    let food = search(&list.join(" "), own, 1).first().map(|f| (*f).clone());
+    let find = |list: &[String]| search(&list.join(" "), own, 1).first().map(|f| (*f).clone());
+    let bare: Vec<String> = list.iter().filter(|w| !MADE.contains(&w.as_str())).cloned().collect();
+    let food = if bare.is_empty() { None } else { find(&list).or_else(|| find(&bare)) };
     let own_size = food.as_ref().and_then(|f| {
         let named = f.portions.iter().find(|p| !unit.is_empty() && words(&p.name).contains(&unit));
         named.map(|p| p.grams).or_else(|| one_of(f).filter(|_| vessel.is_none()))
@@ -134,6 +156,18 @@ mod tests {
         assert_eq!(short[2], ("Milk, whole", 200.0, false));
         assert_eq!((short[0].0, short[0].2, short[1].0), ("Bread, white", false, "Banana"));
         assert!((40.0..80.0).contains(&short[0].1) && (70.0..140.0).contains(&short[1].1), "{short:?}");
+    }
+
+    #[test]
+    fn the_way_it_is_made_is_no_food_of_its_own() {
+        let all = understand("150 g rice, cooked\n120 g chicken breast, grilled, two eggs, boiled", &[]);
+        let short: Vec<(&str, f64)> =
+            all.iter().map(|f| (f.food.as_ref().map_or("", |f| f.name.as_str()), f.grams.round())).collect();
+        assert_eq!(short.len(), 3, "{short:?}");
+        assert!(short[0].0.starts_with("Rice") && short[0].1 == 150.0, "{short:?}");
+        assert!(short[1].0.starts_with("Chicken breast") && short[1].1 == 120.0, "{short:?}");
+        assert!(short[2].0.starts_with("Egg"), "{short:?}");
+        assert!(understand("raw", &[]).iter().all(|f| f.food.is_none()));
     }
 
     #[test]

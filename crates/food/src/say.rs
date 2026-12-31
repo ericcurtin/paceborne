@@ -242,7 +242,7 @@ fn parts(text: &str) -> Vec<String> {
 pub fn understand(text: &str, own: &[Food]) -> Vec<Said> {
     let mut out = Vec::new();
     let mut foods: Vec<String> = Vec::new();
-    for part in parts(text) {
+    for part in parts(&text::glued(text)) {
         let low = spaced(&part.to_lowercase());
         let item = pressure(&low)
             .or_else(|| weight(&low))
