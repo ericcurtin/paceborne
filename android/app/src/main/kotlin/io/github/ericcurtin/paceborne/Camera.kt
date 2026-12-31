@@ -59,7 +59,7 @@ class Camera(activity: Activity, private val front: Boolean) {
         val pictures = ImageReader.newInstance(size.width, size.height, ImageFormat.YUV_420_888, 3)
         pictures.setOnImageAvailableListener({ it.acquireLatestImage()?.use(::look) }, handler)
         reader = pictures
-        val rates = about.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES).orEmpty()
+        val rates = about.get(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES).orEmpty().toList()
         manager.openCamera(id, object : CameraDevice.StateCallback() {
             override fun onOpened(camera: CameraDevice) {
                 if (closed) return camera.close()
@@ -77,7 +77,7 @@ class Camera(activity: Activity, private val front: Boolean) {
         }, handler)
     }
 
-    private fun begin(camera: CameraDevice, pictures: ImageReader, rates: Array<Range<Int>>) {
+    private fun begin(camera: CameraDevice, pictures: ImageReader, rates: List<Range<Int>>) {
         val all = camera.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW)
         all.addTarget(pictures.surface)
         // A steady 30 a second. A chest in a dim room may take longer for each picture.
