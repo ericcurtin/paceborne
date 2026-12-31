@@ -1,0 +1,84 @@
+mission history02
+title The Night Between
+kind side
+series eleven-days
+number 2
+minutes 30
+needs history01
+summary One night, where there should have been twelve. The judge is dancing at a great house on the far side of the moor, and he has to sign his name before the candles are out.
+want lamp-oil, rope, cloth
+
+scene start
+  sfx wind
+  FINCH: Here is the paper. It says that the horse was hers, that she lent it, and that the whole county's been a fool. All that it needs is the name of Sir Josiah Vole at the bottom. He's at the ball at Thornby. That is over the moor.
+  FINCH: By the road, a coach would be there at breakfast. I'm told that you people don't use the road.
+  KITTY: We're not people. We're us.
+  FINCH: Quite so. Take the lantern. Go now, and find your feet before you find your speed. It's a long night, for a short one.
+  effort easy 240
+
+scene 17%
+  KITTY: It's dark, isn't it. It's all right for you, you've only got two feet to think about. Pudding's got four.
+  pause 2
+  KITTY: What do you think's happened to them? The eleven days? Is there somebody whose birthday was in there? Mine isn't. But there must be someone.
+  pause 2
+  KITTY: I think that they're still there. I think that this is them. It's just all of them at once, and that's why it's so dark.
+
+scene 33%
+  sfx static
+  KITTY: What's that light? That's not a house. It's moving.
+  pause 1.5
+  KITTY: It's men. They've got sticks. I think they're the ones from the church. They're shouting something. "Give us our eleven days."
+  pause 1.5
+  KITTY: They think that you've got them! They've seen the coat, they think that you're from the government! Go!
+  chase lanterns 55
+  win
+    KITTY: They've stopped. One of them's fallen in the ditch. He's shouting that he wants his ditch back as well.
+  lose
+    KITTY: Let go of him! He's not the government! He's a footman! Look at his shoes!
+    pause 2
+    KITTY: They say sorry. They say, good luck to Ned. That one gave me an apple.
+    set eleven-apple
+  end
+
+scene 52%
+  effort steady 300
+  KITTY: I can see it. Down there! Look at all of those windows. I've never seen so many candles. You could read a book in the garden.
+  pause 2
+  KITTY: You'll have to do the talking. No. Oh. I'll have to do the talking.
+
+scene 68%
+  sfx door
+  music theme
+  VOLE: What the devil is this? There's a child on the dance floor. There's a horse on the terrace!
+  KITTY: Please, sir. It's about my brother. You have to sign this. It's a mistake, and it's tomorrow.
+  VOLE: My good girl, nothing is tomorrow. The matter's down for the fourteenth.
+  pause 2
+  sfx bell
+  pause 2
+  KITTY: That's midnight. That's it, sir. That's the fourteenth now.
+  pause 3
+  VOLE: So it is.
+  pause 1.5
+  VOLE: I voted for it, you know. I said that it would make no difference to anybody.
+  pause 2
+  VOLE: Somebody hold this glass.
+
+scene 86%
+  KITTY: He signed! He put a blot on it, but he signed! And he's put his ring on it, in the wax, so they have to believe it.
+  pause 1.5
+  KITTY: He was crying a bit. I didn't say anything. I gave him a bit of my ribbon to wipe his pen.
+  effort easy 200
+
+scene end
+  sfx wind
+  KITTY: What time do they do it? In the morning, Ned said that it's at eight. It's always at eight.
+  pause 2
+  KITTY: How far's Aldbridge?
+  pause 3
+  KITTY: You've gone quiet. I mean, you're always quiet. You've gone quieter.
+  if eleven-apple
+    pause 1
+    KITTY: Have half. Go on. Pudding's had his.
+  end
+  pause 2
+  KITTY: Sit down for a minute. I'll watch the sky. If it goes grey, I'll kick you.

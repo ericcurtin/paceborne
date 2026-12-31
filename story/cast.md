@@ -169,3 +169,81 @@ role Keeper of the harbour light at Averay
 voice man, 45, Scottish Highland, soft and halting
 sound Light and breathy, almost a whisper, with the lilt of somebody whose first language was not English. Starts a sentence, looks at it, and starts another. Quite unlike Tam.
 about Second engineer of the Margaret Fell. He gave away his place in the lifeboat without a thought and has thought about nothing else since. He has a stove full of first lines.
+
+## marlow: Marlow
+role The ship Merganser
+voice man, 58, RP English, courteous and unhurried
+sound A soft, clear baritone, as in a very good hotel. Never louder, never faster, and most polite when things are going wrong. Pauses before a joke, and is not sure that it was one.
+about Has carried three hundred sleeping people for sixty-one years and has greeted each of them every morning. In the story The Long Quiet.
+
+## suri: Suri Tan
+role Engineer on watch
+voice woman, 26, Singapore English, fast and nervous
+sound Light, high, close to the microphone. Three short sentences where one would do. Laughs when she is frightened. Quite unlike Kit, who goes up and down where Suri runs straight ahead.
+about Was woken by mistake and spent a month alone, because she did not want to trouble anybody. In the story The Long Quiet.
+
+## odile: Odile Fournier
+role Baker, bed 212
+voice woman, 74, French accent, brisk and warm
+sound A little rough, from flour and mornings. Rolls over any objection. Everything that she says sounds like something to eat.
+about Was the oldest person they let on board. She makes bread, and she does not complain. In the story The Long Quiet.
+
+## lady-harcourt: Lady Harcourt
+role Mistress of Harcourt House, 1752
+voice woman, 61, RP English, crisp and commanding
+sound High, nasal, every consonant polished. Used to being heard across a field. Kindness slips out sideways, as an order.
+about Lent a horse and nearly lost a groom by it. In the story Eleven Days.
+
+## kitty: Kitty Marsh
+role A groom's sister, on a pony
+voice girl, 10, West Country English, breathless and bold
+sound Bright, loud, hardly a full stop anywhere. Talks to the pony and to people in the same sentence. Where Bee is flat and serious, Kitty is all hills.
+about She does the talking. In the story Eleven Days.
+
+## finch: Ambrose Finch
+role Lawyer at Aldbridge
+voice man, 55, southern English, dry and fussy
+sound A thin tenor with a cough in it. Begins each sentence as if it were written down. When it matters, all of that falls off and he shouts.
+about Has often been too late, and never minded it before. In the story Eleven Days.
+
+## vole: Sir Josiah Vole
+role Judge, at a ball
+voice man, 67, RP English, booming and a little drunk
+sound Big, plummy, wet. Halfway through he runs out of wind and is suddenly an old man.
+about Voted for the new calendar, and said that it would make no difference to anybody. In the story Eleven Days.
+
+## miller: The Miller at Little Stour
+role A man with a gate
+voice man, 49, West Country English, shouting and delighted
+sound Broad, cracked, heard from the far side of a field. Never comes closer than twenty metres.
+about Opened everybody's gate. In the story Eleven Days.
+
+## ned: Ned Marsh
+role Groom, in the gaol at Aldbridge
+voice man, 24, West Country English, slow and puzzled
+sound Soft and low, as one talks to horses. Takes in good news a word at a time.
+about Taught his sister to ride by not telling her that she could not. In the story Eleven Days.
+
+## wenna: Wenna
+role The keeper of the lantern
+voice woman, 70, Cornish, brisk and earthy
+sound Deep, quick, a chuckle under every line. Hands you things while she talks.
+about Keeps the oil, the soup and the count of the houses. In the story The Last Ember.
+
+## cinder: Cinder
+role The last fire in the valley
+voice man, 45, Welsh, small and grand
+sound A great actor in a very small box: rolled, proud, a little crackly, close to your ear. Goes quiet and plain when he is afraid. At the end the same voice is enormous.
+about Is a dragon. Is not small, is only far away. In the story The Last Ember.
+
+## grummet: Mister Grummet
+role The gentleman under the bridge
+voice man, 60, Yorkshire, very deep and very slow
+sound The lowest voice of all, with gravel in it, and beautiful manners. Every word has its hat on.
+about Has not slept since the harvest. In the story The Last Ember.
+
+## draught: The Draught
+role What comes under doors
+voice woman, 50, hardly any accent, a breath
+sound All air, no edges, from nowhere in particular. Not evil: tired and cold. In its last lines there is a person in it.
+about Is what a house does when it has been left. In the story The Last Ember.

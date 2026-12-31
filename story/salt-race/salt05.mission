@@ -1,0 +1,99 @@
+# The Salt Race itself. By distance or time, no chases. It names no distance.
+mission salt05
+title The Salt Race
+kind race
+series salt-race
+number 5
+minutes 60
+needs salt04
+summary Race day. From the headland, out over the sands, to the bell at Saint Ebb's, before the sea comes back. Any distance you like, and no chases.
+want tea, cloth, bandage
+
+scene start
+  sfx radio-on
+  sfx gulls
+  IONA: Can you hear that? That's folk. There's folk on the wall, and there's folk on the roof of the boat shed, and they shouldn't be.
+  BEE: Quiet, please! I'm the committee! The rules are as follows. One. Everybody goes from here to there. Two. No swimming. Three. If somebody falls down, you stop, and it doesn't count against you. Four. Lovely day. Five is a secret.
+  FEMI: I'm number one!
+  BEE: He's number six.
+  TAM: I've the bell here. When I ring it, you go. And not like a firework.
+  pause 2
+  TAM: Are you ready? Then in the name of the committee.
+  sfx bell
+  sfx cheer
+  IONA: And that's you off! Easy! Easy as you like! Let them go past, you'll see them again!
+  sfx radio-off
+
+scene 10%
+  sfx radio-on
+  ROZ: Hey. Roz. How are you breathing? If it's loud already, then back it off. You've got all of that in the bank from the turnips. Don't spend it on the first corner.
+  FEMI: Lovely day!
+  pause 1
+  ROZ: Yeah. There goes number six. He's going to pay for that.
+  sfx radio-off
+
+scene 25%
+  sfx waves
+  sfx radio-on
+  HESTER: Good morning. This is Hester Ashe, at the Saint Ebb's end. I'm on the wall with a telescope. I can see the headland, and I can see some small dots, and I've been told that one of those is you.
+  HESTER: The sea's gone right out. You've all the time that there is. The sand's hard, and somebody has put sticks along the edge with ribbons on.
+  pause 1.5
+  HESTER: I did that. They're from a wedding dress. She said that she'd finished with it.
+  sfx radio-off
+
+scene 41%
+  sfx radio-on
+  BEE: It's the committee. I've got a report. There's somebody walking, and she's telling everybody it's her plan. There's a man who's stopped to look at a crab. And Femi's sitting down.
+  FEMI: I'm not sitting down. I'm tying my shoe.
+  BEE: He's got boots on.
+  pause 1.5
+  BEE: You go past him now. You have to say it.
+  pause 2
+  FEMI: Lovely day.
+  sfx radio-off
+
+scene 55%
+  sfx radio-on
+  CRANE: Cold Ness. I said that I'd come on at the middle. Well, here it is.
+  pause 1.5
+  CRANE: It's what it was last time. You can't see one end or the other very well. But I've got you on the glass, and I can see both. You're nearer to the bell than to the gate, and you're still going at the speed that you came in with. I don't think you know how rare that is.
+  sfx radio-off
+
+scene 70%
+  sfx radio-on
+  TAM: Orrock. This is the bit that they don't put on cups. It's the seventh time up the steps. Do you mind that one? Nobody claps.
+  pause 2
+  TAM: My brother was in front of me just here. I could see his heels. And I thought, I can stop, now, and nobody will ever know that I did.
+  pause 1.5
+  TAM: And then I thought, I would.
+  pause 1
+  TAM: Short steps. Look at the window. On you go.
+  sfx radio-off
+
+scene 85%
+  sfx radio-on
+  HESTER: You're not a dot any more. You've got arms. Everybody is coming out of the priory. There's soup in some of their hands.
+  HESTER: You've still got all the ribbons ahead of you to go by, and I've counted them, and there aren't many. They're waiting to ring this bell. They've been arguing about who.
+  sfx radio-off
+
+scene 94%
+  sfx radio-on
+  ROZ: Okay. Now! Whatever's left, you can have it! Tall! Quick feet, like the road's hot!
+  IONA: I can hear it from here! I can hear them over the water! Go on! Go on, you wee miracle!
+  sfx cheer
+  sfx radio-off
+
+scene end
+  sfx bell
+  sfx cheer
+  music hope
+  HESTER: There! You're here! No, don't stop, walk with me. Walk, and breathe. Somebody take that ribbon off them. No. Leave it on.
+  pause 2
+  IONA: Are they in? Hester, are they in?
+  HESTER: They're in. They're the colour of a boiled ham, and they're smiling.
+  pause 1.5
+  BEE: It's the committee. I've got to tell you rule five now.
+  BEE: Rule five is, everybody who gets there goes on the cup.
+  pause 2
+  FEMI: There's only room for one name!
+  BEE: I know. So we've written it very small.

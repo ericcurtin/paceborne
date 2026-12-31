@@ -1,0 +1,65 @@
+# Second of the Salt Race. Two longer blocks, steady and strong.
+mission salt02
+title Against a Wheelbarrow
+kind side
+series salt-race
+number 2
+minutes 32
+needs salt01
+summary You need somebody to run against, so that you learn how to hold a pace. Femi offers himself, and forty kilos of turnips. There are two long pieces of strong running.
+want tools, tins, seeds
+
+scene start
+  sfx radio-on
+  IONA: Good news, courier. We've found somebody for you to train with.
+  FEMI: It's me!
+  IONA: And a wheelbarrow.
+  FEMI: It's got turnips in it. I have to take them to the top field anyway. So we're racing. You, and me and the turnips.
+  ROZ: Listen, don't laugh, it's smart. A barrow can't sprint. If he pushes too hard at the start, he's going to spill, and if he stops, it's murder to get it moving again. So he'll find one speed and he'll stay on it. That's what I want you to learn.
+  ROZ: Warm up first. Let him get ahead. You'll know him by the squeak.
+  effort easy 420
+  sfx radio-off
+
+scene 27%
+  sfx radio-on
+  ROZ: Okay, there he goes. This is the first long piece. Run it so you could say one sentence, but you wouldn't want to say two. Don't go off like a rocket. You've got a while.
+  effort steady 420
+  FEMI: Hello! Sorry! Can't stop! Squeak, squeak!
+  pause 3
+  ROZ: You're both going a touch quick there. That's what company does. Settle.
+  sfx radio-off
+
+scene 50%
+  sfx radio-on
+  ROZ: And ease off. Walk if you like. What did that feel like? If you wanted to hit me in the last bit, it was too fast. If you were planning your dinner, it was too slow.
+  effort easy 180
+  FEMI: I dropped one. I went back for it.
+  IONA: It's a turnip, Femi.
+  FEMI: It was looking at me.
+  sfx radio-off
+
+scene 62%
+  sfx radio-on
+  ROZ: Same again. The first half of it should feel too easy, and then it won't. When it gets hard, don't push. Just don't give any of it back.
+  effort steady 420
+  FEMI: This is the hill! This is the hill with the gate at the top!
+  NUALA: What are you doing with my barrow? What are you doing with my good turnips?
+  FEMI: We're training!
+  pause 2
+  NUALA: Well, train a bit straighter!
+  sfx radio-off
+
+scene 87%
+  sfx radio-on
+  ROZ: That's it, that's the work done. Easy, all the way in.
+  ROZ: You know what you just did? You did the same thing twice, and the second time you knew what it was. That's all that training is.
+  effort easy 180
+  sfx radio-off
+
+scene end
+  sfx gate
+  FEMI: Who won?
+  IONA: I was watching from the gallery. It was very close.
+  pause 1.5
+  IONA: It was the turnips. They were in front the whole way.
+  FEMI: That's true. They were.

@@ -1,0 +1,89 @@
+mission ember03
+title The Hall with No Light
+kind side
+series last-ember
+number 3
+minutes 30
+needs ember02
+summary The last house in the valley stands on the hill, and it is where the cold comes from. The dragon in the lantern has something to tell you about that.
+want seeds, books, lamp-oil
+
+scene start
+  sfx wind
+  CINDER: I'll tell you on the way up. I'll tell you the easy part first. It's a hill.
+  pause 1.5
+  CINDER: Take it gently. We've got until the morning, and it's the longest night there is, so for once there's plenty.
+  effort easy 260
+
+scene 17%
+  CINDER: Osric lived there. It was his house. He carried me every winter, and when we'd done the whole valley, we'd come back up here, and I'd light his fire last. He always had it last.
+  pause 2
+  CINDER: And one year he was old, and I said to him, stay in, I'll go by myself. I was very big then. I didn't need anybody's hand round me.
+  pause 2.5
+  CINDER: I was late coming back. I'd been showing off.
+
+scene 34%
+  sfx wind
+  effort steady 260
+  CINDER: It's colder. Can you feel that it's coming down the hill? It's coming from the door. That's where the Draught lives. It isn't a monster. It's just what a house does when it's been left.
+  pause 2
+  CINDER: I've known that for a hundred and forty years. I've been telling people that it was something with a face.
+
+scene 50%
+  sfx static
+  DRAUGHT: Who's there?
+  CINDER: Don't stop.
+  DRAUGHT: There's nobody at home. There's nobody at home. Go away, and shut the gate.
+  CINDER: It's going to blow. It's going to blow with everything it's got. Hold me against your coat, and don't stop, whatever happens, don't stop!
+  chase hall 60
+  win
+    sfx door
+    CINDER: You're in. You went straight through it. You went through it as if it was a curtain!
+  lose
+    sfx wind
+    pause 2
+    CINDER: Runner? I've gone out. I think that I've gone out. It's dark in here.
+    pause 2
+    CINDER: No. Wait. There's a bit of me on your sleeve. Quick. Blow on it. Not too hard!
+    set ember-sleeve
+  end
+
+scene 70%
+  sfx footsteps
+  CINDER: This is the hall. That's his chair. They never moved it. That's the grate.
+  pause 2
+  DRAUGHT: He waited up.
+  pause 2.5
+  CINDER: I know.
+  pause 1.5
+  CINDER: Put me down there. No, put the lantern right in. Open the little door. You'll want to stand back.
+  pause 1.5
+  CINDER: Further than you'd think.
+
+scene 84%
+  sfx flare
+  sfx flare
+  music hope
+  CINDER: Oh! Oh, there I am! I'd forgotten that I had wings!
+  pause 2
+  DRAUGHT: It's warm.
+  pause 2
+  DRAUGHT: You came back.
+  CINDER: I came back. I'm late. I'm so sorry that I'm late.
+  pause 2.5
+  DRAUGHT: Shut the door, would you? There's a draught.
+
+scene end
+  sfx gate
+  WENNA: Look up there. Every window. Look at it! And there's smoke coming out of all of the chimneys, and it's going straight up. There's not a breath of wind.
+  pause 2
+  if ember-sleeve
+    WENNA: Your sleeve's burnt. Come here. No, I won't mend it. You'll want to keep that.
+  end
+  CINDER: Runner! Hey! It's me, up here! On the roof! I'm not far away! I'm just big!
+  pause 2
+  WENNA: He'll stay up there now, I should think. He's got a house to see to.
+  pause 1.5
+  CINDER: Same time next year! Bring your legs!
+  pause 2
+  WENNA: The sun's coming. That's the turn. It's all downhill to the summer now. Sit down by the fire.

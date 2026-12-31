@@ -1,0 +1,69 @@
+# Fourth of the Salt Race. Long and slow, no quick parts.
+mission salt04
+title The Long Way to Nowhere
+kind side
+series salt-race
+number 4
+minutes 55
+needs salt03
+summary The last long run before the race, and it goes nowhere at all. That is the whole point of it. Crane keeps you company from the weather station.
+want tins, tea, books
+
+scene start
+  sfx radio-on
+  IONA: Here's an odd one for you. There's nothing to fetch today. There's nobody waiting. You're just to go out, for a good long while, and come back.
+  ROZ: And slow. I mean it. If you feel great, go slower. If somebody's grandmother goes past you with a goat, you let her.
+  IONA: I've to look after the radio, so I've found you some company. He's very glad to be asked. Try to be kind.
+  sfx radio-off
+
+scene 12%
+  sfx radio-on
+  CRANE: Hello? Yes. Is it on? Obadiah Crane, at Cold Ness. I understand that we're going for a run. I've put my shoes on. I'm going to stay in the chair.
+  pause 2
+  CRANE: I've made a list of subjects. The first is cloud. Do look up. If it's flat on the bottom and lumpy on top, then it's a fair weather cloud and it means you no harm. If it's all one colour, then it's thinking about something.
+  sfx radio-off
+
+scene 30%
+  sfx radio-on
+  CRANE: Subject two. I timed the waves this morning. People say that the seventh one's the big one. I did four hundred. It isn't.
+  pause 1.5
+  CRANE: It's just that after a big one you start counting again.
+  pause 2
+  CRANE: Could you talk, now, if you had to? A whole sentence? One click for yes.
+  sfx static
+  CRANE: Then you're doing it right. Miss Tucker told me to ask that. I'd never have thought of it.
+  sfx radio-off
+
+scene 48%
+  sfx radio-on
+  CRANE: This is about the middle. Middles are difficult. You can't see where you came from, and you can't see where you're going. I've had a winter like that.
+  pause 2
+  CRANE: What I did was put the kettle on at the same time each day. That's all. It didn't make it any shorter. But it had handles.
+  pause 1.5
+  CRANE: You could have something to drink, if you've got it with you. Or a bite of something. Have it before you want it.
+  sfx radio-off
+
+scene 66%
+  sfx radio-on
+  CRANE: Subject five. I've left out three and four. I looked at them again, and they were both about me.
+  CRANE: On the day of the race, you'll want to go fast at the start. There'll be people, and a bell. I've seen it with gulls. The one that goes first is hardly ever the one that gets the fish.
+  pause 2
+  CRANE: I don't know why I'm telling you. You were there last time, when you did just this, for an hour, on your own. Nobody rang anything.
+  sfx radio-off
+
+scene 84%
+  sfx radio-on
+  CRANE: You'll be tired now, I should think. That's what today is for. It's so that you've met it. When it turns up at the race, you can say good morning to it by name.
+  pause 2
+  CRANE: I've enjoyed this. I've been all the way to nowhere, and I've only had to get up once.
+  sfx radio-off
+
+scene end
+  sfx gate
+  IONA: You're back! How was he?
+  sfx static
+  IONA: Aye. He's all right, isn't he.
+  pause 1.5
+  ROZ: So that's it. That's the hay in the barn. You can't get any fitter this week, you can only get more tired. So take it easy, sleep, and eat what Nuala gives you.
+  NUALA: They'll be eating it twice.
+  BEE: And then it's the race.

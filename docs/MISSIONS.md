@@ -60,6 +60,7 @@ scene end
 | `mission night-bread` | A short name for the file. Small letters, digits and dashes. Always the first line. |
 | `title Night Bread` | What people see. |
 | `kind side` | `story`, `side`, `interval`, `race`, `beginner`, `radio`, `supply` or `home`. Without it: `story`. |
+| `series salt-race` | The short series that the mission belongs to, see below. Leave it out for a mission of its own. |
 | `season 1` and `number 3` | The place in a series. Leave them out for a single mission. |
 | `minutes 15` | The planned length, 5 to 240. The runner can change it. |
 | `needs other-mission` | Opens only when that mission has been finished. |
@@ -182,6 +183,12 @@ The missions that come with the app have recorded voices. Your own mission is re
 [story/puzzles.md](../story/puzzles.md) holds the small puzzles of the codex and [story/extras.md](../story/extras.md) the notes from behind the story. Each begins with `## id: Title` and a line `needs` with the mission that opens it. A puzzle also has `answer`, with `|` between answers that are all right, `hint` and `found`. Nothing in the story may wait for a puzzle.
 
 [story/steps.md](../story/steps.md) is the walking story. Its pages stand in order, each with a line `steps`: how many steps after the page before it opens.
+
+## Short series
+
+[story/series.md](../story/series.md) holds the short stories to run: a few missions that belong together and stand outside the big story. A series begins with `## id: Name`, a line `short` for the list and a text about it. Its missions carry the line `series id`, a `number` from 1 on, and `needs` with the one before. After it come the letters, one for each mission, each with a line `needs` and the mission that opens it.
+
+A series can be set anywhere: on a ship between the stars, in the year 1752, in a valley with a dragon. Or it can train for something. What is found on the way still comes home to Harrow.
 
 ## Share it
 

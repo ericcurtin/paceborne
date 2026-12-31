@@ -98,7 +98,7 @@ pub fn Story() -> Element {
         ("Slack Water, the radio show", Kind::Radio),
     ]
     .into_iter()
-    .map(|(name, kind)| (name, all.missions.iter().filter(|m| m.kind == kind).collect::<Vec<_>>()))
+    .map(|(name, kind)| (name, all.missions.iter().filter(|m| m.kind == kind && m.series.is_none()).collect::<Vec<_>>()))
     .filter(|(_, list)| !list.is_empty())
     .collect();
     rsx! {
@@ -146,6 +146,19 @@ pub fn Story() -> Element {
                     super::stepbook::StepRow {}
                     Row { icon: Icon::Edit, title: "Your missions", text: "Write one, or open one from a friend", onclick: move |()| app.open(Screen::Builder(builder::Page::List)) }
                 }
+                section {
+                    div { class: "section-head", style: "margin-bottom:.5rem", h2 { "Short stories to run" } }
+                    div { class: "rows",
+                        for s in &all.series {
+                            {
+                                let count = all.in_series(&s.page.id).count();
+                                let done = all.in_series(&s.page.id).filter(|m| story.is_done(&m.id)).count();
+                                let id = s.page.id.clone();
+                                rsx! { Row { key: "{id}", icon: Icon::Book, title: s.page.title.clone(), text: s.short.clone(), value: format!("{done} of {count}"), onclick: move |()| app.open(Screen::Series(id.clone())) } }
+                            }
+                        }
+                    }
+                }
                 for (name, list) in extra {
                     section { key: "{name}",
                         div { class: "section-head", style: "margin-bottom:.5rem", h2 { "{name}" } span { class: "muted tally", "{list.iter().filter(|m| story.is_done(&m.id)).count()} of {list.len()}" } }
@@ -153,6 +166,42 @@ pub fn Story() -> Element {
                     }
                 }
             }
+        }
+    }
+}
+
+/// A short series: what it is about, its missions, and the letters that came with them.
+#[component]
+pub fn SeriesPage(id: String) -> Element {
+    let app = use_context::<App>();
+    let story = app.story.read();
+    let all = library();
+    let Some(series) = all.series.iter().find(|s| s.page.id == id) else {
+        return rsx! { Head { title: "Story" } };
+    };
+    let missions: Vec<&Mission> = all.in_series(&id).collect();
+    let next = missions.iter().find(|m| !story.is_done(&m.id));
+    let mut letters = series.letters.iter().filter(|e| story.is_done(&e.needs)).peekable();
+    let started = missions.iter().any(|m| story.is_done(&m.id));
+    rsx! {
+        Head { title: series.page.title.clone(), sub: series.short.clone() }
+        section { class: "scene",
+            Coast {}
+            div { class: "prose", Paragraphs { text: series.page.text.clone() } }
+            if let Some(m) = next {
+                div { class: "actions",
+                    button { class: "button lamp", onclick: { let id = m.id.clone(); move |_| app.open(Screen::Start(Some(id.clone()))) }, Glyph { icon: Icon::Go, size: 20 } if started { "Go on with \u{201c}{m.title}\u{201d}" } else { "Start" } }
+                }
+            }
+        }
+        section {
+            h2 { style: "margin-bottom:.5rem", "Missions" }
+            div { class: "rows", for m in missions { MissionRow { key: "{m.id}", mission: m.clone() } } }
+        }
+        section {
+            h2 { style: "margin-bottom:.5rem", "Letters" }
+            if letters.peek().is_none() { p { class: "muted", "Each mission leaves one here once you have run it." } }
+            for e in letters { CodexCard { key: "{e.page.id}", page: e.page.clone() } }
         }
     }
 }
@@ -229,8 +278,14 @@ pub fn MissionPage(id: String) -> Element {
         }
     });
     let start = id.clone();
+    let series = mission.series.as_ref().and_then(|id| library().series.iter().find(|s| s.page.id == *id));
+    let place = match series {
+        Some(s) => format!("{}, mission {}", s.page.title, mission.number),
+        None if mission.season > 0 => format!("Season {}, mission {}", mission.season, mission.number),
+        None => String::new(),
+    };
     rsx! {
-        Head { title: mission.title.clone(), sub: if mission.season > 0 { format!("Season {}, mission {}", mission.season, mission.number) } else { String::new() } }
+        Head { title: mission.title.clone(), sub: place }
         section { class: "scene",
             Coast {}
             p { "{mission.summary}" }

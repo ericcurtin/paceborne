@@ -135,8 +135,11 @@ pub struct Mission {
     pub id: String,
     pub title: String,
     pub kind: Kind,
+    /// The short series outside the big story that it belongs to, by its id.
+    #[serde(default)]
+    pub series: Option<String>,
     pub season: u32,
-    /// Place in the season's order.
+    /// Place in the season's order, or in that of the series.
     pub number: u32,
     pub minutes: u32,
     pub needs: Option<String>,
@@ -363,6 +366,8 @@ pub fn parse(text: &str) -> Result<Mission, ParseError> {
                 Some(kind) => mission.kind = kind,
                 None => return fail(n, format!("\"{rest}\" is not a kind of mission")),
             },
+            "series" if !is_id(rest) => return fail(n, "a series has a short name of small letters, digits and dashes"),
+            "series" => mission.series = Some(rest.into()),
             "season" => mission.season = number(0, 99)?,
             "number" => mission.number = number(0, 999)?,
             "minutes" => mission.minutes = number(5, 240)?,
@@ -469,6 +474,9 @@ impl Mission {
     /// The mission as text, ready to share.
     pub fn to_text(&self) -> String {
         let mut out = format!("mission {}\ntitle {}\nkind {}\n", self.id, self.title, self.kind.name());
+        if let Some(series) = &self.series {
+            let _ = writeln!(out, "series {series}");
+        }
         for (key, value) in [("season", self.season), ("number", self.number)] {
             if value > 0 {
                 let _ = writeln!(out, "{key} {value}");

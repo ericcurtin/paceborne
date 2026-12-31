@@ -141,12 +141,35 @@ fn walk(text: &str) -> Vec<Stretch> {
     out
 }
 
+/// A few missions that belong together and stand outside the big story, with the letters that
+/// open on the way.
+pub struct Series {
+    /// One line for the list.
+    pub short: String,
+    pub page: Page,
+    pub letters: Vec<Extra>,
+}
+
+/// The parts with `needs` are the letters of the series before them.
+fn series(text: &str) -> Vec<Series> {
+    let mut out: Vec<Series> = Vec::new();
+    for mut page in pages(text) {
+        let [needs, short] = take_keys(&mut page, ["needs", "short"]);
+        match out.last_mut() {
+            Some(last) if !needs.is_empty() => last.letters.push(Extra { needs, page }),
+            _ => out.push(Series { short, page, letters: Vec::new() }),
+        }
+    }
+    out
+}
+
 pub struct Library {
     pub missions: Vec<Mission>,
     pub cast: Vec<Person>,
     pub codex: Vec<Page>,
     pub extras: Vec<Extra>,
     pub puzzles: Vec<Puzzle>,
+    pub series: Vec<Series>,
     /// The slow story that goes on with the steps of every day.
     pub walk: Vec<Stretch>,
 }
@@ -159,8 +182,17 @@ impl Library {
     /// The missions that come after this one in its part of the story.
     pub fn after(&self, id: &str) -> impl Iterator<Item = &Mission> {
         let place = self.missions.iter().position(|m| m.id == id);
-        let kind = place.map(|i| self.missions[i].kind);
-        self.missions.iter().skip(place.map_or(usize::MAX, |i| i + 1)).filter(move |m| Some(m.kind) == kind)
+        let part = |m: &Mission| (m.series.is_none().then_some(m.kind), m.series.clone());
+        let here = place.map(|i| part(&self.missions[i]));
+        self.missions
+            .iter()
+            .skip(place.map_or(usize::MAX, |i| i + 1))
+            .filter(move |m| here.as_ref().is_some_and(|h| *h == part(m)))
+    }
+
+    /// The missions of a series in their order.
+    pub fn in_series(&self, id: &str) -> impl Iterator<Item = &Mission> {
+        self.missions.iter().filter(move |m| m.series.as_deref() == Some(id))
     }
 
     /// The radio programmes that can go out now, the best one first: not heard before, and made for
@@ -249,6 +281,7 @@ pub fn library() -> &'static Library {
             codex: pages(CODEX),
             extras: extras(EXTRAS),
             puzzles: puzzles(PUZZLES),
+            series: series(SERIES),
             walk: walk(STEPS),
         }
     })
@@ -288,6 +321,9 @@ pub fn problems(mission: &Mission, library: &Library) -> Vec<String> {
     if let Some(needs) = mission.needs.as_ref().filter(|n| library.mission(n).is_none()) {
         out.insert(format!("it needs the unknown mission \"{needs}\""));
     }
+    if let Some(id) = mission.series.as_ref().filter(|id| !library.series.iter().any(|s| s.page.id == **id)) {
+        out.insert(format!("there is no series \"{id}\""));
+    }
     if !matches!(mission.scenes.first().map(|s| s.when), Some(crate::format::When::Start)) {
         out.insert("the first scene must be at the start".into());
     }
@@ -319,6 +355,28 @@ mod tests {
         // The code really says it.
         let read: String = "LFFQ UBMLJOH".chars().map(|c| if c == ' ' { c } else { (c as u8 - 1) as char }).collect();
         assert!(puzzle("one-along").is_right(&read));
+    }
+
+    #[test]
+    fn every_series_has_missions_in_a_row_and_a_letter_for_each() {
+        let l = library();
+        assert!(l.series.len() >= 4);
+        for s in &l.series {
+            let missions: Vec<&Mission> = l.in_series(&s.page.id).collect();
+            assert!(missions.len() >= 3 && !s.short.is_empty() && !s.page.text.is_empty(), "{}", s.page.id);
+            for (i, m) in missions.iter().enumerate() {
+                let before = i.checked_sub(1).map(|b| missions[b].id.clone());
+                assert_eq!((m.number, &m.needs), (i as u32 + 1, &before), "{}", m.id);
+                assert_eq!(parse(&m.to_text()).as_ref(), Ok(*m));
+                let rest: Vec<&str> = l.after(&m.id).map(|m| m.id.as_str()).collect();
+                assert_eq!(rest, missions[i + 1..].iter().map(|m| m.id.as_str()).collect::<Vec<_>>());
+            }
+            let letters: Vec<&str> = s.letters.iter().map(|e| e.needs.as_str()).collect();
+            assert_eq!(letters, missions.iter().map(|m| m.id.as_str()).collect::<Vec<_>>());
+            assert!(s.letters.iter().all(|e| !e.page.text.is_empty()));
+        }
+        assert!(l.after("side01").all(|m| m.series.is_none()));
+        assert_eq!(l.missions.iter().find(|m| m.kind == Kind::Race).map(|m| m.id.as_str()), Some("race01"));
     }
 
     #[test]

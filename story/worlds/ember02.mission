@@ -1,0 +1,86 @@
+mission ember02
+title The Gentleman Under the Bridge
+kind side
+series last-ember
+number 2
+minutes 28
+needs ember01
+summary The only way over the river belongs to a troll. He is polite, he has not slept since the harvest, and he wants to be paid with something that you did not know you had.
+want rope, tools, tea
+
+scene start
+  sfx wind
+  CINDER: I should say, before we get there, that I may have set fire to his hat. It was a long time ago. He may have forgotten it.
+  pause 2
+  CINDER: It was a very large hat.
+  pause 1
+  CINDER: Begin slowly. It's icy, and I'm made of glass at the moment.
+  effort easy 240
+
+scene 18%
+  GRUMMET: Who's that, upon my bridge?
+  CINDER: Say nothing. Oh, you're good at that.
+  GRUMMET: It has two feet, and it isn't a goat. Good evening. I am Mister Grummet. There is a toll. Everybody pays the toll.
+  pause 1.5
+  GRUMMET: Is that my hat, in there?
+  CINDER: Good evening, Mister Grummet.
+  GRUMMET: It is what burned my hat.
+
+scene 34%
+  GRUMMET: I don't want money. I've got a pot of money. I'll tell you what I want. I haven't slept since the harvest. It's too quiet. The mill stopped, and the carts stopped, and I lie there, and I listen for them.
+  pause 2
+  GRUMMET: Run on my bridge. Up and down. Not fast. Just steady, like a mill. I'd like to hear somebody going by.
+  effort steady 300
+  CINDER: He's lying down. He's put his cheek against the stones. Keep it even. Don't stop. If you stop, he'll wake up, and he'll remember the hat.
+
+scene 52%
+  pause 1
+  CINDER: Softly, now. Listen to that.
+  sfx engine
+  CINDER: That's not an engine, that's his nose.
+  pause 2
+  CINDER: We could go. He's asleep. We could just go.
+  choice grummet 20 "Leave him a little fire" "Slip away"
+  a
+    sfx flare
+    CINDER: Just a small one. By his feet. I can spare it. I can't really spare it. But I owed him for the hat.
+    set ember-kind
+  b
+    CINDER: On your toes. Past the pot of money. Past the... is that a goat? It's a goat. It's got a bow on. They've made it up, then.
+  end
+
+scene 68%
+  sfx wind
+  CINDER: It's here. It came over the water. The Draught. It's bigger than it was, it's been at all of the empty houses. Up the bank! There's a barn, with a light in it. No. There isn't a light in it. That's why we have to get there!
+  chase river 55
+  win
+    sfx door
+    CINDER: In! Shut it! Put something along the bottom! Put your scarf along the bottom!
+    sfx flare
+    pause 1
+    CINDER: There. There's cows in here. Good evening, ladies.
+  lose
+    sfx wind
+    CINDER: I can't feel my... Stay close. Breathe on me. Just breathe, as you're doing. You're as warm as a stable.
+    pause 2
+    sfx flare
+    CINDER: That was nearly it. That was very nearly it. Thank you.
+  end
+
+scene 85%
+  CINDER: That's the whole of the river side alight. Nine houses, a barn, and somebody's oven. There's only one left. You can see it from here. It's the big one, on the hill, with no windows lit.
+  pause 2
+  CINDER: Nobody's asked for a fire up there in a hundred and forty years.
+  effort easy 180
+
+scene end
+  WENNA: I could see you, from my door. I counted them. They came on one by one, all along the water. I sat down on the step and cried like an onion.
+  if ember-kind
+    pause 1.5
+    WENNA: There was one under the bridge, too. I've never seen a light under the bridge.
+    CINDER: I don't know anything about it.
+  end
+  pause 2
+  WENNA: You needn't do the hall. There's nobody lives there now.
+  pause 2
+  CINDER: Somebody does.

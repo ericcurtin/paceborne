@@ -1,0 +1,74 @@
+# The Long Quiet, first part. A ship on a voyage of many lives.
+mission space01
+title Round the Wheel
+kind side
+series long-quiet
+number 1
+minutes 25
+summary Three hundred people are asleep on the ship Merganser. One is awake by mistake, and the lifts are off. You carry the fuses round the great wheel on foot.
+want tools, wire, batteries
+
+scene start
+  music calm
+  MARLOW: Good morning. This is the ship. You may call me Marlow. Please don't be alarmed. You have been asleep for sixty-one years, and I have woken you slightly early.
+  pause 2
+  MARLOW: By forty years.
+  pause 1.5
+  SURI: Hi. Sorry. That was me. I'm Suri, I'm the engineer on watch. I'm the only one on watch. I needed a pair of legs, and you were down as a runner.
+  SURI: So here's the wheel. It's the big ring that everybody lives in, and it turns, and that's why you've got weight. You can run right round it and come back to where you started. Go gently. Your knees have been in a freezer.
+  effort easy 240
+
+scene 18%
+  MARLOW: You are passing the gardens. There were to be apples. I had a small disagreement with a pump in the ninth year, and now there is a great deal of moss.
+  pause 1.5
+  SURI: Is it nice?
+  MARLOW: It is excellent moss.
+  pause 1
+  SURI: Here's what's wrong. There's a row of fuses, all round the ring, and they're going one after another. The lifts went first. If I lose the bearing heaters, the wheel starts to slow down. I've got the spares here, but I'm at the hub, and my way out is a lift.
+  SURI: So I dropped a bag down the shaft. You'll see it on your left. It's got straps.
+  give wire 1
+
+scene 36%
+  sfx door
+  SURI: First box! Grey door, yellow handle. Pull the old one, push in the new one, and don't lick your fingers.
+  pause 3
+  sfx bell
+  SURI: Yes! Oh, that's a good light. There's five more. They're further round.
+  MARLOW: I should mention that the next section is a little dark. I turned the lamps off in the thirtieth year, to save them. There was nobody to see it.
+  pause 2
+  MARLOW: I used to put them on at New Year.
+
+scene 54%
+  sfx static
+  SURI: Hey. Did you feel that? Like the floor went soft?
+  MARLOW: The wheel is losing speed. The doors between the sections will close, as a precaution. I am so sorry. I can't stop them. I can only tell you about it.
+  SURI: Then run! It's not the whole way, it's just to the big arch! Go, go!
+  chase doors 45
+  win
+    sfx door
+    SURI: You're through! You're through, and it's shut behind you. I could hear your feet. I've got your feet on the speaker.
+    MARLOW: It is a long time since anybody ran on me. I'd forgotten that it tickles.
+  lose
+    sfx door
+    SURI: It's shut. Okay. Okay, don't panic, there's a crawlway under the third bench. It's just dusty.
+    MARLOW: It is sixty-one years of dust. I had been meaning to say something.
+  end
+
+scene 76%
+  SURI: That's the fifth one in. I can see it from here. I can see it turning. Do you know, I've been up here for a month, and I didn't want to wake anyone. I thought that I could fix it by myself.
+  pause 2
+  SURI: I talked to Marlow, mostly.
+  MARLOW: We did all of the crosswords.
+  pause 1.5
+  SURI: One more box. It's by the window. You'll want to look out of the window. You're allowed.
+
+scene end
+  sfx bell
+  SURI: That's six! That's all of them. She's holding. Stop, stand still. Can you feel that? That's your own weight. You did that.
+  pause 2
+  MARLOW: If you look out now, there is a star that is slightly brighter than the others. It's a little to the left. That is where we are going.
+  pause 2.5
+  SURI: It doesn't look any nearer, does it.
+  MARLOW: It is, though.
+  pause 1.5
+  SURI: Hey, don't go back to bed yet. All right? There's tea. It's sixty-one years old, but there's tea.

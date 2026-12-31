@@ -31,6 +31,8 @@ pub enum Screen {
     Base,
     Codex,
     StepBook,
+    /// A short series of missions, by its id.
+    Series(String),
     Settings,
     About,
     Licences,
@@ -85,6 +87,7 @@ impl Screen {
             Screen::Base => "Harrow Light",
             Screen::Codex => "Codex",
             Screen::StepBook => "The Step Book",
+            Screen::Series(_) => "series",
             Screen::Settings => "Settings",
             Screen::About => "About",
             Screen::Licences => "Licences",
@@ -149,6 +152,9 @@ impl Screen {
             _ => {
                 if let Some(id) = name.strip_prefix("mission:") {
                     return Some(Screen::Mission(id.into()));
+                }
+                if let Some(id) = name.strip_prefix("series:") {
+                    return Some(Screen::Series(id.into()));
                 }
                 if let Some(id) = name.strip_prefix("activity:") {
                     return Some(Screen::Activity(id.into()));
