@@ -34,6 +34,13 @@ pub fn missing(plan: &Plan, voices: &Voices) -> Vec<Line> {
             }
         }
     }
+    let places = plan.course.iter().flat_map(|c| &c.cues).filter_map(paceborne_session::cues::place);
+    for (id, text) in places {
+        let clip = format!("cue-{id}");
+        if !voices.has(&clip) && seen.insert(clip.clone()) {
+            out.push(Line { clip, text, voice: 0, pitch: 1.0, rate: 1.05 });
+        }
+    }
     for mission in plan.mission.iter().chain(&plan.then).map(|m| &m.mission) {
         mission.walk(&mut |beat| {
             let Beat::Say { who, style, text } = beat else { return };

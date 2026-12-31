@@ -8,6 +8,7 @@ use paceborne_diary::{other, rhythm, Entry, Item as Noted};
 use paceborne_formats::{
     exif,
     export::{self, Item, Picture, Zone},
+    noted,
     reading::{Kind as From, StageKind as FromStage},
     twin, Course, Reading as FromReading, Recording, Sleep as FromSleep,
 };
@@ -39,6 +40,11 @@ pub struct Report {
     pub readings: usize,
     pub nights: usize,
     pub photos: usize,
+    pub meals: usize,
+    /// Calm exercises.
+    pub calm: usize,
+    /// Days with signs of the cycle.
+    pub cycle: usize,
     pub courses: Vec<Course>,
     pub first_ms: Option<i64>,
     pub last_ms: Option<i64>,
@@ -61,6 +67,9 @@ impl Report {
         self.readings += r.readings;
         self.nights += r.nights;
         self.photos += r.photos;
+        self.meals += r.meals;
+        self.calm += r.calm;
+        self.cycle += r.cycle;
         self.courses.extend(r.courses);
         if let (Some(from), Some(to)) = (r.first_ms, r.last_ms) {
             self.span(from, to);

@@ -102,7 +102,7 @@ CREATE TABLE reports(
 CREATE TABLE files(
   person INTEGER NOT NULL REFERENCES people ON DELETE CASCADE, name TEXT NOT NULL, at INTEGER NOT NULL,
   data TEXT NOT NULL, PRIMARY KEY(person, name));
-", "
+", "ALTER TABLE people ADD COLUMN heavy INTEGER;", "
 ALTER TABLE messages ADD COLUMN route TEXT;
 ALTER TABLE messages ADD COLUMN course TEXT;
 "];

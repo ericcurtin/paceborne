@@ -30,7 +30,6 @@ pub enum Screen {
     Mission(String),
     Base,
     Codex,
-    StepBook,
     /// A short series of missions, by its id.
     Series(String),
     Settings,
@@ -86,7 +85,6 @@ impl Screen {
             Screen::Mission(_) => "Mission",
             Screen::Base => "Harrow Light",
             Screen::Codex => "Codex",
-            Screen::StepBook => "The Step Book",
             Screen::Series(_) => "series",
             Screen::Settings => "Settings",
             Screen::About => "About",
@@ -129,7 +127,6 @@ impl Screen {
             "live" => Screen::Live,
             "base" => Screen::Base,
             "codex" => Screen::Codex,
-            "step-book" => Screen::StepBook,
             "settings" => Screen::Settings,
             "about" => Screen::About,
             "licences" => Screen::Licences,

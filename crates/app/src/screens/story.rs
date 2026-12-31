@@ -145,7 +145,6 @@ pub fn Story() -> Element {
                 div { class: "rows",
                     TaleRow {}
                     Row { icon: Icon::Book, title: "Codex", text: "People, places and what is known", value: format!("{}", all.codex.iter().filter(|p| story.codex.contains(&p.id)).count()), onclick: move |()| app.open(Screen::Codex) }
-                    super::stepbook::StepRow {}
                     Row { icon: Icon::Edit, title: "Your missions", text: "Write one, or open one from a friend", onclick: move |()| app.open(Screen::Builder(builder::Page::List)) }
                 }
                 section {
@@ -199,7 +198,7 @@ pub fn SeriesPage(id: String) -> Element {
                 p { b { "You have run all of it." } }
             }
         }
-        div { class: "prose", for (i, part) in series.page.text.split("\n\n").enumerate() { p { key: "{i}", {rich(part)} } } }
+        Prose { text: series.page.text.clone() }
         section {
             h2 { style: "margin-bottom:.5rem", "Missions" }
             div { class: "rows", for m in missions { MissionRow { key: "{m.id}", mission: m.clone() } } }
@@ -634,51 +633,13 @@ fn CodexEntry(page: &'static Page, hear: Signal<Option<String>>) -> Element {
     rsx! {
         details { class: "card fold",
             summary { b { "{page.title}" } }
-            div { class: "prose", for (i, part) in page.text.split("\n\n").enumerate() { p { key: "{i}", {rich(part)} } } }
+            Prose { text: page.text.clone() }
             if let Some((mission, scene)) = from {
                 if wanted {
                     div { class: "in-card", super::listen::Listen { mission: mission.clone(), only: scene } }
                 } else {
                     button { class: "text-button", onclick: move |_| hear.set(Some(page.id.clone())), "Hear where you found it" }
                 }
-            }
-        }
-    }
-}
-
-/// The parts of a text with `**strong**` and `*slanted*` words: the text, strong, slanted.
-fn runs(text: &str) -> Vec<(&str, bool, bool)> {
-    let (mut out, mut strong, mut slanted, mut rest) = (Vec::new(), false, false, text);
-    while !rest.is_empty() {
-        let (part, after) = rest.split_once('*').unwrap_or((rest, ""));
-        if !part.is_empty() {
-            out.push((part, strong, slanted));
-        }
-        if part.len() == rest.len() {
-            break;
-        }
-        rest = match after.strip_prefix('*') {
-            Some(after) => {
-                strong = !strong;
-                after
-            }
-            None => {
-                slanted = !slanted;
-                after
-            }
-        };
-    }
-    out
-}
-
-pub fn rich(text: &str) -> Element {
-    rsx! {
-        for (part, strong, slanted) in runs(text) {
-            match (strong, slanted) {
-                (false, false) => rsx! { "{part}" },
-                (true, false) => rsx! { b { "{part}" } },
-                (false, true) => rsx! { i { "{part}" } },
-                (true, true) => rsx! { b { i { "{part}" } } },
             }
         }
     }
@@ -704,9 +665,9 @@ fn PuzzleEntry(puzzle: &'static Puzzle) -> Element {
     rsx! {
         details { class: "card fold",
             summary { b { "{page.title}" } if solved { span { class: "muted", " solved" } } }
-            div { class: "prose", for (i, part) in page.text.split("\n\n").enumerate() { p { key: "{i}", {rich(part)} } } }
+            Prose { text: page.text.clone() }
             if solved {
-                p { class: "prose", role: "status", {rich(&puzzle.found)} }
+                div { role: "status", Prose { text: puzzle.found.clone() } }
             } else {
                 form { class: "form", onsubmit: look,
                     label { class: "field", span { "Your answer" } input { maxlength: "60", autocomplete: "off", value: "{answer}", oninput: move |e| { wrong.set(false); answer.set(e.value()); } } }

@@ -182,7 +182,7 @@ The missions that come with the app have recorded voices. Your own mission is re
 
 [story/puzzles.md](../story/puzzles.md) holds the small puzzles of the codex and [story/extras.md](../story/extras.md) the notes from behind the story. Each begins with `## id: Title` and a line `needs` with the mission that opens it. A puzzle also has `answer`, with `|` between answers that are all right, `hint` and `found`. Nothing in the story may wait for a puzzle.
 
-[story/steps.md](../story/steps.md) is the walking story. Its pages stand in order, each with a line `steps`: how many steps after the page before it opens.
+[story/walk.md](../story/walk.md) is the slow story. Its parts stand in order and open with the steps of the day.
 
 ## Short series
 

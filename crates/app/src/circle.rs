@@ -135,8 +135,16 @@ fn settle(address: &str, code: &str) -> Res<()> {
             device: "Sample".into(),
         };
         let one = One { address, token: ask(address, None, &call)?.token };
-        let mine =
-            Mine { shown: shown.into(), text: text.into(), approves: true, findable: true, sex, born: Some(born) };
+        let heavy = Some(if sex == Sex::Female { 55 } else { 75 });
+        let mine = Mine {
+            shown: shown.into(),
+            text: text.into(),
+            approves: true,
+            findable: true,
+            sex,
+            born: Some(born),
+            heavy,
+        };
         one.ask(SetMe { mine })?;
         all.push(one);
     }

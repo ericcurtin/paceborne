@@ -123,24 +123,6 @@ fn puzzles(text: &str) -> Vec<Puzzle> {
         .collect()
 }
 
-/// A page of the walking story.
-pub struct Stretch {
-    /// The steps of all days since the beginning that open it.
-    pub at: u32,
-    pub page: Page,
-}
-
-fn walk(text: &str) -> Vec<Stretch> {
-    let mut at = 0;
-    let mut out = Vec::new();
-    for mut page in pages(text) {
-        let [steps] = take_keys(&mut page, ["steps"]);
-        at += steps.parse().unwrap_or(5000);
-        out.push(Stretch { at, page });
-    }
-    out
-}
-
 /// A few missions that belong together and stand outside the big story, with the letters that
 /// open on the way.
 pub struct Series {
@@ -170,8 +152,8 @@ pub struct Library {
     pub extras: Vec<Extra>,
     pub puzzles: Vec<Puzzle>,
     pub series: Vec<Series>,
-    /// The slow story that goes on with the steps of every day.
-    pub walk: Vec<Stretch>,
+    /// The parts of the slow story that goes on with the steps of the day.
+    pub walk: Vec<Page>,
 }
 
 impl Library {
@@ -220,11 +202,6 @@ impl Library {
             });
             Some((m, scene?))
         })
-    }
-
-    /// How many pages of the walking story are open after so many steps.
-    pub fn pages_after(&self, steps: f64) -> usize {
-        self.walk.iter().take_while(|s| f64::from(s.at) <= steps).count()
     }
 
     pub fn person(&self, id: &str) -> Option<&Person> {
@@ -282,7 +259,7 @@ pub fn library() -> &'static Library {
             extras: extras(EXTRAS),
             puzzles: puzzles(PUZZLES),
             series: series(SERIES),
-            walk: walk(STEPS),
+            walk: pages(WALK),
         }
     })
 }
@@ -380,22 +357,6 @@ mod tests {
             l.missions.iter().find(|m| m.kind == Kind::Race && m.series.is_none()).map(|m| m.id.as_str()),
             Some("race01")
         );
-    }
-
-    #[test]
-    fn the_walking_story_goes_on_with_the_steps() {
-        let l = library();
-        assert!(l.walk.len() >= 20 && l.walk[0].at == 0);
-        for pair in l.walk.windows(2) {
-            let more = pair[1].at - pair[0].at;
-            assert!(
-                (2000..=8000).contains(&more) && !pair[1].page.text.contains("steps \n"),
-                "{}: {more}",
-                pair[1].page.id
-            );
-        }
-        let last = l.walk.last().unwrap().at;
-        assert_eq!([0.0, 2999.0, 3000.0, f64::from(last)].map(|s| l.pages_after(s)), [1, 1, 2, l.walk.len()]);
     }
 
     #[test]

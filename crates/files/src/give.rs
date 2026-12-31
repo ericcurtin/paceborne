@@ -250,7 +250,7 @@ const README: &str = "Everything that Paceborne knows, in open formats.
 
 activities.csv     one line for each activity, with the name of its file
 activities/        the activities second by second, as FIT files
-photos/            photos of the activities, with the day in the name
+photos/            photos of the activities and of the body, with the day in the name
 photos.csv         one line for each photo: its activity, when and where, and what is written under it
 health/            measured values by kind, one line for each, as CSV; sleep.csv has the nights
 diary.json         what was entered by hand: water, meals, weight, moods and so on

@@ -31,6 +31,8 @@ pub enum Item {
     Course(Box<Course>),
     Reading(Reading),
     Sleep(Sleep),
+    Meal(Meal),
+    Sign(Sign),
     /// Belongs to the recording that was given last.
     Picture(Box<Picture>),
     /// Something that is known but not kept, in plain words.

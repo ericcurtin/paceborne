@@ -709,11 +709,14 @@ fn Taken(report: Report) -> Element {
     if report.photos > 0 {
         lines.push(count(report.photos, "photo", "photos"));
     }
-    if report.traces > 0 {
-        lines.push(count(report.traces, "heart trace", "heart traces"));
+    if report.meals > 0 {
+        lines.push(count(report.meals, "meal", "meals"));
     }
-    if report.notices > 0 {
-        lines.push(count(report.notices, "notice about your heartbeat", "notices about your heartbeat"));
+    if report.calm > 0 {
+        lines.push(count(report.calm, "calm exercise", "calm exercises"));
+    }
+    if report.cycle > 0 {
+        lines.push(count(report.cycle, "day of your cycle", "days of your cycle"));
     }
     if !report.courses.is_empty() {
         lines.push(count(report.courses.len(), "route", "routes"));
