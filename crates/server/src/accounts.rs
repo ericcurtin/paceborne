@@ -286,6 +286,13 @@ impl Do for Export {
                 Ok(serde_json::json!({ "at_ms": r.get::<_, i64>(0)?, "text": r.get::<_, String>(1)? }))
             })
         };
+        let messages = ask.all("SELECT at, text, course FROM messages WHERE person=? ORDER BY at", [me], |r| {
+            let mut message = serde_json::json!({ "at_ms": r.get::<_, i64>(0)?, "text": r.get::<_, String>(1)? });
+            if let Some(route) = r.get::<_, Option<String>>(2)? {
+                message["route"] = serde_json::from_str(&route).unwrap_or_default();
+            }
+            Ok(message)
+        })?;
         let mut items = Vec::new();
         for id in ask.all("SELECT id FROM items WHERE person=? ORDER BY at", [me], |r| r.get::<_, String>(0))? {
             let item = ask.item(&id)?;
@@ -297,7 +304,7 @@ impl Do for Export {
             "followers": followers, "following": following,
             "items": items,
             "comments": texts("SELECT at, text FROM comments WHERE person=? ORDER BY at")?,
-            "messages": texts("SELECT at, text FROM messages WHERE person=? ORDER BY at")?,
+            "messages": messages,
             "clubs": Clubs { all: false }.run(ask)?,
             "devices": Devices {}.run(ask)?,
             "files": Files {}.run(ask)?,

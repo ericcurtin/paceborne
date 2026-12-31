@@ -360,6 +360,7 @@ fn a_route_goes_in_a_message() {
     let ask = || GetSentRoute { thread: thread.clone(), message: id.clone() };
     assert_eq!(ben.ask(ask()).unwrap(), course);
     assert_eq!(cat.refused(ask()), Why::NotFound);
+    assert_eq!(ann.ask(Export {}).unwrap()["messages"][0]["route"]["name"], course.name.as_str());
     assert!(send(Course::default()).is_err());
 }
 

@@ -377,6 +377,7 @@ mod tests {
             club: None,
             sex: Some(Sex::Male),
             age: None,
+            weight: None,
             since_ms: None,
         };
         let men = robin.ask(segment).unwrap().1;
