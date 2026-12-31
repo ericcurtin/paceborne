@@ -159,7 +159,7 @@ impl Songs {
         self.now = None;
     }
 
-    pub fn next(&mut self) -> [f32; 2] {
+    pub fn frame(&mut self) -> [f32; 2] {
         while !self.is_empty() {
             if let Some(frame) = self.now.as_mut().and_then(Song::next) {
                 self.silent = 0;
@@ -207,7 +207,7 @@ mod tests {
         let mut titles = Vec::new();
         let (mut last, mut waves, mut loudest) = (0.0, 0, 0.0f32);
         for _ in 0..RATE as usize * 19 / 10 {
-            let [l, r] = songs.next();
+            let [l, r] = songs.frame();
             assert_eq!(l, r);
             waves += u32::from(last < 0.0 && l >= 0.0);
             loudest = loudest.max(l.abs());
@@ -231,7 +231,7 @@ mod tests {
         }
         let mut songs = Songs::new(list(&dir), Some(5));
         assert!(!songs.is_empty());
-        assert_eq!(songs.next(), [0.0; 2]);
+        assert_eq!(songs.frame(), [0.0; 2]);
         assert!(songs.is_empty() && Songs::new(Vec::new(), None).is_empty());
         let _ = std::fs::remove_dir_all(dir);
     }

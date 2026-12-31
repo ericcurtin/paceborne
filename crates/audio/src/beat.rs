@@ -197,7 +197,7 @@ impl Beat {
         }
     }
 
-    pub fn next(&mut self) -> [f32; 2] {
+    pub fn frame(&mut self) -> [f32; 2] {
         if self.place >= self.half as f64 {
             self.strike();
             self.half += 1;
@@ -226,7 +226,7 @@ mod tests {
     fn steps(beat: &mut Beat) -> u64 {
         let before = beat.half;
         for _ in 0..(60.0 * RATE) as usize {
-            beat.next();
+            beat.frame();
         }
         (beat.half - before) / 2
     }
@@ -239,7 +239,7 @@ mod tests {
         beat.follow(Some(181));
         assert_eq!(beat.rate(), 182, "a small change is not followed");
         for _ in 0..RATE as usize * 6 {
-            beat.next();
+            beat.frame();
         }
         assert!(steps(&mut beat).abs_diff(182) <= 1);
         beat.follow(Some(30));
@@ -252,7 +252,7 @@ mod tests {
         let mut beat = Beat::new(Some(165));
         beat.follow(Some(150));
         assert_eq!(beat.rate(), 165);
-        let loudest = (0..30 * RATE as usize).fold(0.0f32, |m, _| m.max(beat.next()[0].abs()));
+        let loudest = (0..30 * RATE as usize).fold(0.0f32, |m, _| m.max(beat.frame()[0].abs()));
         assert!((0.3..1.0).contains(&loudest), "{loudest}");
     }
 }

@@ -49,10 +49,10 @@ impl Own {
         matches!(self, Own::Songs(songs) if songs.is_empty())
     }
 
-    fn next(&mut self) -> [f32; 2] {
+    fn frame(&mut self) -> [f32; 2] {
         match self {
-            Own::Beat(beat) => beat.next(),
-            Own::Songs(songs) => songs.next().map(|x| x * FILES),
+            Own::Beat(beat) => beat.frame(),
+            Own::Songs(songs) => songs.frame().map(|x| x * FILES),
         }
     }
 }
@@ -413,7 +413,7 @@ impl Player {
                 let under = if self.voice.is_some() || !self.batches.is_empty() { 0.22 } else { 1.0 };
                 let want = if band.on && !band.stopped { self.own_gain * under } else { 0.0 };
                 band.gain += (want - band.gain).clamp(-EASE, EASE * 0.3);
-                let pair = band.own.next();
+                let pair = band.own.frame();
                 l += pair[0] * band.gain;
                 r += pair[1] * band.gain;
             }

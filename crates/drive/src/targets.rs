@@ -40,6 +40,8 @@ fn key(kind: &Kind) -> (String, Measure) {
         Kind::BiggestClimb => ("climb".into(), Measure::Height),
         Kind::MostClimbing => ("climbing".into(), Measure::Height),
         Kind::Power(s) => (format!("power:{s}"), Measure::Watts),
+        Kind::SportTime(s, m) => (format!("{}:{m}", s.key()), Measure::Time),
+        Kind::Longest(s) => (format!("longest-{}", s.key()), Measure::Meters),
     }
 }
 
