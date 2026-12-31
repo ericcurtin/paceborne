@@ -7,6 +7,7 @@ These parts use the network. Each is off until you switch it on, except where th
 | Part | Asks | Gets to know | How it starts |
 |---|---|---|---|
 | Maps and heights | the map source you choose, see [MAPS.md](MAPS.md) | which area you look at | a switch |
+| Satellite map | tiles.maps.eox.at | which area you look at | you choose it on a map, with maps switched on |
 | Weather of an activity | api.open-meteo.com and archive-api.open-meteo.com | the day, and the place of the start rounded to 0.1 degrees, about 10 km | a switch |
 | Weather of the day | api.open-meteo.com | the place of your last outdoor activity rounded to 0.1 degrees, about 10 km, at most every three hours while you look at the coach | a switch |
 | More voices for the story | github.com | which pack you load | a button |

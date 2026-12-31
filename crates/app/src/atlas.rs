@@ -212,11 +212,10 @@ impl Desk {
                 }
                 continue;
             }
-            let (status, body, keep) = match shelf.maps().serve(&path) {
-                Some(d) => (200, d.png.to_vec(), d.missing.is_none()),
-                None => (404, Vec::new(), false),
-            };
-            answer(responder, status, "image/png", body, keep);
+            match shelf.maps().serve(&path) {
+                Some(d) => answer(responder, 200, d.kind(), d.png.to_vec(), d.missing.is_none()),
+                None => answer(responder, 404, "image/png", Vec::new(), false),
+            }
         }
     }
 
@@ -254,9 +253,10 @@ pub fn use_atlas(app: App) -> Atlas {
         }
         desk
     });
-    let other = desk.clone();
+    let (other, photos) = (desk.clone(), desk.clone());
     shell::use_asset_handler("map", move |ask, responder| desk.take((ask.uri().path().into(), responder)));
     shell::use_asset_handler("heat", move |ask, responder| other.take((ask.uri().path().into(), responder)));
+    shell::use_asset_handler("photo", move |ask, responder| photos.take((ask.uri().path().into(), responder)));
     // Times on segments are ready before the next start.
     use_effect(move || {
         let has_some = !app.activities.read().is_empty() && !atlas.segments.all.peek().is_empty();

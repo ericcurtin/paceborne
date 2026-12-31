@@ -35,6 +35,8 @@ pub struct Settings {
     pub online: bool,
     pub map: Source,
     pub heights: Option<Source>,
+    /// Asked only while `kind` is the one with photos.
+    pub photos: Option<Source>,
     /// For names on the map, such as `de`. Empty for the names as they are written there.
     pub language: String,
     pub kind: Kind,
@@ -48,6 +50,7 @@ impl Default for Settings {
             online: false,
             map: Source::open_free_map(),
             heights: Some(Source::terrain_tiles()),
+            photos: Some(Source::sentinel()),
             language: String::new(),
             kind: Kind::Street,
             limit: 200 << 20,
@@ -76,11 +79,23 @@ pub enum Missing {
     File(String),
 }
 
-/// A tile as PNG. When something is missing it says what, and shows what is known from farther out.
+/// A tile as PNG, or as JPEG for a photo. When something is missing it says what, and shows what is
+/// known from farther out.
 #[derive(Clone, Debug)]
 pub struct Drawn {
     pub png: Arc<Vec<u8>>,
     pub missing: Option<Missing>,
+}
+
+impl Drawn {
+    /// For the head of an answer.
+    pub fn kind(&self) -> &'static str {
+        if self.png.starts_with(&[0xff, 0xd8]) {
+            "image/jpeg"
+        } else {
+            "image/png"
+        }
+    }
 }
 
 /// Keeps what was used last, up to a sum of sizes.
@@ -271,7 +286,8 @@ impl Maps {
     pub fn credits(&self) -> Vec<Credit> {
         let s = self.settings();
         let mut out = Vec::new();
-        for source in std::iter::once(&s.map).chain(&s.heights) {
+        let photos = s.photos.iter().filter(|_| s.kind == Kind::Photo);
+        for source in std::iter::once(&s.map).chain(&s.heights).chain(photos) {
             for credit in &source.credits {
                 if !out.contains(credit) {
                     out.push(credit.clone());
@@ -550,6 +566,19 @@ impl Maps {
         Drawn { png, missing }
     }
 
+    /// A photo as it came from its source. An empty picture when there is none, because a web view
+    /// draws a frame around one that is not there.
+    pub(crate) fn photo(&self, tile: Tile) -> Drawn {
+        let source = self.settings().photos.filter(|s| tile.z <= s.deepest);
+        let (photo, missing) = match source.map(|s| self.tile(&s, tile)) {
+            Some(Ok(photo)) => (photo, None),
+            Some(Err(why)) => (None, Some(why)),
+            None => (None, None),
+        };
+        let empty = || Picture { wide: 1, side: 1, pixels: vec![0; 4], opaque: false }.png();
+        Drawn { png: Arc::new(photo.unwrap_or_else(empty)), missing }
+    }
+
     /// The same without making a PNG of it and without keeping it.
     pub fn render(&self, tile: Tile, look: &Look) -> (Picture, Option<Missing>) {
         let mut missing = None;
@@ -565,7 +594,7 @@ impl Maps {
             }
         }
         let relief = match self.settings().heights {
-            Some(source) if (look.hills || look.contours.is_some()) && tile.z >= 8 => {
+            Some(source) if (look.hills || look.contours.is_some()) && look.kind != Kind::Photo && tile.z >= 8 => {
                 Relief::new(tile, self.deepest(&source), |t| {
                     self.heights(t).map_err(|why| missing = missing.take().or(Some(why))).ok()
                 })
@@ -665,6 +694,9 @@ pub(crate) mod tests {
             }
             if ask.etag.is_some() {
                 return Ok(Answer { status: 304, ..Answer::default() });
+            }
+            if ask.url.ends_with(".jpg") {
+                return Ok(Answer { status: 200, body: vec![0xff, 0xd8, 0xff], ..Answer::default() });
             }
             let n: Vec<u32> = ask.url.split(['/', '.']).filter_map(|p| p.parse().ok()).collect();
             let &[.., z, x, y] = &n[..] else { return Ok(Answer { status: 400, ..Answer::default() }) };

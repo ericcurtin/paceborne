@@ -27,10 +27,13 @@ pub enum Kind {
     Steep,
     /// Which way the slopes face.
     Facing,
+    /// Pictures of the ground from space, with the ways over them.
+    Photo,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 5] = [Kind::Street, Kind::Outdoor, Kind::Winter, Kind::Steep, Kind::Facing];
+    pub const ALL: [Kind; 6] =
+        [Kind::Street, Kind::Outdoor, Kind::Photo, Kind::Winter, Kind::Steep, Kind::Facing];
 
     /// One letter for the address of a tile.
     pub fn letter(self) -> char {
@@ -40,6 +43,7 @@ impl Kind {
             Kind::Winter => 'w',
             Kind::Steep => 'p',
             Kind::Facing => 'f',
+            Kind::Photo => 'a',
         }
     }
 

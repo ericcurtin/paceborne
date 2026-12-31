@@ -630,7 +630,7 @@ pub fn MapView(
 #[component]
 fn Tiles(frame: Sheet) -> Element {
     let f = &frame.0;
-    let tiles: Vec<_> = f.tiles.iter().chain(&f.heat).collect();
+    let tiles: Vec<_> = f.ground.iter().chain(&f.tiles).chain(&f.heat).collect();
     rsx! {
         for (i, t) in tiles.iter().enumerate() {
             {

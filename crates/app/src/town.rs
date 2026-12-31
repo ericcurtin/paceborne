@@ -771,6 +771,7 @@ pub fn settings() -> Settings {
             13,
             "Made-up island, sample data",
         )),
+        photos: None,
         ..Settings::default()
     }
 }

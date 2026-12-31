@@ -140,6 +140,8 @@ pub struct Frame {
     pub look: Look,
     pub around: f64,
     pub units: Units,
+    /// Photos below the tiles.
+    pub ground: Vec<Shown>,
     pub tiles: Vec<Shown>,
     pub heat: Vec<Shown>,
     /// Lines and areas below the names, names, and marks above, as the inside of an SVG element.
@@ -348,9 +350,9 @@ fn write_shapes(out: &mut String, shapes: &[Shape]) {
 
 /// The credits in the lower right corner on a pale ground, and the scale at the left above them.
 /// Gives the SVG and what the names have to keep out of.
-fn corner(view: &View, credits: &[Credit]) -> (String, Vec<Area>) {
+fn corner(view: &View, theme: Theme, credits: &[Credit]) -> (String, Vec<Area>) {
     const SIZE: f64 = 9.0;
-    let (c, p, m) = (&view.camera, view.look.theme.palette(), view.margin);
+    let (c, p, m) = (&view.camera, theme.palette(), view.margin);
     let (mut out, mut taken) = (String::new(), Vec::new());
     let mut foot = c.height - m.bottom;
     if view.credits && !credits.is_empty() {
@@ -439,10 +441,11 @@ impl Maps {
     /// it on the thread of the user interface.
     pub fn frame(&self, view: &View) -> Frame {
         let look = view.look;
-        let theme = look.theme;
+        // Light words read best over a photo.
+        let theme = if look.kind == Kind::Photo { Theme::Dark } else { look.theme };
         let shapes = shapes(&view.camera, &view.overlays, theme, view.units);
         let credits = self.credits();
-        let (corner, mut taken) = corner(view, &credits);
+        let (corner, mut taken) = corner(view, theme, &credits);
         let mut drawing = String::new();
         write_shapes(&mut drawing, &shapes.below);
         let mut missing = None;
@@ -463,6 +466,12 @@ impl Maps {
             placed.iter().map(|p| Shown { placed: *p, path: path(p.tile) }).collect()
         };
         let tiles = shown(&format!("map/{}.{}", self.version(), view.retry));
+        let photos = self.settings().photos.filter(|_| look.kind == Kind::Photo);
+        let ground = photos.map_or_else(Vec::new, |s| {
+            let path = |t: Tile| format!("photo/{}.{}/{}/{}/{}.jpg", self.version(), view.retry, t.z, t.x, t.y);
+            let all = view.camera.visible_to(view.around, s.deepest);
+            all.into_iter().map(|p| Shown { placed: p, path: path(p.tile) }).collect()
+        });
         let heat = view.overlays.iter().find_map(|o| if let Overlay::Heat(h) = o { Some(h) } else { None });
         let heat = heat.map_or_else(Vec::new, |h| {
             *lock(&self.heat) = Some(h.clone());
@@ -473,6 +482,7 @@ impl Maps {
             look,
             around: view.around,
             units: view.units,
+            ground,
             tiles,
             heat,
             drawing,
@@ -485,7 +495,14 @@ impl Maps {
     /// The PNG for the path of a tile in a frame, or nothing when the path is not one of these.
     /// Any thread may ask.
     pub fn serve(&self, path: &str) -> Option<crate::Drawn> {
-        let mut parts = path.trim_start_matches('/').strip_suffix(".png")?.split('/');
+        let path = path.trim_start_matches('/');
+        if let Some(photo) = path.strip_prefix("photo/") {
+            let mut parts = photo.strip_suffix(".jpg")?.split('/').skip(1);
+            let mut next = || parts.next()?.parse::<u32>().ok();
+            let tile = Tile::new(next()?.try_into().ok()?, next()?, next()?)?;
+            return Some(self.photo(tile));
+        }
+        let mut parts = path.strip_suffix(".png")?.split('/');
         let (kind, version, look) = (parts.next()?, parts.next()?, read_look(parts.next()?)?);
         let (z, x, y) = (parts.next()?.parse().ok()?, parts.next()?.parse().ok()?, parts.next()?.parse().ok()?);
         let tile = Tile::new(z, x, y)?;
@@ -531,6 +548,7 @@ impl Maps {
     /// missing in it.
     pub fn svg(&self, frame: &Frame) -> (String, Option<Missing>) {
         let c = &frame.camera;
+        let ground = self.at_once(&frame.ground, |t| self.serve(&t.path));
         let drawn = self.at_once(&frame.tiles, |t| self.serve(&t.path));
         let heat = self.at_once(&frame.heat, |t| self.serve(&t.path));
         let mut out = format!(
@@ -538,20 +556,23 @@ impl Maps {
             c.width, c.height, css(frame.look.theme.palette().land),
         );
         let mut missing = frame.missing.clone();
-        for (i, (t, drawn)) in frame.tiles.iter().chain(&frame.heat).zip(drawn.into_iter().chain(heat)).enumerate() {
+        let all = frame.ground.iter().chain(&frame.tiles).chain(&frame.heat);
+        let below = if frame.ground.is_empty() { frame.tiles.len() } else { frame.ground.len() };
+        for (i, (t, drawn)) in all.zip(ground.into_iter().chain(drawn).chain(heat)).enumerate() {
             let Some(drawn) = drawn else { continue };
             missing = missing.or(drawn.missing);
             let [left, top, wide, high] = whole(&t.placed);
             // The ground overlaps a little, or a picture that is made larger shows seams.
-            let more = if i < frame.tiles.len() { 0.5 } else { 0.0 };
+            let more = if i < below { 0.5 } else { 0.0 };
             let (wide, high) = (wide as f64 + more, high as f64 + more);
             let _ = write!(
                 out,
-                "<image x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" preserveAspectRatio=\"none\" href=\"data:image/png;base64,{}\"/>",
+                "<image x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" preserveAspectRatio=\"none\" href=\"data:{};base64,{}\"/>",
                 left,
                 top,
                 wide,
                 high,
+                drawn.kind(),
                 base64(&drawn.png),
             );
         }
@@ -561,7 +582,7 @@ impl Maps {
     }
 
     /// The map and what lies on it as pixels, `scale` for each CSS pixel. It has no text, so the
-    /// credits have to stand beside it.
+    /// credits have to stand beside it. In place of photos it shows the streets.
     pub fn still(&self, frame: &Frame, scale: f64) -> (Picture, Option<Missing>) {
         let scale = scale.clamp(0.25, 4.0);
         let size = |v: f64| ((v * scale).round() as u32).clamp(1, 4096);
@@ -570,7 +591,11 @@ impl Maps {
             return (Picture { wide: 0, side: 0, pixels: vec![], opaque: true }, None);
         };
         pixels.fill(solid(frame.look.theme.palette().land, 1.0));
-        let look = |p: &Placed| Look { side: ((p.side * scale).ceil() as u32).clamp(64, 2048), ..frame.look };
+        let plain = match frame.look.kind {
+            Kind::Photo => Look { kind: Kind::Street, contours: None, ..frame.look },
+            _ => frame.look,
+        };
+        let look = |p: &Placed| Look { side: ((p.side * scale).ceil() as u32).clamp(64, 2048), ..plain };
         let tiles = self.at_once(&frame.tiles, |t| self.render(t.placed.tile, &look(&t.placed)));
         let heat = lock(&self.heat).clone();
         let heat = self.at_once(&frame.heat, |t| {
@@ -616,7 +641,7 @@ impl Frame {
     pub fn html(&self, base: &str) -> String {
         let c = &self.camera;
         let mut out = String::with_capacity(self.drawing.len() + self.tiles.len() * 200);
-        for t in self.tiles.iter().chain(&self.heat) {
+        for t in self.ground.iter().chain(&self.tiles).chain(&self.heat) {
             let [left, top, wide, high] = whole(&t.placed);
             let _ = write!(
                 out,
@@ -864,6 +889,33 @@ mod tests {
         ] {
             assert_eq!(read_look(&look_name(&look)), Some(look));
         }
+    }
+
+    #[test]
+    fn photos_lie_below_the_ways() {
+        let (fake, maps) = maps(true);
+        let mut v = view(16.0);
+        assert!(maps.frame(&v).ground.is_empty() && maps.credits().iter().all(|c| !c.text.contains("EOX")));
+        v.look.kind = Kind::Photo;
+        maps.change(crate::Settings { kind: Kind::Photo, ..maps.settings() }).unwrap();
+        let frame = maps.frame(&v);
+        assert!(frame.credits.iter().any(|c| c.text.contains("EOX")));
+        // The source ends at 14, so these are four times as wide as those of the ways.
+        assert!(frame.ground.iter().all(|t| t.placed.tile.z == 14) && frame.ground.len() < frame.tiles.len());
+        let photo = maps.serve(&frame.ground[0].path).unwrap();
+        assert_eq!((photo.kind(), photo.missing), ("image/jpeg", None));
+        let t = frame.ground[0].placed.tile;
+        assert!(fake.log.lock().unwrap().iter().any(|l| l.0.ends_with(&format!("/g/14/{}/{}.jpg", t.y, t.x))));
+        let ways = maps.render(frame.tiles[0].placed.tile, &frame.look).0;
+        assert!(!ways.opaque && ways.pixels.chunks(4).any(|p| p[3] == 0));
+        let (svg, missing) = maps.svg(&frame);
+        assert_eq!((svg.matches("data:image/jpeg").count(), missing), (frame.ground.len(), None));
+        // Without the network nothing is asked, and an empty picture takes the place.
+        maps.change(crate::Settings { online: false, ..maps.settings() }).unwrap();
+        let far = maps.serve("photo/1.0/14/1/1.jpg").unwrap();
+        assert_eq!((far.kind(), far.missing), ("image/png", Some(Missing::Off)));
+        // Small pictures in lists have no photos.
+        assert_eq!(pixel(&maps.still(&frame, 1.0).0, 5.0, 5.0)[3], 255);
     }
 
     #[test]

@@ -199,13 +199,19 @@ fn KindSheet(area: Option<Bounds>, onclose: EventHandler<()>) -> Element {
     let app = use_context::<App>();
     let atlas = use_context::<Atlas>();
     let (now, hills) = (atlas.settings.read().kind, atlas.settings.read().heights.is_some());
-    let kinds = Kind::ALL.into_iter().filter(move |k| hills || matches!(k, Kind::Street | Kind::Winter));
+    let photos = atlas.settings.read().photos.is_some() && (atlas.online() || now == Kind::Photo);
+    let kinds = Kind::ALL.into_iter().filter(move |k| match k {
+        Kind::Street | Kind::Winter => true,
+        Kind::Photo => photos,
+        _ => hills,
+    });
     let name = |kind: Kind| match kind {
         Kind::Street => ("Street", "Quiet, with the ways to run on"),
         Kind::Outdoor => ("Outdoor", "With lines of equal height"),
         Kind::Winter => ("Winter", "Pale ground, as under snow"),
         Kind::Steep => ("Steepness", "How steep the ground is"),
         Kind::Facing => ("Sun side", "Which way the slopes face"),
+        Kind::Photo => ("Satellite", "The ground from space in 2017, 10 m for each point"),
     };
     let legend: Vec<(String, String)> = match now {
         Kind::Steep => {
@@ -233,6 +239,9 @@ fn KindSheet(area: Option<Bounds>, onclose: EventHandler<()>) -> Element {
                     for (color, text) in legend { li { key: "{text}", i { style: "background:{color}" } "{text}" } }
                 }
                 p { class: "fine", "Worked out from height data that is too coarse for short steep places. This is no avalanche forecast: read the bulletin of the region." }
+            }
+            if now == Kind::Photo {
+                p { class: "fine", "The pictures come from EOX in Austria, which sees the part of the map you look at. They are kept on this device, but not in saved areas." }
             }
             if let Some(area) = area {
                 Row { icon: Icon::Mountain, title: "Hills in 3D", text: "This part of the map from the side", onclick: move |()| { onclose.call(()); app.open(Screen::Map(Page::Hills(area))); } }
@@ -582,7 +591,8 @@ fn MapSettings() -> Element {
         async move { tokio::task::spawn_blocking(move || shelf.keeps()).await.unwrap_or(true) }
     });
     let used = (*room.read()).flatten().flatten();
-    let mut credits: Vec<_> = std::iter::once(&s.map).chain(&s.heights).flat_map(|s| s.credits.clone()).collect();
+    let photos = s.photos.iter().filter(|_| s.kind == Kind::Photo);
+    let mut credits: Vec<_> = std::iter::once(&s.map).chain(&s.heights).chain(photos).flat_map(|s| s.credits.clone()).collect();
     credits.dedup_by(|a, b| a.text == b.text);
     rsx! {
         Head { title: "Maps" }

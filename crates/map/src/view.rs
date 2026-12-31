@@ -153,7 +153,12 @@ impl Camera {
 
     /// The tiles on the screen and `around` pixels beyond, those in the middle first.
     pub fn visible(&self, around: f64) -> Vec<Placed> {
-        let z = self.level();
+        self.visible_to(around, MAX_ZOOM)
+    }
+
+    /// The same with none finer than `deepest`. They are larger then.
+    pub fn visible_to(&self, around: f64, deepest: u8) -> Vec<Placed> {
+        let z = self.level().min(deepest);
         let count = i64::from(1u32 << z);
         let side = self.world_px() / count as f64;
         let (cx, cy) = world(self.center);

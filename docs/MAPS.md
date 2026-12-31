@@ -50,6 +50,17 @@ Heights are used for the shading of hills, contour lines, climbs and the time th
 
 Heights can be switched off on their own.
 
+### Pictures from space
+
+These are asked for only while you have the satellite map open.
+
+| Source | Data | Save areas | Terms |
+|---|---|---|---|
+| EOxCloudless 2017 | Sentinel-2, the whole world without clouds, 10 m for each point | no, its terms do not mention it | https://creativecommons.org/licenses/by/4.0/ |
+
+The map can be made larger than the pictures are fine: from zoom 14 on they are only enlarged, and a path in a wood is not to be seen in them. The ways from the map lie over them for that reason.
+The later years of the same pictures are not free for all uses, so they are not used.
+
 Heights from a map are an estimate. A bridge gets the height of the valley below it, and narrow ridges are cut off. A climb of less than 2 m is not counted.
 
 ### Credits
@@ -61,6 +72,7 @@ The credits of the chosen sources are always shown on the map, because the licen
 - OpenStreetMap: "© OpenStreetMap contributors"
 - Terrain Tiles: the long list of its [sources](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
 - Mapterhorn: "© Mapterhorn"
+- Satellite: "[EOxCloudless](https://cloudless.eox.at) by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2017)"
 
 OpenStreetMap data is available under the Open Database License. See https://www.openstreetmap.org/copyright.
 Pictures of the map that you share need the credit as well.
@@ -97,6 +109,7 @@ The button with the layers on every map changes what it shows.
 |---|---|
 | Street | streets, paths and hills in quiet colours |
 | Outdoor | the same with lines of equal height |
+| Satellite | pictures from space with the streets, paths and names over them. Small pictures in lists show the street map |
 | Winter | pale ground, as under snow, so that a line on it is easy to see |
 | Steepness | how steep the ground is, in steps |
 | Sun side | which way the slopes face |

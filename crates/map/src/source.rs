@@ -26,6 +26,8 @@ pub enum Origin {
 pub enum Content {
     Vector,
     Heights(Encoding),
+    /// Pictures that are shown as they come.
+    Photo,
 }
 
 /// Text that is shown on the map, with its link.
@@ -148,6 +150,28 @@ impl Source {
             offline: None,
             keep_days: 180,
             terms: "https://mapterhorn.com/data-access/".into(),
+        }
+    }
+
+    /// The whole world from space without clouds, 10 m for each point. Later years are not free for
+    /// all uses. Nothing is said about fetching in advance, so it is not done.
+    pub fn sentinel() -> Source {
+        Source {
+            id: "s2cloudless-2017".into(),
+            name: "EOxCloudless".into(),
+            origin: Origin::Tiles(
+                "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2017_3857/default/g/{z}/{y}/{x}.jpg".into(),
+            ),
+            content: Content::Photo,
+            // The server has more, but only the same made larger.
+            deepest: 14,
+            credits: vec![credit(
+                "EOxCloudless by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2017)",
+                "https://cloudless.eox.at",
+            )],
+            offline: None,
+            keep_days: 720,
+            terms: "https://creativecommons.org/licenses/by/4.0/".into(),
         }
     }
 

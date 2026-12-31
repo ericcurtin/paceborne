@@ -106,6 +106,9 @@ pub fn contour_step(zoom: u8, units: Units) -> Option<(f32, i32)> {
     Some((step, 5))
 }
 
+/// How much of the ways shows over a photo, of 256.
+const OVER_PHOTO: u16 = 160;
+
 /// Draws `tile` from the vector tiles that cover it: one at the same or a lower zoom, or several
 /// at a higher one.
 pub fn draw(tile: Tile, data: &[(Tile, &Features)], relief: Option<&Relief>, look: &Look) -> Picture {
@@ -123,6 +126,14 @@ pub fn draw(tile: Tile, data: &[(Tile, &Features)], relief: Option<&Relief>, loo
         zoom: f32::from(tile.z),
         data: data.iter().map(|(at, f)| (Fit::new(tile, *at, side as f32), *f)).collect(),
     };
+    if look.kind == Kind::Photo {
+        pen.palette = Theme::Light.palette();
+        pen.theme = Theme::Light;
+        [Deck::Below, Deck::Ground, Deck::Above].into_iter().for_each(|d| pen.roads(d));
+        let mut pixels = pen.pixels.take();
+        pixels.iter_mut().for_each(|p| *p = (u16::from(*p) * OVER_PHOTO / 256) as u8);
+        return Picture { wide: side, side, pixels, opaque: false };
+    }
     pen.pixels.fill(color(look.kind.over(pen.palette.land, look.theme), 1.0));
     pen.grounds(|g| g < Ground::Water);
     if let Some(relief) = relief {
