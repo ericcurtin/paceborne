@@ -15,8 +15,8 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 340 |
-| partial | 65 |
+| done | 341 |
+| partial | 64 |
 | planned | 105 |
 | needs a sensor | 4 |
 | needs other people | 10 |
@@ -51,7 +51,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Live map while recording | Map page of the live screen | done |  |
 | Choose and order the values on the live screen | Editable live pages with large digits | done |  |
 | Live elevation and climb while recording | Barometer where present, else map height data | done |  |
-| Keep the screen on | Setting | partial | Not yet tried on a phone |
+| Keep the screen on | Setting | done |  |
 | Lock the live screen against touches | Hold to unlock | done |  |
 | Live values on the lock screen | Ongoing notification on Android, Live Activity on iPhone | planned | iPhone part needs a small Swift extension |
 | Phone as a second display for a watch workout | Heart rate live from our own watch app | partial | The recording runs on the phone; the watch shows its time, distance and pace |
