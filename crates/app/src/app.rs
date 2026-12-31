@@ -54,6 +54,7 @@ pub fn launch(options: Options) {
     // A widget, the recording on the lock screen, or a shortcut of the system.
     #[cfg(target_os = "ios")]
     {
+        crate::ios::follow();
         config = config.with_custom_event_handler(|event, _| {
             let shell::tao::event::Event::Opened { urls } = event else { return };
             for open in urls.iter().filter_map(|url| crate::said::link(url.as_str())) {

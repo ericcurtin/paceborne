@@ -4,9 +4,10 @@
 use crate::{
     model::{midnight, today},
     shown::Shown,
-    system::{self, data_dir, event, share_dir, LOCATION, STEPS},
+    system::{self, data_dir, event, share_dir, LOCATION, NOTIFY, STEPS},
 };
-use paceborne_apple::{health, outside, place, sheets, sound, steps, wrist};
+use chrono::Datelike as _;
+use paceborne_apple::{health, lock, notices, outside, place, print, sheets, sound, steps, wrist};
 use paceborne_core::{Input, Phase};
 use paceborne_desk::ble;
 use paceborne_store::{profile::OtherSound, Profile, Store};
@@ -29,7 +30,7 @@ pub fn ask(what: &Value) -> Option<Value> {
     Some(match text("do") {
         "phone" => json!({
             "gps": true, "location_on": place::is_on(), "steps": steps::is_there(), "battery_free": true,
-            "notifications": true, "bluetooth": true, "bluetooth_on": true,
+            "notifications": notices::allowed() != Some(false), "bluetooth": true, "bluetooth_on": true,
         }),
         "permissions" => what["names"]
             .as_array()?
@@ -51,6 +52,24 @@ pub fn ask(what: &Value) -> Option<Value> {
         // The sheet of the system does both: it has a line "Save to Files".
         "share" | "save" => Value::Bool(sheets::share_file(&share_dir().join(Path::new(text("name")).file_name()?))),
         "share-text" => Value::Bool(sheets::share_text(text("text"))),
+        "print" => {
+            let name = text("name");
+            let page = std::fs::read_to_string(share_dir().join(Path::new(name).file_name()?)).ok()?;
+            Value::Bool(print::page(name.rsplit_once('.').map_or(name, |n| n.0), &page))
+        }
+        "remind" => {
+            notices::plan(&planned(&what["list"]));
+            Value::Null
+        }
+        "lock-state" => json!({ "secure": lock::is_secure() }),
+        "unlock" => {
+            lock::ask(|good| event(&json!({ "unlocked": good }).to_string()));
+            Value::Null
+        }
+        "secure" => {
+            lock::hide(what["on"].as_bool().unwrap_or(false));
+            Value::Null
+        }
         "app-settings" | "location-settings" | "bluetooth-settings" => {
             sheets::settings();
             Value::Null
@@ -88,10 +107,50 @@ pub fn ask(what: &Value) -> Option<Value> {
     })
 }
 
+/// The reminders of the next weeks, the nearest first. What is over is left out by the system.
+fn planned(list: &Value) -> Vec<notices::Notice> {
+    let read = |r: &Value| {
+        let text = |name: &str| Some(r[name].as_str()?.to_string());
+        let day: chrono::NaiveDate = r["day"].as_str()?.parse().ok()?;
+        Some(notices::Notice {
+            year: day.year(),
+            month: day.month(),
+            day: day.day(),
+            minute: r["minute"].as_u64()? as u32,
+            title: text("title")?,
+            text: text("text")?,
+            open: text("open")?,
+        })
+    };
+    let mut all: Vec<_> = list.as_array().into_iter().flatten().filter_map(read).collect();
+    all.sort_by_key(|n| (n.year, n.month, n.day, n.minute));
+    all
+}
+
+/// Follows what the system tells about the app itself. Has to be called before the app has started.
+pub fn follow() {
+    notices::listen(|open| event(&json!({ "open": open }).to_string()));
+    notices::look(|| {
+        if notices::allowed() == Some(false) {
+            // Lets the app look again at what the phone allows.
+            event(&json!({ "permissions": { "granted": [], "refused": [] } }).to_string());
+        }
+    });
+    lock::follow(|in_front| {
+        let tell = move || event(&json!({ "resumed": in_front }).to_string());
+        if in_front {
+            notices::look(tell);
+        } else {
+            tell();
+        }
+    });
+}
+
 fn may(permission: &str) -> bool {
     match permission {
         LOCATION => place::allowed() == Some(true),
         STEPS => steps::allowed() == Some(true),
+        NOTIFY => notices::allowed() == Some(true),
         _ => false,
     }
 }
@@ -113,6 +172,7 @@ fn request(mut left: Vec<String>, granted: Vec<String>, refused: Vec<String>) {
     match name.as_str() {
         LOCATION => place::ask(next),
         STEPS => steps::ask(next),
+        NOTIFY => notices::ask(next),
         _ => next(false),
     }
 }

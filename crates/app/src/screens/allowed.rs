@@ -41,7 +41,7 @@ fn of_phone(phone: &Phone) -> Vec<Permission> {
             &[system::STEPS],
         );
     }
-    if phone.android >= 33 {
+    if system::IS_IPHONE || phone.android >= 33 {
         add(
             Icon::Bell,
             "Notifications",

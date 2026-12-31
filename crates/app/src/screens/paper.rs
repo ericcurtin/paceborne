@@ -104,7 +104,7 @@ pub fn PaperPage(id: String) -> Element {
         };
     };
     let print = move |_| {
-        if !system::IS_ANDROID {
+        if !system::IS_PHONE {
             document::eval("const page = document.querySelector('.paper').contentWindow; page.focus(); page.print();");
             return;
         }

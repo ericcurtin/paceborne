@@ -4,8 +4,11 @@
 #![cfg(target_os = "ios")]
 
 pub mod health;
+pub mod lock;
+pub mod notices;
 pub mod outside;
 pub mod place;
+pub mod print;
 pub mod sheets;
 pub mod sound;
 pub mod steps;

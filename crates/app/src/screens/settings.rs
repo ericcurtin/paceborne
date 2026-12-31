@@ -96,16 +96,18 @@ pub fn SettingsPage() -> Element {
                 div { class: "rows",
                     Row { icon: Icon::Lock, title: "Permissions and internet", text: "What is allowed, and why", onclick: move |()| app.open(Screen::Allowed) }
                     crate::lock::Setting {}
-                    if system::IS_ANDROID {
+                    if system::IS_PHONE {
                         Switch { title: "Plain notifications", text: "Without values, names or what they are about", on: p.plain_notices, onchange: move |on| app.set(|p| p.plain_notices = on) }
                     }
                 }
-                if system::IS_ANDROID {
-                    div { class: "rows",
-                        Row { icon: Icon::Pulse, tone: "heart", title: "Trackers and Health Connect", text: "Watches, bands, rings and scales", onclick: move |()| app.open(Screen::Connect) }
-                        Row { icon: Icon::Bluetooth, title: "Sensors", text: "Heart-rate straps and more, during a run", onclick: move |()| app.open(Screen::Sensors) }
-                        Row { icon: Icon::Scale, title: "Scales, cuffs and meters", text: "Take a result from the device", onclick: move |()| app.open(Screen::Meters) }
-                        Row { icon: Icon::Lap, title: "Values during a run", text: "Which numbers you see, and their order", onclick: move |()| app.open(Screen::Values) }
+                div { class: "rows",
+                    if system::IS_PHONE {
+                        Row { icon: Icon::Pulse, tone: "heart", title: if system::IS_IPHONE { "Trackers and Apple Health" } else { "Trackers and Health Connect" }, text: "Watches, bands, rings and scales", onclick: move |()| app.open(Screen::Connect) }
+                    }
+                    Row { icon: Icon::Bluetooth, title: "Sensors", text: "Heart-rate straps and more, during a run", onclick: move |()| app.open(Screen::Sensors) }
+                    Row { icon: Icon::Scale, title: "Scales, cuffs and meters", text: "Take a result from the device", onclick: move |()| app.open(Screen::Meters) }
+                    Row { icon: Icon::Lap, title: "Values during a run", text: "Which numbers you see, and their order", onclick: move |()| app.open(Screen::Values) }
+                    if system::IS_ANDROID {
                         Row { icon: Icon::Battery, tone: "lamp", title: "Keep recording", text: "Battery settings of this phone", onclick: move |()| app.open(Screen::KeepAlive) }
                     }
                 }

@@ -33,7 +33,7 @@ impl Lock {
             closed: Signal::new(!*app.sample.peek() && is_set(app)),
             left: Signal::new(None),
         });
-        if system::IS_ANDROID {
+        if system::IS_PHONE {
             // The list of recent apps shows a picture of the screen.
             let on = use_memo(move || app.profile.read().lock);
             use_effect(move || {
@@ -79,7 +79,7 @@ pub fn hides_cycle(app: App, diary: &[paceborne_diary::Entry]) -> bool {
 
 fn is_set(app: App) -> bool {
     // A backup of a phone may say that there is a lock, but it brings no code for a computer.
-    app.profile.peek().lock && (system::IS_ANDROID || kept(app, CODE).is_some())
+    app.profile.peek().lock && (system::IS_PHONE || kept(app, CODE).is_some())
 }
 
 /// What is there instead of the app until somebody has unlocked it.
@@ -89,7 +89,7 @@ pub fn Closed() -> Element {
     let ask = move || system::act("unlock");
     // Asks by itself, once each time.
     use_effect(move || {
-        if system::IS_ANDROID && *lock.app.awake.peek() {
+        if system::IS_PHONE && *lock.app.awake.peek() {
             ask();
         }
     });
@@ -98,7 +98,7 @@ pub fn Closed() -> Element {
             div { class: "screen locked",
                 Mark { size: 64 }
                 h1 { "Paceborne is locked" }
-                if system::IS_ANDROID {
+                if system::IS_PHONE {
                     button { class: "button", onclick: move |_| ask(), "Unlock" }
                 } else {
                     Code { of: CODE, onopen: move |()| lock.answered(true) }
@@ -198,11 +198,11 @@ pub fn Setting() -> Element {
     let on = app.profile.read().lock;
     let turn = move |on: bool| {
         if !on {
-            if !system::IS_ANDROID && app.store().borrow().put(CODE, &None::<Vec<u8>>).is_err() {
+            if !system::IS_PHONE && app.store().borrow().put(CODE, &None::<Vec<u8>>).is_err() {
                 return app.warn("This could not be saved. Is the storage full?");
             }
             app.set(|p| p.lock = false);
-        } else if !system::IS_ANDROID {
+        } else if !system::IS_PHONE {
             choosing.set(true);
         } else if system::ask(json!({ "do": "lock-state" }))["secure"].as_bool() == Some(true) {
             app.set(|p| p.lock = true);
@@ -210,14 +210,14 @@ pub fn Setting() -> Element {
             app.warn("This phone has no screen lock. Set one in its settings first.");
         }
     };
-    let text = if system::IS_ANDROID {
+    let text = if system::IS_PHONE {
         "With the fingerprint, face or code of this phone. Widgets show no values then"
     } else {
         "With a code, each time it starts"
     };
     rsx! {
         Switch { title: "Lock the app", text, on, onchange: turn }
-        if on && !system::IS_ANDROID && !*app.sample.read() {
+        if on && !system::IS_PHONE && !*app.sample.read() {
             crate::ui::parts::Row { title: "Lock it now", onclick: move |()| if is_set(app) { lock.closed.set(true) } }
         }
         if *choosing.read() {

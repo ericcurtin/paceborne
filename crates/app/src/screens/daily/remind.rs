@@ -168,7 +168,7 @@ pub fn follow(app: App, daily: Daily) {
         }
     });
     use_effect(move || {
-        if !system::IS_ANDROID || *app.sample.read() || daily.known.read().is_none() {
+        if !system::IS_PHONE || *app.sample.read() || daily.known.read().is_none() {
             return;
         }
         let plain = app.profile.read().plain_notices;
@@ -188,7 +188,7 @@ pub fn follow(app: App, daily: Daily) {
         }
     });
     use_future(move || async move {
-        if system::IS_ANDROID {
+        if system::IS_PHONE {
             return;
         }
         let mut said = due_now();
@@ -212,7 +212,7 @@ pub fn RemindersPage() -> Element {
     let settings = daily.settings.read().reminders.clone();
     let has = move |k: Kind| daily.settings.read().reminders.on.contains(&k);
     let turn = move |kind: Kind, yes: bool| {
-        if yes && system::IS_ANDROID && !system::has(system::NOTIFY) {
+        if yes && system::IS_PHONE && !system::has(system::NOTIFY) {
             system::request(&[system::NOTIFY]);
         }
         daily.set(|s| {
@@ -245,10 +245,10 @@ pub fn RemindersPage() -> Element {
     });
     let days = [today(), today() + Days::new(1)].map(|day| (day, on(app, daily, day)));
     let none = days.iter().all(|d| d.1.is_empty());
-    let refused = system::IS_ANDROID && !settings.on.is_empty() && !app.phone.read().notifications;
+    let refused = system::IS_PHONE && !settings.on.is_empty() && !app.phone.read().notifications;
     rsx! {
         Head { title: "Reminders" }
-        p { class: "muted", if system::IS_ANDROID { "All are off until you switch them on. They work without a network. The phone may show one some minutes late to save power." } else { "All are off until you switch them on. On this device they are shown while Paceborne is open." } }
+        p { class: "muted", if system::IS_PHONE { "All are off until you switch them on. They work without a network. The phone may show one some minutes late to save power." } else { "All are off until you switch them on. On this device they are shown while Paceborne is open." } }
         if refused {
             div { class: "card notice", p { "Notifications are switched off for Paceborne, so nothing can be shown." }
                 button { class: "button small", onclick: move |_| system::act("app-settings"), "Open the settings of the phone" } }

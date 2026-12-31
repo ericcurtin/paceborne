@@ -66,7 +66,7 @@ pub fn ReportPage() -> Element {
         good
     };
     let print = move |_| {
-        if !system::IS_ANDROID {
+        if !system::IS_PHONE {
             document::eval("const page = document.querySelector('.paper').contentWindow; page.focus(); page.print();");
         } else if write() {
             system::ask(json!({ "do": "print", "name": name() }));
