@@ -47,9 +47,9 @@ pub fn words(state: &State, title: &str) -> Vec<u8> {
     }
     if live.meters > 0.0 || speed.is_some() {
         lines.push(state.units.distance_named(live.meters));
-        lines.extend(speed.map(|v| {
-            format!("{} {}", state.units.rate(live.sport, Some(v)), state.units.rate_name(live.sport))
-        }));
+        lines.extend(
+            speed.map(|v| format!("{} {}", state.units.rate(live.sport, Some(v)), state.units.rate_name(live.sport))),
+        );
     }
     // A long title must not push out the values.
     let title = short(&title, 30);
@@ -80,7 +80,12 @@ fn hold(goal: Goal, side: i8, state: &State) -> String {
         (_, 1) => ">Easier".into(),
         (Goal::Speed(low, high), _) => {
             let sport = state.live.sport;
-            format!("{}\u{2013}{} {}", state.units.rate(sport, Some(low)), state.units.rate(sport, Some(high)), state.units.rate_name(sport))
+            format!(
+                "{}\u{2013}{} {}",
+                state.units.rate(sport, Some(low)),
+                state.units.rate(sport, Some(high)),
+                state.units.rate_name(sport)
+            )
         }
         (Goal::Heart(low, high), _) => format!("{low}\u{2013}{high} bpm"),
         (Goal::Power(low, high), _) => format!("{low}\u{2013}{high} W"),
