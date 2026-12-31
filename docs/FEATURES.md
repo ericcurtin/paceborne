@@ -15,9 +15,9 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 262 |
-| partial | 72 |
-| planned | 176 |
+| done | 282 |
+| partial | 67 |
+| planned | 161 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
@@ -36,15 +36,15 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Wheelchair, handcycle and velomobile as full sports | Same recording, analysis and missions as running | planned |  |
 | Start, pause, resume, finish and discard | Large buttons, hold to finish | done |  |
 | Choose sport from the last one used | Start screen remembers the last sport | done |  |
-| Auto-pause for runs and rides | By movement and speed, set per sport | planned |  |
-| Automatic laps by distance or time | Lap every set distance or time | planned |  |
+| Auto-pause for runs and rides | By movement and speed, set per sport | done | Switch per sport, tried with the simulated runner |
+| Automatic laps by distance or time | Lap every set distance or time | done | By distance or by time |
 | Manual lap button | Lap button on the live screen, headset button as an option | partial | On the live screen; the headset button is open |
 | Splits per km or mile | Split table and chart | done |  |
 | Structured intervals with run and rest parts | Interval builder used by free runs, plans and missions | done |  |
 | Move to the next interval by itself or by hand | Setting per workout | done |  |
-| Goal for one workout by time, distance, energy or zone minutes | Goal with half-way and finished cues | partial | Time and distance; not yet energy or zone minutes |
+| Goal for one workout by time, distance, energy or zone minutes | Goal with half-way and finished cues | done | Time, distance, energy or zone minutes |
 | Pace target with alerts above, in and below the range | Spoken and vibrating pace guard | done |  |
-| Heart-rate zone target with alerts | Zone guard from any connected heart-rate source | planned | Needs a heart-rate source |
+| Heart-rate zone target with alerts | Zone guard from any connected heart-rate source | partial | Works with the simulated heart rate; not yet tried with a chest strap |
 | Spoken cues for time, distance, pace and splits | Choice of what is said and how often | planned |  |
 | Half-way notice | Cue at half of the time or distance goal | planned |  |
 | Spoken start, pause and stop | Part of the audio cues | planned |  |
@@ -59,9 +59,9 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Detect walks, runs and rides without starting a recording | Suggestion from phone movement and from imported exercises | planned | Coarser than a wrist tracker |
 | Confirm, change or refuse a detected activity | Review card with one tap | planned |  |
 | Minimum time per sport for detection | Setting | planned |  |
-| Treadmill and indoor runs by step count | Step-based distance with calibration | planned |  |
+| Treadmill and indoor runs by step count | Step-based distance with calibration | partial | Works with simulated steps; the step sensor of a phone is not yet tried |
 | Simulated pace for machines and bikes without sensors | Set a pace, the run and the mission advance with it | done |  |
-| Correct indoor distance after the run | Edit distance, stride length learns from it | partial | The distance can be put right; the stride length does not learn from it |
+| Correct indoor distance after the run | Edit distance, stride length learns from it | done | The step length learns from it |
 | Pool swim with pool length and lengths | Manual lengths on the phone, automatic from imports | done | Lengths are counted by a tap; automatic counting needs a worn sensor |
 | Open-water swim | Import, or phone in a dry bag | planned |  |
 | Manual entry of an activity | Form with sport, time, distance and effort | done |  |
@@ -83,7 +83,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Record without a network | Always, nothing depends on a network | planned |  |
 | Recover a recording after a crash | Every few seconds on disk, continues after restart | done |  |
 | Voice control to start, pause and resume | System shortcuts for start, pause and resume | planned | Depends on the assistant of the phone |
-| Choose tracking by GPS, steps or simulated pace | One switch on the start screen | planned |  |
+| Choose tracking by GPS, steps or simulated pace | One switch on the start screen | done | On the page of pauses, laps and the screen, and in the card "Distance from" before the start |
 | Hybrid race and circuit logging by exercise | Stations with time, load, distance and repeats | planned |  |
 
 ## Sensors and devices
@@ -130,11 +130,11 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Grade-adjusted pace | From a published energy-cost curve | planned |  |
 | Pace zones from a recent race | Zones from race time or time trial | done |  |
 | Heart-rate zones by age, measured maximum or own limits | Several public methods, or own values | done |  |
-| Separate heart-rate zones for runs and rides | Zones per sport | planned |  |
-| Time in each zone | Bars per activity, week and month | partial | Per activity and for the last four weeks; not by month |
+| Separate heart-rate zones for runs and rides | Zones per sport | done | Own highest and threshold heart rate for rides |
+| Time in each zone | Bars per activity, week and month | done | Per activity, by week and by month |
 | Route coloured by pace, heart rate or height | Colour choice on the map | done |  |
 | Lap and workout analysis | Bars per lap with target against actual | done |  |
-| Race view with split bars and projected finish | Own view when tagged as a race | planned |  |
+| Race view with split bars and projected finish | Own view when tagged as a race | done |  |
 | Cadence and stride length | From phone, sensor or import | done | Cadence is shown, stride length is not |
 | Ground contact time, vertical movement and ratio | Shown when a sensor or file has them | needs a sensor | A phone in a pocket cannot measure this well |
 | Form compared with your own range | Personal range after ten runs | needs a sensor | Same sensors as above |
@@ -143,15 +143,15 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Threshold power entry and estimate | Entry, 20-minute test, estimate | done |  |
 | Seven power zones | Zones from threshold power | done |  |
 | Weighted power, intensity and total work | Public formulas with own names | done |  |
-| Strengths in sprint, attack and climb power | Profile against published power tables | planned |  |
+| Strengths in sprint, attack and climb power | Profile against published power tables | done | Power against published tables, for rides with a power meter |
 | Speed of climbing in metres per hour | Shown on climbs | done |  |
 | Climb detection and category | Climbs found from height data, open rule | done |  |
 | Effort score per activity | Training impulse from heart rate, or perceived effort | done |  |
 | Effort for the week with a suggested range | Week band from the last weeks | done |  |
-| Weekly load target that follows readiness and plan | Target with reason shown | planned |  |
+| Weekly load target that follows readiness and plan | Target with reason shown | done |  |
 | Training state: too little, keeping, improving, too much | From seven days against four weeks | done | Described as a trend, not as injury risk |
 | Fitness, fatigue and form over time | Public impulse-response model | done |  |
-| Best efforts by distance for running | From 400 m to 50 km, all time and per year | partial | The three best of each distance; no list per year |
+| Best efforts by distance for running | From 400 m to 50 km, all time and per year | done | All time and by year |
 | Best efforts for cycling | Longest, highest, fastest and strongest | done |  |
 | Edit or remove a wrong best effort | Correct or exclude | planned |  |
 | Race results entered by hand as records | Official times beside measured ones | done |  |
@@ -169,7 +169,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Energy used per activity | Published energy tables, heart rate when there | done | Labelled as an estimate |
 | Carbon saved on commutes | Public emission factor | planned |  |
 | Top results of an activity | Three best facts of the outing | done |  |
-| Muscle map of a strength workout | Drawn figure shaded by sets | partial | Sets for each part of the body as bars; no shaded figure yet |
+| Muscle map of a strength workout | Drawn figure shaded by sets | done | Drawn figure shaded by sets |
 | Lifted volume, sets and best lifts | Strength history per exercise | done |  |
 | Recorded activity played back on the map | Animated line with chart | done |  |
 
@@ -180,20 +180,20 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Beginner plan to a first 5 km | Eight-week plan, with or without the story | done |  |
 | Plans for 5 km, 10 km, half and marathon | Plans by goal, level and days per week | done |  |
 | Cycling plans by weekly hours | Four-week blocks by type of effort | done |  |
-| Weekly plan from goals, time and equipment | Plan made by open rules on the device | planned |  |
-| Plan adapts to missed days, travel and tiredness | Moves or lowers sessions and says why | partial | Illness, soreness and missed days; travel is not asked |
+| Weekly plan from goals, time and equipment | Plan made by open rules on the device | done |  |
+| Plan adapts to missed days, travel and tiredness | Moves or lowers sessions and says why | done | Illness, soreness, missed days and trips |
 | Change one workout: longer, easier, other equipment | Quick changes on each session | partial | Easier, shorter, longer or another day; other equipment is not asked |
 | Recovery, keep and build weeks | Phase shown in the plan | done |  |
-| Workout suggestions for the day | Easier, steady, harder or something else | planned |  |
-| Set a focus: fitter, active, event or recovery | Focus steers suggestions | planned |  |
+| Workout suggestions for the day | Easier, steady, harder or something else | done |  |
+| Set a focus: fitter, active, event or recovery | Focus steers suggestions | done |  |
 | Workout with warm-up, main part and cool-down | All plan sessions have the three parts | done |  |
 | Custom workout builder | Editor for run, ride and strength | done |  |
 | Repeat blocks and circuits | Groups with a repeat count | done |  |
 | Save favourite workouts | Saved list | done |  |
 | Follow a workout step by step on phone and watch | Phone first, watch with our own app | partial | On the phone; the watch shows no steps yet |
-| Plan sessions combined with story missions | Any plan session can carry a mission | planned |  |
+| Plan sessions combined with story missions | Any plan session can carry a mission | done |  |
 | Leave or restart a plan | At any time, history kept | done |  |
-| Send workouts to other devices | Workout files for export | planned | Direct sending needs contracts with makers |
+| Send workouts to other devices | Workout files for export | done | As a workout file for a watch or a bike computer |
 | Race day pacing plan | Splits by course profile and goal | planned |  |
 
 ## Maps and routes
@@ -311,7 +311,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 |---|---|---|---|
 | Steps per day and hour | Phone steps joined with imported ones | partial | Shown from other apps and trackers; the step counter of the phone itself is not read yet |
 | Distance per day | From steps, stride and GPS | done |  |
-| Own stride length | Entry or learned from GPS | partial | Entry by hand; it is learned from positions for runs without them, not for the steps of the day |
+| Own stride length | Entry or learned from GPS | done | By hand, or learned from positions and from corrected treadmill runs |
 | Floors climbed | Barometer of the phone or import | partial | From a tracker or another app, not from the barometer of the phone |
 | Energy used per day | Resting and active parts, labelled estimate | done |  |
 | Active minutes | From intensity by public levels | done |  |
@@ -522,7 +522,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Heart rate during a workout | On screen when connected | planned |  |
 | Filter by time, level and equipment | Filters | done |  |
 | Programmes over several weeks | Four to twelve weeks | done |  |
-| Rehabilitation exercises logged | Own sport type with muscle map | planned | No treatment advice |
+| Rehabilitation exercises logged | Own sport type with muscle map | done | No treatment advice |
 | Workout on a TV | Large view, uses the mirroring of the phone | planned |  |
 | Story workouts at home without distance | Home missions with body-weight moves | planned |  |
 | Workout made from one sentence | Rules on the device, better with a connected model | done |  |
