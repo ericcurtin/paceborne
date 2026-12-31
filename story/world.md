@@ -589,3 +589,5 @@ The list is kept in the order of the missions. Add yours when you add one.
 | `umbrellas-loose` | side27 | a thousand red umbrellas went up the coast (not used yet) |
 | `blue-dry` | side29 | shut the drain in time and the blue letter came out dry (not used yet) |
 | `blue-hat` | side29 | the blue letter came out stuck to Idris's hat (not used yet) |
+| `maps-caught` | side30 | caught the tarpaulin with all nine hundred maps inside (not used yet) |
+| `maps-loose` | side30 | the maps went up the lane; Fintan has named a new country |
