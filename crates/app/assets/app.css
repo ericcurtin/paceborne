@@ -87,8 +87,9 @@ small { font-size: .8125em; }
 .head-actions { display: flex; }
 .card .head-actions { flex-wrap: wrap; }
 .tab-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding-top: .25rem; }
-.section-head { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; margin-top: .5rem; }
-.section-head > .muted:last-child, .section-head > .text-button { flex: none; max-width: 100%; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-top: .5rem; }
+.section-head > .muted:last-child { flex: none; }
+.tally { flex: none; white-space: nowrap; }
 
 /* Buttons */
 .button { min-height: 3.25rem; padding: .75rem min(1.5rem, 6vw); border-radius: 16px; font-weight: 620; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; text-align: center; background: var(--act); color: var(--act-ink); }

@@ -115,7 +115,7 @@ pub fn Story() -> Element {
                 section {
                     Segments { label: "Season", options: (1..=SEASONS.len()).map(|n| n.to_string()).collect::<Vec<_>>(), chosen: season as usize - 1,
                         onchange: move |i: usize| { chosen.set(i as u32 + 1); every.set(false); } }
-                    div { class: "section-head", style: "margin:1rem 0 .5rem", h2 { "Season {season}: {name}" } span { class: "muted", "{done} of {count}" } }
+                    div { class: "section-head", style: "margin:1rem 0 .5rem", h2 { "Season {season}: {name}" } span { class: "muted tally", "{done} of {count}" } }
                     div { class: "rows",
                         for m in listed { MissionRow { key: "{m.id}", mission: m.clone() } }
                     }
@@ -143,7 +143,7 @@ pub fn Story() -> Element {
                 }
                 for (name, list) in extra {
                     section { key: "{name}",
-                        div { class: "section-head", style: "margin-bottom:.5rem", h2 { "{name}" } span { class: "muted", "{list.iter().filter(|m| story.is_done(&m.id)).count()} of {list.len()}" } }
+                        div { class: "section-head", style: "margin-bottom:.5rem", h2 { "{name}" } span { class: "muted tally", "{list.iter().filter(|m| story.is_done(&m.id)).count()} of {list.len()}" } }
                         Few { list: list.into_iter().cloned().collect::<Vec<_>>() }
                     }
                 }
