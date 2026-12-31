@@ -630,12 +630,15 @@ pub fn MapView(
 #[component]
 fn Tiles(frame: Sheet) -> Element {
     let f = &frame.0;
+    let tiles: Vec<_> = f.tiles.iter().chain(&f.heat).collect();
     rsx! {
-        for t in f.tiles.iter().chain(&f.heat) {
+        for (i, t) in tiles.iter().enumerate() {
             {
                 let [left, top, wide, high] = t.place();
+                // On a wide screen that shows the whole world, a tile can be there twice.
+                let before = tiles[..i].iter().filter(|o| o.path == t.path).count();
                 rsx! {
-                    img { key: "{t.path}", src: "/{t.path}", alt: "", draggable: "false", decoding: "async",
+                    img { key: "{t.path} {before}", src: "/{t.path}", alt: "", draggable: "false", decoding: "async",
                         style: "left:{left}px;top:{top}px;width:{wide}px;height:{high}px" }
                 }
             }
