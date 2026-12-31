@@ -3,7 +3,7 @@
 //! engine can say them.
 
 use paceborne_audio::Voices;
-use paceborne_session::Plan;
+use paceborne_session::{Coach, Plan};
 use paceborne_story::{
     format::{clip_id, Beat},
     library::library,
@@ -29,7 +29,7 @@ pub fn missing(plan: &Plan, voices: &Voices) -> Vec<Line> {
     for line in include_str!("../../../story/cues.txt").lines().filter(|l| !l.starts_with('#')) {
         if let Some((id, text)) = line.split_once(": ") {
             let clip = format!("cue-{id}");
-            if !voices.has(&clip) {
+            if !voices.has(&clip) || plan.cues.coach == Coach::Phone {
                 out.push(Line { clip, text: text.into(), voice: 0, pitch: 1.0, rate: 1.05 });
             }
         }
@@ -63,7 +63,7 @@ fn manner(who: &str) -> (usize, f32, f32) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use paceborne_session::MissionPlan;
+    use paceborne_session::{CueSettings, MissionPlan};
     use paceborne_story::director::Plan as Length;
 
     #[test]
@@ -83,6 +83,8 @@ mod tests {
         let all = missing(&plan, &Voices::default());
         let clips: BTreeSet<&str> = all.iter().map(|l| l.clip.as_str()).collect();
         assert!(all.len() > 200 && clips.len() == all.len());
+        let phone = Plan { cues: CueSettings { coach: Coach::Phone, ..Default::default() }, ..Plan::default() };
+        assert!(missing(&phone, &Voices::default()).iter().all(|l| l.clip.starts_with("cue-")));
         let (iona, tam) = (manner("iona"), manner("tam"));
         assert!(iona.1 > tam.1 && iona.0 != tam.0 && tam.2 < 1.0);
         assert!(all.iter().all(|l| l.clip.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')));

@@ -11,6 +11,7 @@ use crate::{
     },
 };
 use dioxus::prelude::*;
+use paceborne_core::Activity;
 use paceborne_social::*;
 use paceborne_story::{format::Mission, library::library};
 use std::collections::BTreeMap;
@@ -23,6 +24,15 @@ pub fn titles(missions: &[String]) -> Vec<String> {
 /// The first mission that nobody ran. Whoever is on a run already cannot be seen from here.
 fn next<'a>(missions: &'a [String], told: &BTreeMap<String, Told>) -> Option<&'a String> {
     missions.iter().find(|id| !told.contains_key(*id))
+}
+
+/// A run of one's own with this mission that the others do not see yet.
+fn unshared(activities: &[Activity], mission: &str, from_ms: i64) -> Option<String> {
+    let ran = |a: &Activity| {
+        let more = a.extra.get("more_missions").and_then(|m| m.as_array());
+        a.extra.get("mission").into_iter().chain(more.into_iter().flatten()).any(|m| m["mission"] == mission)
+    };
+    activities.iter().filter(|a| a.start_ms >= from_ms && ran(a)).max_by_key(|a| a.start_ms).map(|a| a.id.clone())
 }
 
 #[component]
@@ -44,20 +54,27 @@ pub fn Telling(challenge: Challenge) -> Element {
         .rev()
         .filter_map(|id| Some((library().mission(id)?, told.get(id)?.clone())))
         .collect();
+    let mine = next.filter(|_| running).and_then(|m| unshared(&app.activities.read(), &m.id, challenge.from_ms));
+    let has_mine = mine.is_some();
     let part = told.len() as f64 / all.max(1) as f64 * 100.0;
     rsx! {
         section { class: "card form",
             p { class: "big", "{told.len()}" small { " of {counted(all, \"mission\", \"missions\")}" } }
             div { class: "meter", role: "img", "aria-label": "{part:.0} percent", i { style: "width:{part:.1}%" } }
             if let Some(m) = next {
-                p { "Nobody has run \u{201c}{m.title}\u{201d} yet. It is number {m.number} and takes {m.minutes} minutes." }
-                if running { button { class: "button full", onclick: move |_| app.open(Screen::Start(Some(m.id.clone()))), Glyph { icon: Icon::Go, size: 20 } "Run it for all" } }
+                if let Some(run) = mine {
+                    p { "You have run \u{201c}{m.title}\u{201d}, and the others do not know it yet. Share the run, and all can hear what happened." }
+                    button { class: "button full", onclick: move |_| open(app, Page::Share(run.clone())), Glyph { icon: Icon::People, size: 20 } "Share the run" }
+                } else {
+                    p { "Nobody has run \u{201c}{m.title}\u{201d} yet. It is number {m.number} and takes {m.minutes} minutes." }
+                }
+                if running && !has_mine { button { class: "button full", onclick: move |_| app.open(Screen::Start(Some(m.id.clone()))), Glyph { icon: Icon::Go, size: 20 } "Run it for all" } }
             } else {
                 p { "The whole season is told." }
             }
         }
         if !ran.is_empty() {
-            ol { class: "rows",
+            ol { class: "rows board",
                 for (m, by) in ran { ToldRow { key: "{m.id}", mission: m.id.clone(), title: m.title.clone(), number: m.number, by } }
             }
         }
@@ -102,6 +119,11 @@ mod tests {
         assert_eq!(next(&missions, &told), Some(&missions[1]));
         told.insert(missions[1].clone(), Told::default());
         assert_eq!(next(&missions, &told), None);
+        let mut run = Activity::default();
+        (run.id, run.start_ms) = ("a".into(), 50);
+        run.extra.insert("more_missions".into(), serde_json::json!([{ "mission": missions[1] }]));
+        assert_eq!(unshared(&[run.clone()], &missions[1], 40).as_deref(), Some("a"));
+        assert_eq!(unshared(&[run.clone()], &missions[1], 60).or(unshared(&[run], &missions[0], 0)), None);
         assert_eq!(titles(&["unknown".into(), missions[0].clone()]).len(), 1);
     }
 }

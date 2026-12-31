@@ -2,7 +2,7 @@
 //! Mixes the story, the coach and the sounds of a chase. The host asks for samples when it is
 //! ready to play them and keeps its sound device closed while there are none.
 
-use crate::{effects, music, synth::RATE, Beat, Songs, Voices};
+use crate::{effects, music, pitch::shift, synth::RATE, Beat, Songs, Voices};
 use paceborne_story::director::Sound;
 use serde::{Deserialize, Serialize};
 use std::{
@@ -99,6 +99,8 @@ pub struct Player {
     held: bool,
     pub story_gain: f32,
     pub cue_gain: f32,
+    /// How much higher than its recording the coach speaks.
+    pub pitch: f32,
     pub effect_gain: f32,
     pub music_gain: f32,
     pub own_gain: f32,
@@ -125,9 +127,21 @@ const LONGEST: usize = 20 * 60;
 
 /// A scene as a WAV file, for whoever listens without a run. Nothing when `go_on` says no.
 pub fn record(voices: Voices, sounds: Vec<Sound>, go_on: impl Fn() -> bool) -> Option<Vec<u8>> {
-    const HALF: u32 = crate::RATE / 2;
     let mut player = Player::new(voices);
     player.story(1, sounds);
+    take(player, go_on)
+}
+
+/// Some cues of the coach as a WAV file, to hear what a voice is like.
+pub fn record_coach(voices: Voices, clips: &[&str], pitch: f32) -> Option<Vec<u8>> {
+    let mut player = Player::new(voices);
+    player.pitch = pitch;
+    player.cue(&clips.iter().map(|c| c.to_string()).collect::<Vec<_>>());
+    take(player, || true)
+}
+
+fn take(mut player: Player, go_on: impl Fn() -> bool) -> Option<Vec<u8>> {
+    const HALF: u32 = crate::RATE / 2;
     let (mut samples, mut second) = (Vec::new(), vec![0; crate::RATE as usize * 2]);
     while player.is_active() && samples.len() < LONGEST * HALF as usize {
         if !go_on() {
@@ -160,6 +174,7 @@ impl Player {
             held: false,
             story_gain: 1.0,
             cue_gain: 1.0,
+            pitch: 1.0,
             effect_gain: 1.0,
             music_gain: 1.0,
             own_gain: 1.0,
@@ -330,6 +345,9 @@ impl Player {
                 Sound::Voice { clip, text, .. } => {
                     let gap = if is_story { GAP } else { CUE_GAP };
                     if let Some(mut sound) = self.voices.load(&clip) {
+                        if !is_story {
+                            sound = shift(&sound, self.pitch);
+                        }
                         sound.resize(sound.len() + frames(gap), 0.0);
                         self.voice = Some(Voice::Clip {
                             sound,

@@ -38,7 +38,7 @@ pub mod sources;
 pub mod talk;
 pub mod tiles;
 pub mod tools;
-mod voice;
+pub mod voice;
 
 pub use data::{provide, restore, Daily};
 

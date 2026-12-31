@@ -98,7 +98,9 @@ pub fn Story() -> Element {
         ("Slack Water, the radio show", Kind::Radio),
     ]
     .into_iter()
-    .map(|(name, kind)| (name, all.missions.iter().filter(|m| m.kind == kind && m.series.is_none()).collect::<Vec<_>>()))
+    .map(|(name, kind)| {
+        (name, all.missions.iter().filter(|m| m.kind == kind && m.series.is_none()).collect::<Vec<_>>())
+    })
     .filter(|(_, list)| !list.is_empty())
     .collect();
     rsx! {
@@ -281,8 +283,16 @@ pub fn MissionPage(id: String) -> Element {
     let series = mission.series.as_ref().and_then(|id| library().series.iter().find(|s| s.page.id == *id));
     let place = match series {
         Some(s) => format!("{}, mission {}", s.page.title, mission.number),
-        None if mission.season > 0 => format!("Season {}, mission {}", mission.season, mission.number),
-        None => String::new(),
+        None => match mission.kind {
+            Kind::Story => format!("Season {}, mission {}", mission.season, mission.number),
+            Kind::Side => "A side mission".into(),
+            Kind::Supply => "A supply run".into(),
+            Kind::Home => "At home, without a run".into(),
+            Kind::Interval => "With intervals".into(),
+            Kind::Race => "Race day".into(),
+            Kind::Beginner => format!("Eight weeks to half an hour, run {}", mission.number),
+            Kind::Radio => "Slack Water, the radio show".into(),
+        },
     };
     rsx! {
         Head { title: mission.title.clone(), sub: place }

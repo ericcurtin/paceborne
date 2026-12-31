@@ -269,7 +269,7 @@ pub fn RoutePage(id: String) -> Element {
             div { class: "actions",
                 button { class: "button lamp", onclick: follow, Glyph { icon: Icon::Go, size: 20 } "Follow" }
                 if !route.course.cues.is_empty() {
-                    button { class: "button second", onclick: move |_| cues.set(true), if route.course.cues.iter().all(|c| c.turn.is_way()) { "{route.course.cues.len()} turns" } else { "Turns and places" } }
+                    button { class: "button second", onclick: move |_| cues.set(true), if route.course.cues.iter().all(|c| c.turn.is_way()) { {crate::ui::counted(route.course.cues.len(), "turn", "turns")} } else { "Turns and places" } }
                 }
             }
         }

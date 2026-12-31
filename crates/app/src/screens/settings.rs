@@ -9,9 +9,17 @@ use crate::{
 };
 use dioxus::prelude::*;
 use paceborne_core::Units;
-use paceborne_session::Every;
+use paceborne_session::{Coach, Every};
 use paceborne_store::profile::{OtherSound, Sex, Theme};
 use paceborne_story::chase::HowMany;
+
+/// The voices for the cues. The deeper and the brighter one are made from the recording.
+const COACHES: [(Coach, &str); 4] = [
+    (Coach::Recorded, "As recorded"),
+    (Coach::Deeper, "Deeper"),
+    (Coach::Brighter, "Brighter"),
+    (Coach::Phone, "The phone's own"),
+];
 
 /// Birth year, height, weight and sex. Every one can stay empty.
 #[component]
@@ -119,6 +127,19 @@ pub fn SettingsPage() -> Element {
                         div { class: "chips wrap",
                             for (name, every) in PACES {
                                 button { key: "{name}", class: "chip", style: "padding-left:1rem", "aria-pressed": "{cues.every == every}", onclick: move |_| app.set(|p| p.cues.every = every), "{name}" }
+                            }
+                        }
+                    }
+                    div { class: "field", span { "Which voice" }
+                        div { class: "chips wrap",
+                            for (coach, name) in COACHES.into_iter().filter(|c| c.0 != Coach::Phone || system::IS_ANDROID) {
+                                button { key: "{name}", class: "chip", style: "padding-left:1rem", "aria-pressed": "{cues.coach == coach}",
+                                    onclick: move |_| {
+                                        app.set(|p| p.cues.coach = coach);
+                                        super::listen::coach(app, coach);
+                                    },
+                                    "{name}"
+                                }
                             }
                         }
                     }

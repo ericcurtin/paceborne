@@ -7,6 +7,7 @@ pub mod effects;
 pub mod music;
 pub mod ogg;
 pub mod pack;
+pub mod pitch;
 pub mod player;
 pub mod shelf;
 pub mod songs;
@@ -15,7 +16,7 @@ pub mod wav;
 
 pub use beat::{Beat, RATES, USUAL};
 pub use pack::{Pack, Voices};
-pub use player::{record, Own, Player, Playing};
+pub use player::{record, record_coach, Own, Player, Playing};
 pub use songs::Songs;
 
 /// Samples a second, left and right in turn.

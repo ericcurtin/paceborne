@@ -99,6 +99,8 @@ pub struct Voices {
     packs: Vec<Arc<Pack>>,
     /// Lines without a recording, spoken by the voice of the phone: one WAV file for each clip.
     spoken: Option<PathBuf>,
+    /// The phone says the cues of the coach too, though they are recorded.
+    phone: bool,
 }
 
 impl Voices {
@@ -119,10 +121,23 @@ impl Voices {
         self.spoken = Some(dir);
     }
 
+    pub fn set_phone(&mut self, phone: bool) {
+        self.phone = phone;
+    }
+
+    fn load_spoken(&self, clip: &str) -> Option<Vec<f32>> {
+        crate::wav::decode(&std::fs::read(self.spoken.as_ref()?.join(format!("{clip}.wav"))).ok()?)
+    }
+
     /// One channel at `RATE`.
     pub fn load(&self, clip: &str) -> Option<Vec<f32>> {
+        if self.phone && clip.starts_with("cue-") {
+            if let Some(sound) = self.load_spoken(clip) {
+                return Some(sound);
+            }
+        }
         let packed = self.packs.iter().rev().find_map(|p| crate::ogg::decode(&p.bytes(clip)?));
-        packed.or_else(|| crate::wav::decode(&std::fs::read(self.spoken.as_ref()?.join(format!("{clip}.wav"))).ok()?))
+        packed.or_else(|| self.load_spoken(clip))
     }
 }
 

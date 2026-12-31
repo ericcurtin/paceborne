@@ -4,7 +4,7 @@ use paceborne_audio::{songs, Beat, Own, Pack, Player, Playing, Songs, Voices};
 use paceborne_core::{geo::Pos, sport::Rate, track::way_live, Command, Input, Phase};
 use paceborne_device::{wrist, Load, Reading, Sensors, Wish};
 use paceborne_formats::course::Course;
-use paceborne_session::{Buzz, Effect, Journal, Music, Plan, Session, SessionInput, State};
+use paceborne_session::{Buzz, Coach, Effect, Journal, Music, Plan, Session, SessionInput, State};
 use paceborne_store::{
     profile::{Headset, OtherSound, Sensor},
     Store, StoreError,
@@ -322,6 +322,9 @@ impl Host {
         (player.story_gain, player.cue_gain) = (part(loud.story), part(loud.cues));
         (player.effect_gain, player.music_gain) = (part(loud.effects), part(loud.effects));
         player.own_gain = part(loud.music);
+        let coach = session.plan().cues.coach;
+        player.pitch = coach.pitch();
+        player.voices().set_phone(coach == Coach::Phone);
         match session.plan().cues.music {
             Music::None => {}
             Music::Beat { rate } => player.own(Own::Beat(Box::new(Beat::new(rate)))),

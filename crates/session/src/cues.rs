@@ -35,6 +35,30 @@ pub struct CueSettings {
     pub events: bool,
     pub loud: Loud,
     pub music: Music,
+    pub coach: Coach,
+}
+
+/// Whose voice says the cues.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Coach {
+    #[default]
+    Recorded,
+    Deeper,
+    Brighter,
+    /// The speech engine of the phone.
+    Phone,
+}
+
+impl Coach {
+    /// How much higher than the recording.
+    pub fn pitch(self) -> f32 {
+        match self {
+            Coach::Recorded | Coach::Phone => 1.0,
+            Coach::Deeper => 0.84,
+            Coach::Brighter => 1.16,
+        }
+    }
 }
 
 /// Music that the app itself plays for the whole run.
@@ -79,6 +103,7 @@ impl Default for CueSettings {
             events: true,
             loud: Loud::default(),
             music: Music::None,
+            coach: Coach::Recorded,
         }
     }
 }

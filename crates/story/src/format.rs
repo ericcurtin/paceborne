@@ -366,7 +366,9 @@ pub fn parse(text: &str) -> Result<Mission, ParseError> {
                 Some(kind) => mission.kind = kind,
                 None => return fail(n, format!("\"{rest}\" is not a kind of mission")),
             },
-            "series" if !is_id(rest) => return fail(n, "a series has a short name of small letters, digits and dashes"),
+            "series" if !is_id(rest) => {
+                return fail(n, "a series has a short name of small letters, digits and dashes")
+            }
             "series" => mission.series = Some(rest.into()),
             "season" => mission.season = number(0, 99)?,
             "number" => mission.number = number(0, 999)?,

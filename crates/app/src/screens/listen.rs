@@ -11,7 +11,8 @@ use dioxus::desktop as shell;
 #[cfg(any(target_os = "android", target_os = "ios"))]
 use dioxus::mobile as shell;
 use dioxus::{core::Task, prelude::*};
-use paceborne_audio::record;
+use paceborne_audio::{record, record_coach};
+use paceborne_session::Coach;
 use paceborne_story::{
     director::Sound,
     format::{Kind, Mission},
@@ -44,6 +45,33 @@ pub fn use_listen() {
         }
     });
 }
+
+/// A few words of the coach, to choose a voice by ear.
+pub fn coach(app: App, coach: Coach) {
+    if coach == Coach::Phone {
+        return super::daily::voice::say("Three kilometres. Good pace.");
+    }
+    let dir = app.dir();
+    let turn = WANTED.fetch_add(1, Ordering::Relaxed) + 1;
+    spawn(async move {
+        let words = ["n-3", "kilometres", "good-pace", "keep-going"];
+        let make = move || record_coach(paceborne_tracker::voices(&dir), &words, coach.pitch());
+        let piece = tokio::task::spawn_blocking(make).await.ok().flatten();
+        if let Some(piece) = piece.filter(|_| WANTED.load(Ordering::Relaxed) == turn) {
+            *made() = piece;
+            document::eval(ONCE);
+        }
+    });
+}
+
+/// Plays the piece in place of the one before.
+const ONCE: &str = "
+    const sound = await (await fetch('/listen/' + Date.now())).blob();
+    window.sample?.pause();
+    window.sample = new Audio(URL.createObjectURL(sound));
+    window.sample.onended = () => URL.revokeObjectURL(window.sample.src);
+    window.sample.play();
+";
 
 /// Plays the piece and says how it went: "ended" or "broken".
 const PLAY: &str = "
