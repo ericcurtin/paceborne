@@ -20,13 +20,18 @@
             android:id="@+id/steps_box"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:layout_weight="1.2"
+            android:orientation="vertical"
+            android:paddingEnd="6dp">
             <TextView
                 android:id="@+id/steps"
                 style="@style/Big"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="24dp"
+                android:autoSizeMaxTextSize="18sp"
+                android:autoSizeMinTextSize="11sp"
+                android:autoSizeTextType="uniform"
+                android:gravity="center_vertical"
                 android:text="8,240" />
             <TextView
                 style="@style/Small"
@@ -38,13 +43,18 @@
             android:id="@+id/sleep_box"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:layout_weight="1.15"
+            android:orientation="vertical"
+            android:paddingEnd="6dp">
             <TextView
                 android:id="@+id/sleep"
                 style="@style/Big"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="24dp"
+                android:autoSizeMaxTextSize="18sp"
+                android:autoSizeMinTextSize="11sp"
+                android:autoSizeTextType="uniform"
+                android:gravity="center_vertical"
                 android:text="7:20 h" />
             <TextView
                 style="@style/Small"
@@ -56,13 +66,18 @@
             android:id="@+id/readiness_box"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
+            android:layout_weight="1.05"
+            android:orientation="vertical"
+            android:paddingEnd="6dp">
             <TextView
                 android:id="@+id/readiness"
                 style="@style/Big"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="24dp"
+                android:autoSizeMaxTextSize="18sp"
+                android:autoSizeMinTextSize="11sp"
+                android:autoSizeTextType="uniform"
+                android:gravity="center_vertical"
                 android:text="74" />
             <TextView
                 style="@style/Small"
@@ -74,13 +89,17 @@
             android:id="@+id/water_box"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:layout_weight="0.8"
             android:orientation="vertical">
             <TextView
                 android:id="@+id/water"
                 style="@style/Big"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="24dp"
+                android:autoSizeMaxTextSize="18sp"
+                android:autoSizeMinTextSize="11sp"
+                android:autoSizeTextType="uniform"
+                android:gravity="center_vertical"
                 android:text="1.25 l" />
             <TextView
                 style="@style/Small"
