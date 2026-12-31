@@ -15,9 +15,9 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 325 |
-| partial | 67 |
-| planned | 118 |
+| done | 340 |
+| partial | 65 |
+| planned | 105 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
@@ -90,21 +90,21 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 
 | Feature | Paceborne | State | Note |
 |---|---|---|---|
-| Heart rate from a Bluetooth chest strap or armband | Standard heart-rate service with beat intervals | planned |  |
-| Heart rate sent live by a tracker or watch | Same standard service, with guided steps | planned | Some trackers need a tap for each share |
-| Running and cycling speed and cadence sensors | Standard speed and cadence services | planned |  |
-| Cycling power meter | Standard power service | planned |  |
-| Smart trainer and gym machine | Standard fitness machine service with trainer control | planned |  |
+| Heart rate from a Bluetooth chest strap or armband | Standard heart-rate service with beat intervals | done | Used on Android with a pretended sensor; not yet with a real one |
+| Heart rate sent live by a tracker or watch | Same standard service, with guided steps | done | Some trackers need a tap for each share |
+| Running and cycling speed and cadence sensors | Standard speed and cadence services | done | Used on Android with a pretended sensor; not yet with a real one |
+| Cycling power meter | Standard power service | done | Used on Android with a pretended sensor; not yet with a real one |
+| Smart trainer and gym machine | Standard fitness machine service with trainer control | done | Used on Android with a pretended sensor; not yet with a real one |
 | Heart rate from earphones | Through Apple Health on iPhone | planned | Only earphones that measure it |
-| Several sensors at the same time | One list with signal and battery | planned |  |
-| Reconnect during a workout | By itself, with a visible state | planned |  |
+| Several sensors at the same time | One list with signal and battery | done | Six at once on Android |
+| Reconnect during a workout | By itself, with a visible state | done | Shows "Searching", comes back by itself and sets the trainer again |
 | Send heart rate to gym machines | Phone passes on the measured heart rate | planned | Depends on the phone allowing Bluetooth sending |
-| Bluetooth body scale | Standard weight and body composition services | planned | Closed scales only through Health Connect or Apple Health |
-| Blood-pressure cuff | Standard blood-pressure service | planned |  |
-| Blood-glucose meter | Standard glucose service | planned |  |
-| Pulse oximeter | Standard oximeter service | planned |  |
-| Thermometer | Standard thermometer service | planned |  |
-| Phone as the step counter | Step sensor of the phone | planned |  |
+| Bluetooth body scale | Standard weight and body composition services | done | Used on Android with a pretended sensor; not yet with a real one. Closed scales only through Health Connect or Apple Health |
+| Blood-pressure cuff | Standard blood-pressure service | done | Used on Android with a pretended sensor; not yet with a real one |
+| Blood-glucose meter | Standard glucose service | done | Used on Android with a pretended sensor; not yet with a real one |
+| Pulse oximeter | Standard oximeter service | done | Used on Android with a pretended sensor; not yet with a real one |
+| Thermometer | Standard thermometer service | done | Used on Android with a pretended sensor; not yet with a real one |
+| Phone as the step counter | Step sensor of the phone | partial | Built; the phones it was tried on so far have no step sensor |
 | Pulse from the finger on the camera | Measured on the device, labelled as an estimate | planned |  |
 | Breathing rate from the front camera | Chest movement, labelled as an estimate | planned |  |
 | Several devices with automatic choice | Order of sources per value, overlaps never counted twice | done | Joined by quarters of an hour; the order can be set for all values or for one kind |
@@ -379,9 +379,9 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Resting heart rate and trend | With own range | done |  |
 | Heart-rate variability at night | Trend with own range | done |  |
 | Breathing rate at night | Trend with own range | done |  |
-| Blood oxygen | From an oximeter, an online connection or entry | partial | By hand or from other apps, no oximeter yet |
+| Blood oxygen | From an oximeter, an online connection or entry | done | From an oximeter, another app or by hand |
 | Skin temperature change at night | Difference from own normal | done |  |
-| Body temperature log | Entry, thermometer or import | partial | By hand; no thermometer yet |
+| Body temperature log | Entry, thermometer or import | done | By hand, from a thermometer or from other apps |
 | Notice when a value leaves the own range | Off by default | partial | Switch and plan; the notice itself is not yet tried on a phone |
 | High and low heart-rate notice | From data that arrives, with own limits | partial | Switch and own limits; neither the note on the page nor the notice was seen yet with values beyond them |
 | Notice of irregular rhythm | Shows notices the maker made | planned | Only over an online connection, we do not analyse rhythm |
@@ -463,7 +463,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 |---|---|---|---|
 | Medicine list with times and reminders | List, reminder, taken or skipped | done | List, taken, skipped and the notice used on Android |
 | Medicines shown from clinic records | Joined with your own list | done |  |
-| Glucose log with meal time and own range | Entry, meter or import | partial | By hand or from other apps, no meter yet |
+| Glucose log with meal time and own range | Entry, meter or import | done | By hand, from a meter or from other apps |
 | Share of glucose values in range | Simple count | done |  |
 | Records from a clinic | Import of standard health record files | done |  |
 | Records straight from clinic systems | None | not possible | Needs contracts with each provider |

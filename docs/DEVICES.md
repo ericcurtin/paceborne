@@ -62,11 +62,11 @@ What a maker's app passes on to Health Connect or Apple Health is decided by tha
 | Device family | Bluetooth | Health Connect | Apple Health | File | Watch app | Open service |
 |---|---|---|---|---|---|---|
 | Heart-rate chest straps and armbands | tested with a simulator | - | - | - | - | Heart Rate, 0x180D |
-| Running speed and cadence sensors | should work by the standard | - | - | - | - | Running Speed and Cadence, 0x1814 |
-| Cycling speed and cadence sensors | should work by the standard | - | - | - | - | Cycling Speed and Cadence, 0x1816 |
-| Cycling power meters | should work by the standard | - | - | - | - | Cycling Power, 0x1818 |
-| Smart trainers | should work by the standard | - | - | - | - | Fitness Machine, 0x1826 |
-| Treadmills, rowers, bikes and cross trainers | should work by the standard | - | - | should work by the standard | - | Fitness Machine, 0x1826 |
+| Running speed and cadence sensors | tested with a simulator | - | - | - | - | Running Speed and Cadence, 0x1814 |
+| Cycling speed and cadence sensors | tested with a simulator | - | - | - | - | Cycling Speed and Cadence, 0x1816 |
+| Cycling power meters | tested with a simulator | - | - | - | - | Cycling Power, 0x1818 |
+| Smart trainers | tested with a simulator | - | - | - | - | Fitness Machine, 0x1826 |
+| Treadmills, rowers, bikes and cross trainers | tested with a simulator | - | - | should work by the standard | - | Fitness Machine, 0x1826 |
 | Bike computers | - | - | - | should work by the standard | - | Activities as FIT, courses as FIT, TCX or GPX |
 | Earphones with a heart-rate sensor | should work by the standard | - | should work by the standard | - | - | Heart Rate, 0x180D, if the model offers it |
 
@@ -97,14 +97,14 @@ machine shows.
 
 | Device family | Bluetooth | Health Connect | Apple Health | File | Watch app | Open service |
 |---|---|---|---|---|---|---|
-| Weight scales | should work by the standard | should work by the standard | should work by the standard | should work by the standard | - | Weight Scale, 0x181D |
-| Body composition scales | should work by the standard | should work by the standard | should work by the standard | should work by the standard | - | Body Composition, 0x181B |
+| Weight scales | tested with a simulator | should work by the standard | should work by the standard | should work by the standard | - | Weight Scale, 0x181D |
+| Body composition scales | tested with a simulator | should work by the standard | should work by the standard | should work by the standard | - | Body Composition, 0x181B |
 | Scales that only talk to the maker's app | - | should work by the standard | should work by the standard | should work by the standard | - | No open service, values come through the maker's app |
-| Blood-pressure cuffs | should work by the standard | should work by the standard | should work by the standard | - | - | Blood Pressure, 0x1810 |
-| Blood-glucose meters | should work by the standard | should work by the standard | should work by the standard | - | - | Glucose, 0x1808 |
+| Blood-pressure cuffs | tested with a simulator | should work by the standard | should work by the standard | - | - | Blood Pressure, 0x1810 |
+| Blood-glucose meters | tested with a simulator | should work by the standard | should work by the standard | - | - | Glucose, 0x1808 |
 | Continuous glucose sensors | - | should work by the standard | should work by the standard | - | - | Values come through the maker's app |
-| Pulse oximeters | should work by the standard | should work by the standard | should work by the standard | - | - | Pulse Oximeter, 0x1822 |
-| Thermometers | should work by the standard | should work by the standard | should work by the standard | - | - | Health Thermometer, 0x1809 |
+| Pulse oximeters | tested with a simulator | should work by the standard | should work by the standard | - | - | Pulse Oximeter, 0x1822 |
+| Thermometers | tested with a simulator | should work by the standard | should work by the standard | - | - | Health Thermometer, 0x1809 |
 
 Many cheap scales, cuffs and oximeters use their own closed way of talking. They work only when their app writes to Health Connect or Apple Health.
 The battery level is read from every sensor that has the Battery service, 0x180F.
