@@ -3,7 +3,7 @@ use paceborne_audio::{Pack, Player, Voices};
 use paceborne_core::{geo::Pos, track::way_live, Command, Input, Phase};
 use paceborne_device::{wrist, Load, Reading, Sensors, Wish};
 use paceborne_formats::course::Course;
-use paceborne_session::{Buzz, Effect, Journal, Plan, Session, SessionInput, State};
+use paceborne_session::{cues, Buzz, Effect, Journal, Plan, Session, SessionInput, State};
 use paceborne_store::{
     profile::{Headset, OtherSound, Sensor},
     Store, StoreError,
@@ -62,6 +62,9 @@ pub struct Status {
     pub saved: Option<String>,
     /// The line of `state.mission.lines` that is heard now.
     pub line: Option<usize>,
+    /// What the coach says now.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub said: Option<String>,
     /// The sound stands still because of a call or pulled headphones.
     pub held: bool,
     pub devices: Vec<Device>,
@@ -122,6 +125,8 @@ struct Inner {
     session: Session,
     journal: Option<Journal>,
     ended_ms: Option<i64>,
+    /// The words of the coach, since when and until when they are to be read.
+    said: Option<(String, i64, i64)>,
     saved: bool,
     closed: bool,
     orders: Vec<Order>,
@@ -142,6 +147,20 @@ struct Wrist {
 }
 
 impl Inner {
+    /// Leaves the words up a little longer than it takes to say them.
+    fn read_along(&mut self, ms: i64, clips: &[String]) {
+        let new = cues::words(clips);
+        if new.is_empty() {
+            return;
+        }
+        let (text, since) = match self.said.take() {
+            Some((old, since, _)) if old != new && ms - since < 2000 => (format!("{old} {new}"), since),
+            _ => (new, ms),
+        };
+        let long = text.split(' ').count() as i64 * 450 + 3000;
+        self.said = Some((text, since, ms + long));
+    }
+
     fn tell(&mut self, bytes: &[u8]) {
         for wrist in &self.wrists {
             let (address, bytes) = (wrist.address.clone(), bytes.to_vec());
@@ -294,6 +313,7 @@ impl Host {
                 session,
                 journal,
                 ended_ms: None,
+                said: None,
                 saved: false,
                 closed: false,
                 orders: Vec::new(),
@@ -411,9 +431,13 @@ impl Host {
                 inner.ended_ms = Some(ms);
             }
             for effect in &effects {
-                if let Effect::Buzz(buzz) = effect {
-                    inner.orders.push(Order::Buzz(*buzz));
-                    inner.tell(crate::wrist::alert(*buzz));
+                match effect {
+                    Effect::Buzz(buzz) => {
+                        inner.orders.push(Order::Buzz(*buzz));
+                        inner.tell(crate::wrist::alert(*buzz));
+                    }
+                    Effect::Cue(clips) | Effect::Turn(clips) => inner.read_along(ms, clips),
+                    _ => {}
                 }
             }
             effects
@@ -457,6 +481,7 @@ impl Host {
             }
         }
         let mut inner = lock(&self.inner);
+        inner.said = inner.said.take().filter(|(.., until)| ms < *until);
         inner.tell_wrists(ms);
         std::mem::take(&mut inner.orders)
     }
@@ -554,6 +579,9 @@ impl Host {
         if let Some(speed) = live.avg_speed {
             text += &format!("  \u{b7}  {} {}", units.rate(live.sport, Some(speed)), units.rate_name(live.sport));
         }
+        if let Some(bpm) = live.heart {
+            text += &format!("  \u{b7}  {bpm} bpm");
+        }
         Note { title, text, phase: live.phase, moving_s: live.moving_s }
     }
 
@@ -582,6 +610,7 @@ impl Host {
             state: inner.session.state(),
             saved,
             line: line.and_then(|(number, index)| inner.session.line(number, index)),
+            said: inner.said.as_ref().map(|(text, ..)| text.clone()),
             held: inner.held,
             devices: inner.devices.clone(),
             steers: inner.machine.is_some(),

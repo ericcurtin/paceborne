@@ -10,6 +10,7 @@ use paceborne_core::{
 };
 use paceborne_formats::course::Turn;
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -263,6 +264,45 @@ pub fn turn_soon(at: Turn, meters: f64, units: Units) -> Clips {
     out
 }
 
+/// The clips to read instead of hearing them: "Distance 5.2 kilometres. Time 31 minutes."
+pub fn words(clips: &[String]) -> String {
+    let texts: HashMap<&str, &str> =
+        include_str!("../../../story/cues.txt").lines().filter_map(|l| l.split_once(": ")).collect();
+    let mut out = String::new();
+    let mut whole: Option<u32> = None;
+    let mut clips = clips.iter().map(String::as_str).peekable();
+    while let Some(clip) = clips.next() {
+        if let Some(n) = clip.strip_prefix("n-").and_then(|n| n.parse::<u32>().ok()) {
+            if out.ends_with('.') {
+                out.push_str(&n.to_string());
+            } else {
+                whole = Some(whole.unwrap_or_default() + n);
+            }
+        } else if clip == "hundred" {
+            whole = whole.map(|n| n * 100);
+        } else if let Some(text) = texts.get(clip).filter(|_| clip != "point") {
+            if !out.is_empty() {
+                out.push_str(if text.starts_with(char::is_uppercase) { ". " } else { " " });
+            }
+            out.push_str(text);
+        }
+        let more = clips.peek().is_some_and(|next| next.starts_with("n-") || *next == "hundred");
+        if let Some(n) = whole.filter(|_| !more) {
+            // A number at the start begins a new sentence, as in "Last one. 150 metres".
+            out.push_str(if out.is_empty() { "" } else { " " });
+            out.push_str(&n.to_string());
+            whole = None;
+            if clips.peek() == Some(&"point") {
+                out.push('.');
+            }
+        }
+    }
+    if !out.is_empty() {
+        out.push('.');
+    }
+    out
+}
+
 /// Every clip that can be asked for.
 pub fn all() -> Vec<String> {
     let mut out: Clips = (0..100).map(|n| format!("n-{n}")).collect();
@@ -342,6 +382,27 @@ mod tests {
 
     fn words(clips: Clips) -> String {
         clips.join(" ")
+    }
+
+    #[test]
+    fn can_be_read_instead() {
+        let live =
+            Live { meters: 5230.0, moving_s: 2023.0, avg_speed: Some(2.59), heart: Some(138), ..Live::default() };
+        let all = CueSettings { heart: true, ..CueSettings::default() };
+        assert_eq!(
+            super::words(&progress(&live, None, Units::Metric, &all)),
+            "Distance 5.2 kilometres. Time 33 minutes 43 seconds. Average pace 6 minutes 26 seconds per kilometre. Heart rate 138."
+        );
+        assert_eq!(super::words(&turn_soon(Turn::Left, 131.0, Units::Metric)), "150 metres. Turn left.");
+        assert_eq!(super::words(&turn_soon(Turn::Left, 100.0, Units::Metric)), "100 metres. Turn left.");
+        assert_eq!(super::words(&gap(12.0)), "Ahead by 12 seconds.");
+        assert_eq!(super::words(&one("paused")), "Paused.");
+        assert_eq!(super::words(&[]), "");
+        assert!(all_clips_have_words());
+    }
+
+    fn all_clips_have_words() -> bool {
+        all().iter().filter(|c| *c != "hundred" && *c != "point").all(|c| super::words(&one(c)).len() > 1)
     }
 
     #[test]
