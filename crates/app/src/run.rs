@@ -331,7 +331,7 @@ fn show_result(app: App, id: &str) {
     if *app.sample.peek() {
         if let Some(Link::Here(host)) = &*app.link.peek() {
             let recording = host.recording();
-            let _ = app.store().borrow().save(&recording.activity, Some(&recording.points));
+            let _ = app.store().borrow_mut().save_recording(&recording, chrono::Utc::now().timestamp_millis());
         }
     }
     app.reload();
