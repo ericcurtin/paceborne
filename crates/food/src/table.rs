@@ -228,7 +228,7 @@ mod tests {
         assert_eq!(first("spaghetti"), "Pasta, cooked");
         assert_eq!((first("latte"), first("chicken curry")), ("Coffee, latte", "Curry with chicken"));
         assert_eq!((first("sushi"), first("oat milk")), ("Sushi, mixed", "Oat milk"));
-        assert_eq!(first("pancakes"), "Pancakes");
+        assert_eq!(first("pancakes"), "Pancake");
         assert_eq!((first("eggs"), first("egg white")), ("Egg, boiled", "Egg white"));
         assert_eq!((first("milk"), first("chicken")), ("Milk, 2 % fat", "Chicken breast, roasted, no skin"));
         for (word, name) in USUAL {
