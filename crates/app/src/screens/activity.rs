@@ -2,6 +2,7 @@
 use crate::{
     model::{local, today, App, Screen},
     screens::{
+        certificate,
         edit::manual::seconds,
         maps::TraceCard,
         photos, private, tags,
@@ -133,6 +134,9 @@ pub fn ActivityPage(id: String) -> Element {
                         if let Some(k) = s.kcal { Stat { name: "Energy, estimate", value: count(k.round() as i64), unit: "kcal" } }
                     }
                     tags::Tags { activity: a.clone() }
+                    if certificate::earned(app, &a) {
+                        button { class: "button second", onclick: { let id = a.id.clone(); move |_| app.open(Screen::Certificate(id.clone())) }, Glyph { icon: Icon::Medal, size: 20 } "Certificate" }
+                    }
                     if !a.note.is_empty() { p { class: "prose", "{a.note}" } }
                     if a.source == paceborne_diary::SOURCE {
                         p { class: "fine", "Added by hand" }

@@ -31,7 +31,7 @@ const STYLE: &str = "@page{margin:14mm}body{margin:0 auto;max-width:45rem;paddin
 ol{list-style:none;margin:1rem 0 0;padding:0;columns:2 15rem;column-gap:2rem}li{display:flex;justify-content:space-between;gap:1rem;padding:.25rem 0;\
 border-bottom:1px solid #d8d5ce;break-inside:avoid}b{font-variant-numeric:tabular-nums;white-space:nowrap}";
 
-fn escape(text: &str) -> String {
+pub(super) fn escape(text: &str) -> String {
     text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;")
 }
 
@@ -55,6 +55,29 @@ fn page(route: &Saved, map: &str, units: Units) -> String {
         out += "</ol>";
     }
     out + "</body></html>"
+}
+
+/// A page that was made here, with the button that prints it. `name` is that of the file.
+#[component]
+pub(super) fn Printed(name: &'static str, text: String) -> Element {
+    let app = use_context::<App>();
+    let page = text.clone();
+    let print = move |_| {
+        if !system::IS_ANDROID {
+            document::eval("const page = document.querySelector('.paper').contentWindow; page.focus(); page.print();");
+            return;
+        }
+        let file = format!("{name}.html");
+        if std::fs::write(system::share_dir().join(&file), &page).is_ok() {
+            system::ask(json!({ "do": "print", "name": file }));
+        } else {
+            app.warn("The page could not be written. Is the storage full?");
+        }
+    };
+    rsx! {
+        button { class: "button full", onclick: print, "Print or save as PDF" }
+        iframe { class: "paper tall", title: "The page", srcdoc: "{text}", "sandbox": "allow-same-origin allow-modals" }
+    }
 }
 
 #[component]
@@ -103,28 +126,6 @@ pub fn PaperPage(id: String) -> Element {
             Empty { icon: Icon::Route, title: "This route is gone", text: "It was deleted." }
         };
     };
-    let print = move |_| {
-        if !system::IS_PHONE {
-            document::eval("const page = document.querySelector('.paper').contentWindow; page.focus(); page.print();");
-            return;
-        }
-        let text = made.peek().iter().flatten().map(|m| m.0.clone()).next().unwrap_or_default();
-        if std::fs::write(system::share_dir().join("route.html"), text).is_ok() {
-            system::ask(json!({ "do": "print", "name": "route.html" }));
-        } else {
-            app.warn("The page could not be written. Is the storage full?");
-        }
-    };
-    let name = route.course.name.clone();
-    let save = move |_| {
-        // The page on the screen is the old one while a new one is drawn.
-        if !made.finished() || private::to_leave_out(app, true).is_none() {
-            return;
-        }
-        if let Some((text, _)) = made.peek().iter().flatten().next() {
-            share_file(app, &format!("{}.html", file_name(&name)), "text/html", text);
-        }
-    };
     let made = made.read();
     rsx! {
         Head { title: "Print", sub: route.course.name.clone() }
@@ -136,12 +137,7 @@ pub fn PaperPage(id: String) -> Element {
             Some(None) => rsx! { p { class: "muted", role: "status", "There is no way to draw. All of it may lie in your private places." } },
             Some(Some((text, gaps))) => rsx! {
                 if *gaps { p { class: "muted", "Parts of the map are not on this device, so they are empty here." } }
-                div { class: "actions",
-                    button { class: "button lamp", onclick: print, "Print or save as PDF" }
-                    button { class: "button", onclick: save, "For a website" }
-                }
-                p { class: "fine", "For a website you get one file with everything in it. It loads nothing from elsewhere and fits into a frame of any size." }
-                iframe { class: "paper tall", title: "The page", srcdoc: "{text}", "sandbox": "allow-same-origin allow-modals" }
+                Printed { name: "route", text: text.clone() }
             },
         }
     }

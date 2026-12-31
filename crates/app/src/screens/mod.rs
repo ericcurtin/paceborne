@@ -2,6 +2,7 @@
 pub mod activity;
 pub mod allowed;
 pub mod builder;
+pub mod certificate;
 pub mod compare;
 pub mod connect;
 pub mod daily;
