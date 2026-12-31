@@ -275,7 +275,7 @@ fn Found(room: Room) -> Element {
         if let Some(s) = &room.snoring {
             section { class: "card",
                 h3 { "Snoring" }
-                dl { class: "stats",
+                dl { class: "stats two",
                     Stat { name: "Snoring", value: hours_text(s.snoring_min) }
                     Stat { name: "Listened", value: hours_text(s.measured_min) }
                     if !s.episodes.is_empty() {
@@ -319,6 +319,6 @@ fn Found(room: Room) -> Element {
                 Why { topic: "bedroom" }
             }
         }
-        button { class: "text-button", onclick: move |_| daily.unkeep::<Room>(&id, "Night with the phone"), Glyph { icon: Icon::Trash, size: 18 } "Delete what the phone found" }
+        button { class: "text-button with-icon", onclick: move |_| daily.unkeep::<Room>(&id, "Night with the phone"), Glyph { icon: Icon::Trash, size: 18 } "Delete what the phone found" }
     }
 }

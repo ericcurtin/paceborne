@@ -160,6 +160,7 @@ button.card, .tile { width: 100%; align-items: stretch; }
 .big small { font-size: .4em; font-weight: 560; letter-spacing: 0; color: var(--soft); }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.25rem, 1fr)); gap: 1rem .75rem; margin: 0; align-items: end; }
 .stats.three { grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr)); }
+.stats.two { grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); }
 .stat dt { font-size: .8125rem; color: var(--soft); }
 .stat dd { margin: 0; white-space: nowrap; font-size: 1.3125rem; font-weight: 620; letter-spacing: -.02em; line-height: 1.3; }
 .stat dd small { font-size: .625em; font-weight: 520; color: var(--soft); letter-spacing: 0; }
@@ -209,7 +210,7 @@ button.card, .tile { width: 100%; align-items: stretch; }
 .goal-line { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--hold); }
 .bars-names { display: flex; gap: .3125rem; margin-top: .375rem; }
 .bars-names span { flex: 1; display: flex; justify-content: center; font-size: .75rem; color: var(--soft); white-space: nowrap; min-width: 0; }
-.bars-names span:last-child { justify-content: flex-end; }
+.bars-names span:last-child:nth-child(n+10) { justify-content: flex-end; }
 .bars-names .strong { color: var(--ink); font-weight: 640; }
 .split { display: grid; grid-template-columns: 2.25rem 1fr 4rem 3.75rem; align-items: center; gap: .625rem; min-height: 2.25rem; font-size: .9375rem; }
 .meter.lap { display: block; height: .25rem; margin-top: .375rem; min-width: 6rem; }
