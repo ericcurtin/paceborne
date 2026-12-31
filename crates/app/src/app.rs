@@ -214,6 +214,7 @@ fn Main(app: App) -> Element {
                             Screen::KeepAlive => rsx! { screens::settings::KeepAlive {} },
                             Screen::Connect => rsx! { screens::connect::Connect {} },
                             Screen::HealthPrivacy => rsx! { screens::connect::Privacy {} },
+                            Screen::Allowed => rsx! { screens::allowed::Allowed {} },
                             Screen::Picture(id) => rsx! { screens::picture::Picture { key: "{id}", id } },
                             Screen::Change(id) => rsx! { screens::edit::change::Change { key: "{id}", id } },
                             Screen::Data => rsx! { screens::data::YourData {} },

@@ -82,8 +82,7 @@ pub fn DayLinePage() -> Element {
     let heart = heart.read().clone();
     let known = daily.known.read();
     let Some(k) = known.as_ref() else { return rsx! { Head { title: "One day" } Wait {} } };
-    let units = app.profile.read().units;
-    let mg = daily.settings.read().mg;
+    let scales = app.profile.read().scales(daily.settings.read().mg);
     let diary = daily.diary.read();
     let bounds = (from_ms, to_ms);
     let mut events = Vec::new();
@@ -146,7 +145,7 @@ pub fn DayLinePage() -> Element {
             Item::Calm(c) => calm.extend(span(e.at_ms, e.at_ms + (c.minutes * 60_000.0) as i64, bounds)),
             _ => notes.push(left),
         }
-        let l = line(e, units, mg, &names);
+        let l = line(e, scales, &names);
         events.push(Event {
             at_ms: e.at_ms,
             icon: l.icon,

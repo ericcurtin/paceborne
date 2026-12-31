@@ -21,7 +21,7 @@ pub struct Measure {
     pub cm: f64,
 }
 
-pub const POUND: f64 = 0.453_592_37;
+pub use paceborne_core::units::POUND;
 
 /// Days in which an old value fades to about a third.
 const FADE: f64 = 10.0;

@@ -41,7 +41,7 @@ pub fn Vo2() -> Element {
             "It takes two steady runs of ten minutes or more, outdoors and with a heart-rate sensor, within six weeks."
         };
         return rsx! {
-            Head { title: "VO2 max" }
+            Head { title: "VO₂ max" }
             Working {}
             Nothing { div { class: "card",
                 Empty { icon: Icon::Lungs, title: "Not enough to go by", text: missing,
@@ -66,7 +66,7 @@ pub fn Vo2() -> Element {
     let texts = values.iter().map(|v| v.map_or_else(String::new, |v| format!("{v:.1}"))).collect();
     let stands = standing(&who, value);
     rsx! {
-        Head { title: "VO2 max" }
+        Head { title: "VO₂ max" }
         Working {}
         section { class: "card",
             div {
@@ -86,7 +86,7 @@ pub fn Vo2() -> Element {
         if known.len() > 1 {
             section { class: "card",
                 h2 { "Over time" }
-                Curves { label: "VO2 max by week", series: vec![Series { name: "VO2 max".into(), tone: "one", values, texts }], names, marks, grid }
+                Curves { label: "VO₂ max by week", series: vec![Series { name: "VO₂ max".into(), tone: "one", values, texts }], names, marks, grid }
             }
         }
         section { class: "card",

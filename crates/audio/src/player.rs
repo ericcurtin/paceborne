@@ -136,6 +136,24 @@ impl Player {
         self.batches.iter_mut().filter(|b| b.number.is_some()).for_each(|b| b.sounds.clear());
     }
 
+    /// Ends the talk at once. It counts as played.
+    pub fn skip(&mut self) {
+        self.cut();
+        let heard = self.batches.iter().find(|b| b.index > 0);
+        if heard.is_some_and(|b| b.number.is_none()) {
+            return;
+        }
+        match &mut self.voice {
+            Some(Voice::Clip { sound, at, .. }) => {
+                sound.truncate(*at + frames(0.03));
+                let left = (sound.len() - *at) as f32;
+                sound[*at..].iter_mut().enumerate().for_each(|(i, s)| *s *= 1.0 - i as f32 / left);
+            }
+            Some(Voice::Wait(left)) => *left = 1,
+            None => {}
+        }
+    }
+
     /// Forgets everything. What was waiting counts as played.
     pub fn stop(&mut self) {
         self.done.extend(self.batches.drain(..).filter_map(|b| b.number));
@@ -359,6 +377,18 @@ mod tests {
         assert_eq!((p.now(), p.take_done()), (Some((1, 1)), vec![]));
         play(&mut p, 1.0);
         assert_eq!(p.take_done(), [1]);
+    }
+
+    #[test]
+    fn a_scene_can_be_left() {
+        let mut p = Player::new(Voices::default());
+        let line =
+            |text: &str| Sound::Voice { clip: "x".into(), who: "iona".into(), style: String::new(), text: text.into() };
+        p.story(7, vec![line("A long line that takes some time to say"), line("And one more of them")]);
+        play(&mut p, 0.2);
+        p.skip();
+        play(&mut p, 0.2);
+        assert_eq!((p.take_done(), p.is_active()), (vec![7], false));
     }
 
     #[test]

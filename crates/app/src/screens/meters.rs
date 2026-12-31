@@ -91,8 +91,7 @@ pub fn MetersPage() -> Element {
     let mut searching = use_signal(|| false);
     let phone = app.phone.read().clone();
     let mine = app.profile.read().meters.clone();
-    let units = app.profile.read().units;
-    let mg = daily.settings.read().mg;
+    let scales = app.profile.read().scales(daily.settings.read().mg);
     let new = |f: &&system::Found| is_meter(&f.services) && !mine.iter().any(|m| m.address == f.address);
     let found: Vec<_> = app.found.read().iter().filter(new).cloned().collect();
     // Android up to 11 finds Bluetooth devices only for apps that may know the position.
@@ -177,7 +176,7 @@ pub fn MetersPage() -> Element {
                     for (i, (r, item, ms, saved)) in rows.into_iter().enumerate() {
                         div { key: "{i}-{ms}", class: "row",
                             span { class: "row-text",
-                                b { {text(r.value, units, mg)} }
+                                b { {text(r.value, scales)} }
                                 span {
                                     if r.live { "Now, from {r.device}" }
                                     else if r.on_arrival { "{moment(r.at)}, when it arrived: the clock of {r.device} is not set" }
@@ -227,19 +226,19 @@ pub fn MetersPage() -> Element {
     }
 }
 
-fn text(value: Measure, units: paceborne_core::Units, mg: bool) -> String {
+fn text(value: Measure, scales: paceborne_core::units::Scales) -> String {
     let with = |name: &str, pulse: Option<f64>| match pulse {
         Some(p) => format!("{name}, pulse {p:.0}"),
         None => name.to_string(),
     };
     match value {
-        Measure::Weight { kg, fat: Some(fat) } => format!("{}, {fat:.1} % body fat", weight_text(kg, units)),
-        Measure::Weight { kg, fat: None } => weight_text(kg, units),
+        Measure::Weight { kg, fat: Some(fat) } => format!("{}, {fat:.1} % body fat", weight_text(kg, scales)),
+        Measure::Weight { kg, fat: None } => weight_text(kg, scales),
         Measure::Fat(fat) => format!("{fat:.1} % body fat"),
         Measure::Pressure { upper, lower, pulse } => with(&format!("{upper:.0}/{lower:.0} mmHg"), pulse),
-        Measure::Glucose(mmol) => glucose_text(mmol, mg),
+        Measure::Glucose(mmol) => glucose_text(mmol, scales.mg),
         Measure::Oxygen { share, pulse } => with(&format!("{share:.0} % oxygen"), pulse),
-        Measure::Temperature(c) => format!("{c:.1} °C"),
+        Measure::Temperature(c) => format!("{:.1} {}", scales.warmth(c), scales.warmth_unit()),
     }
 }
 

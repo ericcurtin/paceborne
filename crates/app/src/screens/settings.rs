@@ -18,7 +18,8 @@ use paceborne_story::chase::HowMany;
 pub fn BodyFields() -> Element {
     let app = use_context::<App>();
     let p = app.profile.read();
-    let imperial = p.units == Units::Imperial;
+    let scales = p.scales(false);
+    let imperial = scales.weight == Units::Imperial;
     let height =
         p.height_cm.map_or(String::new(), |h| if imperial { format!("{:.1}", h / 2.54) } else { format!("{h}") });
     let weight =
@@ -28,8 +29,14 @@ pub fn BodyFields() -> Element {
     };
     rsx! {
         div { class: "form",
-            Segments { label: "Units", options: vec!["Kilometres".into(), "Miles".into()], chosen: usize::from(imperial),
+            Segments { label: "Distance", options: vec!["Kilometres".into(), "Miles".into()], chosen: usize::from(p.units == Units::Imperial),
                 onchange: move |i| app.set(|p| p.units = [Units::Metric, Units::Imperial][i]) }
+            div { class: "pair",
+                Segments { label: "Weight and body measures", options: vec!["kg, cm".into(), "lb, in".into()], chosen: usize::from(imperial),
+                    onchange: move |i| app.set(|p| p.weight_units = Some([Units::Metric, Units::Imperial][i])) }
+                Segments { label: "Temperature", options: vec!["°C".into(), "°F".into()], chosen: usize::from(scales.warmth == Units::Imperial),
+                    onchange: move |i| app.set(|p| p.warmth_units = Some([Units::Metric, Units::Imperial][i])) }
+            }
             label { class: "field", span { "Name" }
                 input { value: "{p.name}", maxlength: "40", autocomplete: "off", onchange: move |e| app.set(|p| p.name = e.value().trim().into()) }
             }
@@ -86,6 +93,7 @@ pub fn SettingsPage() -> Element {
                     Row { icon: Icon::Share, title: "Your data", text: "Files in and out, backups, deleting", onclick: move |()| app.open(Screen::Data) }
                 }
                 div { class: "rows",
+                    Row { icon: Icon::Lock, title: "Permissions and internet", text: "What is allowed, and why", onclick: move |()| app.open(Screen::Allowed) }
                     crate::lock::Setting {}
                     if system::IS_ANDROID {
                         Switch { title: "Plain notifications", text: "Without values, names or what they are about", on: p.plain_notices, onchange: move |on| app.set(|p| p.plain_notices = on) }

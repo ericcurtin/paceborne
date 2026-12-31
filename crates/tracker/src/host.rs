@@ -397,6 +397,9 @@ impl Host {
         if matches!(input, SessionInput::Sensor(Input::Do(Command::Finish))) {
             player.cut();
         }
+        if matches!(input, SessionInput::Skip) {
+            player.skip();
+        }
         for effect in effects {
             match effect {
                 Effect::Story { number, sounds } => player.story(number, sounds),

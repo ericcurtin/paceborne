@@ -44,8 +44,7 @@ pub fn Sentence() -> Element {
     let mut text = use_signal(String::new);
     let settled = use_settled(text);
     let mut left_out = use_signal(Vec::<String>::new);
-    let units = app.profile.read().units;
-    let mg = daily.settings.read().mg;
+    let scales = app.profile.read().scales(daily.settings.read().mg);
     let meal = Meal::at(minute_of(&now_text()).unwrap_or(720));
     let parts = read(&settled.read(), &own(daily), meal);
     let entry = |item: Item| Entry { id: String::new(), at_ms: 0, offset_min: 0, note: String::new(), item };
@@ -54,7 +53,7 @@ pub fn Sentence() -> Element {
         .map(|p| {
             let entry = p.item.clone().map(entry);
             let wrong = entry.as_ref().and_then(|e| e.check().err());
-            let shown = entry.map(|e| line(&e, units, mg, &|_| None));
+            let shown = entry.map(|e| line(&e, scales, &|_| None));
             (p, shown, wrong)
         })
         .collect();

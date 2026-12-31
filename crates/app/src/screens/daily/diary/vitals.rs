@@ -217,12 +217,20 @@ pub fn VitalsPage() -> Element {
     let value = use_signal(String::new);
     let time = use_signal(now_text);
     let chosen: Kind = VITALS[*kind.read()];
+    let scales = app.profile.read().scales(false);
+    let warm = chosen == Kind::BodyTemperature;
+    let unit = if warm { scales.warmth_unit() } else { chosen.unit() };
     let (low, high) = chosen.possible();
+    let (low, high) = if warm { (scales.warmth(low), scales.warmth(high)) } else { (low, high) };
     let save = move |()| {
         let mut value = value;
         let Some(v) = number(&value.peek()) else { return app.warn("Type the value.") };
         let vital = VITALS[*kind.peek()];
-        if daily.add(Item::Vital(Vital { vital, value: v }), moment(daily, &time.peek()), "") {
+        if daily.add(
+            Item::Vital(Vital { vital, value: if vital == Kind::BodyTemperature { scales.celsius(v) } else { v } }),
+            moment(daily, &time.peek()),
+            "",
+        ) {
             value.set(String::new());
         }
     };
@@ -232,7 +240,7 @@ pub fn VitalsPage() -> Element {
         section { class: "card form",
             Choice { label: "What was measured", options: VITALS.iter().map(|k| k.name().to_string()).collect::<Vec<_>>(), chosen: Some(*kind.read()), onchange: move |i| kind.set(i) }
             div { class: "pair",
-                Field { label: "Value", unit: chosen.unit(), number: true, value, hint: "Between {low} and {high}" }
+                Field { label: "Value", unit, number: true, value, hint: "Between {low:.0} and {high:.0}" }
                 Field { label: "Time", kind: "time", value: time }
             }
             SaveButton { disabled: value.read().trim().is_empty(), onclick: save }

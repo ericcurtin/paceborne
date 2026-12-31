@@ -59,12 +59,13 @@ pub fn SourcesPage() -> Element {
     sort(&mut all, &general);
     let names: Vec<String> = all.iter().map(|o| o.0.clone()).collect();
     let own = daily.settings.read().order.clone();
-    let several: Vec<(String, Vec<(String, i64)>)> = kinds
+    let several: Vec<_> = kinds
         .into_iter()
         .filter(|(_, o)| o.len() > 1)
         .map(|(kind, mut o)| {
-            sort(&mut o, own.get(&kind).unwrap_or(&general));
-            (kind, o)
+            let order = own.get(&kind).unwrap_or(&general);
+            sort(&mut o, order);
+            (kind, o, !order.is_empty())
         })
         .collect();
     rsx! {
@@ -87,10 +88,10 @@ pub fn SourcesPage() -> Element {
                         }
                     }
                 }
-                p { class: "fine after", "When several sources saw the same walk, only the upper one is counted for that quarter of an hour. The arrow moves a source up." }
+                p { class: "fine after", "When several sources saw the same walk, only the upper one is counted for that quarter of an hour. The arrow moves a source up. As long as you have not chosen, the source that saw more of the day comes first, and for single values the newest one." }
                 Why { topic: "sources", text: "How sources are joined" }
             }
-            for (kind, list) in several {
+            for (kind, list, chosen) in several {
                 section { key: "{kind}",
                     div { class: "section-head sub",
                         h2 { "{name_of(&kind)}" }
@@ -101,7 +102,7 @@ pub fn SourcesPage() -> Element {
                     div { class: "rows",
                         for (i, (origin, ms)) in list.iter().enumerate() {
                             div { key: "{origin}", class: "row",
-                                span { class: "row-text", b { "{i + 1}. {origin_name(origin)}" } span { "Newest value {ago(*ms)}" } }
+                                span { class: "row-text", b { if chosen { "{i + 1}. " } "{origin_name(origin)}" } span { "Newest value {ago(*ms)}" } }
                                 if i > 0 {
                                     button { class: "icon-button up", "aria-label": "Trust {origin_name(origin)} more for this value", onclick: {
                                         let kind = kind.clone();

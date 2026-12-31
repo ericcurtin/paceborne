@@ -187,7 +187,8 @@ impl Chart {
         let mut m = Margin::all(edge);
         if panel.1 > 0.0 {
             m.top = 84.0;
-            if w >= WIDE {
+            // A tall map has more room above the card than beside it.
+            if w >= WIDE && w > h {
                 m.left = panel.0 + 56.0;
             } else {
                 m.bottom = (panel.1 + 44.0).min(h * 0.7);

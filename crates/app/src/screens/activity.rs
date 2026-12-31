@@ -82,7 +82,7 @@ pub fn ActivityPage(id: String) -> Element {
     let has_rate = a.sport.rate() != Rate::None && s.meters > 10.0;
     let parts = if has_rate { splits(&points, units.long()) } else { Vec::new() };
     let best = parts.iter().filter(|p| p.meters > units.long() * 0.98).filter_map(|p| p.speed()).fold(0.0, f64::max);
-    let when = local(a.start_ms, a.offset_min).format("%A, %-d %B %Y, %H:%M").to_string();
+    let when = local(a.start_ms, a.offset_min).format("%a, %-d %B %Y, %H:%M").to_string();
     let outcome: Option<Outcome> = a.extra.get("mission").and_then(|m| serde_json::from_value(m.clone()).ok());
     let pace = thin(&points, |p| p.speed.map(f64::from).filter(|v| *v > 0.3));
     let heart = thin(&points, |p| p.heart.map(f64::from));
@@ -274,7 +274,9 @@ fn StoryResult(outcome: Outcome) -> Element {
                 }
             }
             div { class: "actions",
-                button { class: "button small second", onclick: move |_| app.open(Screen::Base), "Use them at Harrow Light" }
+                if !outcome.items.is_empty() {
+                    button { class: "button small second", onclick: move |_| app.open(Screen::Base), "Use them at Harrow Light" }
+                }
                 button { class: "button small second", onclick: move |_| app.open(Screen::Mission(id.clone())), "Read the mission" }
             }
         }

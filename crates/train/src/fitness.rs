@@ -59,6 +59,7 @@ pub fn form_word(day: &Day) -> &'static str {
         f if f > 0.05 => "Fresh",
         f if f > -0.10 => "Balanced",
         f if f > -0.30 => "Building",
+        f if f > -0.50 => "Tired",
         _ => "Very tired",
     }
 }

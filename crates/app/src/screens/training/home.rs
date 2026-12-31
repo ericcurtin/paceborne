@@ -141,7 +141,7 @@ pub fn Tiles() -> Element {
                 Tile { icon: Icon::Flame, name: "Training load", value: "{load.week:.0}", text: "Usual week: {load.usual:.0}", page: Page::Fitness }
             }
             if let Some(v) = oxygen {
-                Tile { icon: Icon::Lungs, name: "VO2 max", value: "{v:.0}", text: "Estimate from your runs", page: Page::Vo2 }
+                Tile { icon: Icon::Lungs, name: "VO₂ max", value: "{v:.0}", text: "Estimate from your runs", page: Page::Vo2 }
             }
             if let Some(p) = five {
                 Tile { icon: Icon::Clock, name: "5 km", value: super::races::rough(p.likely), text: "What you could run now", page: Page::Races }

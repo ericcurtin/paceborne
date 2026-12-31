@@ -48,7 +48,7 @@ impl Page {
             Page::Fitness => "Fitness and form",
             Page::Records => "Records",
             Page::Races => "Race times",
-            Page::Vo2 => "VO2 max",
+            Page::Vo2 => "VO₂ max",
             Page::Zones => "Zones",
             Page::Log => "Training log",
             Page::Plan => "Training plan",

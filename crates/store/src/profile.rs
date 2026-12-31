@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-use paceborne_core::{field, recorder::step_length, splits::Body, track::Activity, Field, Sport, Units};
+use paceborne_core::{field, recorder::step_length, splits::Body, track::Activity, units::Scales, Field, Sport, Units};
 use paceborne_session::{CueSettings, Every};
 use paceborne_story::ChaseSettings;
 use serde::{Deserialize, Serialize};
@@ -61,6 +61,9 @@ pub struct Profile {
     pub ride_threshold_heart: Option<u8>,
     pub ride_own_heart: Option<[u8; 5]>,
     pub units: Units,
+    /// Without a choice of their own, weight and temperature go with the distance.
+    pub weight_units: Option<Units>,
+    pub warmth_units: Option<Units>,
     pub theme: Theme,
     pub auto_pause: bool,
     /// Sports that never pause by themselves, although others do.
@@ -136,6 +139,15 @@ impl Profile {
     /// Meeting other people over a server starts in the year of this birthday.
     pub const SOCIAL_AGE: i32 = 16;
 
+    pub fn scales(&self, mg: bool) -> Scales {
+        Scales {
+            distance: self.units,
+            weight: self.weight_units.unwrap_or(self.units),
+            warmth: self.warmth_units.unwrap_or(self.units),
+            mg,
+        }
+    }
+
     /// Too young for the social parts. Without a year of birth nobody is.
     pub fn is_young(&self, year: i32) -> bool {
         self.birth_year.is_some_and(|b| year - b < Profile::SOCIAL_AGE)
@@ -162,6 +174,8 @@ impl Default for Profile {
             ride_threshold_heart: None,
             ride_own_heart: None,
             units: Units::Metric,
+            weight_units: None,
+            warmth_units: None,
             theme: Theme::System,
             auto_pause: true,
             no_auto_pause: BTreeSet::new(),

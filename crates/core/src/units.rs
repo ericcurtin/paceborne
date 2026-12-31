@@ -13,6 +13,79 @@ pub enum Units {
 }
 
 pub const MILE: f64 = 1609.344;
+pub const POUND: f64 = 0.453_592_37;
+const INCH: f64 = 2.54;
+
+/// The unit of each kind of value. People mix them: miles, but kilograms and degrees Celsius.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Scales {
+    pub distance: Units,
+    /// Weight and the measures of the body.
+    pub weight: Units,
+    pub warmth: Units,
+    /// Blood glucose in mg/dL.
+    pub mg: bool,
+}
+
+impl Scales {
+    pub fn weight_unit(self) -> &'static str {
+        match self.weight {
+            Units::Metric => "kg",
+            Units::Imperial => "lb",
+        }
+    }
+
+    /// One of its units in kilograms.
+    pub fn weight_factor(self) -> f64 {
+        match self.weight {
+            Units::Metric => 1.0,
+            Units::Imperial => POUND,
+        }
+    }
+
+    pub fn body_unit(self) -> &'static str {
+        match self.weight {
+            Units::Metric => "cm",
+            Units::Imperial => "in",
+        }
+    }
+
+    /// One of its units in centimetres.
+    pub fn body_factor(self) -> f64 {
+        match self.weight {
+            Units::Metric => 1.0,
+            Units::Imperial => INCH,
+        }
+    }
+
+    pub fn warmth_unit(self) -> &'static str {
+        match self.warmth {
+            Units::Metric => "\u{b0}C",
+            Units::Imperial => "\u{b0}F",
+        }
+    }
+
+    pub fn warmth(self, celsius: f64) -> f64 {
+        match self.warmth {
+            Units::Metric => celsius,
+            Units::Imperial => celsius * 1.8 + 32.0,
+        }
+    }
+
+    pub fn warmth_change(self, celsius: f64) -> f64 {
+        match self.warmth {
+            Units::Metric => celsius,
+            Units::Imperial => celsius * 1.8,
+        }
+    }
+
+    pub fn celsius(self, shown: f64) -> f64 {
+        match self.warmth {
+            Units::Metric => shown,
+            Units::Imperial => (shown - 32.0) / 1.8,
+        }
+    }
+}
 
 impl Units {
     /// A kilometre or a mile in metres.
@@ -128,6 +201,16 @@ pub fn count(n: i64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn each_value_has_its_own_unit() {
+        let s = Scales { distance: Units::Imperial, warmth: Units::Imperial, ..Scales::default() };
+        assert_eq!((s.weight_unit(), s.body_unit(), s.warmth_unit()), ("kg", "cm", "\u{b0}F"));
+        assert!((s.warmth(37.0) - 98.6).abs() < 1e-9 && (s.celsius(98.6) - 37.0).abs() < 1e-9);
+        assert!((s.warmth_change(0.5) - 0.9).abs() < 1e-9);
+        let s = Scales { weight: Units::Imperial, ..Scales::default() };
+        assert!((80.0 / s.weight_factor() - 176.37).abs() < 0.01 && (s.body_factor() * 36.0 - 91.44).abs() < 1e-9);
+    }
 
     #[test]
     fn writes_numbers() {

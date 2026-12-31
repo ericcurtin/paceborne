@@ -98,7 +98,7 @@ pub fn Fitness() -> Element {
                     p { class: "muted", "Today" }
                     p { class: "big", "{form_word(&d)}" }
                 }
-                dl { class: "stats",
+                dl { class: "stats three",
                     Stat { name: "Fitness", value: "{d.fitness:.0}" }
                     Stat { name: "Fatigue", value: "{d.fatigue:.0}" }
                     Stat { name: "Form", value: signed(d.form) }

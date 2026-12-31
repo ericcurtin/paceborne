@@ -37,6 +37,8 @@ pub enum Screen {
     KeepAlive,
     Connect,
     HealthPrivacy,
+    /// What the phone allows and what may use the internet.
+    Allowed,
     Kind(paceborne_health::Kind),
     Sleep,
     Training(crate::screens::training::Page),
@@ -81,6 +83,7 @@ impl Screen {
             Screen::KeepAlive => "Keep recording",
             Screen::Connect => "Trackers and watches",
             Screen::HealthPrivacy => "Your health data",
+            Screen::Allowed => "Permissions and internet",
             Screen::Kind(kind) => kind.name(),
             Screen::Sleep => "Sleep",
             Screen::Training(page) => page.name(),
@@ -119,6 +122,7 @@ impl Screen {
             "keep-alive" => Screen::KeepAlive,
             "connect" => Screen::Connect,
             "health-privacy" => Screen::HealthPrivacy,
+            "allowed" => Screen::Allowed,
             "sleep" => Screen::Sleep,
             "data" => Screen::Data,
             "add" => Screen::NewActivity,
@@ -346,6 +350,10 @@ impl App {
     pub fn replace(mut self, screen: Screen) {
         let mut path = self.path.peek().clone();
         path.pop();
+        // Nobody who has finished wants to go back to the start.
+        while matches!(path.last(), Some(Screen::Start(_))) {
+            path.pop();
+        }
         if path.is_empty() {
             path.push(Screen::Today);
         }

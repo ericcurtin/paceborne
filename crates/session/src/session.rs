@@ -116,7 +116,7 @@ pub enum SessionInput {
     Played(u32),
     /// The runner chose the first or the second way.
     Choose(usize),
-    /// Leave out the rest of the step of a workout.
+    /// Leave out the rest of what is told now, or of the step of a workout.
     Skip,
 }
 
@@ -555,6 +555,8 @@ impl Session {
                 let actions = self.director.as_mut().map_or_else(Vec::new, |d| d.choose(*option));
                 self.act(actions, &mut out);
             }
+            // The player ends the scene and reports it as played.
+            SessionInput::Skip if self.state.speaking => {}
             SessionInput::Skip => self.next_step(),
         }
         self.speak(&mut out);
@@ -626,17 +628,17 @@ impl Session {
             Event::Phase(phase) => {
                 let clip = match phase {
                     // Coming back from a rest and the first start both lead here.
-                    Phase::Running if self.recorder.live().moving_s < 0.5 => "started",
+                    Phase::Running if self.recorder.live().moving_s < 0.5 => cues::began(self.recorder.live().sport),
                     Phase::Running => "resumed",
                     Phase::Resting | Phase::Paused => "paused",
-                    Phase::Finished => "finished",
+                    Phase::Finished => cues::ended(self.recorder.live().sport),
                     Phase::Ready => return,
                 };
                 out.push(Effect::Buzz(Buzz::Short));
                 if on {
                     self.wait(cues::one(clip));
                 }
-                if clip == "started" {
+                if *phase == Phase::Running && clip != "resumed" {
                     let said = self.guide.as_ref().and_then(Guide::start);
                     self.guide_said(said.into_iter().collect());
                 }
@@ -650,8 +652,8 @@ impl Session {
                 }
                 self.notice(Notice::Lap(*n, lap.meters, lap.moving_s));
             }
-            Event::SignalFound if on && started => self.wait(cues::one("signal-found")),
-            Event::SignalLost if on && started => self.wait(cues::one("signal-lost")),
+            Event::SignalFound if on && started => self.wait(cues::one("gps-found")),
+            Event::SignalLost if on && started => self.wait(cues::one("gps-lost")),
             _ => {}
         }
     }
@@ -673,7 +675,7 @@ impl Session {
         if live.heart.is_some() != self.had_heart {
             self.had_heart = live.heart.is_some();
             if self.plan.cues.events {
-                self.wait(cues::one(if self.had_heart { "heart-found" } else { "heart-lost" }));
+                self.wait(cues::one(if self.had_heart { "heart-rate-connected" } else { "heart-rate-lost" }));
             }
         }
         let tick = Tick {

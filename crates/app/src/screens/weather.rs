@@ -114,7 +114,7 @@ pub fn use_forecast() -> Signal<Forecast> {
 #[component]
 pub fn WeatherCard(activity: Activity, first: Pos) -> Element {
     let app = use_context::<App>();
-    let units = app.profile.read().units;
+    let scales = app.profile.read().scales(false);
     let known = of(&activity);
     let mut failed = use_signal(|| false);
     let (id, start, missing) = (activity.id.clone(), activity.start_ms, known.is_none());
@@ -140,8 +140,8 @@ pub fn WeatherCard(activity: Activity, first: Pos) -> Element {
             if failed() { p { class: "fine", "The weather could not be loaded. It is tried again when you come back to this page." } }
         };
     };
-    let imperial = units == Units::Imperial;
-    let (warmth, degree) = if imperial { (w.celsius * 1.8 + 32.0, "\u{b0}F") } else { (w.celsius, "\u{b0}C") };
+    let imperial = scales.distance == Units::Imperial;
+    let (warmth, degree) = (scales.warmth(w.celsius), scales.warmth_unit());
     let speed = |v: f64| if imperial { v * 2.236_94 } else { v * 3.6 };
     rsx! {
         section { class: "card",

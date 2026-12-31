@@ -15,9 +15,9 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 282 |
+| done | 291 |
 | partial | 67 |
-| planned | 161 |
+| planned | 152 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
@@ -80,7 +80,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Gear with distance and wear reminder | Shoes and bikes, default per sport, reminder at a set distance | done |  |
 | Bike parts tracked separately | Chain, tyres and others under a bike | done |  |
 | Weather of the activity | Optional lookup, off by default | planned | Sends a rough place and time to the weather service |
-| Record without a network | Always, nothing depends on a network | planned |  |
+| Record without a network | Always, nothing depends on a network | done | A recording with no network at all went well |
 | Recover a recording after a crash | Every few seconds on disk, continues after restart | done |  |
 | Voice control to start, pause and resume | System shortcuts for start, pause and resume | planned | Depends on the assistant of the phone |
 | Choose tracking by GPS, steps or simulated pace | One switch on the start screen | done | On the page of pauses, laps and the screen, and in the card "Distance from" before the start |
@@ -107,9 +107,9 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Phone as the step counter | Step sensor of the phone | planned |  |
 | Pulse from the finger on the camera | Measured on the device, labelled as an estimate | planned |  |
 | Breathing rate from the front camera | Chest movement, labelled as an estimate | planned |  |
-| Several devices with automatic choice | Order of sources per value, overlaps never counted twice | planned |  |
-| See which source a number came from | Source line on every value | planned |  |
-| Last sync time per source | Status page for all sources | planned |  |
+| Several devices with automatic choice | Order of sources per value, overlaps never counted twice | done | Joined by quarters of an hour; the order can be set for all values or for one kind |
+| See which source a number came from | Source line on every value | done |  |
+| Last sync time per source | Status page for all sources | done | Health, Sources: the newest value of each source |
 | Set up, update and sync the tracker itself | The maker's app stays installed for this | not possible | The link between a tracker and its app is mostly closed and encrypted |
 | Clock faces, apps and settings on the tracker | None | not possible | Only the maker's app can change them |
 | Phone messages, calls and quick replies on the tracker | None on closed trackers, alerts in our own watch app | not possible | No public way to send to the tracker |
@@ -127,7 +127,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Moving time and elapsed time | Both shown, races use elapsed time | done |  |
 | Charts of pace, height, heart rate, cadence and power | Linked charts with one cursor | done |  |
 | Average and best pace or speed | Per activity and lap | done |  |
-| Grade-adjusted pace | From a published energy-cost curve | planned |  |
+| Grade-adjusted pace | From a published energy-cost curve | done | "Pace on level ground" on the page of an activity |
 | Pace zones from a recent race | Zones from race time or time trial | done |  |
 | Heart-rate zones by age, measured maximum or own limits | Several public methods, or own values | done |  |
 | Separate heart-rate zones for runs and rides | Zones per sport | done | Own highest and threshold heart rate for rides |
@@ -157,7 +157,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Race results entered by hand as records | Official times beside measured ones | done |  |
 | Predicted times for 5 km, 10 km, half and marathon | Public race-time formula with a range | done |  |
 | Predictions over time | Trend chart | done |  |
-| VO2 max estimate from outdoor runs | From pace and heart rate, with method shown | done |  |
+| VO₂ max estimate from outdoor runs | From pace and heart rate, with method shown | done |  |
 | VO2 max from the tracker | Read from Health Connect or an online connection | planned |  |
 | Fitness level for age and sex | Published reference table | done |  |
 | Repeated routes grouped and compared | Same route found by shape, trend chart | partial | Times on the same course and the trend in words; no trend chart |
@@ -648,8 +648,8 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Feature | Paceborne | State | Note |
 |---|---|---|---|
 | Use without an account | Always | done |  |
-| Everything on the device | Nothing leaves without your choice | planned |  |
-| No advertisements | None in any part | planned |  |
+| Everything on the device | Nothing leaves without your choice | done | Used without any network. What goes out, and when, is listed on one page |
+| No advertisements | None in any part | done |  |
 | See and withdraw permissions | One page with reasons | planned |  |
 | Choice about use of data for research and maps | Nothing is collected | planned |  |
 | App lock | Fingerprint, face or code | partial | The code works. Fingerprint and face are not yet tried on a phone |
@@ -680,8 +680,8 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Android phone | First and main platform | planned |  |
 | iPhone | Same app | planned | Needs own signing without a paid account |
 | Tablet layout | Wide layout | done | One to four columns by width, map with a panel beside it |
-| Windows | Native app on two processor types | planned |  |
-| macOS | Native app | planned |  |
+| Windows | Native app on two processor types | done | Drawn, driven and filmed on GitHub's Windows machines |
+| macOS | Native app | done | Drawn, driven and filmed on GitHub's Mac machines |
 | Linux | Native app on two processor types | partial | Used in a window on one processor type |
 | Dark and light look | Both | done |  |
 | Screen reader and large text | Labels, 200 % text, contrast | partial | Names on all buttons, keyboard use and 200 % text; not yet tried with a screen reader |

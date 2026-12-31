@@ -58,7 +58,8 @@ impl Day {
     }
 }
 
-/// Values that are looked at one by one: the newest of the best source; for the night's values and
+/// Values that are looked at one by one: the newest of the best source (of equal ones, the one that
+/// measured last); for the night's values and
 /// blood oxygen the mean.
 fn single(readings: &[Reading], kind: Kind, from_ms: i64, to_ms: i64, order: &[String]) -> Option<Value> {
     let inside = || {
@@ -67,7 +68,7 @@ fn single(readings: &[Reading], kind: Kind, from_ms: i64, to_ms: i64, order: &[S
     };
     let rank = |r: &Reading| order.iter().position(|o| *o == r.origin).unwrap_or(order.len());
     let best = inside().map(rank).min()?;
-    let origin = &inside().find(|r| rank(r) == best)?.origin;
+    let origin = &inside().filter(|r| rank(r) == best).max_by_key(|r| r.start_ms)?.origin;
     let mine: Vec<&Reading> = inside().filter(|r| r.origin == *origin).collect();
     let newest = mine.iter().max_by_key(|r| r.start_ms)?;
     let mean = matches!(kind, Kind::Hrv | Kind::Breathing | Kind::Oxygen | Kind::SkinTemperature | Kind::Heart);

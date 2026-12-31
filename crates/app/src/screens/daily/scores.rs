@@ -16,7 +16,7 @@ use crate::{
 };
 use chrono::{Days, NaiveDate};
 use dioxus::prelude::*;
-use paceborne_core::units::{count, duration};
+use paceborne_core::units::{count, duration, Scales};
 use paceborne_health::{
     active, explain,
     stress::{Block, Level},
@@ -37,7 +37,7 @@ pub fn ReadinessPage() -> Element {
     let Some(k) = known.as_ref() else { return rsx! { Head { title: "Readiness" } Wait {} } };
     let score = k.readiness.get(&day).cloned();
     let over: Numbers = k.readiness.iter().filter_map(|(d, s)| Some((*d, s.figure.value?))).collect();
-    let units = app.profile.read().units;
+    let scales = app.profile.read().scales(daily.settings.read().mg);
     rsx! {
         Head { title: "Readiness" }
         DayPick { day: daily.day }
@@ -72,7 +72,7 @@ pub fn ReadinessPage() -> Element {
                     div { class: "section-head sub", h2 { "Your values in the night" } }
                     div { class: "rows",
                         for kind in [Kind::Hrv, Kind::RestingHeart, Kind::Breathing, Kind::SkinTemperature] {
-                            KindRow { key: "{kind.key()}", kind, day, value: k.histories.get(&kind).and_then(|h| h.days.get(&day)).map(|v| v.value), usual: Usual::of(kind, &k.numbers(kind), day).ok().map(|u| (u.low, u.high)), units }
+                            KindRow { key: "{kind.key()}", kind, day, value: k.histories.get(&kind).and_then(|h| h.days.get(&day)).map(|v| v.value), usual: Usual::of(kind, &k.numbers(kind), day).ok().map(|u| (u.low, u.high)), scales }
                         }
                     }
                 }
@@ -93,21 +93,15 @@ fn advice(value: Option<f64>) -> &'static str {
 
 /// One kind with its value of a day beside its usual range.
 #[component]
-pub fn KindRow(
-    kind: Kind,
-    day: NaiveDate,
-    value: Option<f64>,
-    usual: Option<(f64, f64)>,
-    units: paceborne_core::Units,
-) -> Element {
+pub fn KindRow(kind: Kind, day: NaiveDate, value: Option<f64>, usual: Option<(f64, f64)>, scales: Scales) -> Element {
     let app = use_context::<App>();
     let (icon, tone) = kind_icon(kind);
     let write = |v: f64| {
-        let (value, unit) = shown(kind, v, None, units);
+        let (value, unit) = shown(kind, v, None, scales);
         format!("{value} {unit}").trim().to_string()
     };
     let text = match usual {
-        Some((low, high)) => format!("Usually {} to {}", shown(kind, low, None, units).0, write(high)),
+        Some((low, high)) => format!("Usually {} to {}", shown(kind, low, None, scales).0, write(high)),
         None => "Your usual range needs a week of values".into(),
     };
     rsx! {

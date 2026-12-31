@@ -17,8 +17,8 @@ use crate::{
 };
 use chrono::Timelike as _;
 use dioxus::prelude::*;
-use paceborne_core::Units;
-use paceborne_diary::{body::POUND, glucose::MG, mood, record, Entry, Item};
+use paceborne_core::units::Scales;
+use paceborne_diary::{glucose::MG, mood, record, Entry, Item};
 
 pub mod clinic;
 pub mod cycle;
@@ -58,12 +58,8 @@ pub struct Line {
     pub text: String,
 }
 
-pub fn weight_text(kg: f64, units: Units) -> String {
-    if units == Units::Imperial {
-        format!("{:.1} lb", kg / POUND)
-    } else {
-        format!("{kg:.1} kg")
-    }
+pub fn weight_text(kg: f64, scales: Scales) -> String {
+    format!("{:.1} {}", kg / scales.weight_factor(), scales.weight_unit())
 }
 
 pub fn glucose_text(mmol: f64, mg: bool) -> String {
@@ -74,7 +70,7 @@ pub fn glucose_text(mmol: f64, mg: bool) -> String {
     }
 }
 
-pub fn line(e: &Entry, units: Units, mg: bool, names: &dyn Fn(&str) -> Option<String>) -> Line {
+pub fn line(e: &Entry, scales: Scales, names: &dyn Fn(&str) -> Option<String>) -> Line {
     let joined = |parts: Vec<String>| parts.into_iter().filter(|p| !p.is_empty()).collect::<Vec<_>>().join(", ");
     let (icon, tone, title, text) = match &e.item {
         Item::Water(d) => (Icon::Water, "water", d.what.name().to_string(), format!("{:.0} ml", d.ml)),
@@ -84,9 +80,11 @@ pub fn line(e: &Entry, units: Units, mg: bool, names: &dyn Fn(&str) -> Option<St
         }
         Item::Weight(w) => {
             let fat = w.fat.map(|f| format!("{f:.1} % body fat")).unwrap_or_default();
-            (Icon::Scale, "", weight_text(w.kg, units), if fat.is_empty() { "Weight".into() } else { fat })
+            (Icon::Scale, "", weight_text(w.kg, scales), if fat.is_empty() { "Weight".into() } else { fat })
         }
-        Item::Measure(m) => (Icon::Scale, "", format!("{:.1} cm", m.cm), m.place.clone()),
+        Item::Measure(m) => {
+            (Icon::Scale, "", format!("{:.1} {}", m.cm / scales.body_factor(), scales.body_unit()), m.place.clone())
+        }
         Item::Cycle(s) => {
             let test = s.ovulation_test.map(|t| if t { "Ovulation test positive" } else { "Ovulation test negative" });
             let mucus = s.mucus.map(|m| cycle::mucus_name(m).to_string()).unwrap_or_default();
@@ -97,7 +95,7 @@ pub fn line(e: &Entry, units: Units, mg: bool, names: &dyn Fn(&str) -> Option<St
             };
             (Icon::Moon, "heart", flow, text)
         }
-        Item::Glucose(g) => (Icon::Water, "heart", glucose_text(g.mmol, mg), g.moment.name().to_string()),
+        Item::Glucose(g) => (Icon::Water, "heart", glucose_text(g.mmol, scales.mg), g.moment.name().to_string()),
         Item::Pressure(p) => {
             let pulse = p.pulse.map(|p| format!(", pulse {p}")).unwrap_or_default();
             (Icon::Heart, "heart", format!("{:.0}/{:.0} mmHg", p.upper, p.lower), format!("Blood pressure{pulse}"))
@@ -120,7 +118,7 @@ pub fn line(e: &Entry, units: Units, mg: bool, names: &dyn Fn(&str) -> Option<St
             (Icon::Edit, "", title, p.prompt.clone())
         }
         Item::Vital(v) => {
-            let (value, unit) = crate::screens::health::shown(v.vital, v.value, None, units);
+            let (value, unit) = crate::screens::health::shown(v.vital, v.value, None, scales);
             (crate::screens::health::kind_icon(v.vital).0, "heart", format!("{value} {unit}"), v.vital.name().into())
         }
         Item::Calm(c) => (Icon::Lungs, "water", c.what.clone(), format!("{:.0} min", c.minutes)),
@@ -135,8 +133,7 @@ pub fn Entries(#[props(default)] kinds: Vec<&'static str>, #[props(default)] tit
     let app = use_context::<App>();
     let daily = use_context::<Daily>();
     let day = *daily.day.read();
-    let units = app.profile.read().units;
-    let mg = daily.settings.read().mg;
+    let scales = app.profile.read().scales(daily.settings.read().mg);
     let diary = daily.diary.read();
     let hides = crate::lock::hides_cycle(app, &diary.entries);
     let names = |id: &str| diary.medicines.iter().find(|m| m.id == id).map(|m| m.name.clone());
@@ -146,7 +143,7 @@ pub fn Entries(#[props(default)] kinds: Vec<&'static str>, #[props(default)] tit
         .rev()
         .filter(|e| e.day() == day && (kinds.is_empty() || kinds.contains(&e.item.kind())))
         .filter(|e| !(hides && matches!(e.item, Item::Cycle(_))))
-        .map(|e| (e.id.clone(), clock_of(e), line(e, units, mg, &names)))
+        .map(|e| (e.id.clone(), clock_of(e), line(e, scales, &names)))
         .collect();
     if lines.is_empty() {
         return rsx! {};

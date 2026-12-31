@@ -130,7 +130,7 @@ pub const TOPICS: &[Topic] = &[
     },
     Topic {
         key: "vo2-max",
-        title: "VO2 max estimate",
+        title: "VO₂ max estimate",
         meaning: "How much oxygen your body can use at most, a common measure of endurance.",
         method: "In steady parts of outdoor runs, the pace gives the oxygen that running needs, and the heart rate gives the share of your reserve that you used. Together they give the maximum. The middle value of the runs of six weeks is shown, from two runs on.",
         formula: "VO2 = 0.2 x speed + 3.5 ml per kg and minute, with the speed in metres per minute; VO2 max = (VO2 - 3.5) / share of the heart-rate reserve + 3.5",
@@ -139,7 +139,7 @@ pub const TOPICS: &[Topic] = &[
     },
     Topic {
         key: "vo2-standing",
-        title: "VO2 max among others",
+        title: "VO₂ max among others",
         meaning: "How your estimate stands among people of your sex and age.",
         method: "The value is looked up in a published table of treadmill tests with measured oxygen, and values in between are filled in evenly.",
         formula: "percentile by ten years of age and sex, from 5 to 95",

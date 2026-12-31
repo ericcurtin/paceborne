@@ -16,7 +16,7 @@ use crate::{
 };
 use chrono::{NaiveDate, Timelike as _};
 use dioxus::prelude::*;
-use paceborne_core::Units;
+use paceborne_core::units::Scales;
 use paceborne_diary::{mood, Entry, Item};
 use paceborne_drive::What;
 use paceborne_health::{
@@ -34,12 +34,12 @@ enum Unit {
 }
 
 impl Unit {
-    fn text(self, v: f64, units: Units) -> String {
+    fn text(self, v: f64, scales: Scales) -> String {
         match self {
             Unit::Time => hours_text(v),
             Unit::Steps5 => format!("{v:.1} of 5"),
             Unit::Of(kind) => {
-                let (value, unit) = crate::screens::health::shown(kind, v, None, units);
+                let (value, unit) = crate::screens::health::shown(kind, v, None, scales);
                 format!("{value} {unit}").trim().into()
             }
         }
@@ -207,7 +207,7 @@ fn asks(k: &Known, entries: &[Entry]) -> Vec<Ask> {
 pub fn PairsPage() -> Element {
     let app = use_context::<App>();
     let daily = use_context::<Daily>();
-    let units = app.profile.read().units;
+    let scales = app.profile.read().scales(daily.settings.read().mg);
     let known = daily.known.read();
     let Some(k) = known.as_ref() else { return rsx! { Head { title: "What goes together" } Wait {} } };
     let (mut good, short): (Vec<Ask>, Vec<Ask>) =
@@ -221,7 +221,7 @@ pub fn PairsPage() -> Element {
         div { class: "pairs",
             for a in good.iter() {
                 if let Ok(p) = &a.answer { Answer { key: "{a.question}", question: a.question, little: a.little, much: a.much, what: a.what,
-                    texts: (a.unit.text(p.little, units), a.unit.text(p.much, units)), pair: *p } }
+                    texts: (a.unit.text(p.little, scales), a.unit.text(p.much, scales)), pair: *p } }
             }
         }
         if !short.is_empty() {
@@ -240,7 +240,7 @@ pub fn PairsPage() -> Element {
 pub fn OverCycle(days: Numbers) -> Element {
     let app = use_context::<App>();
     let daily = use_context::<Daily>();
-    let units = app.profile.read().units;
+    let scales = app.profile.read().scales(daily.settings.read().mg);
     let known = daily.known.read();
     let Some(k) = known.as_ref() else { return rsx! {} };
     let kinds = [
@@ -264,8 +264,8 @@ pub fn OverCycle(days: Numbers) -> Element {
                         for (name, unit, p) in good.iter() {
                             tr { key: "{name}",
                                 td { "{name}" if !p.sure { span { class: "muted", " (can be chance)" } } }
-                                td { "{unit.text(p.little, units)}" }
-                                td { "{unit.text(p.much, units)}" }
+                                td { "{unit.text(p.little, scales)}" }
+                                td { "{unit.text(p.much, scales)}" }
                             }
                         }
                     }

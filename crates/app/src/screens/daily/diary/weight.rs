@@ -10,9 +10,9 @@ use crate::{
     ui::parts::{Head, Segments},
 };
 use dioxus::prelude::*;
-use paceborne_core::Units;
+use paceborne_core::units::Scales;
 use paceborne_diary::{
-    body::{check_goal, lean_kg, mass_index, mass_index_word, trend, way, Goal, Measure, Weighing, POUND},
+    body::{check_goal, lean_kg, mass_index, mass_index_word, trend, way, Goal, Measure, Weighing},
     Item,
 };
 use paceborne_health::{Kind, Numbers};
@@ -25,9 +25,8 @@ pub fn WeightPage() -> Element {
     let app = use_context::<App>();
     let daily = use_context::<Daily>();
     let profile = app.profile.read();
-    let units = profile.units;
-    let unit = if units == Units::Imperial { "lb" } else { "kg" };
-    let factor = if units == Units::Imperial { POUND } else { 1.0 };
+    let scales = profile.scales(false);
+    let (unit, factor) = (scales.weight_unit(), scales.weight_factor());
     let weight = use_signal(String::new);
     let fat = use_signal(String::new);
     let time = use_signal(now_text);
@@ -40,7 +39,7 @@ pub fn WeightPage() -> Element {
     let goal = daily.settings.read().weight;
     let on_way = goal.as_ref().and_then(|g| way(&numbers, g, today()));
     let days = SPANS[*span.read()].1;
-    let show = move |v: f64| weight_text(v, units);
+    let show = move |v: f64| weight_text(v, scales);
     let last = daily.diary.read().entries.iter().rev().find_map(|e| match &e.item {
         Item::Weight(w) if w.fat.is_some() => Some(*w),
         _ => None,
@@ -87,7 +86,7 @@ pub fn WeightPage() -> Element {
                 Entries { kinds: vec!["weight", "measure"], title: "This day" }
             }
             div {
-                GoalCard { now: now.map(|n| n.1), way_text: on_way.map(|w| way_text(&w, units)) }
+                GoalCard { now: now.map(|n| n.1), way_text: on_way.map(|w| way_text(&w, scales)) }
                 if now.is_some() {
                     div { class: "tiles",
                         FigureTile { name: "Body mass index", text: format!("{:.1}", index.value.unwrap_or(0.0)), note: index.value.map(mass_index_word).unwrap_or("").to_string(), figure: index }
@@ -102,18 +101,18 @@ pub fn WeightPage() -> Element {
     }
 }
 
-fn way_text(w: &paceborne_diary::body::Way, units: Units) -> Vec<String> {
+fn way_text(w: &paceborne_diary::body::Way, scales: Scales) -> Vec<String> {
     let date = |d: chrono::NaiveDate| d.format("%-d %B %Y").to_string();
     if w.left.abs() < 0.3 {
         return vec!["You are there. Now it is about keeping it.".into()];
     }
     let mut out =
-        vec![format!("{} to {}.", weight_text(w.left.abs(), units), if w.left < 0.0 { "lose" } else { "gain" })];
+        vec![format!("{} to {}.", weight_text(w.left.abs(), scales), if w.left < 0.0 { "lose" } else { "gain" })];
     match &w.change {
         Ok(c) if c.sure => out.push(format!(
             "In the last four weeks you {} {} a week.",
             if c.per_week < 0.0 { "lost" } else { "gained" },
-            weight_text(c.per_week.abs(), units)
+            weight_text(c.per_week.abs(), scales)
         )),
         Ok(_) => out.push("In the last four weeks your weight stayed about the same.".into()),
         Err(m) => out.push(m.text()),
@@ -131,8 +130,8 @@ fn way_text(w: &paceborne_diary::body::Way, units: Units) -> Vec<String> {
 fn GoalCard(now: Option<f64>, way_text: Option<Vec<String>>) -> Element {
     let app = use_context::<App>();
     let daily = use_context::<Daily>();
-    let units = app.profile.read().units;
-    let factor = if units == Units::Imperial { POUND } else { 1.0 };
+    let scales = app.profile.read().scales(false);
+    let factor = scales.weight_factor();
     let goal = daily.settings.read().weight;
     let mut edit = use_signal(|| false);
     let mut wish = use_signal(String::new);
@@ -156,17 +155,17 @@ fn GoalCard(now: Option<f64>, way_text: Option<Vec<String>>) -> Element {
         section { class: "card form",
             h2 { "Goal" }
             if *edit.read() {
-                Field { label: "Weight to reach", unit: if units == Units::Imperial { "lb" } else { "kg" }, number: true, value: wish }
+                Field { label: "Weight to reach", unit: scales.weight_unit(), number: true, value: wish }
                 div { class: "field",
                     span { "Pace" }
-                    Choice { label: "Pace", options: PACES.iter().map(|p| format!("{}, {} a week", p.0, if units == Units::Imperial { format!("{:.1} lb", p.1 / POUND) } else { format!("{} kg", p.1) })).collect::<Vec<_>>(), chosen: Some(*pace.read()), onchange: move |i| pace.set(i) }
+                    Choice { label: "Pace", options: PACES.iter().map(|p| format!("{}, {} a week", p.0, if factor == 1.0 { format!("{} kg", p.1) } else { weight_text(p.1, scales) })).collect::<Vec<_>>(), chosen: Some(*pace.read()), onchange: move |i| pace.set(i) }
                 }
                 div { class: "actions",
                     button { class: "button small second", onclick: move |_| edit.set(false), "Cancel" }
                     button { class: "button small", onclick: move |_| save(()), "Set goal" }
                 }
             } else if let Some(g) = goal {
-                p { class: "big mid", "{weight_text(g.kg, units)}" }
+                p { class: "big mid", "{weight_text(g.kg, scales)}" }
                 match way_text {
                     Some(lines) => rsx! { for l in lines { p { key: "{l}", "{l}" } } },
                     None => rsx! { p { class: "muted", "There is no weight from the last 30 days to compare with." } },
@@ -190,6 +189,8 @@ fn Measures() -> Element {
     let mut place = use_signal(|| 0usize);
     let mut cm = use_signal(String::new);
     let mut shown = use_signal(|| false);
+    let scales = app.profile.read().scales(false);
+    let (unit, factor) = (scales.body_unit(), scales.body_factor());
     let diary = daily.diary.read();
     let of = |name: &str| -> Numbers {
         let all = diary.entries.iter().filter_map(|e| match &e.item {
@@ -207,8 +208,8 @@ fn Measures() -> Element {
         })
         .collect();
     let save = move |()| {
-        let Some(v) = number(&cm.peek()) else { return app.warn("Type the measure in centimetres.") };
-        let item = Item::Measure(Measure { place: PLACES[*place.peek()].into(), cm: v });
+        let Some(v) = number(&cm.peek()) else { return app.warn("Type the measure.") };
+        let item = Item::Measure(Measure { place: PLACES[*place.peek()].into(), cm: v * factor });
         if daily.add(item, daily.moment(), "") {
             cm.set(String::new());
         }
@@ -219,12 +220,12 @@ fn Measures() -> Element {
             if !latest.is_empty() {
                 table { class: "plain",
                     thead { tr { th { scope: "col", "Place" } th { scope: "col", "Last" } th { scope: "col", "Since the first" } } }
-                    tbody { for (name, last, change) in latest { tr { key: "{name}", td { "{name}" } td { "{last:.1} cm" } td { if let Some(c) = change { "{c:+.1} cm" } else { "–" } } } } }
+                    tbody { for (name, last, change) in latest { tr { key: "{name}", td { "{name}" } td { "{last / factor:.1} {unit}" } td { if let Some(c) = change { "{c / factor:+.1} {unit}" } else { "–" } } } } }
                 }
             }
             if *shown.read() {
                 Choice { label: "Place", options: PLACES.map(String::from).to_vec(), chosen: Some(*place.read()), onchange: move |i| place.set(i) }
-                Field { label: "Around it", unit: "cm", number: true, value: cm }
+                Field { label: "Around it", unit, number: true, value: cm }
                 SaveButton { disabled: cm.read().trim().is_empty(), onclick: save }
             } else {
                 button { class: "button small second", onclick: move |_| shown.set(true), "Write down a measure" }

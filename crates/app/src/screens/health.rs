@@ -18,7 +18,8 @@ use crate::{
 };
 use chrono::NaiveDate;
 use dioxus::prelude::*;
-use paceborne_core::{units::count, Units};
+use paceborne_core::units::{count, Scales};
+use paceborne_diary::glucose::MG;
 use paceborne_health::{usual::Usual, Kind};
 
 pub fn kind_icon(kind: Kind) -> (Icon, &'static str) {
@@ -40,29 +41,27 @@ pub fn kind_icon(kind: Kind) -> (Icon, &'static str) {
 }
 
 /// A value and its unit as people read them.
-pub fn shown(kind: Kind, value: f64, value2: Option<f64>, units: Units) -> (String, String) {
+pub fn shown(kind: Kind, value: f64, value2: Option<f64>, scales: Scales) -> (String, String) {
     let unit = kind.unit().to_string();
     match kind {
         Kind::Steps => (count(value.round() as i64), String::new()),
-        Kind::Distance => (units.distance(value), units.long_name().into()),
-        Kind::Ascent => (units.height(value), String::new()),
+        Kind::Distance => (scales.distance.distance(value), scales.distance.long_name().into()),
+        Kind::Ascent => (scales.distance.height(value), String::new()),
         Kind::BloodPressure => match value2 {
             Some(lower) => (format!("{}/{}", value.round(), lower.round()), unit),
             None => (format!("{}", value.round()), unit),
         },
         Kind::Energy | Kind::ActiveEnergy | Kind::Food => (count(value.round() as i64), unit),
-        Kind::Weight if units == Units::Imperial => (format!("{:.1}", value * 2.204_623), "lb".into()),
-        Kind::Weight
-        | Kind::BodyFat
-        | Kind::Breathing
-        | Kind::BodyTemperature
-        | Kind::Glucose
-        | Kind::Water
-        | Kind::Vo2Max => (format!("{value:.1}"), unit),
+        Kind::Weight => (format!("{:.1}", value / scales.weight_factor()), scales.weight_unit().into()),
+        Kind::Glucose if scales.mg => (format!("{:.0}", value * MG), "mg/dL".into()),
+        Kind::BodyTemperature => (format!("{:.1}", scales.warmth(value)), scales.warmth_unit().into()),
+        Kind::BodyFat | Kind::Breathing | Kind::Glucose | Kind::Water | Kind::Vo2Max => (format!("{value:.1}"), unit),
         // A change against the usual one. Only the first days of some sources are the temperature itself.
-        Kind::SkinTemperature if value.abs() < 0.05 => ("0.0".into(), unit),
-        Kind::SkinTemperature if value.abs() < 15.0 => (format!("{value:+.1}"), unit),
-        Kind::SkinTemperature => (format!("{value:.1}"), unit),
+        Kind::SkinTemperature if value.abs() < 0.03 => ("0.0".into(), scales.warmth_unit().into()),
+        Kind::SkinTemperature if value.abs() < 15.0 => {
+            (format!("{:+.1}", scales.warmth_change(value)), scales.warmth_unit().into())
+        }
+        Kind::SkinTemperature => (format!("{:.1}", scales.warmth(value)), scales.warmth_unit().into()),
         _ => (format!("{}", value.round()), unit),
     }
 }
@@ -154,7 +153,7 @@ fn Scores(k: Keep, day: NaiveDate) -> Element {
     let app = use_context::<App>();
     let daily = use_context::<Daily>();
     let k = &k.0;
-    let units = app.profile.read().units;
+    let scales = app.profile.read().scales(daily.settings.read().mg);
     let ready = k.readiness.get(&day);
     let night = k.night(day);
     let sleep = k.sleep_scores.get(&day);
@@ -230,7 +229,7 @@ fn Scores(k: Keep, day: NaiveDate) -> Element {
             div { class: "tiles",
                 for kind in daily::tiles::chosen(&daily.settings.read().tiles) {
                     if let Some(v) = k.histories.get(&kind).and_then(|h| h.days.get(&day)) {
-                        Tile { key: "{kind.key()}", kind, value: v.value, value2: v.value2, units,
+                        Tile { key: "{kind.key()}", kind, value: v.value, value2: v.value2, scales,
                             usual: Usual::of(kind, &k.numbers(kind), day).ok().filter(|_| kind != Kind::BloodPressure).map(|u| (u.low, u.high)),
                             now: day == today() && kind.is_sum() }
                     }
@@ -266,16 +265,16 @@ pub fn ScoreTile(
 }
 
 #[component]
-fn Tile(kind: Kind, value: f64, value2: Option<f64>, units: Units, usual: Option<(f64, f64)>, now: bool) -> Element {
+fn Tile(kind: Kind, value: f64, value2: Option<f64>, scales: Scales, usual: Option<(f64, f64)>, now: bool) -> Element {
     let app = use_context::<App>();
     let (icon, tone) = kind_icon(kind);
-    let (text, unit) = shown(kind, value, value2, units);
+    let (text, unit) = shown(kind, value, value2, scales);
     let usually = match usual {
         Some((low, high)) if now => {
-            format!("So far. Usually {} to {}", shown(kind, low, None, units).0, shown(kind, high, None, units).0)
+            format!("So far. Usually {} to {}", shown(kind, low, None, scales).0, shown(kind, high, None, scales).0)
         }
         Some((low, high)) => {
-            format!("Usually {} to {}", shown(kind, low, None, units).0, shown(kind, high, None, units).0)
+            format!("Usually {} to {}", shown(kind, low, None, scales).0, shown(kind, high, None, scales).0)
         }
         None => String::new(),
     };

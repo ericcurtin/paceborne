@@ -214,6 +214,7 @@ fn SignsForm(mode: Mode) -> Element {
     };
     let noted = entry.is_some();
     let warm = use_signal(String::new);
+    let scales = use_context::<App>().profile.read().scales(false);
     let change = {
         let signs = signs.clone();
         move |f: &dyn Fn(&mut Signs)| {
@@ -255,11 +256,11 @@ fn SignsForm(mode: Mode) -> Element {
                         h3 { "Ovulation test" }
                         Choice { label: "Ovulation test", options: vec!["Negative".into(), "Positive".into()], chosen: signs.ovulation_test.map(usize::from),
                             onchange: move |i: usize| set(Box::new(move |s| s.ovulation_test = if s.ovulation_test == Some(i == 1) { None } else { Some(i == 1) })) }
-                        Field { label: "Temperature on waking", unit: "°C", number: true, value: warm, hint: "Measured before getting up, with two digits after the point" }
+                        Field { label: "Temperature on waking", unit: scales.warmth_unit(), number: true, value: warm, hint: "Measured before getting up, with two digits after the point" }
                         button { class: "button small second", disabled: warm.read().trim().is_empty(),
                             onclick: move |_| if let Some(value) = number(&warm.peek()) {
                                 let mut warm = warm;
-                                let vital = Vital { vital: Kind::BodyTemperature, value };
+                                let vital = Vital { vital: Kind::BodyTemperature, value: scales.celsius(value) };
                                 if daily.add(Item::Vital(vital), moment(daily, "06:30"), "") { warm.set(String::new()); }
                             },
                             "Save the temperature"

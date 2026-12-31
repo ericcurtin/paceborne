@@ -268,13 +268,29 @@ fn android(video: &Path) -> Result {
     adb(&["shell", "am", "force-stop", "com.google.android.apps.nexuslauncher"])?;
     adb(&["install", "-r", &apk.to_string_lossy()])?;
     let launch = format!("{ID}/.MainActivity");
+    let local = dist().join("demo-raw.mp4");
     // The first start on a fresh emulator is slow, so it happens before the recording.
     adb(&["shell", "am", "start", "-W", "-n", &launch])?;
     wait(20);
+    // The services of a fresh emulator update themselves, and Android stops every app that uses them.
+    for left in (0..3).rev() {
+        if android_tour(&launch, &local)? {
+            break;
+        }
+        if left == 0 {
+            return Err("the app left the screen during the tour".into());
+        }
+    }
+    encode(&local, video, "fps=30,scale=720:-2")
+}
+
+/// Records the tour. False when the app was not on the screen at the end.
+fn android_tour(launch: &str, to: &Path) -> Result<bool> {
     adb(&["shell", "am", "force-stop", ID])?;
     adb(&["shell", "setprop", "debug.paceborne.args", &format!("'{}'", TOUR.join(" "))])?;
     let raw = "/sdcard/paceborne-demo.mp4";
-    adb(&["shell", "am", "start", "-W", "-n", &launch])?;
+    adb(&["shell", "am", "start", "-W", "-n", launch])?;
+    let app = adb(&["shell", "pidof", ID]);
     let limit = RECORDED.to_string();
     let recorded = adb(&["shell", "screenrecord", "--bit-rate", "12000000", "--time-limit", &limit, raw]);
     adb(&["shell", "setprop", "debug.paceborne.args", "''"])?;
@@ -282,13 +298,10 @@ fn android(video: &Path) -> Result {
     write(&dist().join("demo-logcat.txt"), adb(&["logcat", "-d"])?.as_bytes())?;
     let screens = adb(&["shell", "dumpsys", "activity", "activities"])?;
     let in_front = screens.lines().any(|l| l.contains("ResumedActivity") && l.contains(ID));
-    let local = dist().join("demo-raw.mp4");
-    adb(&["pull", raw, &local.to_string_lossy()])?;
+    adb(&["pull", raw, &to.to_string_lossy()])?;
     adb(&["shell", "rm", raw])?;
-    if !in_front {
-        return Err("the app left the screen during the tour".into());
-    }
-    encode(&local, video, "fps=30,scale=720:-2")
+    // Another process means that it was started again on the way.
+    Ok(in_front && app.ok() == adb(&["shell", "pidof", ID]).ok())
 }
 
 /// Needs a booted simulator.

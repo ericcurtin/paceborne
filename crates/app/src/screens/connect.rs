@@ -58,6 +58,17 @@ fn ask_for(names: &[&str]) {
     system::ask(json!({ "do": "request", "names": full(names) }));
 }
 
+/// How much of the health data may be read, in words. An iPhone does not tell.
+pub fn kinds_allowed() -> String {
+    if !system::IS_ANDROID {
+        return String::new();
+    }
+    match granted(&READ) {
+        0 => "Off".into(),
+        some => format!("{some} of {}", READ.len()),
+    }
+}
+
 /// Reads what is new, when anything may be read.
 pub fn refresh(mut app: App) {
     if system::IS_IPHONE && !*app.sample.peek() && !*app.reading.peek() && last(app).is_some() {

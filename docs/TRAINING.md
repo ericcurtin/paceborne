@@ -156,7 +156,7 @@ What a flat race could take you today, as a range.
 
 **Limits.** Efforts in training are rarely all you have, so the truth may be faster. A long race also needs long runs: for most people the marathon is slower than such formulas say. Hills, heat and wind are not included.
 
-### VO2 max estimate
+### VO₂ max estimate
 
 How much oxygen your body can use at most, a common measure of endurance.
 
@@ -168,7 +168,7 @@ How much oxygen your body can use at most, a common measure of endurance.
 
 **Limits.** An estimate that can easily be off by 10 to 15 %. Runners who move economically get values that are too high. A wrong maximum heart rate moves it a lot. Only a test with a breathing mask measures it.
 
-### VO2 max among others
+### VO₂ max among others
 
 How your estimate stands among people of your sex and age.
 

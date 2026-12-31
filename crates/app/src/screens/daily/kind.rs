@@ -16,7 +16,7 @@ use crate::{
 };
 use chrono::{Days, Weekday};
 use dioxus::prelude::*;
-use paceborne_core::units::Units;
+use paceborne_core::units::{count, Units};
 use paceborne_health::{change, energy, peers, usual, Kind, Numbers, Span};
 use paceborne_store::Store;
 use paceborne_train::totals::Period;
@@ -89,7 +89,7 @@ fn SameAge() -> Element {
 pub fn KindPage(kind: Kind) -> Element {
     let app = use_context::<App>();
     let daily = use_context::<Daily>();
-    let units = app.profile.read().units;
+    let scales = app.profile.read().scales(daily.settings.read().mg);
     let mut span = use_signal(|| 1usize);
     let mut whole = use_signal(|| None::<Numbers>);
     let length = SPANS[*span.read()].1;
@@ -109,7 +109,7 @@ pub fn KindPage(kind: Kind) -> Element {
     let from = today() - Days::new(length - 1);
     let part: Numbers = full.range(from..).map(|(d, v)| (*d, *v)).collect();
     let show = |v: f64| {
-        let (value, unit) = shown(kind, v, None, units);
+        let (value, unit) = shown(kind, v, None, scales);
         format!("{value} {unit}").trim().to_string()
     };
     let mean = (!part.is_empty()).then(|| part.values().sum::<f64>() / part.len() as f64);
@@ -160,7 +160,7 @@ pub fn KindPage(kind: Kind) -> Element {
                         h2 { "Against your usual" }
                         match (&notice, usual::notice(kind, &full, today())) {
                             (Some(n), _) => rsx! {
-                                p { if let Some((day, _)) = last.filter(|l| l.0 != today()) { "{day_name(day)}. " } {n.words(&shown(kind, n.usual.low, None, units).0, &show(n.usual.high))} }
+                                p { if let Some((day, _)) = last.filter(|l| l.0 != today()) { "{day_name(day)}. " } {n.words(&shown(kind, n.usual.low, None, scales).0, &show(n.usual.high))} }
                                                 if let Some(d) = n.doctor { p { class: "care", Glyph { icon: Icon::Info, size: 18 } "{d}" } }
                             },
                             (None, Err(m)) => rsx! { p { class: "muted", "{m.text()}" } },
@@ -218,7 +218,7 @@ fn StepLength(mean: f64) -> Element {
     rsx! {
         section { class: "card form",
             h2 { "The length of your step" }
-            p { "{shown(Kind::Steps, mean, None, p.units).0} steps are about {p.units.distance_named(energy::meters_of_steps(mean, &body))}." }
+            p { "{count(mean.round() as i64)} steps are about {p.units.distance_named(energy::meters_of_steps(mean, &body))}." }
             label { class: "field", span { if inch > 1.0 { "Your step in inches" } else { "Your step in cm" } }
                 input { r#type: "text", inputmode: "decimal", value: "{given}", placeholder: "{step:.0}",
                     onchange: move |e| {

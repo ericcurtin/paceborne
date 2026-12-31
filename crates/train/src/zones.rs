@@ -80,7 +80,7 @@ impl Zones {
     /// Coggan's levels, published by Allen and Coggan.
     pub fn power(threshold: f64) -> Zones {
         let names =
-            ["Active recovery", "Endurance", "Tempo", "Threshold", "VO2 max", "Anaerobic capacity", "Neuromuscular"];
+            ["Active recovery", "Endurance", "Tempo", "Threshold", "VO₂ max", "Anaerobic capacity", "Neuromuscular"];
         let shares = [0.0, 0.56, 0.76, 0.91, 1.06, 1.21, 1.51];
         Zones::new(System::Power, &names, shares.map(|s| (s * threshold).round()))
     }

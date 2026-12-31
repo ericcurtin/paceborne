@@ -203,6 +203,26 @@ pub fn one(id: &str) -> Clips {
     vec![id.to_string()]
 }
 
+/// Said at the start.
+pub fn began(sport: Sport) -> &'static str {
+    match sport {
+        s if s.is_run() => "run-started",
+        s if s.is_walk() => "walk-started",
+        s if s.is_ride() => "ride-started",
+        _ => "workout-started",
+    }
+}
+
+/// Said at the end.
+pub fn ended(sport: Sport) -> &'static str {
+    match sport {
+        s if s.is_run() => "run-finished",
+        s if s.is_walk() => "walk-finished",
+        s if s.is_ride() => "ride-finished",
+        _ => "workout-finished",
+    }
+}
+
 /// The way to go, or nothing for a mere note.
 fn turn(turn: Turn) -> Option<&'static str> {
     Some(match turn {
@@ -268,14 +288,20 @@ pub fn all() -> Vec<String> {
             "walk-now",
             "run-now",
             "cool-down",
-            "started",
+            "run-started",
+            "run-finished",
+            "walk-started",
+            "walk-finished",
+            "ride-started",
+            "ride-finished",
+            "workout-started",
+            "workout-finished",
             "paused",
             "resumed",
-            "finished",
-            "signal-lost",
-            "signal-found",
-            "heart-lost",
-            "heart-found",
+            "gps-lost",
+            "gps-found",
+            "heart-rate-lost",
+            "heart-rate-connected",
             "speed-up",
             "slow-down",
             "ten-seconds",
@@ -306,6 +332,19 @@ mod tests {
 
     fn words(clips: Clips) -> String {
         clips.join(" ")
+    }
+
+    #[test]
+    fn everything_that_is_said_was_recorded() {
+        let lines = include_str!("../../../story/cues.txt");
+        let recorded: Vec<&str> = lines.lines().filter_map(|l| Some(l.split_once(": ")?.0)).collect();
+        for clip in all() {
+            assert!(recorded.contains(&clip.as_str()), "{clip}");
+        }
+        let known = all();
+        for sport in Sport::ALL {
+            assert!([began(*sport), ended(*sport)].iter().all(|c| known.contains(&c.to_string())), "{sport:?}");
+        }
     }
 
     #[test]
