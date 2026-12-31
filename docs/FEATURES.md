@@ -15,9 +15,9 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 299 |
-| partial | 59 |
-| planned | 152 |
+| done | 319 |
+| partial | 69 |
+| planned | 122 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
@@ -33,37 +33,37 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 |---|---|---|---|
 | Record a run, walk, hike or ride with GPS | Own recorder with filtered GPS that runs with the screen off | done |  |
 | Record about 60 other sports | Sport list covering foot, cycle, water, winter, gym, racket and team sports | done | GPS only where it makes sense |
-| Wheelchair, handcycle and velomobile as full sports | Same recording, analysis and missions as running | planned |  |
+| Wheelchair, handcycle and velomobile as full sports | Same recording, analysis and missions as running | done |  |
 | Start, pause, resume, finish and discard | Large buttons, hold to finish | done |  |
 | Choose sport from the last one used | Start screen remembers the last sport | done |  |
 | Auto-pause for runs and rides | By movement and speed, set per sport | done | Switch per sport, tried with the simulated runner |
 | Automatic laps by distance or time | Lap every set distance or time | done | By distance or by time |
-| Manual lap button | Lap button on the live screen, headset button as an option | partial | On the live screen; the headset button is open |
+| Manual lap button | Lap button on the live screen, headset button as an option | partial | On the live screen; the headset button is there, not yet tried on a phone |
 | Splits per km or mile | Split table and chart | done |  |
 | Structured intervals with run and rest parts | Interval builder used by free runs, plans and missions | done |  |
 | Move to the next interval by itself or by hand | Setting per workout | done |  |
 | Goal for one workout by time, distance, energy or zone minutes | Goal with half-way and finished cues | done | Time, distance, energy or zone minutes |
 | Pace target with alerts above, in and below the range | Spoken and vibrating pace guard | done |  |
 | Heart-rate zone target with alerts | Zone guard from any connected heart-rate source | partial | Works with the simulated heart rate; not yet tried with a chest strap |
-| Spoken cues for time, distance, pace and splits | Choice of what is said and how often | planned |  |
-| Half-way notice | Cue at half of the time or distance goal | planned |  |
-| Spoken start, pause and stop | Part of the audio cues | planned |  |
+| Spoken cues for time, distance, pace and splits | Choice of what is said and how often | partial | Choice of what is said and how often; not yet listened to on a phone |
+| Half-way notice | Cue at half of the time or distance goal | partial | Not yet tried on a phone |
+| Spoken start, pause and stop | Part of the audio cues | partial | Not yet tried on a phone |
 | Live map while recording | Map page of the live screen | done |  |
 | Choose and order the values on the live screen | Editable live pages with large digits | done |  |
 | Live elevation and climb while recording | Barometer where present, else map height data | done |  |
-| Keep the screen on | Setting | planned |  |
+| Keep the screen on | Setting | partial | Not yet tried on a phone |
 | Lock the live screen against touches | Hold to unlock | done |  |
 | Live values on the lock screen | Ongoing notification on Android, Live Activity on iPhone | planned | iPhone part needs a small Swift extension |
 | Phone as a second display for a watch workout | Heart rate live from our own watch app | partial | The recording runs on the phone; the watch shows its time, distance and pace |
-| Reminder to end a workout after a long stop | Asks after some minutes without movement | planned |  |
-| Detect walks, runs and rides without starting a recording | Suggestion from phone movement and from imported exercises | planned | Coarser than a wrist tracker |
-| Confirm, change or refuse a detected activity | Review card with one tap | planned |  |
-| Minimum time per sport for detection | Setting | planned |  |
+| Reminder to end a workout after a long stop | Asks after some minutes without movement | partial | Not yet tried on a phone |
+| Detect walks, runs and rides without starting a recording | Suggestion from phone movement and from imported exercises | partial | Walks and runs from the steps of the day; rides only from imported exercises |
+| Confirm, change or refuse a detected activity | Review card with one tap | done |  |
+| Minimum time per sport for detection | Setting | done |  |
 | Treadmill and indoor runs by step count | Step-based distance with calibration | partial | Works with simulated steps; the step sensor of a phone is not yet tried |
 | Simulated pace for machines and bikes without sensors | Set a pace, the run and the mission advance with it | done |  |
 | Correct indoor distance after the run | Edit distance, stride length learns from it | done | The step length learns from it |
 | Pool swim with pool length and lengths | Manual lengths on the phone, automatic from imports | done | Lengths are counted by a tap; automatic counting needs a worn sensor |
-| Open-water swim | Import, or phone in a dry bag | planned |  |
+| Open-water swim | Import, or phone in a dry bag | done |  |
 | Manual entry of an activity | Form with sport, time, distance and effort | done |  |
 | Edit title, notes, private notes and sport | Full edit screen | done |  |
 | Quick edit right after an upload | Short sheet after saving or import | planned |  |
@@ -72,19 +72,19 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Merge several activities | Join parts of one outing | done |  |
 | Link a watch recording to the planned workout | Match by time, fix by hand | planned |  |
 | Undo an edit or restore a deleted activity | Trash kept for 30 days | done |  |
-| Correct distance or height from map data | Recalculate button, original kept | planned |  |
-| Photos and short videos on an activity | Kept on the device, placed on the map | planned |  |
-| Photo and video with values drawn on it | Picture export with chosen values | planned |  |
+| Correct distance or height from map data | Recalculate button, original kept | done |  |
+| Photos and short videos on an activity | Kept on the device, placed on the map | done |  |
+| Photo and video with values drawn on it | Picture export with chosen values | partial | On photos; not on videos |
 | Tags such as race, long run, commute, workout, recovery, with pet, with child, for a cause | Tags with colours, own tags allowed | done |  |
 | Perceived effort from 1 to 10 | Asked at the end, can be skipped | done |  |
 | Gear with distance and wear reminder | Shoes and bikes, default per sport, reminder at a set distance | done |  |
 | Bike parts tracked separately | Chain, tyres and others under a bike | done |  |
-| Weather of the activity | Optional lookup, off by default | planned | Sends a rough place and time to the weather service |
+| Weather of the activity | Optional lookup, off by default | partial | Sends a rough place and time to the weather service; not yet tried on a phone |
 | Record without a network | Always, nothing depends on a network | done | A recording with no network at all went well |
 | Recover a recording after a crash | Every few seconds on disk, continues after restart | done |  |
-| Voice control to start, pause and resume | System shortcuts for start, pause and resume | planned | Depends on the assistant of the phone |
+| Voice control to start, pause and resume | System shortcuts for start, pause and resume | partial | Android only; not yet tried on a phone |
 | Choose tracking by GPS, steps or simulated pace | One switch on the start screen | done | On the page of pauses, laps and the screen, and in the card "Distance from" before the start |
-| Hybrid race and circuit logging by exercise | Stations with time, load, distance and repeats | planned |  |
+| Hybrid race and circuit logging by exercise | Stations with time, load, distance and repeats | done |  |
 
 ## Sensors and devices
 
@@ -117,7 +117,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Voice assistant on the wrist | None | not possible | Closed system function of the watch |
 | Find the phone from the tracker | None | not possible | Closed function of the tracker |
 | Music control on the tracker | Works with our audio when the tracker sends standard media keys | planned | Handled by the phone system |
-| Gym equipment list by brand | Table of device families and test state | planned | See DEVICES.md |
+| Gym equipment list by brand | Table of device families and test state | done | See DEVICES.md |
 
 ## Training analysis
 
@@ -153,21 +153,21 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Fitness, fatigue and form over time | Public impulse-response model | done |  |
 | Best efforts by distance for running | From 400 m to 50 km, all time and per year | done | All time and by year |
 | Best efforts for cycling | Longest, highest, fastest and strongest | done |  |
-| Edit or remove a wrong best effort | Correct or exclude | planned |  |
+| Edit or remove a wrong best effort | Correct or exclude | done |  |
 | Race results entered by hand as records | Official times beside measured ones | done |  |
 | Predicted times for 5 km, 10 km, half and marathon | Public race-time formula with a range | done |  |
 | Predictions over time | Trend chart | done |  |
 | VO₂ max estimate from outdoor runs | From pace and heart rate, with method shown | done |  |
-| VO2 max from the tracker | Read from Health Connect or an online connection | planned |  |
+| VO2 max from the tracker | Read from Health Connect or an online connection | done |  |
 | Fitness level for age and sex | Published reference table | done |  |
-| Repeated routes grouped and compared | Same route found by shape, trend chart | partial | Times on the same course and the trend in words; no trend chart |
+| Repeated routes grouped and compared | Same route found by shape, trend chart | done | Times on the same course and the trend in words; no trend chart |
 | Training log by week with filters | Calendar of circles by size and sport | done |  |
 | Totals by week, month, year and all time | Progress page with comparison of periods | done |  |
 | Compare any two periods | Date range against date range | done |  |
 | Text summary of an activity | Written on the device by clear rules | done |  |
-| Questions about your own training | Part of the coach | planned |  |
+| Questions about your own training | Part of the coach | done |  |
 | Energy used per activity | Published energy tables, heart rate when there | done | Labelled as an estimate |
-| Carbon saved on commutes | Public emission factor | planned |  |
+| Carbon saved on commutes | Public emission factor | done |  |
 | Top results of an activity | Three best facts of the outing | done |  |
 | Muscle map of a strength workout | Drawn figure shaded by sets | done | Drawn figure shaded by sets |
 | Lifted volume, sets and best lifts | Strength history per exercise | done |  |
@@ -182,7 +182,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Cycling plans by weekly hours | Four-week blocks by type of effort | done |  |
 | Weekly plan from goals, time and equipment | Plan made by open rules on the device | done |  |
 | Plan adapts to missed days, travel and tiredness | Moves or lowers sessions and says why | done | Illness, soreness, missed days and trips |
-| Change one workout: longer, easier, other equipment | Quick changes on each session | partial | Easier, shorter, longer or another day; other equipment is not asked |
+| Change one workout: longer, easier, other equipment | Quick changes on each session | done | Easier, shorter, longer or another day; other equipment is not asked |
 | Recovery, keep and build weeks | Phase shown in the plan | done |  |
 | Workout suggestions for the day | Easier, steady, harder or something else | done |  |
 | Set a focus: fitter, active, event or recovery | Focus steers suggestions | done |  |
@@ -194,7 +194,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Plan sessions combined with story missions | Any plan session can carry a mission | done |  |
 | Leave or restart a plan | At any time, history kept | done |  |
 | Send workouts to other devices | Workout files for export | done | As a workout file for a watch or a bike computer |
-| Race day pacing plan | Splits by course profile and goal | planned |  |
+| Race day pacing plan | Splits by course profile and goal | done |  |
 
 ## Maps and routes
 
@@ -251,7 +251,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Best of all time on a segment | Course record of one server | done |  |
 | Most visits in 90 days | Regular of the segment | planned |  |
 | Live segment with time ahead or behind | Against own best, last time or a chosen person | partial | Against the own best or the last time; not against another person |
-| Chime or voice at start, half and end of a segment | Part of the audio cues | planned |  |
+| Chime or voice at start, half and end of a segment | Part of the audio cues | partial | Not yet tried on a phone |
 | Two efforts compared on map and chart | Own efforts or shared ones | done |  |
 | Segment goal | Target time | done |  |
 | Why a segment did not match | Shows the part that is off | done | In words, and drawn with a ring where the way leaves the segment |
@@ -488,10 +488,10 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Weekly streak of activities | With a rest week that does not break it | done |  |
 | Daily streaks for goals | With days off | done |  |
 | Goals per week, month and year | For all sports and values | done |  |
-| Power and segment goals | Target with date | planned |  |
+| Power and segment goals | Target with date | done |  |
 | Suggested goals | From the last weeks | done |  |
 | Celebration when a goal is reached | Short and quiet, sound optional | planned |  |
-| Challenges against yourself | Beat your own best of a distance | planned |  |
+| Challenges against yourself | Beat your own best of a distance | done |  |
 | Solo challenges on a journey map | Virtual walks with steps | done |  |
 | Group challenges for a day or weekend | With people of your server | planned |  |
 | Push-up, sit-up and squat programme for 30 days | Three levels | done |  |
@@ -519,14 +519,14 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Rest timer | Between sets, spoken | partial | The timer works, the voice is not yet tried on a phone |
 | Last loads shown and next load suggested | Simple progression rule | done |  |
 | Swap a move | Same muscle, other equipment | done |  |
-| Heart rate during a workout | On screen when connected | planned |  |
+| Heart rate during a workout | On screen when connected | done |  |
 | Filter by time, level and equipment | Filters | done |  |
 | Programmes over several weeks | Four to twelve weeks | done |  |
 | Rehabilitation exercises logged | Own sport type with muscle map | done | No treatment advice |
-| Workout on a TV | Large view, uses the mirroring of the phone | planned |  |
-| Story workouts at home without distance | Home missions with body-weight moves | planned |  |
+| Workout on a TV | Large view, uses the mirroring of the phone | done |  |
+| Story workouts at home without distance | Home missions with body-weight moves | done |  |
 | Workout made from one sentence | Rules on the device, better with a connected model | done |  |
-| Count repeats with the phone or watch | Motion count for simple moves | planned | Accuracy differs by move |
+| Count repeats with the phone or watch | Motion count for simple moves | partial | Accuracy differs by move; works with made-up movement, not yet tried on a phone |
 
 ## Coach
 
@@ -619,7 +619,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Effects and own background music | Generated by our own code | planned |  |
 | Voice choice for cues | Several voices | planned |  |
 | Music service built in | None | not possible | Needs contracts, any player works beside the app |
-| Headset button control | Configurable | planned |  |
+| Headset button control | Configurable | partial | Music, lap or pause; not yet tried on a phone |
 
 ## Data in and out
 
