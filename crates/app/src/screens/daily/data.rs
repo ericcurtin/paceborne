@@ -150,7 +150,7 @@ impl Daily {
                 if let Some(known) = known {
                     let old = self.known.peek().clone();
                     if let Some(old) = old {
-                        super::aims::celebrate(app, &self.settings.peek().goals, &old, &known);
+                        super::aims::celebrate(app, &self.settings.peek(), &old, &known);
                     }
                     self.known.set(Some(Rc::new(known)));
                 }

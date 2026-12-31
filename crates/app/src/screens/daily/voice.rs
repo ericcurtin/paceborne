@@ -42,6 +42,11 @@ pub fn beep(high: bool) {
     document::eval(&format!("{AUDIO}tone({f},.16,{})", if high { ".5" } else { ".16" }));
 }
 
+/// Two soft tones, for something that went well.
+pub fn cheer() {
+    document::eval(&format!("{AUDIO}tone(659,.09,.7);tone(988,.08,1.1,.16)"));
+}
+
 /// A long or a short vibration, where the device can.
 pub fn buzz(long: bool) {
     document::eval(&format!("navigator.vibrate?.({})", if long { 220 } else { 70 }));

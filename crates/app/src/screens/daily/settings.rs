@@ -73,6 +73,8 @@ pub struct Settings {
     pub repeats: bool,
     /// Vibration at every change of a breathing exercise.
     pub buzz: bool,
+    /// A sound when a goal is reached.
+    pub cheer: bool,
     pub tools: super::tools::Tools,
     pub tiles: super::tiles::Tiles,
     pub memory: super::talk::Memory,
@@ -133,6 +135,7 @@ impl Default for Settings {
             cycle: cycle::Mode::Off,
             fertile: false,
             glucose: glucose::Range::default(),
+            cheer: false,
             mg: false,
             lookup: paceborne_food::lookup::Settings::default(),
             leave_out: Vec::new(),

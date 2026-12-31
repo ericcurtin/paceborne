@@ -186,6 +186,8 @@ pub struct Toast {
     pub bad: bool,
     /// Brings a deleted activity back.
     pub undo: Option<String>,
+    /// A goal or a badge.
+    pub cheer: bool,
     pub number: u32,
 }
 
@@ -404,9 +406,17 @@ impl App {
         self.toast(text.into(), true, None);
     }
 
+    /// Says that a goal is reached.
+    pub fn cheer(mut self, text: impl Into<String>) {
+        self.toast(text.into(), false, None);
+        if let Some(toast) = self.toast.write().as_mut() {
+            toast.cheer = true;
+        }
+    }
+
     pub fn toast(&mut self, text: String, bad: bool, undo: Option<String>) {
         let number = self.toast.peek().as_ref().map_or(0, |t| t.number) + 1;
-        self.toast.set(Some(Toast { text, bad, undo, number }));
+        self.toast.set(Some(Toast { text, bad, undo, cheer: false, number }));
     }
 
     /// Changes the profile and keeps it.

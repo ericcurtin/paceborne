@@ -6,13 +6,13 @@ use super::{
     known::Known,
     open,
     parts::{Choice, Field, Wait, Why},
-    Page,
+    voice, Page,
 };
 use crate::{
     model::{today, App},
     ui::{
         icons::{Glyph, Icon},
-        parts::{Empty, Head, Row, Segments, Sheet, Stat},
+        parts::{Empty, Head, Row, Segments, Sheet, Stat, Switch},
     },
 };
 use badges::Medal;
@@ -79,15 +79,21 @@ pub fn row_text(n: u32, every: Every) -> String {
 }
 
 /// Says when a goal is reached or a badge is earned, once.
-pub fn celebrate(app: App, goals: &[Goal], old: &Known, new: &Known) {
+pub fn celebrate(app: App, settings: &super::settings::Settings, old: &Known, new: &Known) {
     if old.today != new.today {
         return;
     }
     let units = app.profile.peek().units;
-    for g in goals {
+    let cheer = |text: String| {
+        app.cheer(text);
+        if settings.cheer {
+            voice::cheer();
+        }
+    };
+    for g in &settings.goals {
         let done = |k: &Known| g.progress(&k.facts, WEEK, k.today).done;
         if let Some(text) = g.celebrate(done(old), done(new), units) {
-            return app.say(text);
+            return cheer(text);
         }
     }
     let had = medals::earned(&old.facts, old.today);
@@ -95,7 +101,7 @@ pub fn celebrate(app: App, goals: &[Goal], old: &Known, new: &Known) {
         .into_iter()
         .find(|b| b.earned == Some(new.today) && !had.iter().any(|h| h.key == b.key && h.level == b.level));
     if let Some(b) = fresh {
-        app.say(format!("A new badge: {}", b.name));
+        cheer(format!("A new badge: {}", b.name));
     }
 }
 
@@ -137,6 +143,10 @@ pub fn AimsPage() -> Element {
                             button { class: "button lamp", onclick: move |_| edit.set(Some(None)), "Add a goal" } } }
                     } else {
                         div { class: "rows", for (i, g) in settings.goals.iter().enumerate() { GoalRow { key: "{i}{g.target}", goal: g.clone(), onclick: move |()| edit.set(Some(Some(i))) } } }
+                        div { class: "rows", Switch { title: "A sound when a goal is reached", text: "Two soft tones, while the app is open", on: settings.cheer, onchange: move |on| {
+                            daily.set(|s| s.cheer = on);
+                            if on { voice::cheer(); }
+                        } } }
                         Why { topic: "streak", text: "How days in a row are counted" }
                     }
                 }

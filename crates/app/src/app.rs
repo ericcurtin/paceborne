@@ -504,6 +504,7 @@ fn ToastBar() -> Element {
     let Some(toast) = toast else { return rsx! {} };
     rsx! {
         div { class: if toast.bad { "toast bad" } else { "toast" }, role: if toast.bad { "alert" } else { "status" }, key: "{toast.number}",
+            if toast.cheer { span { class: "cheer", Glyph { icon: Icon::Star, size: 22 } } }
             p { "{toast.text}" }
             if let Some(id) = toast.undo.clone() {
                 button { class: "text-button", onclick: move |_| app.undo(&id), "Undo" }
