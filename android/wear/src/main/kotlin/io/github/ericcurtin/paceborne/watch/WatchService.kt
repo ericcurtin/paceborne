@@ -99,6 +99,7 @@ class WatchService : Service(), SensorEventListener, Link.Out {
         link = null
         if (awake?.isHeld == true) awake?.release()
         Now.heart = 0
+        Glance.follow(this)
     }
 
     /** Many watches speak only when the value changes. The phone hears a steady heart too, but no value that is old. */
@@ -135,7 +136,10 @@ class WatchService : Service(), SensorEventListener, Link.Out {
     }
 
     override fun told(text: String) {
-        if (!text.startsWith("!")) return Now.take(text)
+        if (!text.startsWith("!")) {
+            Now.take(text)
+            return Glance.follow(this)
+        }
         val lines = text.split('\n')
         buzz(lines[0])
         lines.getOrNull(1)?.let { MainActivity.say(it) }
