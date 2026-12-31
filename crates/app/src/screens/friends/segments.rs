@@ -218,6 +218,9 @@ pub fn SegmentView(id: String) -> Element {
                                 }
                             }
                         }
+                        if *group.read() != (None, None, None) {
+                            p { class: "fine", "Only people who gave this in their account are in the list of a group." }
+                        }
                     }
                     if let Some(r) = s.regular.clone() {
                         h2 { "Here most often in 90 days" }

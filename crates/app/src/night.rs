@@ -69,7 +69,7 @@ pub(crate) fn take_in(app: App) -> bool {
     let room = record.room();
     if room.end_ms - room.start_ms >= SHORT_MS {
         let store = app.store();
-        let mut store = store.borrow_mut();
+        let store = store.borrow_mut();
         let slept = record.sleep().map_or(Ok(()), |s| store.add_sleep(&s));
         if slept.is_err() || store.keep(&room).is_err() {
             app.warn(FULL);
