@@ -4,7 +4,7 @@
 use crate::{
     assets, copy, dist, fresh,
     icon::{self, Shape},
-    images, notices, output, root, target_dir, version, write, Result, ID,
+    images, notices, output, root, target_dir, version, watch, write, Result, ID,
 };
 use std::{
     env::consts::ARCH,
@@ -22,6 +22,8 @@ pub fn package(target: &str) -> Result<Vec<PathBuf>> {
         "macos" => macos().map(|p| vec![p]),
         "ios" => ios(false).map(|p| vec![p]),
         "ios-sim" => ios(true).map(|p| vec![p]),
+        "watch" => watch::app(false).map(|p| vec![p]),
+        "watch-sim" => watch::app(true).map(|p| vec![p]),
         other => Err(format!("unknown target {other}")),
     }
 }
@@ -149,10 +151,10 @@ fn windows() -> Result<PathBuf> {
     Ok(out)
 }
 
-fn plist(entries: &str) -> String {
+pub fn plist(id: &str, entries: &str) -> String {
     let version = version();
     format!(
-        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\"><dict>\n<key>CFBundleName</key><string>Paceborne</string>\n<key>CFBundleDisplayName</key><string>Paceborne</string>\n<key>CFBundleExecutable</key><string>paceborne</string>\n<key>CFBundleIdentifier</key><string>{ID}</string>\n<key>CFBundlePackageType</key><string>APPL</string>\n<key>CFBundleShortVersionString</key><string>{version}</string>\n<key>CFBundleVersion</key><string>{version}</string>\n<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>\n<key>ITSAppUsesNonExemptEncryption</key><false/>\n<key>NSBluetoothAlwaysUsageDescription</key><string>To read your heart-rate strap, foot pod or other sensor while you record.</string>\n{entries}</dict></plist>\n"
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\"><dict>\n<key>CFBundleName</key><string>Paceborne</string>\n<key>CFBundleDisplayName</key><string>Paceborne</string>\n<key>CFBundleExecutable</key><string>paceborne</string>\n<key>CFBundleIdentifier</key><string>{id}</string>\n<key>CFBundlePackageType</key><string>APPL</string>\n<key>CFBundleShortVersionString</key><string>{version}</string>\n<key>CFBundleVersion</key><string>{version}</string>\n<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>\n<key>ITSAppUsesNonExemptEncryption</key><false/>\n<key>NSBluetoothAlwaysUsageDescription</key><string>To read your heart-rate strap, foot pod or other sensor while you record.</string>\n{entries}</dict></plist>\n"
     )
 }
 
@@ -167,6 +169,7 @@ pub fn mac_app() -> Result<PathBuf> {
     copy(&root().join("LICENSE"), &app.join("Contents/Resources/LICENSE"))?;
     copy(&root().join("NOTICE"), &app.join("Contents/Resources/NOTICE"))?;
     let info = plist(
+        ID,
         "<key>CFBundleIconFile</key><string>paceborne</string>\n<key>LSMinimumSystemVersion</key><string>12.0</string>\n<key>LSApplicationCategoryType</key><string>public.app-category.healthcare-fitness</string>\n<key>NSHighResolutionCapable</key><true/>\n",
     );
     write(&app.join("Contents/Info.plist"), info.as_bytes())?;
@@ -185,6 +188,13 @@ fn macos() -> Result<PathBuf> {
     image.args(["create", "-ov", "-format", "UDZO", "-volname", "Paceborne", "-srcfolder"]).arg(&stage).arg(&dmg);
     crate::run(&mut image)?;
     Ok(dmg)
+}
+
+/// Whoever signs an app for a phone or a watch finds here which rights it asks for.
+pub fn rights() -> Result<PathBuf> {
+    let rights = dist().join("rights.plist");
+    write(&rights, b"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<plist version=\"1.0\"><dict><key>com.apple.developer.healthkit</key><true/></dict></plist>\n")?;
+    Ok(rights)
 }
 
 /// The iPhone app bundle for a device or the simulator.
@@ -212,17 +222,14 @@ pub fn ios_app(simulator: bool) -> Result<PathBuf> {
     }
     let others = format!("<key>CFBundleAlternateIcons</key><dict>{others}</dict>");
     let platform = if simulator { "iPhoneSimulator" } else { "iPhoneOS" };
-    let info = plist(&format!(
+    let info = plist(ID, &format!(
         "<key>LSRequiresIPhoneOS</key><true/>\n<key>UIBackgroundModes</key><array><string>location</string><string>audio</string><string>bluetooth-central</string></array>\n<key>NSLocationWhenInUseUsageDescription</key><string>To measure distance and pace and to draw your route while you record. It never leaves the phone.</string>\n<key>NSMotionUsageDescription</key><string>To count steps while you record. They carry the distance through tunnels and on a treadmill.</string>\n<key>NSHealthShareUsageDescription</key><string>To show your steps, sleep, heart rate and workouts from your watch and other apps. They never leave the phone.</string>\n<key>MinimumOSVersion</key><string>15.0</string>\n<key>CFBundleSupportedPlatforms</key><array><string>{platform}</string></array>\n<key>UIDeviceFamily</key><array><integer>1</integer><integer>2</integer></array>\n<key>UILaunchScreen</key><dict/>\n<key>UIRequiredDeviceCapabilities</key><array><string>arm64</string></array>\n<key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array>\n<key>CFBundleIcons</key><dict>{others}<key>CFBundlePrimaryIcon</key><dict><key>CFBundleIconFiles</key><array><string>Icon60</string></array></dict></dict>\n<key>CFBundleIcons~ipad</key><dict>{others}<key>CFBundlePrimaryIcon</key><dict><key>CFBundleIconFiles</key><array><string>Icon60</string><string>Icon76</string><string>Icon83.5</string></array></dict></dict>\n"
     ));
     write(&app.join("Info.plist"), info.as_bytes())?;
     let mut sign = Command::new("codesign");
     sign.args(["--force", "--sign", "-"]);
     if !simulator {
-        // Whoever signs the app for a phone finds here which rights it asks for.
-        let rights = dist().join("rights.plist");
-        write(&rights, b"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<plist version=\"1.0\"><dict><key>com.apple.developer.healthkit</key><true/></dict></plist>\n")?;
-        sign.arg("--entitlements").arg(rights);
+        sign.arg("--entitlements").arg(rights()?);
     }
     crate::run(sign.arg(&app))?;
     Ok(app)

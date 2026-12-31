@@ -26,7 +26,7 @@ pub fn ask(what: &Value) -> Value {
         }
         Some("tell") => {
             if let Ok(sent) = serde_json::from_value::<system::Sent>(what.clone()) {
-                ble::write(sent.address, sent.number, sent.bytes);
+                write(sent.address, sent.number, sent.bytes);
             }
             Value::Null
         }
@@ -86,9 +86,37 @@ mod dialogs {
     }
 }
 
+/// The connections to sensors. They end when this is dropped.
+pub struct Linked {
+    _radio: Work,
+    #[cfg(target_os = "ios")]
+    _watch: Option<paceborne_apple::wrist::Listening>,
+}
+
+/// An Apple Watch is not reached by Bluetooth, but looks the same from here on.
+fn connect(addresses: Vec<String>, tell: impl Fn(&str, News) + Clone + Send + Sync + 'static) -> Linked {
+    #[cfg(target_os = "ios")]
+    let (addresses, watch) = crate::ios::watch(addresses, tell.clone());
+    Linked {
+        _radio: ble::connect(addresses, tell),
+        #[cfg(target_os = "ios")]
+        _watch: watch,
+    }
+}
+
+pub fn write(address: String, number: u16, bytes: Vec<u8>) {
+    #[cfg(target_os = "ios")]
+    if address == paceborne_apple::wrist::ADDRESS {
+        return paceborne_apple::wrist::send(&bytes);
+    }
+    ble::write(address, number, bytes);
+}
+
 fn scan(on: bool) {
     static SCAN: Mutex<Option<Work>> = Mutex::new(None);
     let work = on.then(|| {
+        #[cfg(target_os = "ios")]
+        crate::ios::find_watch();
         ble::scan(|found| {
             let event = match found {
                 Ok(f) => {
@@ -104,9 +132,9 @@ fn scan(on: bool) {
 
 /// Listens to scales, cuffs and meters until it is called with none.
 fn meters(devices: Vec<Sensor>) {
-    static METERS: Mutex<Option<Work>> = Mutex::new(None);
+    static METERS: Mutex<Option<Linked>> = Mutex::new(None);
     let work = (!devices.is_empty()).then(|| {
-        ble::connect(devices.into_iter().map(|d| d.address).collect(), |address, news| {
+        connect(devices.into_iter().map(|d| d.address).collect(), |address, news| {
             let state = match news {
                 News::Value(number, bytes) => {
                     let sent = json!({ "sent": { "address": address, "number": number, "bytes": bytes } });
@@ -123,10 +151,10 @@ fn meters(devices: Vec<Sensor>) {
 }
 
 /// Brings the values of the user's sensors into a run for as long as the result lives.
-pub fn sensors(host: &Arc<Host>, sensors: &[Sensor]) -> Work {
+pub fn sensors(host: &Arc<Host>, sensors: &[Sensor]) -> Linked {
     let host = host.clone();
     let names: Vec<(String, String)> = sensors.iter().map(|s| (s.address.clone(), s.name.clone())).collect();
-    ble::connect(sensors.iter().map(|s| s.address.clone()).collect(), move |address, news| {
+    connect(sensors.iter().map(|s| s.address.clone()).collect(), move |address, news| {
         let state = match news {
             News::Value(characteristic, bytes) => return host.bytes(now_ms(), address, characteristic, &bytes),
             News::Searching => DeviceState::Searching,

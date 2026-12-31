@@ -5,8 +5,9 @@ use crate::{
     model::{midnight, today},
     system::{self, data_dir, event, share_dir, LOCATION, STEPS},
 };
-use paceborne_apple::{health, place, sheets, sound, steps};
+use paceborne_apple::{health, place, sheets, sound, steps, wrist};
 use paceborne_core::Input;
+use paceborne_desk::ble;
 use paceborne_store::{profile::OtherSound, Store};
 use paceborne_tracker::{link::now_ms, Host};
 use serde_json::{json, Value};
@@ -153,6 +154,48 @@ pub fn sound(before: &mut bool, on: bool) {
         sound::end();
     }
     *before = on;
+}
+
+/// Shows the watch among the sensors nearby when our app is on it.
+pub fn find_watch() {
+    static FOUND: Mutex<Option<wrist::Listening>> = Mutex::new(None);
+    let listening = wrist::listen(|news| {
+        if let wrist::News::State { installed: true, .. } = news {
+            let device = json!({ "address": wrist::ADDRESS, "name": "Apple Watch", "signal": 0, "services": [0x180D] });
+            event(&json!({ "device": device }).to_string());
+        }
+    });
+    *FOUND.lock().unwrap_or_else(PoisonError::into_inner) = Some(listening);
+}
+
+/// Listens to the watch when it is among the addresses, and gives back the others.
+pub fn watch(
+    mut addresses: Vec<String>,
+    tell: impl Fn(&str, ble::News) + Send + Sync + 'static,
+) -> (Vec<String>, Option<wrist::Listening>) {
+    let all = addresses.len();
+    addresses.retain(|a| a != wrist::ADDRESS);
+    if addresses.len() == all {
+        return (addresses, None);
+    }
+    let was_open = Mutex::new(None);
+    let listening = wrist::listen(move |news| match news {
+        wrist::News::Value(number, bytes) => tell(wrist::ADDRESS, ble::News::Value(number, bytes.to_vec())),
+        wrist::News::State { open, .. } => {
+            let before = was_open.lock().unwrap_or_else(PoisonError::into_inner).replace(open);
+            if before != Some(open) {
+                tell(
+                    wrist::ADDRESS,
+                    match (open, before) {
+                        (true, _) => ble::News::Connected,
+                        (false, Some(_)) => ble::News::Lost,
+                        (false, None) => ble::News::Searching,
+                    },
+                );
+            }
+        }
+    });
+    (addresses, Some(listening))
 }
 
 /// Position and steps of a recording. They stop when this is dropped.

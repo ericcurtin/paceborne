@@ -8,6 +8,7 @@ pub mod place;
 pub mod sheets;
 pub mod sound;
 pub mod steps;
+pub mod wrist;
 
 use objc2_foundation::NSDate;
 

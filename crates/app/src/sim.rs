@@ -188,7 +188,7 @@ pub fn run(host: Host, sensors: &[Sensor], sample: bool) -> Arc<Host> {
             sound.want(given.wants_sound());
             for order in &orders {
                 if let Order::Write { address, number, bytes } = order {
-                    paceborne_desk::ble::write(address.clone(), *number, bytes.clone());
+                    crate::desktop::write(address.clone(), *number, bytes.clone());
                 }
             }
             if orders.contains(&Order::Close) {

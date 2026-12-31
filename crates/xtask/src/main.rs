@@ -9,6 +9,7 @@ mod icon;
 mod images;
 mod notices;
 mod package;
+mod watch;
 
 use std::{
     env,
