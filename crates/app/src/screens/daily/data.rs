@@ -73,6 +73,7 @@ pub fn provide(app: App) {
         daily.work(body.read().clone());
     });
     super::remind::follow(app, daily);
+    super::diary::records::follow(app, daily);
     super::tools::follow(app, daily);
     super::open::follow(app, daily);
     use_future(move || turn_over(app, daily));

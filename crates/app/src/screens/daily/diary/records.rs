@@ -10,6 +10,7 @@ use crate::{
         parts::{Area, Choice, Field},
         Page,
     },
+    system,
     ui::{
         icons::{Glyph, Icon},
         parts::{Empty, Head, Row, Switch},
@@ -21,6 +22,8 @@ use paceborne_diary::{
     lab,
     record::{due, Record, What},
 };
+use serde::Serialize;
+use serde_json::json;
 
 const KINDS: [&str; 8] =
     ["Vaccination", "Allergy", "Condition", "Operation", "Visit", "Laboratory value", "Emergency contact", "Other"];
@@ -181,11 +184,16 @@ pub fn RecordPage(id: String) -> Element {
     }
 }
 
-/// One page to hold out to somebody who helps.
-#[component]
-pub fn EmergencyPage() -> Element {
-    let app = use_context::<App>();
-    let daily = use_context::<Daily>();
+/// What helpers get to see.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+struct Card {
+    name: String,
+    born: Option<String>,
+    parts: Vec<(&'static str, Vec<(String, String)>)>,
+    calls: Vec<(String, String)>,
+}
+
+fn card(app: App, daily: Daily) -> Card {
     let profile = app.profile.read();
     let diary = daily.diary.read();
     let on: Vec<&Record> =
@@ -210,17 +218,52 @@ pub fn EmergencyPage() -> Element {
             _ => None,
         })
         .collect();
-    let parts = [
-        ("Allergies", part(&[1])),
-        ("Conditions", part(&[2, 3])),
-        ("Medicines", medicines),
-        ("Also", part(&[0, 4, 5, 7])),
-    ];
+    Card {
+        name: if profile.name.is_empty() { "Name not given".into() } else { profile.name.clone() },
+        born: profile.birth_year.map(|y| format!("Born in {y}")),
+        parts: vec![
+            ("Allergies", part(&[1])),
+            ("Conditions", part(&[2, 3])),
+            ("Medicines", medicines),
+            ("Also", part(&[0, 4, 5, 7])),
+        ],
+        calls,
+    }
+}
+
+/// Keeps the card on the lock screen up to date, or takes it away.
+pub fn follow(app: App, daily: Daily) {
+    let mut last = use_signal(|| None::<Option<Card>>);
+    use_effect(move || {
+        if !system::IS_ANDROID || *app.sample.read() || daily.known.read().is_none() {
+            return;
+        }
+        let new = daily.settings.read().card_outside.then(|| card(app, daily));
+        if last.peek().as_ref() != Some(&new) {
+            system::ask(json!({ "do": "emergency", "card": new }));
+            last.set(Some(new));
+        }
+    });
+}
+
+/// One page to hold out to somebody who helps.
+#[component]
+pub fn EmergencyPage() -> Element {
+    let app = use_context::<App>();
+    let daily = use_context::<Daily>();
+    let Card { name, born, parts, calls } = card(app, daily);
+    let outside = daily.settings.read().card_outside;
+    let show = move |yes: bool| {
+        if yes && !system::has(system::NOTIFY) {
+            system::request(&[system::NOTIFY]);
+        }
+        daily.set(|s| s.card_outside = yes);
+    };
     rsx! {
         Head { title: "Emergency card" }
         section { class: "card emergency",
-            h2 { if profile.name.is_empty() { "Name not given" } else { "{profile.name}" } }
-            if let Some(y) = profile.birth_year { p { "Born in {y}" } }
+            h2 { "{name}" }
+            if let Some(born) = born { p { "{born}" } }
             for (name, list) in parts {
                 h3 { "{name}" }
                 if list.is_empty() { p { class: "muted", "Nothing noted" } } else {
@@ -231,7 +274,11 @@ pub fn EmergencyPage() -> Element {
             if calls.is_empty() { p { class: "muted", "Nobody noted" } }
             for (name, phone) in calls { a { key: "{phone}", class: "button second full", href: "tel:{phone}", "{name}, {phone}" } }
         }
-        p { class: "fine", "The card opens only in this app. For a locked phone, also fill in the emergency information of the phone itself." }
+        if system::IS_ANDROID {
+            div { class: "rows", Switch { title: "Show on the lock screen", text: "Anybody who holds the phone can read this card without unlocking it", on: outside, onchange: show } }
+        } else {
+            p { class: "fine", "The card opens only in this app. For a locked phone, also fill in the emergency information of the phone itself." }
+        }
         div { class: "actions", button { class: "button second", onclick: move |_| open(app, Page::Records), "Change what is on it" } }
     }
 }

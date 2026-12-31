@@ -30,6 +30,13 @@ class App : Application() {
                 description = "The reminders that you switched on"
             },
         )
+        manager.createNotificationChannel(
+            NotificationChannel(CARD, "Emergency card", NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = "The card on the lock screen, when you switched it on"
+                setShowBadge(false)
+                setSound(null, null)
+            },
+        )
     }
 
     companion object {
@@ -37,6 +44,7 @@ class App : Application() {
         const val TRACK = "live"
         const val ALERT = "alert"
         const val REMIND = "remind"
+        const val CARD = "card"
 
         /** Copies the voices out of the package once for each version. */
         fun unpackVoices(context: Context) {

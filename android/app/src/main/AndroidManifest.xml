@@ -160,6 +160,14 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- For people who help: it opens above the lock screen and shows only the emergency card. -->
+        <activity
+            android:name=".EmergencyActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:showWhenLocked="true"
+            android:taskAffinity="" />
+
         <!-- A process of its own: closing the screen, or an error in it, never ends a recording. -->
         <service
             android:name=".TrackService"

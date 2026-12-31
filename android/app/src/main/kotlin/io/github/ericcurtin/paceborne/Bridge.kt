@@ -110,6 +110,7 @@ object Bridge {
             "awake" -> activity.runOnUiThread { activity.window.decorView.keepScreenOn = ask.getBoolean("on") }
             "say" -> Speech.say(activity, ask.getString("text"))
             "remind" -> Remind.set(activity.applicationContext, ask.getJSONArray("list"))
+            "emergency" -> Emergency.set(activity.applicationContext, ask.optJSONObject("card"))
             "glance" -> Widgets.draw(activity.applicationContext)
             "lock-state" -> out.put("secure", activity.getSystemService(KeyguardManager::class.java).isDeviceSecure)
             "unlock" -> activity.runOnUiThread { activity.unlock() }

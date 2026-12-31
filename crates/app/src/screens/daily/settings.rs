@@ -63,6 +63,8 @@ pub struct Settings {
     pub tools: super::tools::Tools,
     pub tiles: super::tiles::Tiles,
     pub memory: super::talk::Memory,
+    /// The emergency card can be read on the locked phone.
+    pub card_outside: bool,
     pub notes: Notes,
     /// The fewest minutes of a walk or a run that is suggested when nobody recorded it.
     pub least: Least,
@@ -121,6 +123,7 @@ impl Default for Settings {
             tools: super::tools::Tools::default(),
             tiles: super::tiles::Tiles::default(),
             memory: super::talk::Memory::default(),
+            card_outside: false,
             notes: Notes::default(),
             least: Least::default(),
             refused: Vec::new(),

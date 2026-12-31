@@ -113,6 +113,8 @@ object Remind {
 
 class RemindReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == null) Remind.show(context) else Remind.next(context)
+        if (intent.action == null) return Remind.show(context)
+        Remind.next(context)
+        Emergency.show(context)
     }
 }
