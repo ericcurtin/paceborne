@@ -175,6 +175,10 @@ The missions that come with the app have recorded voices. Your own mission is re
 
 [story/world.md](../story/world.md) describes the coast, the rules of the Drift and what the characters want. It gives the whole story away.
 
+## Puzzles and extras
+
+[story/puzzles.md](../story/puzzles.md) holds the small puzzles of the codex and [story/extras.md](../story/extras.md) the notes from behind the story. Each begins with `## id: Title` and a line `needs` with the mission that opens it. A puzzle also has `answer`, with `|` between answers that are all right, `hint` and `found`. Nothing in the story may wait for a puzzle.
+
 ## Share it
 
 Send the file as it is. It is only text, so it opens on every phone and computer, and anybody can read what is in it before they run it.

@@ -10,7 +10,7 @@ use crate::{
         parts::{Empty, Head, Row, Segments, Sheet},
     },
 };
-use chrono::{Days, Local, NaiveDate, TimeZone as _};
+use chrono::{Datelike as _, Days, Local, Months, NaiveDate, TimeZone as _};
 use dioxus::prelude::*;
 use paceborne_core::{
     units::{clock, count, duration, Units},
@@ -96,6 +96,21 @@ fn left(c: &Challenge) -> String {
         1 => "1 day left".into(),
         n => format!("{n} days left"),
     }
+}
+
+/// Usual lengths of a challenge: name, first and last day. The weekend begins on Friday.
+fn spans(now: NaiveDate) -> [(&'static str, NaiveDate, NaiveDate); 5] {
+    let day = u64::from(now.weekday().num_days_from_monday());
+    let monday = now - Days::new(day);
+    let first = now - Days::new(u64::from(now.day0()));
+    let next = first + Months::new(1);
+    [
+        ("This weekend", now.max(monday + Days::new(4)), monday + Days::new(6)),
+        ("This week", monday, monday + Days::new(6)),
+        ("This month", first, next - Days::new(1)),
+        ("Next month", next, next + Months::new(1) - Days::new(1)),
+        ("30 days", now, now + Days::new(29)),
+    ]
 }
 
 /// The club of the challenge that is being written.
@@ -292,6 +307,16 @@ fn NewChallenge() -> Element {
                     }
                 }
             }
+            div { class: "field", span { "When" }
+                div { class: "chips",
+                    for (name, first, last) in spans(today()) {
+                        button { key: "{name}", class: "chip", "aria-pressed": "{*from.read() == first.to_string() && *to.read() == last.to_string()}", onclick: move |_| {
+                            from.set(first.to_string());
+                            to.set(last.to_string());
+                        }, "{name}" }
+                    }
+                }
+            }
             div { class: "pair",
                 label { class: "field", span { "First day" } input { r#type: "date", value: "{from}", oninput: move |e| from.set(e.value()) } }
                 label { class: "field", span { "Last day" } input { r#type: "date", value: "{to}", oninput: move |e| to.set(e.value()) } }
@@ -401,5 +426,24 @@ pub fn TellButton(about: About, target: String) -> Element {
     rsx! {
         button { class: "text-button", onclick: move |_| on.set(true), "Report" }
         if *on.read() { Tell { about, target, onclose: move |()| on.set(false) } }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn usual_lengths() {
+        let day = |m, d| NaiveDate::from_ymd_opt(2026, m, d).unwrap();
+        // A Wednesday, a Sunday that ends a month, and the last day of the year.
+        let [weekend, week, month, ..] = spans(day(7, 15));
+        assert_eq!((weekend.1, weekend.2), (day(7, 17), day(7, 19)));
+        assert_eq!((week.1, week.2), (day(7, 13), day(7, 19)));
+        assert_eq!((month.1, month.2), (day(7, 1), day(7, 31)));
+        let [weekend, ..] = spans(day(5, 31));
+        assert_eq!((weekend.1, weekend.2), (day(5, 31), day(5, 31)));
+        let next = spans(day(12, 31))[3];
+        assert_eq!((next.1.to_string(), next.2.to_string()), ("2027-01-01".into(), "2027-01-31".into()));
     }
 }
