@@ -394,7 +394,7 @@ textarea { resize: vertical; line-height: 1.45; }
 .card { overflow-wrap: break-word; }
 
 /* Drawn scenes for quiet times. They are night pictures in both themes. */
-.vista { position: relative; overflow: hidden; width: 100%; min-height: 16rem; display: grid; border-radius: calc(var(--r) - 6px); isolation: isolate; color: #f3f5f8; background: linear-gradient(#0b1526, #1c3350 55%, #35516d); }
+.vista { position: relative; overflow: hidden; width: 100%; min-height: 16rem; display: grid; justify-items: center; border-radius: calc(var(--r) - 6px); isolation: isolate; color: #f3f5f8; background: linear-gradient(#0b1526, #1c3350 55%, #35516d); }
 .scene-back { position: absolute; inset: 0; z-index: -1; }
 .scene-back > * { position: absolute; }
 .scene-back svg { inset: 0; width: 100%; height: 100%; }
@@ -406,7 +406,7 @@ textarea { resize: vertical; line-height: 1.45; }
 .vista.sea .one { fill: #24486a; animation-duration: 38s !important; } .vista.sea .two { fill: #1c3b59; animation-duration: 29s !important; animation-direction: reverse !important; }
 .vista.sea .three { fill: #142d47; animation-duration: 24s !important; } .vista.sea .four { fill: #0d2036; animation-duration: 33s !important; animation-direction: reverse !important; }
 .vista .moon { left: 68%; top: 14%; width: 2.75rem; aspect-ratio: 1; border-radius: 50%; background: #f4ecd6; box-shadow: 0 0 3rem .5rem rgb(244 236 214 / .28); }
-.vista .shine { left: calc(68% - .5rem); top: 54%; width: 3.75rem; height: 40%; background: linear-gradient(rgb(244 236 214 / .3), transparent); filter: blur(6px); }
+.vista .shine { left: calc(68% - .5rem); top: 54%; width: 3.75rem; height: 40%; background: radial-gradient(closest-side, rgb(244 236 214 / .4), transparent); filter: blur(6px); }
 .vista.rain { background: linear-gradient(#1b2530, #33434f 60%, #46565f); }
 .vista.rain .far { fill: #2c3b45; } .vista.rain .near { fill: #1f2b33; }
 .vista.rain .fall { height: 200%; fill: none; stroke: #b9cbd8; stroke-linecap: round; animation: scene-fall 1.9s linear infinite; will-change: transform; }
@@ -425,7 +425,7 @@ textarea { resize: vertical; line-height: 1.45; }
 .whole .vista { border-radius: 0; height: 100%; padding: calc(1rem + var(--top)) 1rem calc(5rem + var(--bottom)); }
 .whole > .meter, .whole > .breath-left { display: none; }
 .sit .actions { align-items: center; }
-.whole > .actions { position: absolute; bottom: calc(1.25rem + var(--bottom)); left: 1rem; right: 1rem; }
+.whole > .actions { max-width: 28rem; margin-inline: auto; position: absolute; bottom: calc(1.25rem + var(--bottom)); left: 1rem; right: 1rem; }
 .whole > .actions .icon-button { background: var(--sunk); border-radius: 50%; }
 @keyframes scene-along { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @keyframes scene-fall { from { transform: translateY(-50%); } to { transform: translateY(0); } }
