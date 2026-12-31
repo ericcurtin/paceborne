@@ -160,6 +160,7 @@ impl Atlas {
     }
 
     pub fn again(mut self) {
+        self.shelf().maps().try_now();
         *self.turn.write() += 1;
     }
 

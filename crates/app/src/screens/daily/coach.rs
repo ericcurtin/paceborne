@@ -92,12 +92,12 @@ pub fn CoachPage() -> Element {
     let forecast = weather::use_forecast();
     let mut choosing = use_signal(|| false);
     let wanted = settings.notes;
-    let bed = k.bedtime.lights_out.rem_euclid(1440.0) as u32;
+    let bed = (settings.wake.is_some() || !k.nights.is_empty()).then(|| k.bedtime.lights_out.rem_euclid(1440.0) as u32);
     let late = k.minute >= 18 * 60;
     let plan = planned(k.today).map(|s| format!("{}, {}", s.kind.name(), duration(s.minutes * 60.0)));
     let (note, list) = told(daily, k, |t| {
         let mut note = if late {
-            notes::evening(t, &settings.goals, Some(bed), units)
+            notes::evening(t, &settings.goals, bed, units)
         } else {
             notes::morning(t, plan.as_deref(), Some(name.trim()).filter(|n| !n.is_empty()))
         };

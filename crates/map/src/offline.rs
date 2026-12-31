@@ -291,7 +291,11 @@ impl Maps {
                                     tries += 1;
                                     std::thread::sleep(std::time::Duration::from_secs(s));
                                 }
-                                Err(Missing::NoNetwork | Missing::Refused(500..=599)) if tries < 5 => tries += 1,
+                                Err(Missing::NoNetwork) if tries < 5 && !stop.load(Ordering::Relaxed) => {
+                                    std::thread::sleep(std::time::Duration::from_secs(1 << tries));
+                                    tries += 1;
+                                }
+                                Err(Missing::Refused(500..=599)) if tries < 5 => tries += 1,
                                 got => break got,
                             }
                         };

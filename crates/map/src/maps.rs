@@ -181,6 +181,8 @@ impl Drop for Pass<'_> {
 struct Trouble {
     count: u32,
     until: Option<Instant>,
+    /// There was no answer at all, as without a connection.
+    silent: bool,
 }
 
 pub(crate) fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -241,6 +243,11 @@ impl Maps {
 
     pub fn settings(&self) -> Settings {
         self.settings.read().unwrap_or_else(PoisonError::into_inner).clone()
+    }
+
+    /// Asks servers again that gave no answer. One that is busy keeps its rest.
+    pub fn try_now(&self) {
+        lock(&self.trouble).retain(|_, t| !t.silent);
     }
 
     pub fn change(&self, settings: Settings) -> crate::cache::Result {
@@ -406,9 +413,10 @@ impl Maps {
     /// One request, if the server is not to be left alone at the moment.
     fn ask(&self, url: &str, old: Option<&Stored>) -> Result<Answer, Missing> {
         let host = host(url).to_string();
-        let rest = |t: &Trouble| t.until.and_then(|u| u.checked_duration_since(Instant::now()));
+        let rest = |t: &Trouble| Some((t.until?.checked_duration_since(Instant::now())?, t.silent));
         let check = || match lock(&self.trouble).get(&host).and_then(rest) {
-            Some(left) => Err(Missing::Waiting(left.as_secs() + 1)),
+            Some((_, true)) => Err(Missing::NoNetwork),
+            Some((left, false)) => Err(Missing::Waiting(left.as_secs() + 1)),
             None => Ok(()),
         };
         check()?;
@@ -437,7 +445,8 @@ impl Maps {
         match wait {
             None => *entry = Trouble::default(),
             Some(s) => {
-                *entry = Trouble { count: entry.count + 1, until: Some(Instant::now() + Duration::from_secs(s)) }
+                let until = Some(Instant::now() + Duration::from_secs(s));
+                *entry = Trouble { count: entry.count + 1, until, silent: out.is_err() }
             }
         }
         out
@@ -765,6 +774,16 @@ pub(crate) mod tests {
         lock(&m.trouble).clear();
         assert_eq!(m.tile(&map, t(2)), Err(Missing::Refused(403)));
         assert!(matches!(m.tile(&map, t(3)), Err(Missing::Waiting(590..))));
+        lock(&m.trouble).clear();
+        fake.down.store(true, Ordering::SeqCst);
+        assert_eq!(m.tile(&map, t(4)), Err(Missing::NoNetwork));
+        let asked = lock(&fake.log).len();
+        assert_eq!(m.tile(&map, t(5)), Err(Missing::NoNetwork), "a lost connection is no busy server");
+        assert_eq!(lock(&fake.log).len(), asked);
+        fake.down.store(false, Ordering::SeqCst);
+        fake.status.store(0, Ordering::SeqCst);
+        m.try_now();
+        assert!(m.tile(&map, t(5)).is_ok());
     }
 
     #[test]

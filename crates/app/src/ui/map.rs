@@ -668,6 +668,16 @@ fn Scale(camera: Camera) -> Element {
 fn Notice(why: Option<Missing>, still: bool) -> Element {
     let atlas = use_context::<Atlas>();
     let mut asks = use_signal(|| false);
+    // Comes back by itself with the connection.
+    let app = use_context::<App>();
+    use_future(move || async move {
+        loop {
+            tokio::time::sleep(Duration::from_secs(15)).await;
+            if atlas.settings.peek().online && *app.awake.peek() {
+                atlas.again();
+            }
+        }
+    });
     if !atlas.online() {
         return rsx! {
             div { class: "map-notice",
