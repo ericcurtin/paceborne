@@ -32,6 +32,24 @@ pub fn decode(bytes: &[u8]) -> Option<Vec<f32>> {
     }
 }
 
+/// One channel as a file.
+pub fn encode(rate: u32, samples: &[i16]) -> Vec<u8> {
+    let size = samples.len() as u32 * 2;
+    let mut out = Vec::with_capacity(44 + samples.len() * 2);
+    out.extend(b"RIFF");
+    out.extend((size + 36).to_le_bytes());
+    out.extend(b"WAVEfmt ");
+    out.extend(16u32.to_le_bytes());
+    out.extend([1, 0, 1, 0]);
+    out.extend(rate.to_le_bytes());
+    out.extend((rate * 2).to_le_bytes());
+    out.extend([2, 0, 16, 0]);
+    out.extend(b"data");
+    out.extend(size.to_le_bytes());
+    out.extend(samples.iter().flat_map(|s| s.to_le_bytes()));
+    out
+}
+
 fn stretch(sound: &[f32], rate: u32) -> Vec<f32> {
     if rate == RATE {
         return sound.to_vec();
@@ -51,32 +69,16 @@ fn stretch(sound: &[f32], rate: u32) -> Vec<f32> {
 mod tests {
     use super::*;
 
-    fn wav(rate: u32, samples: &[i16]) -> Vec<u8> {
-        let size = samples.len() as u32 * 2;
-        let mut out = b"RIFF".to_vec();
-        out.extend((size + 36).to_le_bytes());
-        out.extend(b"WAVEfmt ");
-        out.extend(16u32.to_le_bytes());
-        out.extend([1, 0, 1, 0]);
-        out.extend(rate.to_le_bytes());
-        out.extend((rate * 2).to_le_bytes());
-        out.extend([2, 0, 16, 0]);
-        out.extend(b"data");
-        out.extend(size.to_le_bytes());
-        out.extend(samples.iter().flat_map(|s| s.to_le_bytes()));
-        out
-    }
-
     #[test]
     fn reads_and_stretches() {
-        let sound = decode(&wav(24_000, &[0, 16_384, 0])).unwrap();
+        let sound = decode(&encode(24_000, &[0, 16_384, 0])).unwrap();
         assert_eq!(sound, [0.0, 0.25, 0.5, 0.25, 0.0, 0.0]);
-        assert_eq!(decode(&wav(48_000, &[-32_768])).unwrap(), [-1.0]);
+        assert_eq!(decode(&encode(48_000, &[-32_768])).unwrap(), [-1.0]);
     }
 
     #[test]
     fn a_damaged_file_never_breaks_the_run() {
-        let whole = wav(22_050, &[5; 40]);
+        let whole = encode(22_050, &[5; 40]);
         for cut in 0..whole.len() {
             let _ = decode(&whole[..cut]);
         }

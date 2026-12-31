@@ -241,6 +241,7 @@ pub fn MissionPage(id: String) -> Element {
             Before { id: id.clone() }
         }
         if !builder::is_own(&id) { super::voices::Unvoiced { mission: id.clone() } }
+        if done || (open && mission.kind == Kind::Radio) { super::listen::Listen { key: "{id}", mission: mission.clone() } }
         if builder::is_own(&id) { builder::OwnActions { id: id.clone() } }
         if done || builder::is_own(&id) { Script { mission: mission.clone() } }
     }

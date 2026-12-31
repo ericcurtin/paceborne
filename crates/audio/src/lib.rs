@@ -12,7 +12,7 @@ mod synth;
 mod wav;
 
 pub use pack::{Pack, Voices};
-pub use player::Player;
+pub use player::{record, Player};
 
 /// Samples a second, left and right in turn.
 pub const RATE: u32 = 48_000;

@@ -136,6 +136,7 @@ fn Main(app: App) -> Element {
     use_future(move || circle::join(friends, options.clone()));
     let atlas = atlas::use_atlas(app);
     crate::ui::pictures::use_pictures();
+    screens::listen::use_listen();
     screens::daily::provide(app);
     screens::training::advice::follow_readiness(training, use_context());
     let data = screens::data::provide(app, atlas);

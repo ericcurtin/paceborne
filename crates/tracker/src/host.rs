@@ -244,7 +244,8 @@ pub fn packs(dir: &Path) -> Vec<Pack> {
     files.iter().filter_map(|file| Pack::open(file).ok()).collect()
 }
 
-fn voices(dir: &Path) -> Voices {
+/// Everything that can speak a line.
+pub fn voices(dir: &Path) -> Voices {
     let mut voices = Voices::default();
     voices.set_spoken(dir.join(SPOKEN));
     packs(dir).into_iter().for_each(|pack| voices.add(pack));

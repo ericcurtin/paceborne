@@ -69,6 +69,28 @@ fn frames(seconds: f32) -> usize {
     (seconds * RATE) as usize
 }
 
+/// The longest piece that is made in one go.
+const LONGEST: usize = 20 * 60;
+
+/// A scene as a WAV file, for whoever listens without a run. Nothing when `go_on` says no.
+pub fn record(voices: Voices, sounds: Vec<Sound>, go_on: impl Fn() -> bool) -> Option<Vec<u8>> {
+    const HALF: u32 = crate::RATE / 2;
+    let mut player = Player::new(voices);
+    player.story(1, sounds);
+    let (mut samples, mut second) = (Vec::new(), vec![0; crate::RATE as usize * 2]);
+    while player.is_active() && samples.len() < LONGEST * HALF as usize {
+        if !go_on() {
+            return None;
+        }
+        player.fill(&mut second);
+        // Two frames of two channels become one sample.
+        samples.extend(
+            second.as_chunks::<4>().0.iter().map(|c| (c.iter().map(|x| i32::from(*x)).sum::<i32>() / 4) as i16),
+        );
+    }
+    Some(crate::wav::encode(HALF, &samples))
+}
+
 impl Player {
     pub fn new(voices: Voices) -> Player {
         Player {
@@ -336,6 +358,17 @@ mod tests {
         assert!(sound.iter().any(|x| x.abs() > 1500));
         play(&mut p, 1.0);
         assert!(!p.is_active(), "music fades out with the scene");
+    }
+
+    #[test]
+    fn a_scene_becomes_a_file() {
+        let sounds = vec![Sound::Sfx("radio-on".into()), Sound::Pause(2.0), Sound::Music("calm".into())];
+        let file = record(Voices::default(), sounds.clone(), || true).unwrap();
+        let sound = crate::wav::decode(&file).unwrap();
+        let seconds = sound.len() as f32 / RATE;
+        assert!((3.0..9.0).contains(&seconds), "{seconds}");
+        assert!(sound.iter().any(|x| x.abs() > 0.05));
+        assert!(record(Voices::default(), sounds, || false).is_none());
     }
 
     #[test]

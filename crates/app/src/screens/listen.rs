@@ -1,0 +1,161 @@
+// SPDX-License-Identifier: Apache-2.0
+//! Hearing a mission again, or a programme of the radio, without a run.
+
+use crate::{
+    model::App,
+    ui::icons::{Glyph, Icon},
+};
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+use dioxus::desktop as shell;
+#[cfg(any(target_os = "android", target_os = "ios"))]
+use dioxus::mobile as shell;
+use dioxus::{core::Task, prelude::*};
+use paceborne_audio::record;
+use paceborne_story::{
+    director::Sound,
+    format::{Kind, Mission},
+    listen::listen,
+};
+use std::sync::{
+    atomic::{AtomicU64, Ordering},
+    Mutex, MutexGuard, PoisonError,
+};
+
+/// The number of the piece that is wanted now. Whoever makes another one gives up.
+static WANTED: AtomicU64 = AtomicU64::new(0);
+static MADE: Mutex<Vec<u8>> = Mutex::new(Vec::new());
+
+fn made() -> MutexGuard<'static, Vec<u8>> {
+    MADE.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// Gives the page the piece that was made. Belongs in the first component, once.
+pub fn use_listen() {
+    shell::use_asset_handler("listen", |_, responder| {
+        let body = std::mem::take(&mut *made());
+        let response = shell::wry::http::Response::builder()
+            .status(if body.is_empty() { 404 } else { 200 })
+            .header("Content-Type", "audio/wav")
+            .header("Cache-Control", "no-store")
+            .body(body);
+        if let Ok(response) = response {
+            responder.respond(response);
+        }
+    });
+}
+
+/// Plays the piece and says how it went: "ended" or "broken".
+const PLAY: &str = "
+    const it = document.getElementById('listen');
+    try {
+        const sound = await (await fetch('/listen/' + Date.now())).blob();
+        if (it.src) URL.revokeObjectURL(it.src);
+        it.src = URL.createObjectURL(sound);
+        it.onended = () => dioxus.send('ended');
+        it.onerror = () => dioxus.send('broken');
+        await it.play();
+    } catch (e) {
+        // Not allowed to begin by itself: the button of the player still does it.
+        if (e.name !== 'NotAllowedError' && e.name !== 'AbortError') dioxus.send('broken');
+    }
+    await new Promise(() => {});
+";
+
+#[derive(Clone, Copy, PartialEq)]
+enum Now {
+    Quiet,
+    Making(usize),
+    Playing(usize),
+    Over,
+    Broken,
+}
+
+impl Now {
+    fn part(self) -> Option<usize> {
+        match self {
+            Now::Making(n) | Now::Playing(n) => Some(n),
+            _ => None,
+        }
+    }
+}
+
+/// A player for a programme of the radio, and for every mission that was heard on a run.
+#[component]
+pub fn Listen(mission: Mission) -> Element {
+    let app = use_context::<App>();
+    let mut now = use_signal(|| Now::Quiet);
+    let mut work = use_signal(|| None::<Task>);
+    use_drop(|| {
+        WANTED.fetch_add(1, Ordering::Relaxed);
+    });
+    let (scenes, _) = listen(&mission, &app.story.read().flags);
+    let titles: Vec<String> = (1..=scenes.len()).map(|n| format!("Part {n}")).collect();
+    let mute = {
+        let voices = paceborne_tracker::voices(&app.dir());
+        let dumb = |s: &&Sound| matches!(s, Sound::Voice { clip, .. } if !voices.can_say(clip));
+        scenes.iter().flatten().filter(dumb).count()
+    };
+    let play = {
+        let mission = mission.clone();
+        move |from: usize| {
+            let mission = mission.clone();
+            if let Some(old) = work.write().take() {
+                old.cancel();
+            }
+            work.set(Some(spawn(async move {
+                let (scenes, outcome) = listen(&mission, &app.story.peek().flags);
+                for (n, sounds) in scenes.into_iter().enumerate().skip(from) {
+                    now.set(Now::Making(n));
+                    let turn = WANTED.fetch_add(1, Ordering::Relaxed) + 1;
+                    let dir = app.dir();
+                    let make = move || {
+                        record(paceborne_tracker::voices(&dir), sounds, || WANTED.load(Ordering::Relaxed) == turn)
+                    };
+                    let Some(piece) = tokio::task::spawn_blocking(make).await.ok().flatten() else {
+                        return now.set(Now::Broken);
+                    };
+                    *made() = piece;
+                    now.set(Now::Playing(n));
+                    if document::eval(PLAY).recv::<String>().await.ok().as_deref() != Some("ended") {
+                        return now.set(Now::Broken);
+                    }
+                }
+                now.set(Now::Over);
+                // What a programme leaves behind counts once. A mission is only won on a run.
+                if mission.kind == Kind::Radio && !app.story.peek().is_done(&mission.id) {
+                    app.set_story(|s| s.add(&outcome, chrono::Utc::now().timestamp_millis()));
+                }
+            })));
+        }
+    };
+    let state = *now.read();
+    let part = state.part();
+    let first = play.clone();
+    rsx! {
+        section { class: "card",
+            h2 { "Listen" }
+            p { class: "muted",
+                {if mission.kind == Kind::Radio { "Without a run, wherever you are." } else { "Hear it again without a run. Every chase is won, and your choices stay as they were." }}
+            }
+            if mute > 0 { p { class: "muted", {if mute == 1 { "One line has no voice on this device and stays silent.".to_string() } else { format!("{mute} lines have no voice on this device and stay silent.") }} } }
+            audio { id: "listen", controls: true, hidden: !matches!(state, Now::Playing(_)), style: "width:100%", "aria-label": mission.title.clone() }
+            div { role: "status",
+                match state {
+                    Now::Making(_) => rsx! { p { "One moment, the sound is being put together." } },
+                    Now::Over => rsx! { p { "That was all of it." } },
+                    Now::Broken => rsx! { p { "This device could not play it." } },
+                    _ => rsx! {},
+                }
+            }
+            if part.is_none() {
+                button { class: "button second", onclick: move |_| first.clone()(0), Glyph { icon: Icon::Go, size: 20 } if state == Now::Over { "From the beginning" } else { "Listen" } }
+            } else if titles.len() > 1 {
+                div { class: "chips",
+                    for (n, title) in titles.into_iter().enumerate() {
+                        button { key: "{n}", class: "chip", "aria-pressed": "{part == Some(n)}", onclick: { let play = play.clone(); move |_| play.clone()(n) }, "{title}" }
+                    }
+                }
+            }
+        }
+    }
+}

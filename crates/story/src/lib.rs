@@ -7,7 +7,7 @@ pub mod chase;
 pub mod director;
 pub mod format;
 pub mod library;
-pub mod walk;
+pub mod listen;
 
 pub use chase::{Chase, ChaseEnd, ChaseSettings};
 pub use director::{Action, Director, Setup, Sound, Tick};
