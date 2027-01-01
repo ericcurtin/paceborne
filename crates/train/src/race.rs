@@ -86,6 +86,11 @@ pub struct Prediction {
 /// Best efforts older than this say little about today.
 pub const FRESH_DAYS: i64 = 90;
 
+/// An estimate is not known to the second.
+pub fn rough(seconds: f64) -> String {
+    paceborne_core::units::clock((seconds / 5.0).round() * 5.0)
+}
+
 /// Efforts between 1500 m and the marathon count. The one that promises the most leads, after a
 /// deduction for how far away its distance is. For a flat course in good weather.
 pub fn predict(shown: &[Shown], meters: f64, today: NaiveDate) -> Option<Prediction> {

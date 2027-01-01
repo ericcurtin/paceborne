@@ -148,7 +148,7 @@ pub fn Tiles() -> Element {
                 Tile { icon: Icon::Lungs, name: "VO₂ max", value: "{v:.0}", text: from, page: Page::Vo2 }
             }
             if let Some(p) = five {
-                Tile { icon: Icon::Clock, name: "5 km", value: super::races::rough(p.likely), text: "What you could run now", page: Page::Races }
+                Tile { icon: Icon::Clock, name: "5 km", value: paceborne_train::race::rough(p.likely), text: "What you could run now", page: Page::Races }
             }
         }
     }

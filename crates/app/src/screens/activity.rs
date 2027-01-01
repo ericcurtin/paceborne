@@ -6,7 +6,7 @@ use crate::{
         edit::manual::seconds,
         maps::TraceCard,
         photos, private, tags,
-        training::{parts::Why, races::rough, session::goal_text, Training},
+        training::{parts::Why, session::goal_text, Training},
     },
     system,
     ui::{
@@ -31,7 +31,8 @@ use paceborne_story::{base::item_name, director::Outcome};
 use paceborne_train::{
     best::{climbs, Climb, RIDES, RUNS},
     insight::{self, official, NO_RECORDS, OFFICIAL},
-    race, race_view,
+    race::{self, rough},
+    race_view,
     race_view::RaceView,
 };
 

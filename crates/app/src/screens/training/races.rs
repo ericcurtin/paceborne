@@ -16,7 +16,7 @@ use dioxus::prelude::*;
 use paceborne_core::{units::clock, Sport};
 use paceborne_train::{
     insight,
-    race::{self, Prediction},
+    race::{self, rough, Prediction},
 };
 
 pub const DISTANCES: [(f64, &str); 5] = [
@@ -26,11 +26,6 @@ pub const DISTANCES: [(f64, &str); 5] = [
     (race::HALF, "Half marathon"),
     (race::MARATHON, "Marathon"),
 ];
-
-/// Whole minutes of a range need no seconds.
-pub fn rough(seconds: f64) -> String {
-    clock((seconds / 5.0).round() * 5.0)
-}
 
 #[component]
 pub fn Races() -> Element {

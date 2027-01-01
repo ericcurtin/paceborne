@@ -5,7 +5,7 @@
 use crate::{
     best::{distances, Kind},
     insight::{shown, Insight},
-    race::predict,
+    race::{predict, rough},
     totals::{sum, Entry, Period},
 };
 use chrono::{Datelike, Days, Months, NaiveDate, Weekday};
@@ -626,9 +626,9 @@ pub fn answer(question: &str, all: &[Insight], today: NaiveDate, units: Units) -
                     vec!["It takes a run of at least 1.5 km at a good effort in the last three months.".into()],
                 ),
                 Some(p) => told(
-                    clock(p.likely),
+                    rough(p.likely),
                     vec![
-                        format!("An estimate, between {} and {}.", clock(p.fast), clock(p.slow)),
+                        format!("An estimate, between {} and {}.", rough(p.fast), rough(p.slow)),
                         format!(
                             "From {} in {}, {}.",
                             units.distance_named(p.from.meters),
