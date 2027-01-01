@@ -261,6 +261,7 @@ table.plain th small { display: block; font-weight: 400; }
 /* Route */
 .route { width: 100%; display: block; background: var(--sunk); border-radius: var(--r); }
 .route path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.route-rest { stroke: var(--hold); stroke-width: 5; }
 .route-edge { stroke: var(--card); stroke-width: 11; }
 .route-line { stroke: var(--lamp); stroke-width: 5.5; }
 .route-start { fill: var(--card); stroke: var(--ink); stroke-width: 3; }

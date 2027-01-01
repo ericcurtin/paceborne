@@ -250,11 +250,16 @@ fn scale_bar(units: Units, most: f64) -> (f64, String) {
 #[component]
 pub fn RouteShape(
     points: Vec<Pos>,
+    /// The way that these points are a part of.
+    #[props(default)]
+    whole: Vec<Pos>,
     #[props(default = 260)] height: u32,
     #[props(default)] small: bool,
     #[props(default)] live: bool,
 ) -> Element {
-    let Some(bounds) = Bounds::of(points.iter().copied()).filter(|_| points.len() > 1) else { return rsx! {} };
+    let Some(bounds) = Bounds::of(points.iter().chain(&whole).copied()).filter(|_| points.len() > 1) else {
+        return rsx! {};
+    };
     let center = bounds.center();
     let (width, tall) = if small { (100.0, 100.0) } else { (640.0, f64::from(height) * 1.6) };
     let pad = if small { 10.0 } else { 34.0 };
@@ -264,13 +269,17 @@ pub fn RouteShape(
         let (x, y) = p.flat(center);
         (width / 2.0 + x * scale, tall / 2.0 - y * scale)
     };
-    let mut d = String::new();
-    for part in unbroken(&points) {
-        for (i, at) in simplify(part, 1.2 / scale).into_iter().enumerate() {
-            let (x, y) = place(part[at]);
-            let _ = write!(d, "{}{x:.1} {y:.1}", if i == 0 { "M" } else { "L" });
+    let path = |points: &[Pos]| {
+        let mut d = String::new();
+        for part in unbroken(points) {
+            for (i, at) in simplify(part, 1.2 / scale).into_iter().enumerate() {
+                let (x, y) = place(part[at]);
+                let _ = write!(d, "{}{x:.1} {y:.1}", if i == 0 { "M" } else { "L" });
+            }
         }
-    }
+        d
+    };
+    let (all, d) = (path(&whole), path(&points));
     let (start, end) = (place(points[0]), place(points[points.len() - 1]));
     // A bar of a round length that is about a fifth of the width.
     let units = try_use_context::<App>().map_or(Units::Metric, |app| app.profile.read().units);
@@ -278,6 +287,7 @@ pub fn RouteShape(
     let bar = bar * scale;
     rsx! {
         svg { class: if small { "route small" } else { "route" }, view_box: "0 0 {width} {tall:.0}", role: "img", "aria-label": "Your route",
+            if !whole.is_empty() { path { class: "route-rest", d: "{all}" } }
             path { class: "route-edge", d: "{d}" }
             path { class: "route-line", d: "{d}" }
             if !small {

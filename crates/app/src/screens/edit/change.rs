@@ -2,16 +2,18 @@
 use super::when;
 use crate::{
     model::{App, Screen},
+    screens::activity::thin,
     ui::{
-        charts::RouteShape,
-        icons::Icon,
+        charts::{Line, RouteShape},
+        icons::{Glyph, Icon},
         parts::{Empty, Head, Segments, Stat, Switch},
     },
 };
 use dioxus::prelude::*;
 use paceborne_core::{
-    edit::{correct, crop, join, split, Part, BY_STEPS},
+    edit::{correct, crop, ends, join, split, Part, BY_STEPS},
     geo::Pos,
+    sport::Rate,
     units::clock,
     Activity, Point,
 };
@@ -97,6 +99,7 @@ pub fn Change(id: String) -> Element {
             }
         }
     };
+    let found = use_hook(|| ends(&a, &points.peek()));
     let clash = *mode.read() == 2 && !others.read().is_empty() && parts.is_empty();
     let whole: Vec<Pos> = points.read().iter().filter_map(|p| p.pos).collect();
     let ready = !parts.is_empty();
@@ -134,12 +137,20 @@ pub fn Change(id: String) -> Element {
         match *mode.read() {
             0 => rsx! {
                 section { class: "card",
+                    if let Some(e) = found.filter(|e| (e.from, e.to) != (from(), to())) {
+                        button { class: "button small second", onclick: move |_| { from.set(e.from); to.set(e.to); },
+                            "Cut to {clock(f64::from(e.from))} \u{2013} {clock(f64::from(e.to))}, "
+                            if e.driven { "without the drive" } else { "without standing still" }
+                        }
+                    }
+                    Along { activity: a.clone(), points, marks: vec![(0, from()), (to(), length)], length }
                     Slide { name: "Starts at", value: *from.read(), max: length, onchange: move |v: u32| from.set(v.min(to.peek().saturating_sub(1))) }
                     Slide { name: "Ends at", value: *to.read(), max: length, onchange: move |v: u32| to.set(v.max(*from.peek() + 1)) }
                 }
             },
             1 => rsx! {
                 section { class: "card",
+                    Along { activity: a.clone(), points, marks: vec![(at(), at())], length }
                     Slide { name: "Divide at", value: *at.read(), max: length, onchange: move |v: u32| at.set(v) }
                 }
             },
@@ -196,7 +207,7 @@ pub fn Change(id: String) -> Element {
         for (i, (part, list)) in parts.iter().enumerate() {
             section { class: "card", key: "{i}",
                 if parts.len() > 1 { h2 { if i == 0 { "First part" } else { "Second part" } } }
-                if whole.len() > 1 { RouteShape { points: list.iter().filter_map(|p| p.pos).collect::<Vec<_>>(), height: 160 } }
+                if whole.len() > 1 { RouteShape { points: list.iter().filter_map(|p| p.pos).collect::<Vec<_>>(), whole: if *mode.read() < 2 { whole.clone() } else { Vec::new() }, height: 160 } }
                 Totals { activity: part.clone() }
             }
         }
@@ -209,12 +220,45 @@ pub fn Change(id: String) -> Element {
 
 #[component]
 fn Slide(name: String, value: u32, max: u32, onchange: EventHandler<u32>) -> Element {
+    let text = clock(f64::from(value));
     rsx! {
-        label { class: "field",
-            span { "{name} " b { "{clock(f64::from(value))}" } }
-            input { r#type: "range", min: "0", max: "{max}", step: "1", value: "{value}", "aria-valuetext": "{clock(f64::from(value))}",
-                oninput: move |e| if let Ok(v) = e.value().parse() { onchange.call(v) } }
+        div { class: "field slide",
+            span { "{name} " b { "{text}" } }
+            div {
+                button { class: "round-button", "aria-label": "{name} one second less", disabled: value == 0, onclick: move |_| onchange.call(value.saturating_sub(1)), Glyph { icon: Icon::Minus, size: 20 } }
+                input { r#type: "range", min: "0", max: "{max}", step: "1", value: "{value}", "aria-label": "{name}", "aria-valuetext": "{text}",
+                    oninput: move |e| if let Ok(v) = e.value().parse() { onchange.call(v) } }
+                button { class: "round-button", "aria-label": "{name} one second more", disabled: value >= max, onclick: move |_| onchange.call((value + 1).min(max)), Glyph { icon: Icon::Plus, size: 20 } }
+            }
         }
+    }
+}
+
+/// How fast it went, or else the heart rate, with the parts that go.
+#[component]
+fn Along(activity: Activity, points: Memo<Vec<Point>>, marks: Vec<(u32, u32)>, length: u32) -> Element {
+    let sport = activity.sport;
+    let lines = use_memo(move || {
+        let points = points.read();
+        let speed = thin(&points, |p| p.speed.map(f64::from));
+        let heart = thin(&points, |p| p.heart.map(f64::from));
+        let known = |v: &Vec<Option<f64>>| v.iter().flatten().count() > 3;
+        if sport.rate() != Rate::None && known(&speed) {
+            Some(("Speed", "lamp", speed))
+        } else {
+            known(&heart).then_some(("Heart rate", "heart", heart))
+        }
+    });
+    let Some((name, tone, values)) = lines.read().clone() else { return rsx! {} };
+    let share = |s: u32| f64::from(s) / f64::from(length.max(1)) * 100.0;
+    rsx! {
+        div { class: "scrub along",
+            Line { values, label: name, tone, height: 90 }
+            for (i, (a, b)) in marks.into_iter().enumerate().filter(|(_, (a, b))| *b > 0 && *a < length) {
+                b { key: "{i}", style: "left:{share(a):.2}%;width:{share(b - a):.2}%" }
+            }
+        }
+        p { class: "fine", "{name} from the start to the end" }
     }
 }
 

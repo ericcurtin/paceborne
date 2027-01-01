@@ -68,7 +68,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Manual entry of an activity | Form with sport, time, distance and effort | done |  |
 | Edit title, notes, private notes and sport | Full edit screen | done |  |
 | Quick edit right after an upload | Short sheet after saving or import | done | A card with feeling, name and note on the activity after saving or import |
-| Crop start and end | Slider on map and chart, original kept | done |  |
+| Crop start and end | Slider on map and chart, to the second; finds standing still or a drive at the ends by itself; original kept | done |  |
 | Split one activity into several | Split at any point | done |  |
 | Merge several activities | Join parts of one outing | done |  |
 | Link a watch recording to the planned workout | Match by time, fix by hand | done | By time, and by hand from the session or the activity |

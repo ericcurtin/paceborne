@@ -45,6 +45,46 @@ pub fn crop(activity: &Activity, points: &[Point], from: u32, to: u32) -> Option
     Some((out, points))
 }
 
+/// Where somebody was really on the way, in seconds after the start.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Ends {
+    pub from: u32,
+    pub to: u32,
+    /// What lies outside was too fast for feet.
+    pub driven: bool,
+}
+
+/// The ends to cut off where the recording began long before or went on long after. `None` if two
+/// minutes or less would go at either end.
+pub fn ends(activity: &Activity, points: &[Point]) -> Option<Ends> {
+    const BLOCK: u32 = 30;
+    let last = points.last()?.t / 1000;
+    if !activity.sport.is_outdoor() || activity.summary.meters < 500.0 || last < 600 {
+        return None;
+    }
+    let (mut blocks, mut at) = (Vec::new(), 0);
+    for end in (1..=last / BLOCK).map(|n| n * BLOCK * 1000) {
+        let begin = at;
+        while at + 1 < points.len() && points[at + 1].t <= end {
+            at += 1;
+        }
+        let (a, b) = (points[begin], points[at]);
+        let straight = a.pos.zip(b.pos).map_or(0.0, |(a, b)| a.distance(b));
+        let speed = (b.dist - a.dist).max(straight) / f64::from(BLOCK);
+        // Nobody holds 25 km/h on foot for long, and below 1 km/h it is a stop.
+        let fast = activity.sport.has_steps() && speed > 7.0;
+        blocks.push((speed > 0.28 && !fast, fast));
+    }
+    // Two minutes on the way, so that a few steps at home do not count.
+    let steady = |four: &[(bool, bool)]| four.iter().all(|b| b.0);
+    let first = blocks.windows(4).position(steady)?;
+    let end = blocks.windows(4).rposition(steady)? + 4;
+    let from = if first as u32 * BLOCK > 120 { first as u32 * BLOCK } else { 0 };
+    let to = if last - end as u32 * BLOCK > 120 { end as u32 * BLOCK } else { last };
+    let driven = [&blocks[..first], &blocks[end..]].iter().any(|part| part.iter().filter(|b| b.1).count() >= 3);
+    (to - from >= 300 && (from > 0 || to < last)).then_some(Ends { from, to, driven })
+}
+
 /// Counted from the cadence. `None` if it is missing for more than a tenth of the time in motion.
 fn steps(points: &[Point]) -> Option<u32> {
     let (mut steps, mut known, mut all) = (0.0, 0.0, 0.0);
@@ -193,6 +233,31 @@ mod tests {
         let (new, list) = correct(&a, &points, None, Some(&hill));
         assert_eq!((new.summary.meters, list[10].alt), (1800.0, Some(1.0)));
         assert!((new.summary.ascent.unwrap() - 60.0).abs() < 3.1, "{:?}", new.summary.ascent);
+    }
+
+    /// Parts of so many seconds at so many metres in a second.
+    fn outing(parts: &[(u32, f64)]) -> Option<Ends> {
+        let (mut points, mut dist) = (vec![Point::default()], 0.0);
+        for (seconds, speed) in parts {
+            for _ in 0..*seconds {
+                dist += speed;
+                points.push(Point { t: points.len() as u32 * 1000, dist, moving: *speed > 0.0, ..Point::default() });
+            }
+        }
+        let a = Activity { sport: Sport::Run, summary: summarize(&points), ..Activity::default() };
+        ends(&a, &points)
+    }
+
+    #[test]
+    fn a_recording_that_went_on_has_an_end_to_cut() {
+        assert_eq!(outing(&[(1800, 3.0)]), None);
+        assert_eq!(outing(&[(60, 0.0), (1800, 3.0), (90, 0.0)]), None);
+        assert_eq!(outing(&[(1800, 3.0), (900, 0.0)]), Some(Ends { from: 0, to: 1800, driven: false }));
+        // A few steps at home are not the run, and a long stop in the middle stays.
+        let home = outing(&[(600, 0.0), (900, 3.0), (600, 0.0), (900, 3.0), (600, 0.0), (40, 1.0), (300, 0.0)]);
+        assert_eq!(home, Some(Ends { from: 600, to: 3000, driven: false }));
+        assert_eq!(outing(&[(1800, 3.0), (600, 14.0)]), Some(Ends { from: 0, to: 1800, driven: true }));
+        assert_eq!(outing(&[(900, 0.0)]), None);
     }
 
     #[test]

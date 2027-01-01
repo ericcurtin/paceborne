@@ -18,7 +18,7 @@ use crate::{
 };
 use dioxus::prelude::*;
 use paceborne_core::{
-    edit::BY_STEPS,
+    edit::{ends, BY_STEPS},
     splits::{splits, Split},
     sport::Rate,
     units::{clock, count, Units},
@@ -28,6 +28,7 @@ use paceborne_core::{
 use paceborne_diary::gear::{Gear, Sort};
 use paceborne_files::give::{file_name, Format};
 use paceborne_story::{base::item_name, director::Outcome};
+use paceborne_tracker::link::now_ms;
 use paceborne_train::{
     best::{climbs, fastest, Climb, RIDES, RUNS},
     insight::{self, official, NO_RECORDS, OFFICIAL},
@@ -38,15 +39,27 @@ use paceborne_train::{
 };
 
 /// A mean for each of about 120 parts of the time.
-fn thin(points: &[Point], value: impl Fn(&Point) -> Option<f64>) -> Vec<Option<f64>> {
-    let size = points.len().div_ceil(120).max(1);
-    points
-        .chunks(size)
-        .map(|part| {
-            let known: Vec<f64> = part.iter().filter(|p| p.moving).filter_map(&value).collect();
-            (!known.is_empty()).then(|| known.iter().sum::<f64>() / known.len() as f64)
-        })
-        .collect()
+pub fn thin(points: &[Point], value: impl Fn(&Point) -> Option<f64>) -> Vec<Option<f64>> {
+    let last = points.last().map_or(0, |p| p.t);
+    if points.len() < 2 || last == 0 {
+        return Vec::new();
+    }
+    let size = (points.len() - 1).min(120);
+    let (mut sums, mut held, mut before) = (vec![(0.0, 0u32); size + 1], vec![None; size + 1], None);
+    let place = |t: u32| (f64::from(t) / f64::from(last) * size as f64).round() as usize;
+    for p in points {
+        let known = value(p).filter(|_| p.moving);
+        if let Some(v) = known {
+            sums[place(p.t)].0 += v;
+            sums[place(p.t)].1 += 1;
+            // Points that lie far apart still make one line.
+            if let Some(t) = before.filter(|t| p.t - t <= 60_000) {
+                held[place(t)..place(p.t)].fill(Some(v));
+            }
+        }
+        before = known.map(|_| p.t);
+    }
+    sums.into_iter().zip(held).map(|((sum, n), held)| if n > 0 { Some(sum / f64::from(n)) } else { held }).collect()
 }
 
 /// Metres from one step to the next: from the counted steps, or else from the cadence.
@@ -170,6 +183,7 @@ pub fn ActivityPage(id: String) -> Element {
                 }
                 if app.fresh.read().as_ref() == Some(&a.id) { Quick { key: "{a.id}", activity: a.clone(), onmore: move |()| menu.set(true) } }
                 if let Some(view) = race { Race { activity: a.clone(), view } }
+                if app.fresh.read().as_ref() == Some(&a.id) || a.start_ms > now_ms() - 7 * 86_400_000 { WentOn { activity: a.clone(), points: track } }
                 super::training::extra::InShort { id: a.id.clone(), points: track, found }
                 for outcome in outcomes { StoryResult { key: "{outcome.mission}", outcome } }
                 if a.sport.is_run() && local(a.start_ms, a.offset_min).date_naive() == today() { super::daily::gym::BesideRun { after: true } }
@@ -215,6 +229,32 @@ pub fn ActivityPage(id: String) -> Element {
             }
         }
         if *menu.read() { Edit { activity: a, onclose: move |()| menu.set(false) } }
+    }
+}
+
+/// The recording went on after the end, or began long before.
+#[component]
+fn WentOn(activity: Activity, points: Memo<Vec<Point>>) -> Element {
+    let app = use_context::<App>();
+    let length = points.read().last().map_or(0, |p| p.t / 1000);
+    let of = activity.clone();
+    let found = use_memo(move || ends(&of, &points.read()));
+    let Some(e) = *found.read() else { return rsx! {} };
+    let (before, after) = (e.from, length - e.to);
+    // A short wait for the signal or a talk at the door is nothing to ask about.
+    if before.max(after) < 300 && !e.driven {
+        return rsx! {};
+    }
+    rsx! {
+        section { class: "card",
+            h2 { if e.driven { "Was this part a drive?" } else { "Cut off the standing still?" } }
+            p { class: "muted",
+                if before > 0 { "The first {clock(f64::from(before))} " } else { "The last {clock(f64::from(after))} " }
+                if before > 0 && after > 0 { "and the last {clock(f64::from(after))} " }
+                if e.driven { "do not look like a {activity.sport.name().to_lowercase()}." } else { "went by without getting anywhere." }
+            }
+            button { class: "button second", onclick: move |_| app.open(Screen::Change(activity.id.clone())), "Look at it" }
+        }
     }
 }
 
