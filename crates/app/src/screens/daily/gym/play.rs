@@ -8,7 +8,7 @@ use crate::{
         daily::{
             data::{now, Daily},
             parts::{Area, Choice},
-            voice,
+            voice, Page,
         },
         meters::listen,
     },
@@ -19,7 +19,8 @@ use crate::{
 };
 use dioxus::prelude::*;
 use paceborne_gym::{
-    log::{Log, Pulse, Set},
+    log::{Log, Set},
+    open::Open,
     repeats::{self, Counter},
     timer::{Cue, Kind, Stage, Timer},
     Amount, Gear, Workout,
@@ -29,6 +30,9 @@ use std::{collections::BTreeMap, time::Duration};
 fn seconds() -> f64 {
     now().0 as f64 / 1000.0
 }
+
+/// The address of the workout that was cut off.
+const LEFT: &str = "left";
 
 /// Everything about the workout that runs. The screen is drawn again when `beat` changes.
 #[derive(Clone, Copy, PartialEq)]
@@ -112,6 +116,17 @@ impl Run {
         self.look();
     }
 
+    fn open(self, w: &Workout) -> Open {
+        Open {
+            workout: w.clone(),
+            begun_ms: *self.begun.read(),
+            at_ms: now().0,
+            place: self.timer.read().place(),
+            sets: self.sets.peek().clone(),
+            beats: self.beats.read().clone(),
+        }
+    }
+
     fn look(mut self) {
         let t = self.timer.read();
         let s = seconds();
@@ -129,22 +144,10 @@ impl Run {
             return;
         }
         voice::awake(false);
-        let (end_ms, _) = now();
-        let log = Log {
-            id: paceborne_store::new_id(*self.begun.read()),
-            workout: w.id.clone(),
-            name: w.name.clone(),
-            day: today(),
-            start_ms: *self.begun.read(),
-            end_ms,
-            sets: self.sets.peek().iter().map(|s| s.1.clone()).collect(),
-            note: String::new(),
-            rehab: w.rehab,
-            pain: None,
-            heart: Pulse::of(&self.beats.read()),
-        };
-        if !log.sets.is_empty() {
-            daily.keep(&log);
+        let open = self.open(w);
+        let log = open.log(paceborne_store::new_id(open.begun_ms), today(), open.at_ms);
+        if log.sets.is_empty() || daily.keep(&log) {
+            daily.note(None);
         }
         self.log.set(Some(log));
     }
@@ -154,29 +157,68 @@ impl Run {
 pub fn PlayPage(id: String) -> Element {
     let app = use_context::<App>();
     let daily = use_context::<Daily>();
+    let left = use_hook(|| {
+        let mut left = daily.left;
+        if id == LEFT {
+            return left.take();
+        }
+        daily.keep_left();
+        None
+    });
     // The workout as it was shown before, with the exercises that were changed for this day.
-    let w = use_hook(|| daily.ready.peek().clone().filter(|w| w.id == id).or_else(|| super::find(app, daily, &id)));
+    let w = use_hook(|| {
+        let left = left.as_ref().map(|l| l.workout.clone());
+        left.or_else(|| daily.ready.peek().clone().filter(|w| w.id == id)).or_else(|| super::find(app, daily, &id))
+    });
     match w {
-        Some(w) => rsx! { Playing { workout: w } },
+        Some(w) => rsx! { Playing { workout: w, left } },
         None => {
             rsx! { Head { title: "Workout" } section { class: "card", Empty { icon: Icon::Gym, title: "It is not there any more", text: "Perhaps you deleted it." } } }
         }
     }
 }
 
+/// A workout that was cut off and waits for an answer.
 #[component]
-fn Playing(workout: Workout) -> Element {
+pub fn Left() -> Element {
+    let app = use_context::<App>();
+    let daily = use_context::<Daily>();
+    let Some(open) = daily.left.read().clone() else { return rsx! {} };
+    let sets = crate::ui::counted(open.sets.len(), "set", "sets");
+    rsx! {
+        section { class: "card",
+            h2 { "A workout was interrupted" }
+            p { class: "muted", "{open.workout.name}: {sets} done, and all of it is safe." }
+            div { class: "actions",
+                button { class: "button", onclick: move |_| super::open(app, Page::Play(LEFT.into())), "Go on" }
+                button { class: "button second", onclick: move |_| daily.keep_left(), "Save it as it is" }
+            }
+        }
+    }
+}
+
+#[component]
+fn Playing(workout: Workout, left: Option<Open>) -> Element {
     let app = use_context::<App>();
     let daily = use_context::<Daily>();
     let w = workout;
     let run = Run {
-        timer: use_hook(|| CopyValue::new(Timer::new(&w, seconds(), weights(app)))),
-        sets: use_signal(Vec::new),
-        kg: use_signal(|| w.steps().filter_map(|s| Some((s.exercise.clone(), s.kg?))).collect()),
+        timer: use_hook(|| {
+            CopyValue::new(match &left {
+                Some(l) => Timer::at(&w, l.place, seconds(), weights(app)),
+                None => Timer::new(&w, seconds(), weights(app)),
+            })
+        }),
+        sets: use_signal(|| left.as_ref().map(|l| l.sets.clone()).unwrap_or_default()),
+        kg: use_signal(|| {
+            let planned = w.steps().filter_map(|s| Some((s.exercise.clone(), s.kg?)));
+            let lifted = left.iter().flat_map(|l| &l.sets).filter_map(|(_, s)| Some((s.exercise.clone(), s.kg?)));
+            planned.chain(lifted).collect()
+        }),
         beat: use_signal(|| (0, 10)),
         log: use_signal(|| None),
-        begun: use_hook(|| CopyValue::new(now().0)),
-        beats: use_hook(|| CopyValue::new(Vec::new())),
+        begun: use_hook(|| CopyValue::new(left.as_ref().map_or(now().0, |l| l.begun_ms))),
+        beats: use_hook(|| CopyValue::new(left.as_ref().map(|l| l.beats.clone()).unwrap_or_default())),
         counter: use_hook(|| CopyValue::new(None)),
         big: use_signal(|| false),
     };
@@ -187,6 +229,7 @@ fn Playing(workout: Workout) -> Element {
         async move {
             voice::awake(true);
             let mut second = 0;
+            let mut noted = (0, 0);
             while !run.timer.read().finished() {
                 tokio::time::sleep(Duration::from_millis(100)).await;
                 // A timed set ends by itself, so it is written down just before.
@@ -218,6 +261,11 @@ fn Playing(workout: Workout) -> Element {
                     }
                 }
                 run.look();
+                let here = (run.timer.read().place(), run.sets.peek().len());
+                if here != noted && here.1 > 0 && here.0 < run.timer.read().stages().len() {
+                    noted = here;
+                    daily.note(Some(&run.open(&w)));
+                }
                 if seconds() as i64 != second {
                     second = seconds() as i64;
                     let mut beat = app.early.beat;

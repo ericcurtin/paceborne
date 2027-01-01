@@ -524,7 +524,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Mobility and recovery | Short routines | done |  |
 | Runner warm-up, cool-down and injury prevention | Routines linked to runs | done |  |
 | Pilates, dance and boxing style | Some routines without partner or equipment | done |  |
-| Strength with sets, repeats and load | Log while training | done |  |
+| Strength with sets, repeats and load | Log while training | done | Every set is saved at once. If the phone stops the app, the workout waits and goes on at the same exercise |
 | Build a strength workout from a move list | Search by muscle and equipment | done |  |
 | Rest timer | Between sets, spoken | done | Counts down between sets, says what comes next and how it is done; beeps for the last seconds |
 | Last loads shown and next load suggested | Simple progression rule | done |  |

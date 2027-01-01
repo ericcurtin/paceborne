@@ -123,6 +123,7 @@ pub fn WorkoutsPage() -> Element {
     logs.sort_by_key(|l| std::cmp::Reverse(l.start_ms));
     rsx! {
         Head { title: "Workouts" }
+        play::Left {}
         if let Some((name, days)) = &running {
             if let Some((day, text)) = programme::next(days, today()) {
                 section { class: "card",

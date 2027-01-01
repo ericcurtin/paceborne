@@ -51,6 +51,7 @@ pub fn Today() -> Element {
     rsx! {
         TabHead { title: greeting(&profile.name), sub: today().format("%A, %-d %B").to_string() }
         if waiting { Left {} } else { super::quick::Go {} }
+        super::daily::gym::play::Left {}
         div { class: "columns",
             div {
                 super::training::home::PlanCard { only_today: true }

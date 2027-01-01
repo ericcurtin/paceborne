@@ -4,6 +4,7 @@
 pub mod figure;
 pub mod log;
 pub mod moves;
+pub mod open;
 pub mod programme;
 pub mod ready;
 pub mod repeats;

@@ -92,6 +92,16 @@ impl Timer {
         Timer { stages: stages(w), now: 0, since: now_s, paused: None, told: None, seen: Vec::new(), weights }
     }
 
+    /// For a workout that was cut off: at that stage again. A clock waits for "Go on".
+    pub fn at(w: &Workout, place: usize, now_s: f64, weights: Units) -> Timer {
+        let mut t = Timer::new(w, now_s, weights);
+        t.go(place, now_s);
+        if t.stage().is_some_and(|s| s.seconds.is_some()) {
+            t.pause(now_s);
+        }
+        t
+    }
+
     pub fn stage(&self) -> Option<&Stage> {
         self.stages.get(self.now)
     }
@@ -283,5 +293,31 @@ mod tests {
         t.next(500.0);
         t.back(501.0);
         assert_eq!((t.place(), t.stage().unwrap().kind), (0, Kind::Ready));
+    }
+
+    #[test]
+    fn stays_sound_whatever_is_pressed() {
+        for seed in 1..200_u64 {
+            let (mut t, mut now, mut r) = (timer(), 100.0, seed);
+            for _ in 0..60 {
+                r = r.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+                match (r >> 33) % 7 {
+                    0 => t.next(now),
+                    1 => t.back(now),
+                    2 => t.pause(now),
+                    3 => t.resume(now),
+                    4 => t.more_rest(15),
+                    _ => now += ((r >> 40) % 400) as f64 / 10.0,
+                }
+                let (place, paused) = (t.place(), t.is_paused());
+                t.tick(now);
+                assert!(t.place() >= place && t.place() <= t.stages().len());
+                assert!(!paused || t.place() == place);
+                assert_eq!(t.finished(), t.stage().is_none());
+                let whole = t.stage().and_then(|s| s.seconds).map(f64::from);
+                assert!(t.spent(now) >= 0.0);
+                assert!(t.left(now).is_none_or(|l| l >= 0.0 && whole.is_some_and(|w| l <= w)), "{seed}");
+            }
+        }
     }
 }

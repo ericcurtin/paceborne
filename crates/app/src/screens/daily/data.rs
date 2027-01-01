@@ -5,11 +5,11 @@ use super::{
     known::{Diary, Given, Known},
     settings::Settings,
 };
-use crate::model::{midnight, today, App};
+use crate::model::{local_day, midnight, today, App};
 use chrono::{NaiveDate, Timelike as _};
 use dioxus::prelude::*;
 use paceborne_diary::{food, medicine, record, rhythm, Entry, Item, Keep};
-use paceborne_gym::{log::Log, programme, workout::Workout};
+use paceborne_gym::{log::Log, open::Open, programme, workout::Workout};
 use paceborne_health::{sleep::session::Room, Sleep};
 use paceborne_store::{Profile, Store};
 use std::{
@@ -18,6 +18,8 @@ use std::{
 };
 
 pub const KEY: &str = "daily";
+/// The workout that runs.
+const OPEN: &str = "workout-open";
 
 #[derive(Clone, Copy, PartialEq)]
 pub struct Daily {
@@ -30,6 +32,8 @@ pub struct Daily {
     pub day: Signal<NaiveDate>,
     /// A workout as it was changed for this day, on its way to the screen that leads through it.
     pub ready: Signal<Option<Workout>>,
+    /// A workout that was cut off and waits for an answer.
+    pub left: Signal<Option<Open>>,
     turn: Signal<u32>,
     /// When the earlier days may be gone through again.
     look: Signal<Option<Instant>>,
@@ -66,6 +70,7 @@ pub fn provide(app: App) {
             settings: Signal::new(store.get(KEY).unwrap_or_default()),
             day: Signal::new(today()),
             ready: Signal::new(None),
+            left: Signal::new(store.get(OPEN).unwrap_or_default()),
             turn: Signal::new(0),
             look: Signal::new(None),
         }
@@ -85,6 +90,11 @@ pub fn provide(app: App) {
     super::diary::records::follow(app, daily);
     super::tools::follow(app, daily);
     super::open::follow(app, daily);
+    use_hook(|| {
+        if daily.left.peek().as_ref().is_some_and(|o| !o.can_go_on(now().0)) {
+            daily.keep_left();
+        }
+    });
     use_future(move || turn_over(app, daily));
 }
 
@@ -201,6 +211,22 @@ impl Daily {
         }
         let mut settings = self.settings;
         settings.set(new);
+    }
+
+    /// Writes down where the workout is that runs. Nothing when it is over.
+    pub fn note(self, open: Option<&Open>) {
+        if self.app.store().borrow().put(OPEN, &open).is_err() {
+            self.app.warn(FULL);
+        }
+    }
+
+    /// The workout that was cut off becomes one like the others.
+    pub fn keep_left(mut self) {
+        let Some(open) = self.left.peek().clone() else { return };
+        if self.keep(&open.log(paceborne_store::new_id(open.begun_ms), local_day(open.begun_ms), open.at_ms)) {
+            self.note(None);
+            self.left.set(None);
+        }
     }
 
     /// The moment to write down for the chosen day: now, or noon of a past day.
