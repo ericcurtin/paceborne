@@ -32,6 +32,9 @@ pub const NAME: &str = "Phone beside the bed";
 /// The microphone of a phone hears nothing below this, in decibels.
 const SILENT: f32 = 20.0;
 
+/// So long the night that ended stays at the top of the page.
+const MORNING_MS: i64 = 6 * 3_600_000;
+
 const WINDOWS: [u32; 4] = [0, 15, 30, 45];
 
 fn time(ms: i64, offset_min: i32) -> String {
@@ -98,12 +101,14 @@ pub fn BedsidePage() -> Element {
         })
         .collect();
     let now_running = running.read().clone();
+    // In the morning the night that just ended comes before the plan for the next one.
+    let morning = now_running.is_none() && room.as_ref().is_some_and(|r| now().0 - r.end_ms < MORNING_MS);
     rsx! {
         Head { title: NAME }
         if let Some(record) = now_running {
             Running { record, changed: move |()| look() }
         } else if able {
-            Evening { changed: move |()| look() }
+            if !morning { Evening { changed: move |()| look() } }
         } else {
             section { class: "card",
                 p { "An Android phone with a movement sensor can guess your sleep, listen for snoring and wake you in light sleep. This device cannot." }
@@ -123,6 +128,7 @@ pub fn BedsidePage() -> Element {
                 Bars { bars: snored, tone: "sleep" }
             }
         }
+        if able && morning { Evening { changed: move |()| look() } }
     }
 }
 
@@ -135,7 +141,7 @@ fn Evening(changed: EventHandler<()>) -> Element {
     let mut asked = use_signal(|| false);
     let start = move |sound: bool| {
         if *app.sample.peek() {
-            return app.toast("The sample measures nothing. Its last nights are below.".into(), false, None);
+            return app.toast("The sample measures nothing. Its last nights are on this page.".into(), false, None);
         }
         if begin(app, &daily.settings.peek(), sound) {
             changed.call(());

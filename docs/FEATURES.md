@@ -16,8 +16,8 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 | State | Features |
 |---|---|
 | done | 508 |
-| partial | 8 |
-| planned | 4 |
+| partial | 10 |
+| planned | 2 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
@@ -353,7 +353,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 |---|---|---|---|
 | Sleep time and sleep periods | From health store, files or entry | done |  |
 | Automatic sleep detection by a tracker | Read from Health Connect | done | Nights with their stages, used on Android through Health Connect with the values of a made-up tracker |
-| Sleep estimate with the phone alone | From movement and phone use, labelled estimate | planned |  |
+| Sleep estimate with the phone alone | From movement and phone use, labelled estimate | partial | Android only. Tells asleep from awake, not stages, and lying awake and still looks like sleep. Tried on a virtual phone that pretended to lie beside a sleeper for more than three hours, with the screen off; not yet beside a real one |
 | Sleep stages | Shown when a tracker provides them | done | The phone alone cannot tell stages |
 | Stages compared with age group | Published ranges | done | Deep, REM and awake beside published means for the age |
 | Stages compared with the own 30 days | Own average | done |  |
@@ -370,7 +370,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Bedtime reminder | Before the target time | done | Notice shown at its time on Android; the lock screen shows no detail |
 | Alarm in light sleep | Phone alarm within a window | done | Uses the movement of the phone beside you, with a screen of its own to stop it or sleep nine minutes more; no access to the alarm of a tracker |
 | Alarms on the tracker | None | not possible | Closed function of the tracker |
-| Snoring and noise | Sound level and snore times on the device | planned | Sound is never stored unless you ask |
+| Snoring and noise | Sound level and snore times on the device | partial | Android only. Sound becomes a few numbers at once and is never stored. The detector was checked with about 30 recordings; it has not yet heard snoring through the microphone of a phone. Decibels are rough |
 | Room light and noise during sleep | From phone sensors when beside the bed | done | From the light sensor and the microphone of a phone beside the bed; roughly measured. After Android has restarted the night by itself, light goes on but sound does not |
 | Monthly sleep type | Own monthly sleep pattern in plain words | done |  |
 | Oxygen through the night | Minute values as a chart, without a verdict | done | From the values that a watch or an oximeter gave; seen with sample data |

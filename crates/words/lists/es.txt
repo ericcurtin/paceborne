@@ -11586,8 +11586,8 @@ The same time to bed
 	Acuéstate siempre a la misma hora
 The same time, all of it easy
 	El mismo tiempo, todo suave
-The sample measures nothing. Its last nights are below.
-	El ejemplo no mide nada. Sus últimas noches están abajo.
+The sample measures nothing. Its last nights are on this page.
+	El ejemplo no mide nada. Sus últimas noches están en esta página.
 The saved area
 	La zona guardada
 The scale at

@@ -51,7 +51,7 @@ pub fn SleepPage() -> Element {
     let sheet =
         rsx! { if let Some(old) = writing.read().clone() { SleepSheet { old, onclose: move |()| writing.set(None) } } };
     let write = rsx! { button { class: "icon-button", "aria-label": "Write down a sleep", onclick: move |_| writing.set(Some(None)), Glyph { icon: Icon::Plus } } };
-    if k.nights.is_empty() {
+    if k.nights.is_empty() && k.naps.is_empty() {
         return rsx! {
             Head { title: "Sleep", {write} }
             DayPick { day: daily.day }

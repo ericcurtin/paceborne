@@ -11586,8 +11586,8 @@ The same time to bed
 	Au lit à la même heure
 The same time, all of it easy
 	La même durée, tout en facile
-The sample measures nothing. Its last nights are below.
-	L’exemple ne mesure rien. Ses dernières nuits sont plus bas.
+The sample measures nothing. Its last nights are on this page.
+	L’exemple ne mesure rien. Ses dernières nuits sont sur cette page.
 The saved area
 	La zone enregistrée
 The scale at

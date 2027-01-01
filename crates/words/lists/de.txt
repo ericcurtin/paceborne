@@ -11586,8 +11586,8 @@ The same time to bed
 	Immer zur selben Zeit ins Bett
 The same time, all of it easy
 	Dieselbe Zeit, alles locker
-The sample measures nothing. Its last nights are below.
-	Das Beispiel misst nichts. Seine letzten Nächte stehen unten.
+The sample measures nothing. Its last nights are on this page.
+	Das Beispiel misst nichts. Seine letzten Nächte stehen auf dieser Seite.
 The saved area
 	Das gespeicherte Gebiet
 The scale at
