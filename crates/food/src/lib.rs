@@ -8,6 +8,7 @@ pub mod lookup;
 pub mod say;
 pub mod table;
 pub mod text;
+mod tongue;
 
 /// Shown wherever a food of the table or of the service is shown.
 pub fn credit(source: &str) -> &'static str {

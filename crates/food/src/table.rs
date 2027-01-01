@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! About 800 common foods that need no network.
 
-use crate::text::MADE;
+use crate::{text::MADE, tongue::tongue};
 use paceborne_diary::food::{Food, Nutrients, Portion};
 use std::sync::OnceLock;
 
@@ -165,15 +165,19 @@ pub fn search<'a>(query: &str, own: &'a [Food], most: usize) -> Vec<&'a Food> {
             ways.push(other);
         }
     }
+    let local = tongue().and_then(|t| t.asked(query));
     let table: &'a [Food] = common();
     let all = own.iter().map(|f| (0, f)).chain(table.iter().map(|f| (1, f)));
     let mut found: Vec<((bool, usize, usize), &Food)> = all
         .filter_map(|(rank, food)| {
             let name = words(&food.title());
+            // In another language its own names come first, and the English ones are still found.
+            let far = if rank == 1 && local.is_some() { 6 } else { 0 };
             let cost = ways
                 .iter()
                 .enumerate()
-                .filter_map(|(i, w)| Some(fit(&name, w)? + (i + other(&food.name, w)) * 2))
+                .filter_map(|(i, w)| Some(fit(&name, w)? + (i + other(&food.name, w)) * 2 + far))
+                .chain(local.as_ref().and_then(|l| l.fit(food)))
                 .min()?;
             let usual = USUAL.iter().any(|(w, name)| rank == 1 && bare == [w] && food.name == *name);
             Some(((!food.favourite, rank, if usual { 0 } else { cost }), food))

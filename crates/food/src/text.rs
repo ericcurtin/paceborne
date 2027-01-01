@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Understands a line such as `2 slices of bread, a banana and 200 ml whole milk`.
 
-use crate::table::{one_of, search, words};
+use crate::{
+    table::{one_of, search, words},
+    tongue::{is_many, spoon, tongue},
+};
 use paceborne_diary::food::Food;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -113,13 +116,16 @@ pub(crate) const MADE: [&str; 27] = [
     "unsalted",
 ];
 
+fn is_made(word: &str) -> bool {
+    MADE.contains(&word) || tongue().is_some_and(|t| t.made(word))
+}
+
 /// `rice, cooked` is one food and not two.
 pub(crate) fn glued(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for (i, piece) in text.split(", ").enumerate() {
         let mut said = piece.split(['\n', ';']).next().unwrap_or(piece).split_whitespace().peekable();
-        let is_same =
-            said.peek().is_some() && said.all(|w| MADE.contains(&w.trim_end_matches('.').to_lowercase().as_str()));
+        let is_same = said.peek().is_some() && said.all(|w| is_made(&w.trim_end_matches('.').to_lowercase()));
         out.push_str(if i == 0 {
             ""
         } else if is_same {
@@ -134,23 +140,36 @@ pub(crate) fn glued(text: &str) -> String {
 
 /// One entry for each food in the text. Commas in numbers stay, the others part two foods.
 pub fn understand(text: &str, own: &[Food]) -> Vec<Found> {
-    let text = glued(text).replace(" and ", "\n").replace(" with ", "\n").replace(" + ", "\n").replace(", ", "\n");
+    let text = glued(text);
+    let text = tongue().map_or_else(|| text.clone(), |t| t.part(&text));
+    let text = text.replace(" and ", "\n").replace(" with ", "\n").replace(" + ", "\n").replace(", ", "\n");
     let parts = text.split(['\n', ';']).map(|p| p.trim().trim_end_matches(['.', ','])).filter(|p| !p.is_empty());
     parts.map(|p| one(p, own)).collect()
 }
 
 fn one(text: &str, own: &[Food]) -> Found {
     let mut list = apart(text);
-    let number = list.first().and_then(|w| count(w));
+    let tongue = tongue();
+    let count = |word: &String| count(word).or_else(|| tongue?.count(word));
+    let mut number = list.first().and_then(count);
     if number.is_some() {
         list.remove(0);
+        // `eine halbe Banane`
+        if tongue.is_some() && list.first().and_then(count) == Some(0.5) {
+            number = number.map(|n| n * 0.5);
+            list.remove(0);
+        }
         // `half a melon`
         if list.first().is_some_and(|w| w == "a" || w == "an") {
             list.remove(0);
         }
     }
     let n = number.unwrap_or(1.0);
+    if tongue.is_some() {
+        spoon(&mut list);
+    }
     let unit = list.first().and_then(|w| words(w).into_iter().next()).unwrap_or_default();
+    let unit = list.first().and_then(|w| tongue?.measure(w)).map_or(unit, Into::into);
     let (weight, vessel) = (measure(&unit).filter(|_| number.is_some()), usual(&unit));
     if list.len() > 1 && (weight.is_some() || vessel.is_some()) {
         list.remove(0);
@@ -158,8 +177,11 @@ fn one(text: &str, own: &[Food]) -> Found {
     if list.first().is_some_and(|w| w == "of") {
         list.remove(0);
     }
+    if let Some(t) = tongue {
+        t.bare(&mut list);
+    }
     let find = |list: &[String]| search(&list.join(" "), own, 1).first().map(|f| (*f).clone());
-    let bare: Vec<String> = list.iter().filter(|w| !MADE.contains(&w.as_str())).cloned().collect();
+    let bare: Vec<String> = list.iter().filter(|w| !is_made(w)).cloned().collect();
     let food = if bare.is_empty() { None } else { find(&list).or_else(|| find(&bare)) };
     let own_size = food.as_ref().and_then(|f| {
         let named = f.portions.iter().find(|p| !unit.is_empty() && words(&p.name).contains(&unit));
@@ -177,7 +199,8 @@ fn one(text: &str, own: &[Food]) -> Found {
 
 /// `strawberries` without a number are more than one: a cup of them, or a handful of what is rich.
 fn several(food: &Food, said: &[String], one: f64) -> f64 {
-    let many = said.iter().any(|w| w == "sushi" || words(w).first().is_some_and(|s| s != w));
+    let many = said.iter().any(|w| w == "sushi" || words(w).first().is_some_and(|s| s != w))
+        || tongue().is_some() && said.iter().any(|w| is_many(food, w));
     let holds = |what: &str| food.portions.iter().find(|p| p.name.contains(what)).map(|p| p.grams);
     if !many || one >= 35.0 || holds("tsp").or(holds("tbsp")).is_some() {
         one
