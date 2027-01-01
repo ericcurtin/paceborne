@@ -61,7 +61,7 @@
 .zone > span:nth-child(2) b { font-weight: 580; }
 .zone > span:nth-child(2) span { font-size: .8125rem; color: var(--soft); }
 .zone .meter i { background: var(--heart); }
-.zone-time { min-width: min(4.625rem, 25vw); max-width: 25vw; text-align: right; font-size: .9375rem; font-weight: 560; }
+.zone-time { min-width: min(5.5rem, 25vw); max-width: 25vw; text-align: right; font-size: .9375rem; font-weight: 560; }
 @container (max-width: 12rem) {
   .zone { grid-template-columns: .5rem minmax(0, 1fr); row-gap: 0; }
   .zone .meter { display: none; }
