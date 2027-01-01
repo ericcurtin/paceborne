@@ -612,7 +612,7 @@ pub fn answer(question: &str, all: &[Insight], today: NaiveDate, units: Units) -
             }
         }
         How::Could(m) => {
-            let asked = format!("Running, likely time over {} now", units.distance_named(m));
+            let asked = format!("Running, likely time over {} now", units.distance_named(m).replace(".00 ", " "));
             let told = |value: String, lines| Answer { value, lines, read: asked, activity: None, columns: vec![] };
             if who.sport() != Sport::Run {
                 return Some(told(

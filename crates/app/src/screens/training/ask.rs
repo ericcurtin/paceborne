@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 use super::{parts::Working, Training};
 use crate::{
-    model::{midnight, today, use_view, App, Screen},
+    model::{midnight, scroll_up, today, use_view, App, Screen},
     screens::{
         daily::{known::DAYS, night, scores::hours_text, sources, Daily},
         health::shown,
@@ -162,6 +162,7 @@ pub fn Ask() -> Element {
         spawn(async move {
             let a = find(app, daily, training, &q).await;
             told.write().insert(0, (q, a));
+            scroll_up();
         });
     };
     let list = told.read();
