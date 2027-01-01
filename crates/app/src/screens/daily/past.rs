@@ -244,7 +244,7 @@ mod tests {
     fn a_year_counts_whole() {
         let mut store = Store::in_memory().unwrap();
         let today = NaiveDate::from_ymd_opt(2026, 12, 30).unwrap();
-        for day in today.iter_days().rev().take(400) {
+        for day in (0..400).map(|n| today - Days::new(n)) {
             store.add_reading(&walk(day)).unwrap();
         }
         let given = Given {
