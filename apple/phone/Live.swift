@@ -10,6 +10,15 @@ private var last: Task<Void, Never>?
 /// Somebody who has wiped it away does not want it back in the same recording.
 private var begun = false
 
+/// Goes to where the app writes its own errors. The same one is written once.
+private func complain(_ text: String) {
+    guard text != complaint else { return }
+    complaint = text
+    FileHandle.standardError.write(Data((text + "\n").utf8))
+}
+
+private var complaint = ""
+
 /// One after the other, in the order of the calls.
 private func next(_ work: @escaping () async -> Void) {
     line.async {
@@ -36,7 +45,14 @@ public func run(_ title: UnsafePointer<CChar>, _ text: UnsafePointer<CChar>, _ s
         if begun {
             for activity in Activity<RunAttributes>.activities { await activity.update(content) }
         } else if ActivityAuthorizationInfo().areActivitiesEnabled {
-            begun = (try? Activity.request(attributes: RunAttributes(), content: content)) != nil
+            do {
+                _ = try Activity.request(attributes: RunAttributes(), content: content)
+                begun = true
+            } catch {
+                complain("The lock screen did not take the recording: \(error)")
+            }
+        } else {
+            complain("The lock screen is switched off for this app.")
         }
     }
 }

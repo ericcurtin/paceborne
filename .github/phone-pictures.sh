@@ -29,10 +29,12 @@ cat > /tmp/paceborne-glance.json <<JSON
 "sport":"Run","locked":false}
 JSON
 sim install "$app"
+sim privacy grant location "$id"
+sim privacy grant motion "$id" || true
 sim launch "$id" --sample
 sleep 30
 sim terminate "$id"
-sim launch "$id" --sample --tour
+sim launch --stderr="$PWD/$out/said-tour.txt" "$id" --sample --tour
 sleep 45
 shot run
 # Another app in front: the clock goes on around the camera.
@@ -45,11 +47,13 @@ done
 xcrun simctl spawn "$phone" defaults write com.apple.launchservices.schemeapproval \
     "com.apple.CoreSimulator.CoreSimulatorBridge-->paceborne" -string "$id" || true
 sim terminate "$id" || true
-sim launch "$id" --sample
+sim launch --stderr="$PWD/$out/said.txt" "$id" --sample
 sleep 15
 sim openurl paceborne://open/daily:water || true
 sleep 8
 shot link1
+sleep 8
+shot link1-later
 sim openurl 'paceborne://start?sport=running' || true
 sleep 20
 shot link2
@@ -69,7 +73,7 @@ for time in 2 3 4 5; do
     shot "lock$time"
 done
 xcrun simctl spawn "$phone" log show --last 4m --style compact \
-    --predicate 'process == "PaceborneWidgets" or eventMessage contains "paceborne"' > "$out/log.txt" || true
+    --predicate 'process == "PaceborneWidgets" or process == "liveactivitiesd" or eventMessage contains "paceborne"' > "$out/log.txt" || true
 state=$HOME/Library/Developer/CoreSimulator/Devices/$phone/data/Library/SpringBoard/IconState.plist
 sim shutdown
 plutil -convert xml1 -o "$out/state-before.xml" "$state" || true
@@ -82,4 +86,4 @@ for time in 1 2 3 4; do
     shot "widgets$time"
 done
 xcrun simctl spawn "$phone" log show --last 4m --style compact \
-    --predicate 'process == "PaceborneWidgets" or eventMessage contains "paceborne"' > "$out/log-widgets.txt" || true
+    --predicate 'process == "PaceborneWidgets" or process == "liveactivitiesd" or eventMessage contains "paceborne"' > "$out/log-widgets.txt" || true

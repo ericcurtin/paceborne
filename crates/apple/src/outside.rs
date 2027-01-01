@@ -14,6 +14,7 @@ const NOW: c_int = 2;
 unsafe extern "C" {
     fn dlopen(path: *const c_char, mode: c_int) -> *mut c_void;
     fn dlsym(library: *mut c_void, name: *const c_char) -> *mut c_void;
+    fn dlerror() -> *const c_char;
 }
 
 struct Calls {
@@ -28,6 +29,11 @@ fn load() -> Option<Calls> {
     // SAFETY: the path ends with a zero, and the types are those in apple/phone/Live.swift.
     unsafe {
         let library = dlopen(path.as_ptr(), NOW);
+        if library.is_null() {
+            let why = dlerror();
+            let why = if why.is_null() { "".into() } else { std::ffi::CStr::from_ptr(why).to_string_lossy() };
+            eprintln!("Nothing outside of the app: {why}");
+        }
         let find = |name: &std::ffi::CStr| {
             let found = if library.is_null() { library } else { dlsym(library, name.as_ptr()) };
             (!found.is_null()).then_some(found)
