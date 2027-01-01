@@ -110,7 +110,7 @@ pub fn Fitness() -> Element {
                 if d.settling {
                     p { class: "fine", "These numbers grow from nothing over about six weeks, so early ones look too low. Older activities that you bring in count too." }
                 } else {
-                    p { class: "fine", "Fitness is what the last six weeks left in you, fatigue the last week. Form is the difference: well above zero you are rested, far below you are tired." }
+                    p { class: "fine", "Fitness is what the last six weeks left in you, fatigue the last week. Form is their difference on the evening before: well above zero you are rested, far below you are tired." }
                 }
                 if guessed * 4 > lately.len() {
                     p { class: "fine", "The effort of {guessed} of the {lately.len()} activities of the last six weeks is guessed from the sport and the time, as nothing told how hard they were." }
