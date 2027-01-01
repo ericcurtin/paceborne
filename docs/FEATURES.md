@@ -15,9 +15,9 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 475 |
+| done | 479 |
 | partial | 18 |
-| planned | 24 |
+| planned | 20 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
@@ -46,7 +46,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Pace target with alerts above, in and below the range | Spoken and vibrating pace guard | done |  |
 | Heart-rate zone target with alerts | Zone guard from any connected heart-rate source | done | Used on Android and Linux with a heart-rate strap (a pretended one) |
 | Spoken cues for time, distance, pace and splits | Choice of what is said and how often | done | Choice of what is said and how often; heard on a phone |
-| Reminder to drink | Every 15 to 45 minutes of a recording: spoken, shown and vibrating | planned |  |
+| Reminder to drink | Every 15 to 45 minutes of a recording: spoken, shown and vibrating | done |  |
 | Half-way notice | Cue at half of the time or distance goal | done | Heard in the app |
 | Spoken start, pause and stop | Part of the audio cues | done | Part of the audio cues, heard on a phone |
 | Live map while recording | Map page of the live screen | done |  |
@@ -136,7 +136,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Route coloured by pace, heart rate or height | Colour choice on the map | done |  |
 | Lap and workout analysis | Bars per lap with target against actual | done |  |
 | Race view with split bars and projected finish | Own view when tagged as a race | done |  |
-| Race by a plan that knows the hills | Live gap to an even-effort plan on a route, with the time at the end | planned |  |
+| Race by a plan that knows the hills | Live gap to an even-effort plan on a route, with the time at the end | done |  |
 | Cadence and stride length | From phone, sensor or import | done | Cadence and step length on the page of an activity |
 | Ground contact time, vertical movement and ratio | Shown when a sensor or file has them | needs a sensor | A phone in a pocket cannot measure this well |
 | Form compared with your own range | Personal range after ten runs | needs a sensor | Same sensors as above |
@@ -150,11 +150,11 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Climb detection and category | Climbs found from height data, open rule | done |  |
 | Effort score per activity | Training impulse from heart rate, or perceived effort | done |  |
 | Heart rate against pace over a long session | Two halves compared, metres or kilojoules for each heartbeat | done | For long even sessions, beside the ones before |
-| Heart after the effort | Fall of the heart rate in the first minute, beside earlier outings | planned |  |
+| Heart after the effort | Fall of the heart rate in the first minute, beside earlier outings | done |  |
 | Effort for the week with a suggested range | Week band from the last weeks | done |  |
 | Weekly load target that follows readiness and plan | Target with reason shown | done |  |
 | Training state: too little, keeping, improving, too much | From seven days against four weeks | done | Described as a trend, not as injury risk |
-| Hard and easy days in a week | Says when the days are all alike | planned |  |
+| Hard and easy days in a week | Says when the days are all alike | done |  |
 | Fitness, fatigue and form over time | Public impulse-response model | done |  |
 | Best efforts by distance for running | From 400 m to 50 km, all time and per year | done | All time and by year |
 | Best efforts for cycling | Longest, highest, fastest and strongest | done |  |
