@@ -150,6 +150,8 @@ pub struct Event {
     /// The answer of the phone's own lock.
     pub unlocked: Option<bool>,
     pub health_read: Option<HealthRead>,
+    /// The phone has counted new steps.
+    pub steps_counted: Option<bool>,
     pub health_written: Option<Value>,
     /// Why the records of clinics did not come.
     pub records_failed: Option<String>,

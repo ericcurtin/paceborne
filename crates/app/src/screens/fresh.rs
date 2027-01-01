@@ -69,6 +69,7 @@ pub fn use_looks(app: App) {
             loop {
                 tokio::time::sleep(EVERY).await;
                 look(app, false);
+                super::connect::count(app);
             }
         }
     });

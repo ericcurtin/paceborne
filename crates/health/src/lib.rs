@@ -9,6 +9,7 @@ pub mod around;
 pub mod camera;
 pub mod change;
 pub mod connect;
+pub mod counter;
 pub mod day;
 pub mod energy;
 pub mod explain;
@@ -194,7 +195,7 @@ impl Sleep {
 /// origin comes back as it is, and the platform is asked for the name of that app.
 pub fn origin_name(origin: &str) -> String {
     match origin {
-        "android" | "com.google.android.healthconnect.controller" => "This phone".into(),
+        "android" | "com.google.android.healthconnect.controller" | counter::ORIGIN => "This phone".into(),
         "paceborne" => "Paceborne".into(),
         sleep::phone::ORIGIN => "This phone beside the bed".into(),
         "sample" => "Sample data".into(),

@@ -106,7 +106,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Blood-glucose meter | Standard glucose service | done | Used on Android with a pretended sensor; not yet with a real one |
 | Pulse oximeter | Standard oximeter service | done | Used on Android with a pretended sensor; not yet with a real one |
 | Thermometer | Standard thermometer service | done | Used on Android with a pretended sensor; not yet with a real one |
-| Phone as the step counter | Step sensor of the phone | partial | Counts while recording, with the step sensor or, without one, from the movement sensor; tried with a pretended movement sensor, not yet with a step sensor. Through the day Android's own health store counts, and the app reads it |
+| Phone as the step counter | Step sensor of the phone | partial | On Android all day, read every quarter of an hour without a service that runs, and while recording with the step sensor or, without one, from the movement sensor. Some phones count only while an app that listens is alive. Tried with a pretended movement sensor, not yet with a step sensor |
 | Pulse from the finger on the camera | Measured on the device, labelled as an estimate | done | An estimate, no number when unsure. Tried with made-up pictures of a finger; on an Android device the page works, but no real finger was tried yet |
 | Breathing rate from the front camera | Chest movement, labelled as an estimate | done | An estimate, no number when unsure. Tried with made-up pictures of a chest; no real chest was tried yet |
 | Several devices with automatic choice | Order of sources per value, overlaps never counted twice | done | Joined by quarters of an hour; the order can be set for all values or for one kind |
@@ -318,7 +318,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 
 | Feature | Paceborne | State | Note |
 |---|---|---|---|
-| Steps per day and hour | Phone steps joined with imported ones | partial | Shown from the health store of the phone, other apps and trackers, each hour from one source; the app itself does not count outside a recording |
+| Steps per day and hour | Phone steps joined with imported ones | partial | From the phone's own step sensor, its health store, other apps and trackers, each hour from one source; the step sensor is not yet tried |
 | Distance per day | From steps, stride and GPS | done |  |
 | Own stride length | Entry or learned from GPS | done | By hand, or learned from positions and from corrected treadmill runs |
 | Floors climbed | Barometer of the phone or import | done | From a tracker or another app, and while recording from the phone's own pressure sensor and steps; tried on Android with a pretended staircase |

@@ -17,6 +17,9 @@ object Native {
     /** Health records that were read, as JSON. True when they were stored. */
     @JvmStatic external fun health(dir: String, json: String): Boolean
 
+    /** What the step counter shows, and how often and when the phone was started. True when there are new steps. */
+    @JvmStatic external fun counted(dir: String, ms: Long, total: Long, bootMs: Long, boots: Int): Boolean
+
     /** Brings glance.json, the numbers of the widgets, up to date. */
     @JvmStatic external fun glance(dir: String): Boolean
 

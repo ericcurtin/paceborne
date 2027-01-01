@@ -14,7 +14,7 @@ pub mod sync;
 mod wipe;
 
 pub use copy::Take;
-pub use health::Mark;
+pub use health::{Mark, COUNTER};
 pub use photos::{Photo, BODY};
 pub use profile::Profile;
 pub use progress::{MissionDone as MissionProgress, StoryProgress, Walk};

@@ -21,6 +21,8 @@ As with every website, each of them also sees your internet address and that the
 
 Weather data comes from [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). It is the value of a weather model for the area and the hour or the day, not a measurement at your place.
 
+On Android the app keeps the number that the step sensor of the phone shows, all day, once you have allowed "Physical activity". It stays on the phone like everything else, and "Count steps with this phone" on the page "Trackers and watches" switches it off.
+
 The microphone listens only in a night that you begin with "Listen for snoring and noise" on. Each tenth of a second becomes a few numbers and the sound is gone at once: no sound is saved or sent.
 
 Pictures from the camera stay in memory and are gone at once: the app keeps a few numbers of each for the length of a measurement, and no picture is saved or sent.

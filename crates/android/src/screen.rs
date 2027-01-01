@@ -4,9 +4,10 @@
 use crate::safe;
 use jni::{
     objects::{GlobalRef, JByteArray, JClass, JString, JValue},
-    sys::{jboolean, jint, jstring},
+    sys::{jboolean, jint, jlong, jstring},
     JNIEnv, JavaVM,
 };
+use paceborne_health::counter::Look;
 use paceborne_store::Store;
 use std::{path::Path, sync::OnceLock};
 
@@ -53,6 +54,26 @@ extern "system" fn Java_io_github_ericcurtin_paceborne_Native_health<'a>(
         Store::open(Path::new(&dir)).and_then(|mut s| s.save_batch(&batch)).is_ok()
     });
     jboolean::from(stored)
+}
+
+/// What the step counter of the phone shows. True when there are new steps.
+#[no_mangle]
+extern "system" fn Java_io_github_ericcurtin_paceborne_Native_counted<'a>(
+    mut env: JNIEnv<'a>,
+    _: JClass<'a>,
+    dir: JString<'a>,
+    at_ms: jlong,
+    total: jlong,
+    boot_ms: jlong,
+    boots: jint,
+) -> jboolean {
+    let dir = text(&mut env, &dir);
+    let look = Look { at_ms, total, boot_ms, boots: boots.into() };
+    let new = safe(false, || {
+        let dir = Path::new(&dir);
+        Store::open(dir).and_then(|s| s.count_steps(dir, look)).unwrap_or(false)
+    });
+    jboolean::from(new)
 }
 
 /// Brings the numbers of the widgets up to date.

@@ -166,7 +166,11 @@ pub fn missing(app: App, sport: Sport) -> Vec<(&'static str, &'static str, &'sta
         out.push((
             system::STEPS,
             "Physical activity",
-            "To count steps. They carry the distance through tunnels, under trees and on a treadmill.",
+            if system::IS_ANDROID {
+                "To count your steps all day. During a run they carry the distance through tunnels, under trees and on a treadmill."
+            } else {
+                "To count steps. They carry the distance through tunnels, under trees and on a treadmill."
+            },
         ));
     }
     if phone.android >= 33 && !system::has(system::NOTIFY) {

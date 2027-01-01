@@ -11,5 +11,6 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (File(context.filesDir, "run.journal").isFile) TrackService.interrupted(context)
         NightService.again(context)
+        if (HealthJob.counts(context)) goAsync().let { Steps.look(context, it::finish) }
     }
 }

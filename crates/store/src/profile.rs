@@ -107,6 +107,8 @@ pub struct Profile {
     pub origins: Vec<String>,
     /// Read Health Connect every quarter of an hour, also while the app is closed.
     pub health_daily: bool,
+    /// Keep what the step counter of the phone shows, all day.
+    pub count_steps: bool,
     /// Write own recordings to Health Connect.
     pub health_write: bool,
     /// Ask who it is before anything is shown.
@@ -215,6 +217,7 @@ impl Default for Profile {
             meters: Vec::new(),
             origins: Vec::new(),
             health_daily: false,
+            count_steps: true,
             health_write: false,
             lock: false,
             plain_notices: false,

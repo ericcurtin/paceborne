@@ -2,8 +2,8 @@
 //! The same walk can arrive from the phone, a tracker and another app. For sums, the day is cut
 //! into quarters of an hour, and in each of them only the best source counts.
 
-use crate::{Kind, Reading};
-use std::collections::BTreeMap;
+use crate::{counter, Kind, Reading};
+use std::collections::{BTreeMap, BTreeSet};
 
 pub const SLOT: i64 = 15 * 60_000;
 
@@ -17,7 +17,7 @@ pub struct Slot {
 
 /// Where the steps come from that the phone itself counts.
 pub fn is_phone(origin: &str) -> bool {
-    matches!(origin, "android" | "com.google.android.healthconnect.controller")
+    matches!(origin, "android" | "com.google.android.healthconnect.controller" | counter::ORIGIN)
 }
 
 /// The place of an origin in `order`. The others follow, and last of all the phone, because it
@@ -32,8 +32,17 @@ pub fn rank(order: &[String], origin: &str) -> (usize, bool) {
 pub fn slots(readings: &[Reading], kind: Kind, from_ms: i64, to_ms: i64, order: &[String]) -> Vec<Slot> {
     let mut all: BTreeMap<i64, BTreeMap<&str, f64>> = BTreeMap::new();
     let mut whole: BTreeMap<&str, f64> = BTreeMap::new();
-    let here = |r: &&Reading| r.kind == kind && r.end_ms >= from_ms && r.start_ms < to_ms;
-    for r in readings.iter().filter(here).filter(|r| kind.is_possible(r.value)) {
+    let here = |r: &&Reading| r.kind == kind && r.end_ms >= from_ms && r.start_ms < to_ms && kind.is_possible(r.value);
+    let (mine, others): (Vec<_>, Vec<_>) = readings.iter().filter(here).partition(|r| r.origin == counter::ORIGIN);
+    // The app asks the step sensor only now and then, so its steps lie spread over a longer time than they
+    // were made in. Beside a source that saw the same walk they would count again in the quarters around it.
+    let quarters = |r: &Reading| r.start_ms.div_euclid(SLOT)..=(r.end_ms - 1).max(r.start_ms).div_euclid(SLOT);
+    let seen: BTreeSet<i64> = match mine.as_slice() {
+        [] => BTreeSet::new(),
+        _ => others.iter().filter(|r| r.value > 0.0).flat_map(|r| quarters(r)).collect(),
+    };
+    let alone = |r: &&Reading| seen.range(quarters(r)).next().is_none();
+    for r in others.iter().copied().chain(mine.into_iter().filter(alone)) {
         let length = (r.end_ms - r.start_ms).max(1) as f64;
         let mut at = r.start_ms;
         loop {
@@ -130,6 +139,18 @@ mod tests {
         // Whoever puts the phone first is believed.
         let order = ["android".to_string()];
         assert_eq!(total(&slots(&all, Kind::Steps, 0, 3_600_000, &order)).0.round(), 1900.0);
+    }
+
+    #[test]
+    fn the_step_sensor_fills_what_nobody_else_saw() {
+        let all = [
+            steps("android", 20, 28, 900.0),
+            // The same walk, and more steps before and after it.
+            steps(counter::ORIGIN, 10, 35, 1000.0),
+            steps(counter::ORIGIN, 60, 75, 400.0),
+        ];
+        let (sum, _) = total(&slots(&all, Kind::Steps, 0, 2 * 3_600_000, &[]));
+        assert_eq!(sum.round(), 1300.0);
     }
 
     #[test]

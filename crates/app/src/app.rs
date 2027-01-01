@@ -474,6 +474,9 @@ async fn listen(
         if let Some(result) = event.health_written {
             crate::given::written(app, &result);
         }
+        if event.steps_counted.is_some() {
+            app.reload();
+        }
         if let Some(read) = event.health_read {
             screens::fresh::take(app, &read);
         }

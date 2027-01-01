@@ -37,7 +37,11 @@ fn of_phone(phone: &Phone) -> Vec<Permission> {
         add(
             Icon::Steps,
             "Physical activity",
-            "Counts steps while you record: in tunnels, under trees and on a treadmill.",
+            if system::IS_ANDROID {
+                "Counts your steps: all day, and in tunnels and on a treadmill while you record."
+            } else {
+                "Counts steps while you record: in tunnels, under trees and on a treadmill."
+            },
             &[system::STEPS],
         );
     }

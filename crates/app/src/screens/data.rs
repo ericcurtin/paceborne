@@ -417,7 +417,7 @@ impl Data {
     }
 }
 
-const OWN_FILES: [&str; 11] = [
+const OWN_FILES: [&str; 12] = [
     crate::before::FILE,
     "live.json",
     "glance.json",
@@ -429,6 +429,7 @@ const OWN_FILES: [&str; 11] = [
     "open-key",
     crate::online::FILE,
     crate::night::FILE,
+    paceborne_store::COUNTER,
 ];
 
 /// What the app has put into its folder beside the database. The folder may be one that somebody

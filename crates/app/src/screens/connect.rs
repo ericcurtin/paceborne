@@ -97,8 +97,52 @@ pub fn may_read(app: App) -> bool {
 /// At a start and when somebody comes back.
 pub fn refresh(app: App) {
     look(app, false);
-    if system::IS_ANDROID && !*app.sample.peek() && app.profile.peek().health_daily {
-        system::ask(json!({ "do": "health-daily", "on": true }));
+    plan(app);
+}
+
+/// Before version 10 Android did not ask.
+fn may_count(app: App) -> bool {
+    app.phone.peek().android < 29 || system::has(system::STEPS)
+}
+
+/// Whether the step sensor of the phone is read all day.
+fn counts(app: App) -> bool {
+    app.phone.peek().steps && app.profile.peek().count_steps && may_count(app)
+}
+
+/// Takes in the step counter of the phone.
+pub fn count(app: App) {
+    if system::IS_ANDROID && !*app.sample.peek() {
+        system::ask(json!({ "do": "steps", "on": counts(app) }));
+    }
+}
+
+/// What is read while the app is closed.
+fn plan(app: App) {
+    if system::IS_ANDROID && !*app.sample.peek() {
+        count(app);
+        system::ask(json!({ "do": "background", "health": app.profile.peek().health_daily, "steps": counts(app) }));
+    }
+}
+
+/// The steps of the whole day, without a tracker.
+#[component]
+fn OwnSteps() -> Element {
+    let app = use_context::<App>();
+    if !app.phone.read().steps {
+        return rsx! {};
+    }
+    let on = use_memo(move || {
+        let _ = (app.asked.read(), app.awake.read(), app.profile.read(), app.phone.read());
+        counts(app)
+    });
+    rsx! {
+        div { class: "rows",
+            Switch { title: "Count steps with this phone", text: "All day, with its step sensor and hardly any battery. A tracker that saw the same walk goes first.", on: on(), onchange: move |on: bool| {
+                app.set(|p| p.count_steps = on);
+                if on && !may_count(app) { system::request(&[system::STEPS]) } else { plan(app) }
+            } }
+        }
     }
 }
 
@@ -209,6 +253,7 @@ fn OnAndroid() -> Element {
         if *may.peek() > before {
             refresh(app);
         }
+        plan(app);
     });
     let reading = *app.reading.read();
     let daily = app.profile.read().health_daily && more.read()[1];
@@ -231,6 +276,7 @@ fn OnAndroid() -> Element {
                 h2 { "This phone has no Health Connect" }
                 p { class: "muted", "Paceborne reads trackers through Health Connect, which is part of Android from version 14 on. Heart-rate sensors work here all the same." }
             }
+            OwnSteps {}
             Broadcast { elsewhere: true }
         };
     }
@@ -259,7 +305,7 @@ fn OnAndroid() -> Element {
                 Switch { title: "Keep up in the background", text: "Every quarter of an hour, also when the app is closed", on: daily, onchange: move |on: bool| {
                     if on && !more.peek()[1] { ask_for(&MORE[1..]); }
                     app.set(|p| p.health_daily = on);
-                    system::ask(json!({ "do": "health-daily", "on": on }));
+                    plan(app);
                 } }
                 if !more.read()[0] {
                     Row { icon: Icon::Clock, title: "Read older data too", text: "Without this, Android gives only the last 30 days.", onclick: |()| ask_for(&MORE[..1]) }
@@ -273,6 +319,7 @@ fn OnAndroid() -> Element {
                 } }
             }
         }
+        OwnSteps {}
         MakerApp {}
         Broadcast { elsewhere: true }
     }

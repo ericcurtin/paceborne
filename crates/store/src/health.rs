@@ -2,9 +2,13 @@
 use crate::{diary, Result, Store};
 use paceborne_core::floors::Climbed;
 use paceborne_diary::other;
-use paceborne_health::{connect::Batch, History, Kind, Reading, Sleep, Span};
+use paceborne_health::{connect::Batch, counter, History, Kind, Reading, Sleep, Span};
 use rusqlite::{params, Connection, OptionalExtension as _, Row};
-use std::hash::{DefaultHasher, Hash as _, Hasher as _};
+use std::{
+    fs,
+    hash::{DefaultHasher, Hash as _, Hasher as _},
+    path::Path,
+};
 
 /// Changes with the readings of one kind and origin on a day.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -73,11 +77,30 @@ pub(crate) fn save_floors(db: &Connection, activity: &str, floors: &[Climbed]) -
     Ok(())
 }
 
+/// Where the step counter of the phone was.
+pub const COUNTER: &str = "steps.json";
+
 /// So many rows are written at once, in a few hundredths of a second on a phone.
 const PIECE: usize = 500;
 const PAUSE: std::time::Duration = std::time::Duration::from_millis(3);
 
 impl Store {
+    /// Takes in what the step sensor of the phone shows. True when there are new steps. Where it was is kept
+    /// in `dir` and not in the database, which may come from a copy of another phone.
+    pub fn count_steps(&self, dir: &Path, look: counter::Look) -> Result<bool> {
+        let file = dir.join(COUNTER);
+        let last = fs::read(&file).ok().and_then(|bytes| serde_json::from_slice::<counter::Count>(&bytes).ok());
+        let (next, record) = counter::counted(last, look);
+        let record = record.filter(|_| last.is_none_or(|l| l.total != look.total));
+        if let Some(record) = &record {
+            insert(&self.db, record)?;
+        }
+        let part = dir.join("steps.part");
+        fs::write(&part, serde_json::to_vec(&next)?)?;
+        fs::rename(part, file)?;
+        Ok(record.is_some())
+    }
+
     /// Stores what a source sent. The same record again replaces the old one. A large batch is written
     /// in short pieces, so that the screen and the recording never wait long for it. When it fails in
     /// between, the source has to send all of it again, which does no harm.
@@ -295,6 +318,21 @@ impl Store {
 mod tests {
     use super::*;
     use paceborne_health::connect::read;
+
+    #[test]
+    fn the_step_counter_goes_on_where_it_was() {
+        let dir = std::env::temp_dir().join(format!("paceborne-steps-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let store = Store::in_memory().unwrap();
+        let min = 60_000;
+        let look = |total, at| {
+            store.count_steps(&dir, counter::Look { at_ms: at * min, total, boot_ms: 0, boots: 1 }).unwrap()
+        };
+        assert!(!look(5000, 100) && look(5100, 101) && look(5300, 103) && !look(5300, 104));
+        let all = store.readings(0, 200 * min).unwrap();
+        assert_eq!((all.len(), all[0].value, all[0].end_ms), (1, 300.0, 103 * min));
+        fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn records_are_replaced_and_deleted() {
