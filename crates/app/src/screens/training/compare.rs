@@ -61,7 +61,7 @@ pub fn Compare(entries: Vec<Entry>) -> Element {
     row("Time", |t| t.moving_s, &duration);
     row("Climbed", |t| t.ascent, &|v| units.height(v));
     row("Energy, kcal", |t| t.kcal, &|v| count(v.round() as i64));
-    row("Effort", |t| t.effort, &|v| format!("{v:.0}"));
+    row("Effort", |t| t.effort, &|v| count(v.round() as i64));
     row("Intensity minutes", |t| t.intensity, &|v| format!("{v:.0}"));
     let mut set = move |change: &dyn Fn(&mut (Span, Span), NaiveDate), text: String| {
         if let Ok(day) = text.parse::<NaiveDate>() {

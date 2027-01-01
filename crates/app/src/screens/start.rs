@@ -556,7 +556,7 @@ fn Intervals(choices: Vec<Workout>, chosen: usize, onchange: EventHandler<usize>
                 }
             }
         }
-        p { class: "fine", if stations { "Press lap when you leave a station, and every one gets its own time." } else { "The first five have five minutes to warm up and five to cool down." } }
+        p { class: "fine", if stations { "Press lap when you leave a station, and every one gets its own time." } else if choices.len() > 5 { "The first five have five minutes to warm up and five to cool down." } else { "With five minutes to warm up and five to cool down." } }
     }
 }
 
