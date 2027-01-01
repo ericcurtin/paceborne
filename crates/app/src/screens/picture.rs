@@ -16,7 +16,7 @@ use dioxus::prelude::*;
 use paceborne_core::{
     geo::{Bounds, Pos},
     sport::Rate,
-    units::clock,
+    units::{clock, count},
     Activity, Point, Units,
 };
 use paceborne_map::{
@@ -84,7 +84,7 @@ fn values(app: App, a: &Activity) -> Vec<(Value, bool)> {
         add("Heart rate", format!("{h:.0}"), "bpm", false);
     }
     if let Some(k) = s.kcal {
-        add("Energy", format!("{k:.0}"), "kcal", false);
+        add("Energy", count(k.round() as i64), "kcal", false);
     }
     out
 }

@@ -273,14 +273,14 @@ pub fn date_of(a: &Activity) -> NaiveDate {
     local(a.start_ms, a.offset_min).date_naive()
 }
 
-/// `Today`, `Yesterday`, `Tuesday`, `12 March`, `12 March 2024`.
+/// `Today`, `Yesterday`, `Tuesday`, `12 March`, and `12 March 2024` once the day could be taken for another year's.
 pub fn day_name(date: NaiveDate) -> String {
     let now = today();
     match (now - date).num_days() {
         0 => "Today".into(),
         1 => "Yesterday".into(),
         2..=6 => date.format("%A").to_string(),
-        _ if date.year() == now.year() => date.format("%-d %B").to_string(),
+        -60..=300 => date.format("%-d %B").to_string(),
         _ => date.format("%-d %B %Y").to_string(),
     }
 }

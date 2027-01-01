@@ -30,7 +30,7 @@ use crate::{
     },
 };
 use dioxus::prelude::*;
-use paceborne_core::units::clock;
+use paceborne_core::units::{clock, count};
 use paceborne_social::{Call, Cheer, Follow, GetPicture, Item, Person, Seen};
 
 #[derive(Clone, Debug, PartialEq)]
@@ -315,7 +315,7 @@ pub fn facts(app: App, a: &paceborne_social::Shared) -> Vec<(&'static str, Strin
         facts.push(("Power", format!("{power} W")));
     }
     if let Some(kcal) = a.kcal {
-        facts.push(("Energy", format!("{kcal} kcal")));
+        facts.push(("Energy", format!("{} kcal", count(kcal.round() as i64))));
     }
     if let Some(effort) = a.effort {
         facts.push(("Effort", format!("{effort}")));

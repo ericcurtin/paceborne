@@ -433,6 +433,7 @@ table.plain th small { display: block; font-weight: 400; }
   .is-live .screen, .is-live .sample { max-width: 40rem; }
 }
 .columns, .columns > div { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+@media (min-width: 52rem) { .chips { flex-wrap: wrap; } }
 @media (min-width: 52rem) { .columns { display: grid; gap: 1.25rem; } .columns > div { gap: 1.25rem; } }
 
 /* What scrolls never shows behind the clock of the phone. */
