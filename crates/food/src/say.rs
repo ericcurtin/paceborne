@@ -130,7 +130,7 @@ fn symptom(part: &str) -> Option<Item> {
 }
 
 /// What may stand around the name of a drink. With any other word it is something to eat, such as coffee cake.
-const AROUND: [&str; 44] = [
+const AROUND: [&str; 52] = [
     "water",
     "tea",
     "coffee",
@@ -159,6 +159,14 @@ const AROUND: [&str; 44] = [
     "glasses",
     "cup",
     "cups",
+    "oz",
+    "ounce",
+    "ounces",
+    "fl",
+    "pint",
+    "pints",
+    "five",
+    "six",
     "mug",
     "mugs",
     "bottle",
@@ -179,7 +187,7 @@ const AROUND: [&str; 44] = [
 
 /// Water, tea and coffee without milk are drinks. Others have energy, so they are better a food, unless the
 /// sentence says that somebody drank them.
-fn drink(part: &str) -> Option<Item> {
+fn drink(part: &str, usual: Units) -> Option<Item> {
     let what = [
         (What::Water, "water"),
         (What::Tea, "tea"),
@@ -203,7 +211,7 @@ fn drink(part: &str) -> Option<Item> {
         return None;
     }
     let count = if part.contains("1/2") { Some(0.5) } else { numbers(part).first().copied() };
-    let named = [("two", 2.0), ("three", 3.0), ("four", 4.0), ("half", 0.5)];
+    let named = [("two", 2.0), ("three", 3.0), ("four", 4.0), ("five", 5.0), ("six", 6.0), ("half", 0.5)];
     let count = count.or(named.into_iter().find(|n| has(part, &[n.0])).map(|n| n.1)).unwrap_or(1.0);
     let vessel = if has(part, &["ml"]) {
         1.0
@@ -213,6 +221,13 @@ fn drink(part: &str) -> Option<Item> {
         1000.0
     } else if has(part, &["oz", "ounce", "ounces"]) {
         29.57
+    } else if has(part, &["pint", "pints"]) {
+        // The pint of the United States, where weights are in pounds, is smaller.
+        if usual == Units::Imperial {
+            473.0
+        } else {
+            568.0
+        }
     } else if has(part, &["bottle", "bottles"]) {
         500.0
     } else if has(part, &["cup", "cups", "mug", "mugs"]) || matches!(what, What::Tea | What::Coffee) {
@@ -254,7 +269,7 @@ pub fn understand(text: &str, own: &[Food], weights: Units) -> Vec<Said> {
             .or_else(|| glucose(&low))
             .or_else(|| mood(&low))
             .or_else(|| symptom(&low))
-            .or_else(|| drink(&low));
+            .or_else(|| drink(&low, weights));
         match item {
             Some(item) => out.push(Said::Entry(item, part)),
             None => foods.push(eaten(&part)),
@@ -323,6 +338,9 @@ mod tests {
         assert!(matches!(&pounds("weight 160")[..], [Said::Entry(Item::Weight(w), _)] if (w.kg - 72.57).abs() < 0.01));
         assert!(matches!(&pounds("weight 72 kg")[..], [Said::Entry(Item::Weight(w), _)] if w.kg == 72.0));
         assert!(matches!(&items("drank 16 oz")[..], [Item::Water(d)] if (d.ml - 473.0).abs() < 1.0));
+        assert!(matches!(&items("12 oz of water")[..], [Item::Water(d)] if (d.ml - 354.8).abs() < 1.0));
+        assert!(matches!(&items("a pint of water")[..], [Item::Water(d)] if d.ml == 568.0));
+        assert!(matches!(&pounds("two pints of water")[..], [Said::Entry(Item::Water(d), _)] if d.ml == 946.0));
         assert!(matches!(&items("not feeling great")[..], [Item::Mood(m)] if m.mood == 2));
         assert!(matches!(&items("weight 11 st 6")[..], [Item::Weight(w)] if (w.kg - 72.57).abs() < 0.01));
         assert!(matches!(&items("fasting glucose 5.4")[..], [Item::Glucose(g)] if g.moment == Moment::Fasting));
