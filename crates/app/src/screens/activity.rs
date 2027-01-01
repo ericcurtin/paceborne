@@ -182,19 +182,19 @@ pub fn ActivityPage(id: String) -> Element {
                         show: move |v| format!("{} {}", units.rate(sport, Some(v)), units.rate_name(sport)) }
                 }
                 if has(&heart) {
-                    Chart { title: "Heart rate", values: heart, tone: "heart", low: s.avg_heart.map_or_else(String::new, |h| format!("{} bpm on average", h.round())), seconds: s.elapsed_s, at,
+                    Chart { title: "Heart rate", covers: 20.0, values: heart, tone: "heart", low: s.avg_heart.map_or_else(String::new, |h| format!("{} bpm on average", h.round())), seconds: s.elapsed_s, at,
                         show: |v: f64| format!("{} bpm", v.round()) }
                 }
                 if has(&height) {
-                    Chart { title: "Height", values: height, tone: "move", low: s.ascent.map_or_else(String::new, |u| format!("{} up", units.height(u))), seconds: s.elapsed_s, at,
+                    Chart { title: "Height", covers: 20.0, values: height, tone: "move", low: s.ascent.map_or_else(String::new, |u| format!("{} up", units.height(u))), seconds: s.elapsed_s, at,
                         show: move |v| units.height(v) }
                 }
                 if has(&cadence) {
-                    Chart { title: "Cadence", values: cadence, tone: "water", low: s.avg_cadence.map_or_else(String::new, |c| format!("{} /min on average", c.round())), seconds: s.elapsed_s, at,
+                    Chart { title: "Cadence", covers: 20.0, values: cadence, tone: "water", low: s.avg_cadence.map_or_else(String::new, |c| format!("{} /min on average", c.round())), seconds: s.elapsed_s, at,
                         show: |v: f64| format!("{} /min", v.round()) }
                 }
                 if has(&power) {
-                    Chart { title: "Power", values: power, tone: "lamp", low: s.avg_power.map_or_else(String::new, |w| format!("{} W on average", w.round())), seconds: s.elapsed_s, at,
+                    Chart { title: "Power", covers: 40.0, values: power, tone: "lamp", low: s.avg_power.map_or_else(String::new, |w| format!("{} W on average", w.round())), seconds: s.elapsed_s, at,
                         show: |v: f64| format!("{} W", v.round()) }
                 }
             }
@@ -265,6 +265,7 @@ fn Chart(
     values: Vec<Option<f64>>,
     tone: String,
     low: String,
+    #[props(default)] covers: f64,
     seconds: f64,
     mut at: Signal<Option<usize>>,
     show: Callback<f64, String>,
@@ -279,7 +280,7 @@ fn Chart(
         section { class: "card",
             div { class: "section-head", style: "margin:0", h2 { "{title}" } span { class: "muted", {words.clone().unwrap_or(low)} } }
             div { class: "scrub",
-                Line { values, label: title.clone(), tone }
+                Line { values, label: title.clone(), tone, covers }
                 if let Some(i) = marked { i { style: "left:{i as f64 / last as f64 * 100.0:.1}%" } }
                 input { r#type: "range", min: "0", max: "{last}", value: "{marked.unwrap_or(0)}", "aria-label": "{title} along the way", "aria-valuetext": words.unwrap_or_default(),
                     oninput: move |e| at.set(e.value().parse().ok()) }

@@ -17,6 +17,9 @@ pub fn Line(
     #[props(default)] tone: String,
     #[props(default)] low: Option<f64>,
     #[props(default)] high: Option<f64>,
+    /// The least that the picture covers from low to high, or small ups and downs look like mountains.
+    #[props(default)]
+    covers: f64,
     /// Small numbers are good, as with pace.
     #[props(default)]
     upside_down: bool,
@@ -29,6 +32,8 @@ pub fn Line(
     if known.len() < 2 || !least.is_finite() {
         return rsx! {};
     }
+    let wider = ((covers - (most - least)) / 2.0).max(0.0);
+    let (least, most) = (least - wider, most + wider);
     let span = (most - least).max(1e-6);
     let step = 600.0 / (values.len() - 1).max(1) as f64;
     let y = |v: f64| {

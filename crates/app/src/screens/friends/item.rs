@@ -181,8 +181,8 @@ fn Tracks(id: String, way: Option<(String, Sport)>) -> Element {
                 app.open(Screen::Map(MapPage::Routes));
             }, Glyph { icon: Icon::Route, size: 20 } "Keep the way as a route" }
         }
-        if has(&height) { section { class: "card", h2 { "Height" } Line { values: height, label: "Height", tone: "move" } } }
-        if has(&heart) { section { class: "card", h2 { "Heart rate" } Line { values: heart, label: "Heart rate", tone: "heart" } } }
+        if has(&height) { section { class: "card", h2 { "Height" } Line { values: height, label: "Height", tone: "move", covers: 20.0 } } }
+        if has(&heart) { section { class: "card", h2 { "Heart rate" } Line { values: heart, label: "Heart rate", tone: "heart", covers: 20.0 } } }
     }
 }
 
