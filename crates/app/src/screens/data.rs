@@ -3,8 +3,11 @@
 
 use crate::{
     atlas::Atlas,
-    model::{midnight, today, App, Screen},
-    screens::{daily::Daily, training::Training},
+    model::{day_name, midnight, today, App, Screen},
+    screens::{
+        daily::{data::day_inside, Daily},
+        training::Training,
+    },
     system,
     ui::{
         icons::{Glyph, Icon},
@@ -418,7 +421,7 @@ impl Data {
     }
 }
 
-const OWN_FILES: [&str; 9] = [
+const OWN_FILES: [&str; 10] = [
     "live.json",
     "glance.json",
     "launch.json",
@@ -427,12 +430,14 @@ const OWN_FILES: [&str; 9] = [
     "run.sock",
     "chat-key",
     "open-key",
+    crate::online::FILE,
     crate::night::FILE,
 ];
 
 /// What the app has put into its folder beside the database. The folder may be one that somebody
 /// chose, so nothing else in it is touched.
 fn clear(dir: &Path) {
+    crate::secret::forget(&dir.join(crate::online::FILE));
     for name in ["maps", "voices", "music", "webview", "exports"] {
         let _ = std::fs::remove_dir_all(dir.join(name));
     }
@@ -477,6 +482,7 @@ pub fn YourData() -> Element {
                 }
                 crate::sync::Setting { off: busy || running }
                 if !system::IS_PHONE { crate::folder::Setting {} }
+                if !*app.sample.read() { crate::online::Setting { off: busy || running } }
                 section { class: "card data",
                     h2 { "Take everything out" }
                     p { "An archive with your activities as FIT files, and tables of your measured values, your nights and your diary." }
@@ -697,9 +703,7 @@ fn Progress() -> Element {
 #[component]
 fn Taken(report: Report) -> Element {
     let data = use_context::<Data>();
-    let day = |ms: Option<i64>| {
-        ms.map(|ms| crate::model::day_name(crate::model::local(ms, system::offset_min()).date_naive()))
-    };
+    let day = |ms: Option<i64>| ms.map(|ms| crate::model::local(ms, system::offset_min()).date_naive());
     let mut lines = Vec::new();
     if report.activities > 0 {
         lines.push(format!("{} added", count(report.activities, "activity", "activities")));
@@ -755,7 +759,11 @@ fn Taken(report: Report) -> Element {
                 p { if span.is_some() { "Everything in it was here already." } else { "There was nothing in it that Paceborne can use." } }
             }
             ul { class: "data-list", for line in lines { li { key: "{line}", "{line}" } } }
-            if let Some((from, to)) = span { p { class: "fine", if from == to { "{from}." } else { "From {from} to {to}." } } }
+            if let Some((from, to)) = span {
+                p { class: "fine",
+                    if from == to { "{day_name(from)}." } else { "From {day_inside(from)} to {day_inside(to)}." }
+                }
+            }
             if !report.left_out.is_empty() {
                 details { class: "fold",
                     summary { "Left out" }

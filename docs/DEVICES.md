@@ -157,7 +157,7 @@ The app of the maker shares these with Health Connect when you allow it. Which o
 | Weight, body fat, food, water, glucose, periods | should work by the standard | Only what was entered in or imported to that app |
 | Blood oxygen | - | Usually not shared by the app. Shown as missing, or read over an online connection |
 | Zone minutes | - | Usually not shared by the app. Paceborne works out its own intensity minutes from heart rate |
-| Heart traces and rhythm notices | - | Usually not shared by the app. Can be read over an online connection |
+| Heart traces and rhythm notices | - | Usually not shared by the app |
 | Stress values | - | Usually not shared by the app |
 | Readings of skin sweat | - | They usually stay on the tracker |
 
@@ -167,6 +167,21 @@ New values can take a while: first the tracker has to sync with the app of the m
 
 | Value | State | Note |
 |---|---|---|
-| All of the above, and blood oxygen, zone minutes, heart traces and rhythm notices | planned | Optional and off by default. Also works on computers |
+| Activities with route, sleep and its stages, steps, distance, floors, energy, heart rate, resting heart rate, heart-rate variability, blood oxygen, breathing rate, temperature, weight, body fat, glucose, water, VO2 max | tested with a simulator | Optional and off by default. Also works on computers |
+| Zone minutes, heart traces, rhythm notices | - | Not read. Paceborne works out its own intensity minutes from heart rate |
 
-Some makers let you read your own data from their servers with OAuth 2.0. You enter the address of the service, the scopes, and a client that you have registered there yourself. Paceborne brings none of these with it. What is offered, what it costs and how long a sign-in lasts is decided by the service: with a client in test mode it can be as short as a week.
+Some makers let you read your own data from their servers with OAuth 2.0. You do not need this where the phone already shares the values. It helps on a computer, and for what the phone does not get, such as blood oxygen. Paceborne brings no address and no client with it: you make a client of your own, once.
+
+1. Open the page for developers of the service and make a project there. Switch on its health API for the project.
+2. Make a client. Take "Desktop app" if you are asked for the kind: then Paceborne hears by itself when you have signed in. With a client for a web server it works as well, with any page of yours or a well-known one as the page to go back to.
+3. If the project is in test mode, add your own account to the test users.
+4. Download the file of the client. It is a small JSON file.
+5. In Paceborne, open Settings, "Your data", "An online connection". Enter the address of the health API and open the file.
+6. Choose what may be read. Only the parts for reading are offered. The route of an activity needs the part about places.
+7. Press "Open the page", sign in, and come back. If nothing happens, copy the address of the last page of the browser into the field.
+
+The first time, everything from the days that you choose is fetched. After that, new values come in about once an hour while Paceborne is open, or when you press "Fetch now". A value that the phone shares too is counted once.
+
+How long a sign-in lasts is decided by the service. With a client in test mode it is often one week, and the page then asks you to sign in again. Some services let you take the project out of test mode for your own use, and then it lasts for months. What is offered and what it costs is up to the service as well.
+
+The key to your account is kept by the store for passwords of the system: on Android, on iPhone, on a Mac and on Windows always, on Linux where there is one. Without one it is in a file that only you can read. It is never part of a backup, and it does not go to your other devices. Paceborne asks only for reading, and sends nothing of yours to the service.

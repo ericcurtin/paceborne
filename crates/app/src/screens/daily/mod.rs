@@ -11,7 +11,7 @@ pub mod aims;
 mod bedside;
 mod calm;
 mod camera;
-mod chat;
+pub mod chat;
 pub mod coach;
 pub mod data;
 mod dayline;

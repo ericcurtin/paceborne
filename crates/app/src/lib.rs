@@ -14,12 +14,14 @@ mod lock;
 mod model;
 mod net;
 pub mod night;
+mod online;
 mod options;
 #[cfg(target_os = "android")]
 mod pulse;
 mod run;
 mod said;
 mod screens;
+mod secret;
 mod segments;
 pub mod sending;
 #[cfg(any(test, target_os = "ios"))]

@@ -221,12 +221,14 @@ fn Main(app: App) -> Element {
     use_hook(|| crate::night::take_in(app));
     let watch = Watch::provide(app);
     watch.follow(data);
+    let online = crate::online::Online::provide(app);
+    online.follow(data);
     let meet = Meet::provide(app, data, friends);
     meet.follow();
     crate::given::follow(app);
     glance::follow(app, use_context::<screens::daily::Daily>(), use_context::<screens::training::Training>());
     let lock = Lock::provide(app);
-    use_future(move || listen(app, atlas, data, training, watch, meet, lock));
+    use_future(move || listen(app, atlas, data, training, watch, online, meet, lock));
     use_future(move || run::follow(app));
     #[cfg(debug_assertions)]
     use_future(crate::steps::follow);
@@ -338,12 +340,14 @@ fn Main(app: App) -> Element {
 }
 
 /// Events from the system.
+#[allow(clippy::too_many_arguments)]
 async fn listen(
     mut app: App,
     atlas: crate::atlas::Atlas,
     data: screens::data::Data,
     training: screens::training::Training,
     watch: Watch,
+    online: crate::online::Online,
     meet: Meet,
     lock: Lock,
 ) {
@@ -390,6 +394,7 @@ async fn listen(
             .picked
             .and_then(crate::ui::pictures::take)
             .filter(|files| !files.is_empty())
+            .map(|files| online.takes(files))
             .map(|files| screens::builder::take(app, files))
             .map(|files| screens::daily::diary::clinic::take(app, files))
             .map(|files| screens::workouts::take(app, training, files))

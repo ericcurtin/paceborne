@@ -3,7 +3,7 @@
 //! there already gets only what it lacked.
 
 use crate::{photo, Result};
-use paceborne_core::{edit::made_from, track::Activity};
+use paceborne_core::{edit::made_from, track::Activity, Sport};
 use paceborne_diary::{other, rhythm, Entry, Item as Noted};
 use paceborne_formats::{
     exif,
@@ -371,6 +371,8 @@ impl Taking<'_> {
                 commute: old.commute || both.activity.commute,
                 race: old.race || both.activity.race,
                 hidden: old.hidden,
+                // A file often knows only "running" where the person or another file said "trail run".
+                sport: if old.sport == Sport::Other { both.activity.sport } else { old.sport },
                 ..both.activity
             };
             if more {
@@ -469,7 +471,7 @@ pub fn take(
 mod tests {
     use super::*;
     use chrono::NaiveDate;
-    use paceborne_core::{geo::Pos, track::Point, Sport};
+    use paceborne_core::{geo::Pos, track::Point};
     use paceborne_diary::{
         cycle::{Flow, Signs},
         food::Meal,
@@ -562,6 +564,7 @@ mod tests {
         poor.activity.summary = paceborne_core::track::summarize(&poor.points);
         poor.activity.id = "mine".into();
         poor.activity.name = "With Sam".into();
+        poor.activity.sport = Sport::TrailRun;
         store.save(&poor.activity, Some(&poor.points)).unwrap();
         let mut rich = run();
         rich.activity.name = "Morning run".into();

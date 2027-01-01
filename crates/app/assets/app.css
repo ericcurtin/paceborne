@@ -96,6 +96,7 @@ small { font-size: .8125em; }
 
 /* Buttons */
 .button { min-height: 3.25rem; padding: .75rem min(1.5rem, 6vw); border-radius: 16px; font-weight: 620; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; text-align: center; background: var(--act); color: var(--act-ink); }
+a.button { text-decoration: none; }
 .button.second { background: var(--sunk); color: var(--ink); }
 .button.lamp { background: var(--lamp); color: var(--lamp-ink); }
 .button.bad { background: var(--bad-wash); color: var(--bad); }

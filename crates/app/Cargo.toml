@@ -45,6 +45,8 @@ paceborne-train.workspace = true
 base64 = "0.22"
 chrono.workspace = true
 dioxus = { version = "=0.7.10", default-features = false, features = ["macro", "html", "signals", "hooks", "launch", "document"] }
+# The one below rustls.
+ring = "0.17"
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 serde.workspace = true
 serde_json.workspace = true
@@ -53,11 +55,14 @@ ureq = { version = "3.6", default-features = false, features = ["rustls-no-provi
 
 [dev-dependencies]
 paceborne-server = { path = "../server" }
-axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
+axum = { version = "0.8", default-features = false, features = ["http1", "query", "tokio"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
 [target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
 dioxus = { version = "=0.7.10", default-features = false, features = ["mobile"] }
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+keyring = { version = "3.6", default-features = false, features = ["apple-native", "sync-secret-service", "windows-native"] }
 
 [target.'cfg(target_os = "ios")'.dependencies]
 paceborne-apple.workspace = true

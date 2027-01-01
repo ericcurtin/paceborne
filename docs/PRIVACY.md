@@ -14,6 +14,7 @@ These parts use the network. Each is off until you switch it on, except where th
 | Packaged food by bar code or name | world.openfoodfacts.org | the bar code or the words | a button |
 | An assistant for the coach | the address you enter | your question and the values you allow | you connect it |
 | Other assistants | nobody: a program on the same device asks the app, with a key | the kinds of values you tick; it may pass them on, as you set it up | a switch |
+| An online connection to a tracker maker, see [DEVICES.md](DEVICES.md) | the address you enter, and the sign-in of that service | which days and kinds of values are asked for, and when | you connect it; then once an hour while the app is open |
 | Friends, clubs and boards | the server you choose, see [SERVER.md](SERVER.md) | what you share, value by value | you sign in |
 
 As with every website, each of them also sees your internet address and that the request comes from Paceborne.

@@ -10,6 +10,7 @@ mod daily;
 mod ecg;
 mod garmin;
 mod own;
+mod points;
 mod seen;
 mod table;
 mod tracker;
@@ -211,7 +212,7 @@ fn one(name: &str, from: &mut dyn BufRead, zone: &Zone, sink: &mut Sink) -> Resu
     let is_json = matches!(head[start], b'{' | b'[');
     let data = all_bytes(from)?;
     if is_json {
-        for reader in [tracker::json, garmin::json, daily::json] {
+        for reader in [points::json, tracker::json, garmin::json, daily::json] {
             if reader(name, &data, zone, sink)? {
                 return Ok(());
             }
