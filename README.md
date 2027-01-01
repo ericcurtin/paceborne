@@ -18,8 +18,15 @@ Paceborne is not a medical device.
 
 ## See it
 
-The [demo videos](https://github.com/ericcurtin/paceborne/releases/tag/demo-videos) show a tour of the app on each
-platform. Everybody and everything in them is made up.
+A tour of the app on each platform. Everybody and everything in it is made up.
+
+- [Android](https://github.com/ericcurtin/paceborne/releases/download/demo-videos/paceborne-demo-android.mp4)
+- [iPhone](https://github.com/ericcurtin/paceborne/releases/download/demo-videos/paceborne-demo-iphone.mp4)
+- [macOS](https://github.com/ericcurtin/paceborne/releases/download/demo-videos/paceborne-demo-macos-aarch64.mp4)
+- [Windows on x86_64](https://github.com/ericcurtin/paceborne/releases/download/demo-videos/paceborne-demo-windows-x86_64.mp4)
+- [Windows on ARM64](https://github.com/ericcurtin/paceborne/releases/download/demo-videos/paceborne-demo-windows-aarch64.mp4)
+- [Linux on x86_64](https://github.com/ericcurtin/paceborne/releases/download/demo-videos/paceborne-demo-linux-x86_64.mp4)
+- [Linux on ARM64](https://github.com/ericcurtin/paceborne/releases/download/demo-videos/paceborne-demo-linux-aarch64.mp4)
 
 ## Read more
 
