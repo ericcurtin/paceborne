@@ -293,6 +293,7 @@ pub async fn follow(mut app: App) {
         if !*app.awake.peek() {
             continue;
         }
+        let closed = link.is_closed();
         // The socket answers at once, but a busy phone may take its time.
         let status = tokio::task::spawn_blocking(move || link.ask(&Ask::Status)).await.ok().flatten();
         match status {
@@ -305,6 +306,12 @@ pub async fn follow(mut app: App) {
                 }
                 if let Some(id) = saved {
                     show_result(app, &id);
+                }
+                // What the story gained is saved after its last words.
+                if closed {
+                    app.link.set(None);
+                    app.live.set(None);
+                    app.reload();
                 }
             }
             None => {

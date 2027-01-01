@@ -78,6 +78,11 @@ impl Link {
             Link::There(_) => None,
         }
     }
+
+    /// A run in this process still answers when nothing more will come.
+    pub fn is_closed(&self) -> bool {
+        matches!(self, Link::Here(host) if host.is_closed())
+    }
 }
 
 #[cfg(unix)]

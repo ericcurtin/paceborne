@@ -600,6 +600,11 @@ impl Host {
         inner.closed || inner.session.phase() == Phase::Finished
     }
 
+    /// Everything is saved and said, or thrown away.
+    pub fn is_closed(&self) -> bool {
+        lock(&self.inner).closed
+    }
+
     /// Throws the run away.
     pub fn discard(&self) {
         lock(&self.player).stop();
@@ -770,9 +775,10 @@ mod tests {
         let host = Host::begin(&dir, plan(), ms).unwrap();
         host.command(ms, Command::Start);
         go(&host, &mut ms, 1000);
-        assert!(Host::is_waiting(&dir) && host.status().saved.is_none());
+        assert!(Host::is_waiting(&dir) && host.status().saved.is_none() && !host.is_closed());
         host.command(ms, Command::Finish);
         assert!(go(&host, &mut ms, 300), "the last scene ends");
+        assert!(host.is_closed());
         assert!(!Host::is_waiting(&dir));
         let store = Store::open(&dir).unwrap();
         let all = store.activities().unwrap();
