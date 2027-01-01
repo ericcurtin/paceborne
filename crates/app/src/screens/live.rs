@@ -58,61 +58,67 @@ pub fn Live() -> Element {
                     span { class: "muted", "Headphones were unplugged or a call came in. Touch to go on listening." }
                 }
             }
-            div { class: "live-main",
-                p { class: "value", if distance { "{units.distance(live.meters)}" } else { "{clock(live.moving_s)}" } }
-                p { class: "name",
-                    match (live.phase, distance) {
-                        (Phase::Paused, _) => "Paused",
-                        (Phase::Resting, _) => "Resting; goes on when you do",
-                        (Phase::Finished, _) => "Finished",
-                        (_, true) if units == Units::Metric => "kilometres",
-                        (_, true) => "miles",
-                        _ => "minutes",
-                    }
-                }
-            }
-            div { class: "live-grid",
-                // Without a distance the time is the large number.
-                for f in fields.into_iter().filter(|f| distance || !(f.has_rate() || *f == Field::Time)) {
-                    Cell { key: "{f:?}",
-                        name: say!("{} {}", f.name(live.sport), f.unit(live.sport, units)),
-                        value: f.text(live, state.kcal, units),
-                        tone: if f == Field::Heart { "heart" } else { "" },
-                    }
-                }
-            }
-            if let Some((target, done)) = state.goal { Towards { target, done, seconds: live.moving_s, units } }
-            if let Some((goal, side)) = state.hold {
-                Keeping { goal, side, sport: live.sport, units }
-            }
-            if let Some(w) = &state.workout {
-                div { class: "live-story",
-                    header { b { "{w.label}" } span { "{w.index} of {w.of}" } }
-                    p { class: "big",
-                        match w.left {
-                            Some(Length::Seconds(s)) => clock(s),
-                            Some(Length::Meters(m)) => say!("{} m", m.round()),
-                            _ => match w.station.as_ref().map(|s| s.load(weights).replace(" kg", "\u{a0}kg").replace(" lb", "\u{a0}lb")).filter(|l| !l.is_empty()) {
-                                Some(load) => load,
-                                None => "As long as you like".into(),
-                            },
+            div { class: "live-body",
+                div { class: "live-numbers",
+                    div { class: "live-main",
+                        p { class: "value", if distance { "{units.distance(live.meters)}" } else { "{clock(live.moving_s)}" } }
+                        p { class: "name",
+                            match (live.phase, distance) {
+                                (Phase::Paused, _) => "Paused",
+                                (Phase::Resting, _) => "Resting; goes on when you do",
+                                (Phase::Finished, _) => "Finished",
+                                (_, true) if units == Units::Metric => "kilometres",
+                                (_, true) => "miles",
+                                _ => "minutes",
+                            }
                         }
                     }
-                    if w.left.is_some() || w.done > 0.0 { div { class: "meter", i { style: "width:{w.done * 100.0:.0}%" } } }
-                    if w.station.is_some() { p { "{clock(w.seconds)} so far" } }
-                    if let Some(next) = &w.next { p { class: "muted", "Then: {next.full(weights)}" } }
+                    div { class: "live-grid",
+                        // Without a distance the time is the large number.
+                        for f in fields.into_iter().filter(|f| distance || !(f.has_rate() || *f == Field::Time)) {
+                            Cell { key: "{f:?}",
+                                name: say!("{} {}", f.name(live.sport), f.unit(live.sport, units)),
+                                value: f.text(live, state.kcal, units),
+                                tone: if f == Field::Heart { "heart" } else { "" },
+                            }
+                        }
+                    }
+                }
+                div { class: "live-side",
+                    if let Some((target, done)) = state.goal { Towards { target, done, seconds: live.moving_s, units } }
+                    if let Some((goal, side)) = state.hold {
+                        Keeping { goal, side, sport: live.sport, units }
+                    }
+                    if let Some(w) = &state.workout {
+                        div { class: "live-story",
+                            header { b { "{w.label}" } span { "{w.index} of {w.of}" } }
+                            p { class: "big",
+                                match w.left {
+                                    Some(Length::Seconds(s)) => clock(s),
+                                    Some(Length::Meters(m)) => say!("{} m", m.round()),
+                                    _ => match w.station.as_ref().map(|s| s.load(weights).replace(" kg", "\u{a0}kg").replace(" lb", "\u{a0}lb")).filter(|l| !l.is_empty()) {
+                                        Some(load) => load,
+                                        None => "As long as you like".into(),
+                                    },
+                                }
+                            }
+                            if w.left.is_some() || w.done > 0.0 { div { class: "meter", i { style: "width:{w.done * 100.0:.0}%" } } }
+                            if w.station.is_some() { p { "{clock(w.seconds)} so far" } }
+                            if let Some(next) = &w.next { p { class: "muted", "Then: {next.full(weights)}" } }
+                        }
+                    }
+                    if let (Some(speed), false) = (live.pace, locked()) { Machine { speed, units, outdoor: live.sport.is_outdoor() } }
+                    if status.steers { Trainer { load: status.load, watts: live.power } }
+                    if let Some(race) = &state.race { super::segments::RaceStrip { race: race.clone(), units } }
+                    if let Some((plan, arrived)) = state.way.as_ref().filter(|w| !w.is_off).and_then(|w| Some((w.plan?, w.finished))) { super::pacing::PlanStrip { plan, arrived, sport: live.sport, units } }
+                    if let Some(way) = &state.way { super::live_map::NextTurn { way: way.clone(), units } }
+                    if state.mission.is_none() && turns(state) { super::live_map::TurnRound {} }
+                    if state.mission.is_none() { News { state: state.clone() } }
+                    if let Some(mission) = &state.mission { MissionPanel { mission: mission.clone(), line: status.line, state: state.clone() } }
+                    if let Some(playing) = status.music.clone().filter(|_| !ended) { super::music::Strip { playing } }
+                    if run::uses_gps(app, live.sport) && state.mission.is_none() && state.workout.is_none() { super::live_map::LiveCard {} }
                 }
             }
-            if let (Some(speed), false) = (live.pace, locked()) { Machine { speed, units, outdoor: live.sport.is_outdoor() } }
-            if status.steers { Trainer { load: status.load, watts: live.power } }
-            if let Some(race) = &state.race { super::segments::RaceStrip { race: race.clone(), units } }
-            if let Some((plan, arrived)) = state.way.as_ref().filter(|w| !w.is_off).and_then(|w| Some((w.plan?, w.finished))) { super::pacing::PlanStrip { plan, arrived, sport: live.sport, units } }
-            if let Some(way) = &state.way { super::live_map::NextTurn { way: way.clone(), units } }
-            if state.mission.is_none() && turns(state) { super::live_map::TurnRound {} }
-            if state.mission.is_none() { News { state: state.clone() } }
-            if let Some(mission) = &state.mission { MissionPanel { mission: mission.clone(), line: status.line, state: state.clone() } }
-            if let Some(playing) = status.music.clone().filter(|_| !ended) { super::music::Strip { playing } }
-            if run::uses_gps(app, live.sport) && state.mission.is_none() && state.workout.is_none() { super::live_map::LiveCard {} }
             if locked() && !ended { Unlock { onopen: move |()| locked.set(false) } } else { Controls { phase: live.phase, ended, parts: state.workout.is_some(), lengths: live.lengths, onlock: move |()| locked.set(true) } }
         }
     }

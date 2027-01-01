@@ -123,7 +123,7 @@
         <!-- Without configChanges the system would start the screen anew when one of these changes. -->
         <activity
             android:name=".Screen"
-            android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|fontScale|density|locale|layoutDirection"
+            android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation|touchscreen|uiMode|fontScale|fontWeightAdjustment|density|colorMode|assetsPaths|locale|layoutDirection|grammaticalGender|mcc|mnc"
             android:exported="true"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize">

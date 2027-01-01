@@ -355,6 +355,8 @@ table.plain th small { display: block; font-weight: 400; }
 .is-live .page { padding: calc(var(--top) + .5rem) 1rem 0; display: flex; }
 .is-live .screen { width: 100%; min-height: 100%; align-self: flex-start; animation: none; }
 .live { flex: 1; display: flex; flex-direction: column; gap: .75rem; min-height: 100%; }
+/* One below the other, and beside each other in a low window of a computer. */
+.live-body, .live-numbers, .live-side { display: contents; }
 .live-top { display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; flex-wrap: wrap; }
 .live-top .sport { flex: 1; font-weight: 600; display: flex; align-items: center; gap: .5rem; min-width: 8rem; }
 .signal { display: inline-flex; align-items: center; gap: .3125rem; font-size: .875rem; font-weight: 560; color: var(--soft); background: var(--sunk); padding: .3125rem .625rem; border-radius: 10px; }
@@ -396,14 +398,14 @@ table.plain th small { display: block; font-weight: 400; }
 .live-bottom { position: sticky; bottom: 0; background: var(--page); padding-bottom: calc(.375rem + var(--bottom)); }
 /* A route or a segment needs room, and the map under them should still be seen. */
 @media (orientation: portrait) {
-  .live:has(> .turn, > .duel) { gap: .5rem; }
-  .live:has(> .turn, > .duel) .live-main { padding: 0; }
-  .live:has(> .turn, > .duel) .live-main .value { font-size: clamp(3.5rem, 19vw, 7rem); }
-  .live:has(> .turn, > .duel) .live-grid { gap: .5rem; }
-  .live:has(> .turn, > .duel) .live-cell { padding: .375rem .5rem; }
-  .live:has(> .turn, > .duel) .live-cell .value { font-size: clamp(1.625rem, 7.5vw, 2.5rem); }
-  .live:has(> .turn, > .duel) .live-map { height: clamp(7.5rem, 100vh - 39.5rem, 20rem); }
-  .live:has(> .turn):has(> .duel) .live-map { height: clamp(7.5rem, 100vh - 46rem, 20rem); }
+  .live:has(.turn, .duel) { gap: .5rem; }
+  .live:has(.turn, .duel) .live-main { padding: 0; }
+  .live:has(.turn, .duel) .live-main .value { font-size: clamp(3.5rem, 19vw, 7rem); }
+  .live:has(.turn, .duel) .live-grid { gap: .5rem; }
+  .live:has(.turn, .duel) .live-cell { padding: .375rem .5rem; }
+  .live:has(.turn, .duel) .live-cell .value { font-size: clamp(1.625rem, 7.5vw, 2.5rem); }
+  .live:has(.turn, .duel) .live-map { height: clamp(7.5rem, 100vh - 39.5rem, 20rem); }
+  .live:has(.turn):has(.duel) .live-map { height: clamp(7.5rem, 100vh - 46rem, 20rem); }
 }
 .live-controls { display: flex; align-items: center; justify-content: center; gap: min(1.5rem, 6.5vw); margin-top: auto; padding-top: .5rem; }
 .live-controls .main { width: min(5.75rem, 29vw); height: min(5.75rem, 29vw); border-radius: 50%; background: var(--lamp); color: var(--lamp-ink); display: grid; place-items: center; }
@@ -512,14 +514,27 @@ table.plain th small { display: block; font-weight: 400; }
   .live-controls .main { width: 5rem; height: 5rem; }
   .live-controls .side { width: 4rem; height: 4rem; }
 }
+/* A low window of a computer: the numbers on the left and the story on the right, so that the buttons cover neither. */
+@media (min-width: 52rem) and (min-height: 30.01rem) and (max-height: 56rem) {
+  .is-live .screen, .is-live .sample { max-width: 62rem; }
+  .live-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+  .live-body:has(> .live-side:empty) { grid-template-columns: minmax(0, 40rem); justify-content: center; }
+  .live-numbers, .live-side { display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
+  .live-side:empty { display: none; }
+  .live-main { padding: 0; }
+  .live-main .value { font-size: min(10.5vw, 18vh); }
+  .live-grid { grid-template-columns: 1fr 1fr; }
+  .live-grid:has(> :nth-child(5)) { grid-template-columns: repeat(3, 1fr); }
+  .live-grid:has(> :nth-child(5)) .value { font-size: 2.25rem; }
+}
 /* Sideways: the distance on the left, the other numbers beside it, the buttons at the edge under the thumb. */
 @media (max-height: 30rem) and (orientation: landscape) {
   .is-live .page { padding: calc(var(--top) + .375rem) 1rem calc(.5rem + var(--bottom)); }
   .is-live .screen { max-width: none; }
   .live { display: grid; grid-template-columns: 1fr 1.15fr; align-content: start; align-items: center; gap: .5rem .75rem; padding-right: 8rem; }
-  .live > * { grid-column: 1 / 3; }
-  .live > .live-main { grid-column: 1; padding: 0; }
-  .live > .live-grid { grid-column: 2; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .live > *, .live-side > * { grid-column: 1 / 3; }
+  .live-numbers > .live-main { grid-column: 1; padding: 0; }
+  .live-numbers > .live-grid { grid-column: 2; grid-template-columns: 1fr 1fr; gap: .5rem; }
   .live-main .value { font-size: min(11vw, 5.75rem); }
   .live-main .name { font-size: 1.125rem; line-height: 1.25; }
   .live-cell { padding: .5rem .25rem; }

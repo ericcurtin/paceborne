@@ -6,6 +6,7 @@ import android.annotation.SuppressLint
 import android.app.KeyguardManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.MutableContextWrapper
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Color
@@ -15,8 +16,11 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.CancellationSignal
+import android.os.Handler
+import android.os.Looper
 import android.os.Process
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.webkit.WebView
 import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -25,6 +29,7 @@ import androidx.core.content.IntentCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import dev.dioxus.main.RustWebView
 import dev.dioxus.main.WryActivity
 import java.io.File
 import kotlin.concurrent.thread
@@ -38,6 +43,10 @@ class Screen : MainActivity()
 abstract class MainActivity : WryActivity() {
     // The page keeps its own history and is told about the Back button.
     override val handleBackNavigation = true
+
+    // True when Android made this screen anew while the app runs. The page then comes from the screen before.
+    final override var kept = false
+        private set
 
     private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         val granted = JSONArray(result.filterValues { it }.keys)
@@ -77,25 +86,48 @@ abstract class MainActivity : WryActivity() {
         firstFrame = FirstFrame(this)
         density = resources.configuration.densityDpi
         thread(name = "voices") { App.unpackVoices(applicationContext) }
+        val before = Bridge.activity
+        kept = before != null
         Bridge.activity = this
         Native.attach(filesDir.path, Bridge::class.java)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         super.onCreate(savedInstanceState)
+        before?.let(::takeOver)
         saving = savedInstanceState?.getString("saving")
         // A start from the list of recent apps, or after the system ended the app, brings the old request again.
         val old = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         if (savedInstanceState == null && !old) open(intent)
     }
 
+    private fun takeOver(before: MainActivity) {
+        window.decorView.keepScreenOn = before.window.decorView.keepScreenOn
+        window.setFlags(before.window.attributes.flags, WindowManager.LayoutParams.FLAG_SECURE)
+        val old = WindowCompat.getInsetsController(before.window, before.window.decorView)
+        val new = WindowCompat.getInsetsController(window, window.decorView)
+        new.isAppearanceLightStatusBars = old.isAppearanceLightStatusBars
+        new.isAppearanceLightNavigationBars = old.isAppearanceLightNavigationBars
+        before.page?.let(::moveIn)
+        before.page = null
+    }
+
+    private fun moveIn(webView: WebView) {
+        (webView.parent as? ViewGroup)?.removeView(webView)
+        (webView.context as MutableContextWrapper).baseContext = this
+        setWebView(webView as RustWebView)
+        setContentView(webView)
+    }
+
     override fun onWebViewCreate(webView: WebView) {
+        // The web view was ordered by a screen that has been replaced since. That one still puts it into its window.
+        if (Bridge.activity !== this) Handler(Looper.getMainLooper()).post { Bridge.activity?.moveIn(webView) }
         // The page says when it has something to go back to; else the system takes the app away. With the history of
         // the web view, Back left the app from every page on Android 16.
-        Bridge.back = onBackPressedDispatcher.addCallback(this, enabled = false) {
+        Bridge.back = onBackPressedDispatcher.addCallback(this, enabled = Bridge.back?.isEnabled == true) {
             Native.event(JSONObject().put("back", true).toString())
         }
         page = webView
         textSize(resources.configuration.fontScale)
-        firstFrame.waitFor(webView)
+        if (kept) firstFrame.draw(webView) else firstFrame.waitFor(webView)
         webView.setBackgroundColor(Color.TRANSPARENT)
         webView.isVerticalScrollBarEnabled = false
         webView.overScrollMode = WebView.OVER_SCROLL_NEVER
@@ -213,10 +245,9 @@ abstract class MainActivity : WryActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        Bridge.activity = null
-        page = null
         // The web view cannot start twice in one process. The recording has a process of its own.
-        if (isFinishing) Process.killProcess(Process.myPid())
+        // Without an end the system will make a new screen, which takes the page over from this one.
+        if (isFinishing && Bridge.activity === this) Process.killProcess(Process.myPid())
     }
 
     private fun unlocked(good: Boolean) = Native.event("{\"unlocked\":$good}")

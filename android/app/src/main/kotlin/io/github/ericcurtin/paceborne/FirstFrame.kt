@@ -39,8 +39,8 @@ class FirstFrame(private val activity: MainActivity) {
         webView.addJavascriptInterface(object {
             @JavascriptInterface
             fun filled() {
-                root.post {
-                    activity.tellEdges()
+                webView.post {
+                    Bridge.activity?.tellEdges()
                     ready(webView) { draw(webView) }
                 }
             }
@@ -48,7 +48,7 @@ class FirstFrame(private val activity: MainActivity) {
         WebViewCompat.addDocumentStartJavaScript(webView, FILLED, setOf("*"))
     }
 
-    private fun draw(webView: WebView) {
+    fun draw(webView: WebView) {
         if (drawing) return
         drawing = true
         root.viewTreeObserver.removeOnPreDrawListener(hold)

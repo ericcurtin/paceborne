@@ -81,6 +81,31 @@ fn library(triple: &str, kotlin: &Path) -> Result<PathBuf> {
     Ok(target_dir().join(triple).join("release/libpaceborne.so"))
 }
 
+/// The screen of the web view ends the app when Android destroys it, which also happens while the app is in use.
+/// Here the page and the native side stay, and move to the next screen.
+const KEPT: [(&str, &str, &str); 4] = [
+    (
+        "WryActivity.kt",
+        "    open val handleBackNavigation",
+        "    open val kept = false\n    open val handleBackNavigation",
+    ),
+    ("WryActivity.kt", "        create(this)\n", "        if (!kept) create(this)\n"),
+    ("WryActivity.kt", "        destroy()\n        onActivityDestroy()\n", ""),
+    ("RustWebView.kt", ": WebView(context)", ": WebView(android.content.MutableContextWrapper(context))"),
+];
+
+fn keep_page(kotlin: &Path) -> Result {
+    for (name, old, new) in KEPT {
+        let file = kotlin.join(name);
+        let text = fs::read_to_string(&file).map_err(|e| e.to_string())?;
+        if text.matches(old).count() != 1 {
+            return Err(format!("{name} of the web view has changed: {old:?} is not there once"));
+        }
+        write(&file, text.replace(old, new).as_bytes())?;
+    }
+    Ok(())
+}
+
 pub fn package(emulator: bool) -> Result<PathBuf> {
     let (triple, abi, name) = if emulator {
         ("x86_64-linux-android", "x86_64", "android-emulator-x86_64")
@@ -105,6 +130,7 @@ pub fn package(emulator: bool) -> Result<PathBuf> {
         };
         copy(&file, &to.join(file.file_name().unwrap()))?;
     }
+    keep_page(&main.join("kotlin/dev/dioxus/main"))?;
     for (density, size) in [("mdpi", 108), ("hdpi", 162), ("xhdpi", 216), ("xxhdpi", 324), ("xxxhdpi", 432)] {
         for app in [&main, &watch] {
             write(&app.join(format!("res/mipmap-{density}/art.png")), &images::png(size, Shape::Masked))?;
