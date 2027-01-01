@@ -11,7 +11,7 @@ use crate::{
 };
 use chrono::{Datelike, Days, Months, NaiveDate, Weekday};
 use paceborne_core::{
-    units::{clock, count, duration, MILE},
+    units::{clock, count, counted, duration, MILE},
     Sport, Units,
 };
 
@@ -855,7 +855,11 @@ pub fn answer(question: &str, all: &[Insight], today: NaiveDate, units: Units) -
             };
             Answer {
                 value,
-                lines: vec![format!("{} activities in {weeks:.0} weeks.", list.len())],
+                lines: vec![format!(
+                    "{} in {}.",
+                    counted(list.len(), "activity", "activities"),
+                    counted(weeks.round() as usize, "week", "weeks")
+                )],
                 read: read(&asked),
                 activity: None,
                 columns: drawn(None, None),

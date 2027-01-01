@@ -18,7 +18,7 @@ use crate::{
 use chrono::{NaiveDate, Weekday};
 use dioxus::prelude::*;
 use figure::Figure;
-use paceborne_core::units::{count, Units};
+use paceborne_core::units::{count, counted, Units};
 use paceborne_gym::{
     log::{self, Log},
     moves::{instead_of, Filter},
@@ -355,7 +355,7 @@ pub fn LogPage() -> Element {
             }
             div { class: "rows",
                 for l in logs.iter().take(100) {
-                    Row { key: "{l.id}", title: l.name.clone(), text: format!("{}, {:.0} min, {} sets", day_name(l.day), l.minutes(), l.sets.len()), onclick: { let id = l.id.clone(); move |()| open_one.set(Some(id.clone())) } }
+                    Row { key: "{l.id}", title: l.name.clone(), text: format!("{}, {:.0} min, {}", day_name(l.day), l.minutes(), counted(l.sets.len(), "set", "sets")), onclick: { let id = l.id.clone(); move |()| open_one.set(Some(id.clone())) } }
                 }
             }
         }

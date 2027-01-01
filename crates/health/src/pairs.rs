@@ -6,6 +6,7 @@ use crate::{
     Missing, Numbers,
 };
 use chrono::Days;
+use paceborne_core::units::counted;
 use serde::Serialize;
 
 /// The second value on days with little of the first and on days with much of it.
@@ -39,8 +40,8 @@ pub fn pair(x: &Numbers, y: &Numbers, after: u64) -> Result<Pair, Missing> {
         return Err(Missing::new(
             "Comparison",
             format!(
-                "{} days have both values. At least {} with a difference between them are needed.",
-                both.len(),
+                "{} both values. At least {} with a difference between them are needed.",
+                counted(both.len(), "day has", "days have"),
                 2 * LEAST
             ),
         ));

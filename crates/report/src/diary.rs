@@ -2,6 +2,7 @@
 //! The parts that the person wrote down. Free notes are private and stay out of the report.
 
 use crate::{chart, safe, sections::table, Input};
+use paceborne_core::units::counted;
 use paceborne_diary::{
     cycle,
     glucose::{self, Moment, Range},
@@ -58,15 +59,19 @@ pub fn pressure(i: &Input) -> Option<String> {
     }
     let mean = |f: fn(&pressure::Pressure) -> f64| stats::mean(&all.iter().map(|a| f(&a.1)).collect::<Vec<_>>());
     let (upper, lower) = (mean(|p| p.upper)?, mean(|p| p.lower)?);
-    let mut out = format!("<p>Mean of {} readings: {upper:.0} / {lower:.0} mmHg.</p>\n", all.len());
+    let mut out =
+        format!("<p>Mean of {}: {upper:.0} / {lower:.0} mmHg.</p>\n", counted(all.len(), "reading", "readings"));
     if let Some(week) = pressure::week(i.entries, i.to) {
         let class = week.class.map_or(String::new(), |c| {
             format!(" Class for home values of the European Society of Cardiology, 2024: {}.", c.name().to_lowercase())
         });
         let _ = writeln!(
             out,
-            "<p>Last seven days, {} readings on {} days: {:.0} / {:.0} mmHg.{class}</p>",
-            week.readings, week.days, week.upper, week.lower
+            "<p>Last seven days, {} on {}: {:.0} / {:.0} mmHg.{class}</p>",
+            counted(week.readings, "reading", "readings"),
+            counted(week.days, "day", "days"),
+            week.upper,
+            week.lower
         );
     }
     out.push_str("<div class=\"charts\">\n");
@@ -155,7 +160,11 @@ pub fn symptoms(i: &Input) -> Option<String> {
         mood::by_day(i.entries, false).into_iter().filter(|(d, _)| (i.from..=i.to).contains(d)).collect();
     if !moods.is_empty() {
         let mean = stats::mean(&moods.values().copied().collect::<Vec<_>>())?;
-        let _ = writeln!(out, "<p>Mood on {} days, mean {mean:.1} on a scale of 1 to 5.</p>", moods.len());
+        let _ = writeln!(
+            out,
+            "<p>Mood on {}, mean {mean:.1} on a scale of 1 to 5.</p>",
+            counted(moods.len(), "day", "days")
+        );
         out.push_str(&chart::line("Mood", "1 to 5", &moods, i.from, i.to, None));
     }
     (!out.is_empty()).then_some(out)

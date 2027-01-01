@@ -239,9 +239,24 @@ pub fn count(n: i64) -> String {
     out
 }
 
+/// `1 night`, `1,200 nights`
+pub fn counted(n: usize, one: &str, many: &str) -> String {
+    if n == 1 {
+        format!("1 {one}")
+    } else {
+        format!("{} {many}", count(n as i64))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn one_is_not_many() {
+        let nights = |n| counted(n, "night", "nights");
+        assert_eq!((nights(0), nights(1), nights(1200)), ("0 nights".into(), "1 night".into(), "1,200 nights".into()));
+    }
 
     #[test]
     fn drinks_are_in_the_unit_of_the_kitchen() {

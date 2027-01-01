@@ -18,6 +18,7 @@ use crate::{
 };
 use chrono::Days;
 use dioxus::prelude::*;
+use paceborne_core::units::counted;
 use paceborne_diary::{
     glucose::{self, Glucose, Moment, MG},
     pressure::{self, Class, Pressure},
@@ -190,7 +191,7 @@ pub fn GlucosePage() -> Element {
                             Stat { name: "In your range", value: "{s.within * 100.0:.0}", unit: "%" }
                             Stat { name: "Above", value: "{s.above * 100.0:.0}", unit: "%" }
                         }
-                        p { class: "fine", "Shares of {s.count} readings, not of time. The average is {glucose_text(s.mean, mg)}." }
+                        p { class: "fine", "Shares of " {counted(s.count, "reading", "readings")} ", not of time. The average is {glucose_text(s.mean, mg)}." }
                     } else { p { class: "muted", "No readings in this time." } }
                     Why { topic: "glucose" }
                 }

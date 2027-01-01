@@ -3,6 +3,7 @@
 
 use crate::{chart, diary, safe, Input, Section};
 use chrono::NaiveDate;
+use paceborne_core::units::counted;
 use paceborne_health::{
     change, origin_name, stats,
     usual::{write as value, Usual},
@@ -128,7 +129,7 @@ fn sleep(i: &Input) -> Option<String> {
     ];
     let mut some = |name: &str, list: Vec<f64>, text: &dyn Fn(f64) -> String| {
         if let Some(m) = stats::mean(&list) {
-            rows.push(vec![format!("{name}, {} nights", list.len()), text(m)]);
+            rows.push(vec![format!("{name}, {}", counted(list.len(), "night", "nights")), text(m)]);
         }
     };
     let percent = |v: f64| format!("{:.0}%", v * 100.0);

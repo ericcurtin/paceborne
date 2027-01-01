@@ -148,9 +148,13 @@ fn step(what: What) -> f64 {
 }
 
 /// A goal that somebody reached in four of ten of the last periods: nine days, or eight weeks or
-/// months. Nothing when less than half of them have a value.
+/// months. Of years the last two, and one of them is enough. Nothing when less than half have a value.
 pub fn suggest(facts: &Facts, what: What, every: Every, week: Weekday, today: NaiveDate) -> Option<f64> {
-    let count = if every == Every::Day { 9 } else { 8 };
+    let count = match every {
+        Every::Day => 9,
+        Every::Week | Every::Month => 8,
+        Every::Year => 2,
+    };
     let mut start = every.start(today, week);
     let mut values = Vec::new();
     for _ in 0..count {
@@ -261,6 +265,10 @@ mod tests {
         assert!((6500.0..=6750.0).contains(&goal), "{goal}");
         assert_eq!(suggest(&f, What::Water, Every::Day, Weekday::Mon, today), None);
         assert_eq!(suggest(&f, What::Steps, Every::Week, Weekday::Mon, today), None);
+        // One whole year is enough, a part of one is not.
+        let f = Facts::new(vec![]).with(What::Steps, even("2025-01-01", 400, 8000.0));
+        let year = |day| suggest(&f, What::Steps, Every::Year, Weekday::Mon, date(day));
+        assert_eq!((year("2026-02-04"), year("2025-12-31")), (Some(2_920_000.0), None));
     }
 
     #[test]

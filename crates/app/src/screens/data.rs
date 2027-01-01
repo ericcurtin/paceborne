@@ -17,6 +17,7 @@ use crate::{
 use chrono::{Datelike as _, Days, NaiveDate};
 use dioxus::core::spawn_forever;
 use dioxus::prelude::*;
+use paceborne_core::units::counted;
 use paceborne_files::{
     backup, give,
     take::{take, Report},
@@ -106,14 +107,6 @@ fn plain(e: Error) -> Doing {
         }
         other => format!("It did not work: {other}."),
     })
-}
-
-fn count(n: usize, one: &str, many: &str) -> String {
-    if n == 1 {
-        format!("1 {one}")
-    } else {
-        format!("{} {many}", paceborne_core::units::count(n as i64))
-    }
 }
 
 /// Minutes east of Greenwich at a time, where this device is.
@@ -240,8 +233,8 @@ impl Data {
                     let found = sum.activities + r.activities;
                     let text = match (found, r.readings) {
                         (0, 0) => format!("Reading {name}"),
-                        (n, 0) => format!("Reading {name}: {}", count(n, "activity", "activities")),
-                        (n, v) => format!("Reading {name}: {}, {v} values", count(n, "activity", "activities")),
+                        (n, 0) => format!("Reading {name}: {}", counted(n, "activity", "activities")),
+                        (n, v) => format!("Reading {name}: {}, {v} values", counted(n, "activity", "activities")),
                     };
                     tell(Doing::Busy(text, known))
                 };
@@ -710,46 +703,46 @@ fn Taken(report: Report) -> Element {
     let day = |ms: Option<i64>| ms.map(|ms| crate::model::local(ms, system::offset_min()).date_naive());
     let mut lines = Vec::new();
     if report.activities > 0 {
-        lines.push(format!("{} added", count(report.activities, "activity", "activities")));
+        lines.push(format!("{} added", counted(report.activities, "activity", "activities")));
     }
     if report.fuller > 0 {
-        lines.push(format!("{} got more details", count(report.fuller, "activity", "activities")));
+        lines.push(format!("{} got more details", counted(report.fuller, "activity", "activities")));
     }
     if report.known > 0 {
-        lines.push(count(report.known, "activity was here already", "activities were here already"));
+        lines.push(counted(report.known, "activity was here already", "activities were here already"));
     }
     if report.readings > 0 {
-        lines.push(count(report.readings, "measured value", "measured values"));
+        lines.push(counted(report.readings, "measured value", "measured values"));
     }
     if report.nights > 0 {
-        lines.push(count(report.nights, "night", "nights"));
+        lines.push(counted(report.nights, "night", "nights"));
     }
     if report.again > 0 {
         lines.push(match report.again {
             n if n == report.readings + report.nights => "All of these values were here already".into(),
-            n => count(n, "of these values was here already", "of these values were here already"),
+            n => counted(n, "of these values was here already", "of these values were here already"),
         });
     }
     if report.photos > 0 {
-        lines.push(count(report.photos, "photo", "photos"));
+        lines.push(counted(report.photos, "photo", "photos"));
     }
     if report.meals > 0 {
-        lines.push(count(report.meals, "meal", "meals"));
+        lines.push(counted(report.meals, "meal", "meals"));
     }
     if report.calm > 0 {
-        lines.push(count(report.calm, "calm exercise", "calm exercises"));
+        lines.push(counted(report.calm, "calm exercise", "calm exercises"));
     }
     if report.cycle > 0 {
-        lines.push(count(report.cycle, "day of your cycle", "days of your cycle"));
+        lines.push(counted(report.cycle, "day of your cycle", "days of your cycle"));
     }
     if report.traces > 0 {
-        lines.push(count(report.traces, "heart trace", "heart traces"));
+        lines.push(counted(report.traces, "heart trace", "heart traces"));
     }
     if report.notices > 0 {
-        lines.push(count(report.notices, "notice about your heartbeat", "notices about your heartbeat"));
+        lines.push(counted(report.notices, "notice about your heartbeat", "notices about your heartbeat"));
     }
     if !report.courses.is_empty() {
-        lines.push(count(report.courses.len(), "route", "routes"));
+        lines.push(counted(report.courses.len(), "route", "routes"));
     }
     let span = day(report.first_ms).zip(day(report.last_ms));
     let single = (report.activities == 1).then(|| {
@@ -776,7 +769,7 @@ fn Taken(report: Report) -> Element {
             }
             if !report.problems.is_empty() {
                 details { class: "fold", open: report.is_empty(),
-                    summary { {count(report.problems.len(), "file with a problem", "problems")} }
+                    summary { {counted(report.problems.len(), "file with a problem", "problems")} }
                     ul { class: "data-list", for (i, p) in report.problems.iter().enumerate() { li { key: "{i}", "{p}" } } }
                 }
             }
@@ -862,7 +855,10 @@ mod tests {
 
     #[test]
     fn numbers_have_their_words() {
-        assert_eq!((count(1, "night", "nights"), count(2, "night", "nights")), ("1 night".into(), "2 nights".into()));
+        assert_eq!(
+            (counted(1, "night", "nights"), counted(2, "night", "nights")),
+            ("1 night".into(), "2 nights".into())
+        );
         assert_eq!(name_of(Path::new("/x/2026-run.fit")), "2026-run.fit");
     }
 }
