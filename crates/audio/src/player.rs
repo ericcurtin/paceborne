@@ -97,6 +97,8 @@ pub struct Player {
     band: Option<Band>,
     done: Vec<u32>,
     held: bool,
+    /// How many more samples the story may wait for lines that the phone is still making.
+    patience: usize,
     pub story_gain: f32,
     pub cue_gain: f32,
     /// How much higher than its recording the coach speaks.
@@ -105,6 +107,9 @@ pub struct Player {
     pub music_gain: f32,
     pub own_gain: f32,
 }
+
+/// The voice of the phone needs some seconds to start; without one the lines are only on the screen.
+const PATIENCE: f32 = 8.0;
 
 /// Files are mostly as loud as they can be; this leaves room for the voices.
 const FILES: f32 = 0.5;
@@ -172,6 +177,7 @@ impl Player {
             band: None,
             done: Vec::new(),
             held: false,
+            patience: frames(PATIENCE),
             story_gain: 1.0,
             cue_gain: 1.0,
             pitch: 1.0,
@@ -344,10 +350,21 @@ impl Player {
                 continue;
             };
             match sound {
-                Sound::Voice { clip, text, .. } => {
+                Sound::Voice { clip, who, style, text } => {
                     let gap = if is_story { GAP } else { CUE_GAP };
-                    if let Some(mut sound) = self.voices.load(&clip) {
-                        if !is_story {
+                    let loaded = self.voices.load(&clip);
+                    if loaded.is_none() && is_story && self.patience > 0 && self.voices.may_come(&clip) {
+                        let step = frames(0.1);
+                        self.patience = self.patience.saturating_sub(step);
+                        batch.index -= 1;
+                        batch.sounds.push_front(Sound::Voice { clip, who, style, text });
+                        self.voice = Some(Voice::Wait(step));
+                        return;
+                    }
+                    if let Some(mut sound) = loaded {
+                        if is_story {
+                            self.patience = frames(PATIENCE);
+                        } else {
                             sound = shift(&sound, self.pitch);
                         }
                         sound.resize(sound.len() + frames(gap), 0.0);
@@ -477,6 +494,32 @@ mod tests {
         assert!(sound.iter().any(|x| x.abs() > 1500));
         play(&mut p, 1.0);
         assert!(!p.is_active(), "music fades out with the scene");
+    }
+
+    #[test]
+    fn the_story_waits_for_the_voice_of_the_phone() {
+        let dir = std::env::temp_dir().join(format!("paceborne-wait-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let line = |clip: &str| Sound::Voice {
+            clip: clip.into(),
+            who: "iona".into(),
+            style: String::new(),
+            text: "Hi".into(),
+        };
+        let mut voices = Voices::default();
+        voices.set_spoken(dir.clone());
+        let mut p = Player::new(voices);
+        p.story(1, vec![line("x")]);
+        assert!(play(&mut p, 3.0).iter().all(|x| *x == 0));
+        assert!(p.take_done().is_empty());
+        std::fs::write(dir.join("x.wav"), crate::wav::encode(48_000, &vec![16_000; frames(1.0)])).unwrap();
+        assert!(play(&mut p, 2.0).iter().any(|x| *x > 9000));
+        assert_eq!(p.take_done(), [1]);
+        // A phone without a voice holds the story up only once.
+        p.story(2, vec![line("y"), line("z")]);
+        play(&mut p, 11.0);
+        assert_eq!(p.take_done(), [2]);
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

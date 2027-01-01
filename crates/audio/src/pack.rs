@@ -117,6 +117,11 @@ impl Voices {
         self.has(clip) || self.spoken.as_ref().is_some_and(|dir| dir.join(format!("{clip}.wav")).is_file())
     }
 
+    /// True when nothing is there for it yet, and the voice of the phone may still be making it.
+    pub fn may_come(&self, clip: &str) -> bool {
+        self.spoken.as_ref().is_some_and(|dir| dir.is_dir()) && !self.can_say(clip)
+    }
+
     pub fn set_spoken(&mut self, dir: PathBuf) {
         self.spoken = Some(dir);
     }
