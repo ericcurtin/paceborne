@@ -12,12 +12,9 @@ import android.os.PersistableBundle
 /** Reads new health records and the step counter every quarter of an hour, the shortest time that Android allows. */
 class HealthJob : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
-        val health = { Health.read(applicationContext, false) { jobFinished(params, false) } }
-        when {
-            !params.extras.getBoolean(STEPS) -> health()
-            params.extras.getBoolean(HEALTH) -> Steps.look(this, health)
-            else -> Steps.look(this) { jobFinished(params, false) }
-        }
+        if (params.extras.getBoolean(STEPS)) Steps.lookSoon(this)
+        if (!params.extras.getBoolean(HEALTH) && params.extras.getBoolean(STEPS)) return false
+        Health.read(applicationContext, false) { jobFinished(params, false) }
         return true
     }
 

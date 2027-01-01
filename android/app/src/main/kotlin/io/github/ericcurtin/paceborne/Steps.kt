@@ -2,7 +2,11 @@
 package io.github.ericcurtin.paceborne
 
 import android.Manifest
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -50,6 +54,17 @@ object Steps : SensorEventListener2 {
         }
     }
 
+    /**
+     * Android gives no value of a sensor to an app in the background, a job included. After an exact alarm it
+     * does for some seconds. The alarm does not wake the phone.
+     */
+    fun lookSoon(context: Context) {
+        val alarms = context.getSystemService(AlarmManager::class.java)
+        if (Build.VERSION.SDK_INT >= 31 && !alarms.canScheduleExactAlarms()) return look(context)
+        val call = PendingIntent.getBroadcast(context, 0, Intent(context, StepReceiver::class.java), PendingIntent.FLAG_IMMUTABLE)
+        alarms.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME, SystemClock.elapsedRealtime(), call)
+    }
+
     fun stop(context: Context) {
         handler.post {
             context.applicationContext.getSystemService(SensorManager::class.java).unregisterListener(this)
@@ -86,4 +101,8 @@ object Steps : SensorEventListener2 {
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+}
+
+class StepReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) = goAsync().let { Steps.look(context, it::finish) }
 }
