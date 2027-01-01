@@ -337,12 +337,12 @@ table.plain th small { display: block; font-weight: 400; }
 .needs b { text-align: right; font-variant-numeric: tabular-nums; }
 
 /* The shortest way to a recording */
-.start-row { display: flex; gap: .625rem; }
-.start-now { flex: 1; min-height: 4.75rem; border-radius: 22px; font-size: 1.375rem; gap: .875rem; box-shadow: var(--shadow); }
+.start-row { display: flex; flex-wrap: wrap; gap: .625rem; }
+.start-now { flex: 99 1 0; min-height: 4.75rem; border-radius: 22px; font-size: 1.375rem; gap: .875rem; box-shadow: var(--shadow); }
 .start-now span { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; }
 .start-now small { font-size: .9375rem; font-weight: 560; }
 .start-now.is-on { background: var(--heart); color: var(--card); }
-.start-other { border-radius: 22px; padding: .75rem 1.125rem; }
+.start-other { flex: 1 0 auto; border-radius: 22px; padding: .75rem 1.125rem; }
 .countdown { position: fixed; inset: 0; z-index: 7; background: var(--lamp); color: var(--lamp-ink); animation: dim .12s; }
 .countdown button { width: 100%; height: 100%; padding: calc(var(--top) + 1.5rem) 1.5rem calc(var(--bottom) + 1.5rem); display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; }
 .countdown button:focus-visible { outline-color: var(--lamp-ink); outline-offset: -8px; }

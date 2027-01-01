@@ -2,11 +2,13 @@
 //! Plays what the mixer makes: 48 kHz, two channels, 16 bits. The sound device is open only while
 //! there is something to hear.
 
+#[cfg(not(target_os = "android"))]
+use std::sync::{Mutex, PoisonError};
 use std::{
     collections::VecDeque,
     sync::{
         atomic::{AtomicBool, Ordering},
-        Arc, Mutex, PoisonError,
+        Arc,
     },
     thread,
     time::{Duration, Instant},
@@ -26,12 +28,14 @@ const REST: usize = 50;
 pub type Fill = Arc<dyn Fn(&mut [i16]) -> bool + Send + Sync>;
 
 /// Sound on its way to the device, brought to the rate and the channels of the device.
+#[cfg_attr(target_os = "android", allow(dead_code))]
 struct Queue {
     samples: VecDeque<i16>,
     step: f64,
     at: f64,
 }
 
+#[cfg_attr(target_os = "android", allow(dead_code))]
 impl Queue {
     fn new(rate: u32) -> Queue {
         Queue { samples: VecDeque::new(), step: f64::from(RATE) / f64::from(rate), at: 0.0 }
