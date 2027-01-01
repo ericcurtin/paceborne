@@ -13,6 +13,12 @@ sim() {
     shift
     xcrun simctl "$call" "$phone" "$@"
 }
+# start FILE ARGUMENTS: opens the app and keeps what it says. simctl wants its own options before the phone.
+start() {
+    said=$PWD/$out/$1.txt
+    shift
+    xcrun simctl launch --stderr="$said" "$phone" "$id" "$@"
+}
 shot() { sim io screenshot "$out/$1.png"; }
 press() { osascript .github/press.applescript "$@" | tee -a "$out/pressed.txt"; }
 
@@ -46,7 +52,7 @@ open -a Simulator
 sleep 20
 sim install "$seed"
 sim install "$app"
-sim launch --console-pty "$id.seed" > "$out/seed.txt" 2>&1 &
+xcrun simctl launch --console-pty "$phone" "$id.seed" > "$out/seed.txt" 2>&1 &
 sleep 20
 shot seed1
 press > /dev/null
@@ -60,7 +66,7 @@ allow
 shot seed2
 sleep 10
 cat "$out/seed.txt"
-sim launch --stderr="$PWD/$out/said-health.txt" "$id"
+start said-health
 sleep 30
 shot app1
 press "Skip" || true
@@ -68,7 +74,7 @@ sleep 4
 press > /dev/null
 shot app2
 sim terminate "$id"
-sim launch --stderr="$PWD/$out/said-health.txt" "$id" --screen connect
+start said-health --screen connect
 sleep 15
 shot connect1
 press "Choose what Paceborne may read" || true

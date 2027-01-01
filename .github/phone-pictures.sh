@@ -17,6 +17,12 @@ sim() {
     shift
     xcrun simctl "$call" "$phone" "$@"
 }
+# start FILE ARGUMENTS: opens the app and keeps what it says. simctl wants its own options before the phone.
+start() {
+    said=$PWD/$out/$1.txt
+    shift
+    xcrun simctl launch --stderr="$said" "$phone" "$id" "$@"
+}
 shot() { sim io screenshot "$out/$1.png"; }
 sim boot
 sim bootstatus -b
@@ -34,7 +40,7 @@ sim privacy grant motion "$id" || true
 sim launch "$id" --sample
 sleep 30
 sim terminate "$id"
-sim launch --stderr="$PWD/$out/said-tour.txt" "$id" --sample --tour
+start said-tour --sample --tour
 sleep 45
 shot run
 # Another app in front: the clock goes on around the camera.
@@ -47,7 +53,7 @@ done
 xcrun simctl spawn "$phone" defaults write com.apple.launchservices.schemeapproval \
     "com.apple.CoreSimulator.CoreSimulatorBridge-->paceborne" -string "$id" || true
 sim terminate "$id" || true
-sim launch --stderr="$PWD/$out/said.txt" "$id" --sample
+start said --sample
 sleep 15
 sim openurl paceborne://open/daily:water || true
 sleep 8
