@@ -35,6 +35,11 @@ pub fn find(key: &str) -> Option<&'static Session> {
 }
 
 impl Session {
+    /// It is there to fall asleep with, so nothing may ring at its end.
+    fn for_sleep(&self) -> bool {
+        self.group == crate::nights::GROUP || self.key == "evening"
+    }
+
     /// The least time in which all lines fit with a short pause after each.
     fn least(&self) -> f32 {
         8.0 + self.lines.iter().map(|l| spoken(l.0) + 2.0).sum::<f32>()
@@ -53,7 +58,9 @@ impl Session {
             out.push((at, Cue::Say(line)));
             at += spoken(line) + 2.0 + spare * share / shares.max(0.001);
         }
-        out.push((whole - 4.0, Cue::Bell));
+        if !self.for_sleep() {
+            out.push((whole - 4.0, Cue::Bell));
+        }
         (out, whole)
     }
 }
@@ -90,6 +97,12 @@ mod tests {
         }
         let keys: std::collections::BTreeSet<_> = SESSIONS.iter().map(|s| s.key).collect();
         assert!(keys.len() == SESSIONS.len() && find("scan").is_some());
+    }
+
+    #[test]
+    fn nothing_rings_at_the_end_of_a_story_for_the_night() {
+        let bells = |key| find(key).unwrap().cues(10).0.iter().filter(|c| c.1 == Cue::Bell).count();
+        assert_eq!(["ferry", "train", "greenhouse", "hut", "evening", "first"].map(bells), [1, 1, 1, 1, 1, 2]);
     }
 
     #[test]

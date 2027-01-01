@@ -30,7 +30,8 @@ impl View {
     /// What suits a session of quiet time.
     pub fn of_session(key: &str) -> View {
         match key {
-            "evening" | "scan" => View::Stars,
+            "evening" | "scan" | "train" | "hut" => View::Stars,
+            "greenhouse" => View::Rain,
             "before-run" | "after-run" | "walk" | "desk" => View::Wind,
             "silence" => View::Nothing,
             _ => View::Sea,

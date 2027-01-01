@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+use crate::nights;
 use crate::sessions::Session;
 
 pub const SESSIONS: &[Session] = &[
@@ -170,4 +171,8 @@ pub const SESSIONS: &[Session] = &[
             ("Begin with that.", 0.5),
         ],
     },
+    nights::FERRY,
+    nights::TRAIN,
+    nights::GREENHOUSE,
+    nights::HUT,
 ];
