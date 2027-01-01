@@ -171,6 +171,8 @@ a.row { color: inherit; text-decoration: none; }
 .big { font-size: min(2.75rem, 13vw); font-weight: 660; letter-spacing: -.035em; line-height: 1.05; }
 .big small { font-size: .4em; font-weight: 560; letter-spacing: 0; color: var(--soft); }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.25rem, 1fr)); gap: 1rem .75rem; margin: 0; align-items: end; }
+/* Four values stand in one row or two and two, never three and one. */
+.stats:not([class*=" "]):has(> :nth-child(4):last-child) { grid-template-columns: repeat(auto-fit, minmax(min(100%, max(6.25rem, clamp(20%, (27.25rem - 100%) * 999, 40%))), 1fr)); }
 .stats.three { grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr)); }
 .stats.two { grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); }
 .stat dt { font-size: .8125rem; color: var(--soft); }
