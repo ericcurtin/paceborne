@@ -21,6 +21,9 @@ pub struct Entry {
     pub effort: Option<f64>,
     /// Minutes that count for the weekly advice, vigorous ones twice.
     pub intensity: f64,
+    /// The average and the highest heart rate.
+    #[serde(default)]
+    pub heart: Option<(f64, f64)>,
 }
 
 impl Entry {
@@ -35,6 +38,7 @@ impl Entry {
             kcal: a.summary.kcal.unwrap_or(0.0),
             effort,
             intensity,
+            heart: a.summary.avg_heart.zip(a.summary.max_heart),
         }
     }
 }

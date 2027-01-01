@@ -25,7 +25,7 @@ use paceborne_core::{
 use serde::{Deserialize, Serialize};
 
 /// Goes up when a method changes, so that kept values are worked out again.
-const VERSION: u32 = 4;
+const VERSION: u32 = 5;
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]

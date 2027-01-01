@@ -178,7 +178,8 @@ pub fn answer(question: &str, known: &Known, today: NaiveDate) -> Option<Answer>
 
 fn is_high(w: &[String]) -> bool {
     let list = ["highest", "most", "max", "maximum", "best", "longest", "biggest"];
-    w.iter().any(|w| list.contains(&w.as_str()))
+    // The name of the value is no question for the highest one.
+    w.iter().enumerate().any(|(i, x)| list.contains(&x.as_str()) && !(x == "max" && i > 0 && w[i - 1].ends_with('2')))
 }
 
 fn is_low(w: &[String]) -> bool {
@@ -492,6 +493,7 @@ mod tests {
         assert_eq!(value("How many steps did I walk this week?"), "24000.0");
         assert_eq!(value("What was my highest resting heart rate this month?"), "60.0");
         assert_eq!(value("What was my body fat last year?"), "No value in this time");
+        assert!(!is_high(&words("What is my VO2max?")) && is_high(&words("What was my highest VO2 max?")));
         assert_eq!(told("How did I sleep last week?").unwrap().columns.len(), 7);
         assert_eq!(value("How did I sleep last night?"), "7.0 h");
         assert_eq!(value("How much protein did I eat yesterday?"), "90.0");

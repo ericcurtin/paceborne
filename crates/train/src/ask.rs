@@ -6,7 +6,7 @@ use crate::{
     best::{distances, Kind},
     insight::{shown, Insight},
     race::{predict, rough},
-    totals::{sum, Entry, Period},
+    totals::{sum, week_streak, Entry, Period},
 };
 use chrono::{Datelike, Days, Months, NaiveDate, Weekday};
 use paceborne_core::{
@@ -96,6 +96,8 @@ enum What {
     Energy,
     Effort,
     Pace,
+    Heart,
+    Peak,
 }
 
 impl What {
@@ -108,6 +110,22 @@ impl What {
             What::Energy => "energy",
             What::Effort => "effort",
             What::Pace => "average pace or speed",
+            What::Heart => "average heart rate",
+            What::Peak => "highest heart rate",
+        }
+    }
+
+    /// Values that are not added up.
+    fn is_level(self) -> bool {
+        matches!(self, What::Pace | What::Heart | What::Peak)
+    }
+
+    fn most(self) -> String {
+        match self {
+            What::Peak => self.name().into(),
+            What::Pace => "fastest pace or speed".into(),
+            _ if self.is_level() => format!("highest {}", self.name()),
+            _ => format!("most {}", self.name()),
         }
     }
 
@@ -128,6 +146,11 @@ impl What {
                     0.0
                 }
             }
+            What::Heart => {
+                let known = || e.iter().filter_map(|e| Some((e.heart?.0, e.moving_s)));
+                known().map(|(v, s)| v * s).sum::<f64>() / known().map(|k| k.1).sum::<f64>().max(1.0)
+            }
+            What::Peak => e.iter().filter_map(|e| e.heart).map(|h| h.1).fold(0.0, f64::max),
         }
     }
 
@@ -140,6 +163,7 @@ impl What {
             What::Ascent => units.height(v),
             What::Energy => format!("{} kcal", count(v.round() as i64)),
             What::Effort => format!("{v:.0}"),
+            What::Heart | What::Peak => format!("{v:.0} bpm"),
             What::Pace => {
                 let name = units.rate_name(who.sport());
                 let gap = if name.starts_with('/') { "" } else { " " };
@@ -163,7 +187,10 @@ enum How {
     Fastest(f64),
     /// What a race of today would take.
     Could(f64),
-    Last,
+    /// Weeks in a row: those of now, or the most ever.
+    Streak(bool),
+    /// The last one, of at least this length.
+    Last(f64),
 }
 
 /// Days from the first to before the second, and what they are called.
@@ -448,7 +475,13 @@ pub fn when(w: &[String], today: NaiveDate) -> Option<When> {
 fn what(w: &[String]) -> Option<What> {
     let any = |list: &[&str]| w.iter().any(|w| list.contains(&w.as_str()));
     let has = |a: &str, b: &str| w.windows(2).any(|p| p[0] == a && p[1] == b);
-    Some(if any(&["pace", "speed", "fast", "faster"]) {
+    Some(if any(&["heart", "hr", "bpm", "pulse"]) {
+        if any(&["highest", "maximum", "max", "peak", "top"]) && !any(&["average", "mean"]) {
+            What::Peak
+        } else {
+            What::Heart
+        }
+    } else if any(&["pace", "speed", "fast", "faster", "fastest", "quickest"]) {
         What::Pace
     } else if any(&["calories", "calorie", "energy", "kcal", "burn", "burned", "burnt"]) {
         What::Energy
@@ -480,7 +513,11 @@ fn how(w: &[String]) -> How {
     let has = |a: &str, b: &str| w.windows(2).any(|p| p[0] == a && p[1] == b);
     let most = any(&[
         "most", "best", "biggest", "highest", "hardest", "longest", "furthest", "farthest", "hilliest", "record",
+        "fastest", "quickest",
     ]);
+    if any(&["streak", "streaks"]) {
+        return How::Streak(most);
+    }
     if let Some(m) = distance(w) {
         if any(&["could", "can", "would", "will", "predict", "predicted"]) {
             return How::Could(m);
@@ -490,7 +527,8 @@ fn how(w: &[String]) -> How {
         }
     }
     if has("did", "i") && has("i", "last") || has("last", "time") || has("my", "last") {
-        return How::Last;
+        // Nobody runs to the metre.
+        return How::Last(distance(w).unwrap_or(0.0) * 0.97);
     }
     for (word, period) in [("week", Period::Week), ("month", Period::Month), ("year", Period::Year)] {
         let asked = has("which", word)
@@ -542,7 +580,7 @@ pub fn answer(question: &str, all: &[Insight], today: NaiveDate, units: Units) -
             name: "the last 12 weeks".into(),
             before: None,
         },
-        How::Sum if ask == What::Pace => When {
+        How::Sum if ask.is_level() => When {
             from: today - Days::new(27),
             to: today + Days::new(1),
             name: "the last 4 weeks".into(),
@@ -563,8 +601,8 @@ pub fn answer(question: &str, all: &[Insight], today: NaiveDate, units: Units) -
         columns: vec![],
     };
     let drawn = |step, best| {
-        // Paces differ too little for columns.
-        if ask == What::Pace {
+        // These differ too little for columns.
+        if ask.is_level() {
             return Vec::new();
         }
         let to = when.to.min(today + Days::new(1));
@@ -639,9 +677,15 @@ pub fn answer(question: &str, all: &[Insight], today: NaiveDate, units: Units) -
                 ),
             }
         }
-        How::Last => {
-            let asked = format!("{}, the last time", who.name());
-            match inside(ever, today + Days::new(1)).into_iter().max_by_key(|e| e.day) {
+        How::Last(least) => {
+            let over = if least > 0.0 {
+                format!(" over {}", units.distance_named(least / 0.97).replace(".00 ", " "))
+            } else {
+                String::new()
+            };
+            let asked = format!("{}, the last time{over}", who.name());
+            let far = inside(ever, today + Days::new(1)).into_iter().filter(|e| e.meters >= least);
+            match far.max_by_key(|e| e.day) {
                 None => Answer { read: asked, ..none("") },
                 Some(e) => Answer {
                     value: match (today - e.day).num_days() {
@@ -656,10 +700,32 @@ pub fn answer(question: &str, all: &[Insight], today: NaiveDate, units: Units) -
                 },
             }
         }
+        How::Streak(longest) => {
+            let mine: Vec<Entry> = inside(ever, today + Days::new(1)).into_iter().cloned().collect();
+            let streak = week_streak(&mine, Weekday::Mon, today);
+            let weeks = |n: u32| format!("{n} {}", if n == 1 { "week" } else { "weeks" });
+            let (value, line) = if longest {
+                (streak.longest, format!("In a row now: {}.", weeks(streak.now)))
+            } else {
+                (streak.now, format!("The most so far: {}.", weeks(streak.longest)))
+            };
+            let mut lines = vec![line];
+            if streak.open && streak.now > 0 {
+                lines.push("This week still needs an activity.".into());
+            }
+            Answer {
+                value: weeks(value),
+                lines,
+                read: format!("{}, weeks in a row with an activity", who.name()),
+                activity: None,
+                columns: vec![],
+            }
+        }
         How::Most => {
-            let asked = format!("the most {} in one activity", ask.name());
+            let asked = format!("the {} in one activity", ask.most());
             let ask = if ask == What::Count { What::Distance } else { ask };
-            let useful = |e: &&&Entry| ask.of(&[**e]) > 0.0;
+            // A dash to the bus is not the fastest run.
+            let useful = |e: &&&Entry| ask.of(&[**e]) > 0.0 && (ask != What::Pace || e.meters >= 1000.0);
             match list.iter().filter(useful).max_by(|a, b| ask.of(&[**a]).total_cmp(&ask.of(&[**b]))) {
                 None => none(&asked),
                 Some(e) => Answer {
@@ -677,7 +743,7 @@ pub fn answer(question: &str, all: &[Insight], today: NaiveDate, units: Units) -
                 Period::Month => "month",
                 Period::Year => "year",
             };
-            let asked = format!("the {word} with the most {}", ask.name());
+            let asked = format!("the {word} with the {}", ask.most());
             let mut by: std::collections::BTreeMap<NaiveDate, Vec<&Entry>> = Default::default();
             for e in &list {
                 by.entry(period.start(e.day, Weekday::Mon)).or_default().push(e);
@@ -707,7 +773,7 @@ pub fn answer(question: &str, all: &[Insight], today: NaiveDate, units: Units) -
             let v = ask.of(&list);
             let value = if ask == What::Count {
                 format!("{:.1} times", v / weeks)
-            } else if ask == What::Pace {
+            } else if ask.is_level() {
                 ask.text(v, who, units)
             } else {
                 ask.text(v / weeks, who, units)
@@ -767,6 +833,7 @@ mod tests {
             meters: km * 1000.0,
             moving_s: minutes * 60.0,
             ascent: km * 10.0,
+            heart: Some((120.0 + km, 150.0 + km)),
             ..Entry::default()
         };
         Insight { id: id.clone(), entry, marks: five.map(mark).into_iter().collect(), ..Insight::default() }
@@ -797,6 +864,13 @@ mod tests {
         assert_eq!(ask("How often did I train in the last 10 days?").value, "3 times");
         assert_eq!(ask("How often did I train last week?").read, "All sports, number of activities, last week");
         assert_eq!(ask("What was my average pace in the last 4 weeks?").value, "5:26/km");
+        assert_eq!(ask("average heart rate of my runs in June").value, "129 bpm");
+        assert_eq!(ask("What was my highest heart rate on a run?").value, "162 bpm");
+        assert_eq!(ask("When did I last run 8 km?").activity.as_deref(), Some("e"));
+        assert_eq!(ask("What was my fastest run?").value, "5:00/km");
+        assert_eq!(ask("What was my fastest ride?").activity.as_deref(), Some("c"));
+        assert_eq!(ask("What is my longest streak?").value, "4 weeks");
+        assert_eq!(ask("When did I last run 12 km?").read, "Running, the last time over 12 km");
         let of = |q: &str| when(&words(q), d("2026-06-17")).map(|w| w.name);
         assert_eq!(of("How far did I run in the last weeks?").as_deref(), Some("the last 4 weeks"));
         assert_eq!(of("How far did I run in the last few months?").as_deref(), Some("the last 3 months"));
