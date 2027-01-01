@@ -39,7 +39,7 @@ pub fn TabHead(title: String, #[props(default)] sub: String) -> Element {
 /// `1,640 ft` in its number and its unit.
 fn apart(value: &str) -> Option<(&str, &str)> {
     let (number, unit) = value.rsplit_once(' ')?;
-    let known = ["m", "ft", "km", "mi", "kg", "lb"].contains(&unit);
+    let known = ["m", "ft", "km", "mi", "cm", "in", "kg", "lb"].contains(&unit);
     (known && number.ends_with(|c: char| c.is_ascii_digit())).then_some((number, unit))
 }
 
