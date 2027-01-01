@@ -129,8 +129,8 @@ impl Pacer {
         Some(Against {
             goal_s: self.seconds - skipped,
             ahead: planned - took,
-            likely: (planned > 120.0).then(|| took + rest * took / planned),
-            speed: (needs > 1.0).then(|| (to - self.at) / needs),
+            likely: (planned > 120.0).then_some(took + rest * took / planned),
+            speed: (needs > 1.0).then_some((to - self.at) / needs),
         })
     }
 }
