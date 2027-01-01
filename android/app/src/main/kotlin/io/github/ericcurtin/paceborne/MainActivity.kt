@@ -94,16 +94,33 @@ abstract class MainActivity : WryActivity() {
         webView.overScrollMode = WebView.OVER_SCROLL_NEVER
         // The page draws below the bars. Not every web view tells it how much, so the app does.
         ViewCompat.setOnApplyWindowInsetsListener(webView) { _, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-            val keys = insets.getInsets(WindowInsetsCompat.Type.ime())
-            val scale = resources.displayMetrics.density
-            val json = JSONObject()
-                .put("top", (bars.top / scale).toDouble())
-                .put("bottom", (bars.bottom / scale).toDouble())
-                .put("keyboard", ((keys.bottom - bars.bottom).coerceAtLeast(0) / scale).toDouble())
-            Native.event(JSONObject().put("insets", json).toString())
+            tell(insets)
             WindowInsetsCompat.CONSUMED
         }
+    }
+
+    /** Tells the page its edges once more. What was said while it was loading is lost. */
+    fun tellEdges() {
+        page?.let { ViewCompat.getRootWindowInsets(it) }?.let(::tell)
+    }
+
+    private fun tell(insets: WindowInsetsCompat) {
+        val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+        val keys = insets.getInsets(WindowInsetsCompat.Type.ime())
+        val scale = resources.displayMetrics.density
+        val sizes = mapOf(
+            "top" to bars.top / scale,
+            "bottom" to bars.bottom / scale,
+            "left" to bars.left / scale,
+            "right" to bars.right / scale,
+            "keyboard" to (keys.bottom - bars.bottom).coerceAtLeast(0) / scale,
+        )
+        // Straight to the page: the app itself can still be busy, above all at the first start after an update.
+        val style = sizes.entries.joinToString("") { (name, size) ->
+            "document.documentElement.style.setProperty('--$name', '${size}px');"
+        }
+        page?.evaluateJavascript(style, null)
+        Native.event(JSONObject().put("insets", JSONObject(sizes)).toString())
     }
 
     /** All sizes of the page follow its text size. With the zoom of the web view alone, words grow and their boxes do not. */
@@ -156,6 +173,7 @@ abstract class MainActivity : WryActivity() {
     override fun onResume() {
         super.onResume()
         Bridge.front(this, true)
+        tellEdges()
         Native.event("{\"resumed\":true}")
     }
 
