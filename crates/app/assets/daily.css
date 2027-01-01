@@ -145,7 +145,7 @@ textarea { resize: vertical; line-height: 1.45; }
 .more[open] > summary::after { margin-top: .125rem; transform: rotate(-135deg); }
 .sheet > * { flex: none; }
 .month-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
-.month-head output { min-width: .5rem; }
+.month-head > div { display: flex; }
 .month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: min(.1875rem, 1vw); font-size: min(1em, 4.6vw); }
 .month > span { text-align: center; font-size: min(.75rem, 3.6vw); color: var(--soft); padding-bottom: .125rem; }
 .month .day { min-height: 2.75rem; text-align: center; border-radius: 12px; font-variant-numeric: tabular-nums; border: 1.5px solid transparent; position: relative; }

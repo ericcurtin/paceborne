@@ -11,10 +11,10 @@ use crate::{
     },
     ui::{
         icons::{Glyph, Icon},
-        parts::{Head, Sheet, Stat, Stepper, Switch},
+        parts::{Head, Sheet, Stat, Switch},
     },
 };
-use chrono::{Datelike as _, Days, NaiveDate};
+use chrono::{Datelike as _, Days, Months, NaiveDate};
 use dioxus::prelude::*;
 use paceborne_diary::{
     cycle::{self, Flow, Mode, Mucus, Outlook, Signs, NO_CONTRACEPTION, SYMPTOMS},
@@ -281,12 +281,11 @@ fn SignsForm(mode: Mode) -> Element {
 fn Calendar(flows: std::collections::BTreeMap<NaiveDate, Flow>, ahead: Option<Outlook>) -> Element {
     let daily = use_context::<Daily>();
     let chosen = *daily.day.read();
-    let mut back = use_signal(|| 0i32);
-    let first = {
-        let now = today();
-        let months = now.year() * 12 + now.month0() as i32 - *back.read();
-        NaiveDate::from_ymd_opt(months.div_euclid(12), months.rem_euclid(12) as u32 + 1, 1).unwrap_or(now)
-    };
+    let month = |d: NaiveDate| d.with_day(1).unwrap_or(d);
+    let mut shown = use_signal(|| month(*daily.day.peek()));
+    use_effect(move || shown.set(month(*daily.day.read())));
+    let first = *shown.read();
+    let this = month(today());
     let start = week_of(first);
     let days: Vec<NaiveDate> = (0..42).map(|i| start + Days::new(i)).collect();
     let weeks = if days[35].month() == first.month() { 6 } else { 5 };
@@ -328,7 +327,10 @@ fn Calendar(flows: std::collections::BTreeMap<NaiveDate, Flow>, ahead: Option<Ou
         section { class: "card",
             div { class: "month-head",
                 h2 { "{first.format(\"%B %Y\")}" }
-                Stepper { label: "Month", text: "", onstep: move |d: i32| { let v = (*back.peek() - d).clamp(-3, 60); back.set(v); } }
+                div {
+                    button { class: "icon-button", "aria-label": "Month before", disabled: first <= this - Months::new(60), onclick: move |_| shown.set(first - Months::new(1)), Glyph { icon: Icon::Back, size: 20 } }
+                    button { class: "icon-button", "aria-label": "Month after", disabled: first >= this + Months::new(3), onclick: move |_| shown.set(first + Months::new(1)), Glyph { icon: Icon::Next, size: 20 } }
+                }
             }
             div { class: "month",
                 for name in ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] { span { key: "{name}", "aria-hidden": "true", "{name}" } }
