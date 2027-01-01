@@ -392,7 +392,7 @@ textarea { resize: vertical; line-height: 1.45; }
 .lane-hours { margin-top: .25rem; }
 
 /* With very large letters the words of a row need the whole width: no picture, and the value below. */
-.rows { container-type: inline-size; }
+.rows { container-type: inline-size; align-self: stretch; }
 @container (max-width: 13rem) {
   .rows .row { flex-wrap: wrap; }
   .rows .row > .badge { display: none; }

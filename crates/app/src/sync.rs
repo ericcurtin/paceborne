@@ -317,7 +317,7 @@ pub fn Setting(off: bool) -> Element {
                         p { class: "fine", "Last time: {ago(ms)}." }
                     }
                     if state.others.is_empty() {
-                        p { class: "fine", "No other device has joined yet. Do the same there, with the same password." }
+                        p { class: "fine", "Nothing has come from another device yet. Join there too, with the same password." }
                     } else {
                         div { class: "rows",
                             for (device, ms) in state.others.clone() {
