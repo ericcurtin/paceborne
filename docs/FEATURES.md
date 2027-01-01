@@ -15,9 +15,9 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 464 |
+| done | 466 |
 | partial | 24 |
-| planned | 23 |
+| planned | 21 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
@@ -590,14 +590,14 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Codex of finds, people and places | Fills as you go | done |  |
 | Letters and messages from people in the story | Opened after missions | done |  |
 | Listen again to found recordings | In the codex | done | In the codex, with the moment where a page was found |
-| Side missions and holiday specials | Side stories | planned |  |
+| Side missions and holiday specials | Side stories | done | Side stories, and four specials for days of the year. Each can be run at any time |
 | Other story worlds such as space, history and fantasy | Own short series after the main story | done | Four short series of their own |
 | Choices that change the story | By voice, headset button or pace | partial | With a button on the screen and by speeding up; the headset button not yet tried |
 | Story summary before the next mission | Short recap | done |  |
 | Mission list with a short description | With length, and warnings for hard themes | done |  |
 | Mission download for offline use | Packs, checked after download | done | Settings, Voices. All missions and the radio. Without a pack, the phone's own voice reads the lines |
 | Text of all episodes | Reading view and captions | done |  |
-| Epilogue, scripts and other extras | Notes in the codex | planned |  |
+| Epilogue, scripts and other extras | Notes in the codex | done | Notes in the codex after a season, and the text of every mission that you have run |
 | Story puzzles and small games | A few in the codex | done |  |
 | Mission values such as chases escaped | In the summary | done |  |
 | Mission builder with shareable text files | Editor with checks | done |  |
