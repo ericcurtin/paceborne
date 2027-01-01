@@ -68,8 +68,6 @@ pub fn Recording() -> Element {
                         p { class: "fine", "A step or a speed above standing still counts as moving. Time at rest is not part of your pace." }
                     }
                 }
-            }
-            div {
                 section { class: "card",
                     h2 { "Laps by themselves" }
                     Segments { label: "Laps", options: vec!["Off".into(), "Distance".into(), "Time".into()], chosen: kind,
@@ -93,6 +91,8 @@ pub fn Recording() -> Element {
                     }
                     p { class: "fine", "The lap button works as well. In a workout with steps, the steps are the laps." }
                 }
+            }
+            div {
                 div { class: "rows",
                     if system::IS_ANDROID && phone.bluetooth {
                         Switch { title: "Send heart rate to gym machines", text: "During a recording, a treadmill or bike nearby can show the pulse of your strap or watch. So can any other receiver in the room.", on: p.share_heart, onchange: share }
