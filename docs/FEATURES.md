@@ -15,9 +15,9 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 390 |
-| partial | 44 |
-| planned | 77 |
+| done | 393 |
+| partial | 42 |
+| planned | 76 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
@@ -201,8 +201,8 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 
 | Feature | Paceborne | State | Note |
 |---|---|---|---|
-| Street, outdoor, dark, satellite and winter maps | Own street, outdoor and dark style from open data | partial | No satellite map |
-| Satellite images | Only where an open source allows it | planned | Free sources have less detail |
+| Street, outdoor, dark, satellite and winter maps | Own street, outdoor and dark style from open data | done | Own street, outdoor, dark and winter style from open data; satellite from open pictures of 2017 |
+| Satellite images | Only where an open source allows it | done | Open pictures of 2017, 10 m for each point; newer free ones may not be used freely |
 | Full-screen map | On all map views | done |  |
 | Slope, aspect and avalanche slope layers | Drawn from open height data | done | No avalanche forecast, says so |
 | Points such as water, toilets, cafes and bike shops | From OpenStreetMap | done | From close up on the map, with their names; seen in Dublin |
@@ -409,7 +409,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Guided breathing | Several rhythms with moving figure and vibration | done | Moving figure, and vibration on Android |
 | Breathing paced by own pulse | With a live heart-rate source | done | With a sensor that sends; five to nine beats for a breath in and out; tried with a made-up pulse |
 | Meditation sessions | Own spoken sessions | partial | The words are on the screen, the voice is not yet tried on a phone |
-| Videos for calm | Sound sessions with drawn scene | partial | Spoken words and a moving figure, no drawn scene |
+| Videos for calm | Sound sessions with drawn scene | done | Drawn moving scenes behind breathing, sounds and silence, also full screen; no films |
 | Mindful minutes and days with goal | Counts sessions and imports | done | Sessions made here and those from Apple Health; from Health Connect not yet tried on a phone |
 | Rate a session afterwards | Short mood question | done |  |
 | Stress advice | Rules with reasons | done |  |
