@@ -279,7 +279,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Clubs with roles, posts and leaderboard | Clubs on the server | done |  |
 | Club events with place, route, pace groups and answers | Events with calendar file | done |  |
 | Repeating events and places left | Part of events | done |  |
-| Printed or shared event sheet | Picture made on the device | done | The sheet and its text to share work; the printed page was not looked at |
+| Printed or shared event sheet | Picture made on the device | done | The sheet, its text to share and the printed page, which is one sheet of A4 |
 | Who came to an event | Match by time and place, with consent | done | Only people who agree are named |
 | Club waivers | None | not possible | Legal texts must come from the club |
 | Events near you | Public events of the server | needs other people |  |
