@@ -15,13 +15,13 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 499 |
+| done | 500 |
 | partial | 9 |
 | planned | 9 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
-| **total** | **557** |
+| **total** | **558** |
 
 Nothing in Paceborne costs money.
 
@@ -135,6 +135,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Time in each zone | Bars per activity, week and month | done | Per activity, by week and by month |
 | Route coloured by pace, heart rate or height | Colour choice on the map | done |  |
 | Lap and workout analysis | Bars per lap with target against actual | done |  |
+| Intervals found without the lap button | Fast parts with time, pace, rest and how even they were | done | By pace for runs, by power for rides |
 | Race view with split bars and projected finish | Own view when tagged as a race | done |  |
 | Race by a plan that knows the hills | Live gap to an even-effort plan on a route, with the time at the end | done |  |
 | Cadence and stride length | From phone, sensor or import | done | Cadence and step length on the page of an activity |

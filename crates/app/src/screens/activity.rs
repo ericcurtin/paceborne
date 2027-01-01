@@ -175,7 +175,11 @@ pub fn ActivityPage(id: String) -> Element {
                     if has_route && a.sport.is_outdoor() { super::segments::ActivitySegments { activity: a.clone() } }
                     if parts.len() > 1 && !raced { Splits { sport: a.sport, points: track, meters: s.meters } }
                 }
-                if a.laps.iter().any(|l| l.by_hand || !l.label.is_empty()) { Laps { activity: a.clone(), units } }
+                if a.laps.iter().any(|l| l.by_hand || !l.label.is_empty()) {
+                    Laps { activity: a.clone(), units }
+                } else if !raced {
+                    super::training::repeats::RepeatsCard { sport: a.sport, points: track }
+                }
                 super::training::extra::PowerCard { sport: a.sport, points: track }
                 if !hills.is_empty() { Climbs { hills, units } }
                 if has_rate && has(&pace) {

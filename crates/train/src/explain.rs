@@ -102,6 +102,15 @@ pub const TOPICS: &[Topic] = &[
         limits: "Heat, little water, coffee, hills and wind move it as much as your endurance does. A single session says little; several under like conditions say more.",
     },
     Topic {
+        key: "repeats",
+        title: "Fast parts found",
+        meaning: "The fast parts of an interval session, when you recorded it without pressing the lap button.",
+        method: "Pace is averaged over ten seconds, for rides power over twenty, and hills are taken out of the pace. All moments are then sorted into a slow and a fast group. Where the two groups lie clearly apart, every stretch in the fast one is a part. They are shown when there are three or more and most are alike in time or in distance. The name takes the usual distance or time that is nearest.",
+        formula: "the two groups have the least squares inside them; fast / slow is at least 1.15, for power 1.25; three quarters of the whole spread lie between the groups; a part lasts at least 15 s and is within 12 % of the middle one; at least three quarters of all stretches are alike",
+        source: "Lloyd 1982, IEEE Trans Inf Theory 28:129-137, for sorting values into groups. The limits are our own.",
+        limits: "Short parts of less than 15 seconds are not found, nor are pyramids, where every part is different. Starts and ends can be off by a few seconds, as satellites need a moment to notice a change of pace. With the lap button or a workout you get the exact parts.",
+    },
+    Topic {
         key: "heart-rest",
         title: "Heart after the effort",
         meaning: "How many beats per minute your heart rate falls in the first minute after a hard part. A heart that is fit and rested calms down quickly.",

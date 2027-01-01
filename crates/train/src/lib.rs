@@ -19,6 +19,7 @@ pub mod pacing;
 pub mod plan;
 pub mod race;
 pub mod race_view;
+pub mod repeats;
 pub mod rest;
 pub mod ride;
 pub mod sample;

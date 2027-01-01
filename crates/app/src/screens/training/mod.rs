@@ -16,6 +16,7 @@ pub mod parts;
 mod plan;
 pub mod races;
 mod records;
+pub mod repeats;
 pub mod session;
 pub mod state;
 mod vo2;
