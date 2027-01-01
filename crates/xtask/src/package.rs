@@ -55,7 +55,8 @@ pub fn build(triple: Option<&str>) -> Result<PathBuf> {
 
 /// A simulator does not look at the signature for the rights of an app, but into the program.
 fn simulated_rights() -> Result<String> {
-    let rights = rights("simulator", HEALTH)?;
+    let name = format!("<key>application-identifier</key><string>SIMULATED0.{ID}</string>");
+    let rights = rights("simulator", &(name + HEALTH))?;
     let binary = rights.with_extension("der");
     crate::run(
         Command::new("derq").args(["query", "-f", "xml", "-i"]).arg(&rights).arg("-o").arg(&binary).arg("--raw"),

@@ -3,6 +3,13 @@
 import HealthKit
 import UIKit
 
+/// Keeps a line for the script outside of the simulator.
+func say(_ words: Any...) {
+    let file = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("said.txt")
+    let old = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
+    try? (old + words.map { "\($0)" }.joined(separator: " ") + "\n").write(to: file, atomically: true, encoding: .utf8)
+}
+
 @main
 final class Seed: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
@@ -14,15 +21,19 @@ final class Seed: UIResponder, UIApplicationDelegate {
         window = UIWindow(frame: UIScreen.main.bounds)
         window?.rootViewController = UIViewController()
         window?.makeKeyAndVisible()
+        if CommandLine.arguments.contains("read") {
+            read()
+            return true
+        }
         let numbers: [HKQuantityTypeIdentifier] = [
             .stepCount, .heartRate, .restingHeartRate, .bodyMass, .flightsClimbed, .oxygenSaturation,
             .heartRateVariabilitySDNN, .distanceWalkingRunning,
         ]
         let types = Set(numbers.map { HKQuantityType($0) as HKSampleType } + [HKCategoryType(.sleepAnalysis), .workoutType()])
         store.requestAuthorization(toShare: types, read: []) { good, error in
-            print("ASKED", good, error?.localizedDescription ?? "")
+            say("ASKED", good, error?.localizedDescription ?? "")
             self.store.save(self.samples()) { good, error in
-                print("SAVED", good, error?.localizedDescription ?? "")
+                say("SAVED", good, error?.localizedDescription ?? "")
                 self.workout()
             }
         }
@@ -82,10 +93,23 @@ final class Seed: UIResponder, UIApplicationDelegate {
             builder.add([way]) { _, _ in
                 builder.endCollection(withEnd: to) { _, _ in
                     builder.finishWorkout { workout, error in
-                        print("WORKOUT", workout != nil, error?.localizedDescription ?? "")
+                        say("WORKOUT", workout != nil, error?.localizedDescription ?? "")
                     }
                 }
             }
+        }
+    }
+
+    /// What other apps wrote.
+    func read() {
+        store.requestAuthorization(toShare: [], read: [.workoutType(), HKSeriesType.workoutRoute()]) { _, _ in
+            let query = HKSampleQuery(sampleType: .workoutType(), predicate: nil, limit: 20, sortDescriptors: nil) { _, found, error in
+                say("FOUND", found?.count ?? 0, error?.localizedDescription ?? "")
+                for workout in found ?? [] {
+                    say("FROM", workout.sourceRevision.source.name, workout)
+                }
+            }
+            self.store.execute(query)
         }
     }
 }

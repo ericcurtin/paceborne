@@ -1,0 +1,21 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		5EED00000000000000000001 = {isa = PBXProject; buildConfigurationList = 5EED00000000000000000002; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; knownRegions = (en); mainGroup = 5EED00000000000000000003; productRefGroup = 5EED00000000000000000004; projectDirPath = ""; projectRoot = ""; targets = (5EED00000000000000000005); };
+		5EED00000000000000000002 = {isa = XCConfigurationList; buildConfigurations = (5EED00000000000000000006); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		5EED00000000000000000003 = {isa = PBXGroup; children = (5EED00000000000000000007, 5EED00000000000000000004); sourceTree = "<group>"; };
+		5EED00000000000000000004 = {isa = PBXGroup; children = (5EED00000000000000000008); name = Products; sourceTree = "<group>"; };
+		5EED00000000000000000005 = {isa = PBXNativeTarget; buildConfigurationList = 5EED00000000000000000009; buildPhases = (5EED00000000000000000010); buildRules = (); dependencies = (); name = Press; productName = Press; productReference = 5EED00000000000000000008; productType = "com.apple.product-type.bundle.ui-testing"; };
+		5EED00000000000000000006 = {isa = XCBuildConfiguration; buildSettings = {IPHONEOS_DEPLOYMENT_TARGET = 16.2; ONLY_ACTIVE_ARCH = YES; SDKROOT = iphoneos; }; name = Debug; };
+		5EED00000000000000000007 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Press.swift; sourceTree = "<group>"; };
+		5EED00000000000000000008 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = Press.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		5EED00000000000000000009 = {isa = XCConfigurationList; buildConfigurations = (5EED00000000000000000011); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug; };
+		5EED00000000000000000010 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (5EED00000000000000000012); runOnlyForDeploymentPostprocessing = 0; };
+		5EED00000000000000000011 = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_IDENTITY = "-"; CODE_SIGN_STYLE = Manual; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = io.github.ericcurtin.paceborne.press; PRODUCT_NAME = Press; SUPPORTED_PLATFORMS = iphonesimulator; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 1; }; name = Debug; };
+		5EED00000000000000000012 = {isa = PBXBuildFile; fileRef = 5EED00000000000000000007; };
+	};
+	rootObject = 5EED00000000000000000001;
+}

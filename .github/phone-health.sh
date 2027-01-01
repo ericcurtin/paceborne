@@ -13,19 +13,13 @@ sim() {
     shift
     xcrun simctl "$call" "$phone" "$@"
 }
-# start FILE ARGUMENTS: opens the app and keeps what it says. simctl wants its own options before the phone.
-start() {
-    said=$PWD/$out/$1.txt
-    shift
-    xcrun simctl launch --stderr="$said" "$phone" "$id" "$@"
-}
-shot() { sim io screenshot "$out/$1.png"; }
-press() { osascript .github/press.applescript "$@" | tee -a "$out/pressed.txt"; }
-
+# In a simulator the program itself says what it may do.
+sed "s/$id</$id.seed</" dist/rights-simulator.plist > dist/rights-seed.plist
+derq query -f xml -i dist/rights-seed.plist -o dist/rights-seed.der --raw
 xcrun --sdk iphonesimulator swiftc -parse-as-library -swift-version 5 -target arm64-apple-ios16.2-simulator \
     apple/seed/Seed.swift -o "$seed/Seed" \
-    -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker dist/rights-simulator.plist \
-    -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker dist/rights-simulator.der
+    -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker dist/rights-seed.plist \
+    -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker dist/rights-seed.der
 cat > "$seed/Info.plist" <<XML
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
@@ -45,58 +39,16 @@ cat > "$seed/Info.plist" <<XML
 XML
 codesign --force --sign - "$seed"
 
-defaults write com.apple.iphonesimulator ShowChrome -bool false
 sim boot
 sim bootstatus -b
-open -a Simulator
-sleep 20
 sim install "$seed"
 sim install "$app"
-xcrun simctl launch --console-pty "$phone" "$id.seed" > "$out/seed.txt" 2>&1 &
-sleep 20
-shot seed1
-press > /dev/null
-allow() {
-    press "Turn On All" "Turn All Categories On" "Turn All On" || true
-    sleep 3
-    press "Allow" || true
-    sleep 8
-}
-allow
-shot seed2
-sleep 10
-cat "$out/seed.txt"
-start said-health
-sleep 30
-shot app1
-press "Skip" || true
-sleep 4
-press > /dev/null
-shot app2
-sim terminate "$id"
-start said-health --screen connect
-sleep 15
-shot connect1
-press "Choose what Paceborne may read" || true
-sleep 10
-shot connect2
-press > /dev/null
-allow
-sleep 15
-shot connect3
-press "Write my recordings to Health" || true
-sleep 10
-shot write1
-press > /dev/null
-allow
-shot write2
-for page in health today daily:steps activity:newest; do
-    sim terminate "$id"
-    sim launch "$id" --screen "$page"
-    sleep 15
-    shot "page-$(echo $page | tr : -)"
-    press > /dev/null
-done
+sim privacy grant location "$id"
+sim privacy grant motion "$id" || true
+sim location start --speed=3 51.5000,-0.1200 51.5200,-0.1200
+TEST_RUNNER_OUT=$PWD/$out xcodebuild test -project apple/seed/Press.xcodeproj -scheme Press \
+    -destination "id=$phone" -derivedDataPath dist/press > "$out/test.txt" 2>&1 || tail -40 "$out/test.txt"
+cat "$(sim get_app_container "$id.seed" data)/Documents/said.txt" | tee "$out/seed.txt" || true
 data=$(sim get_app_container "$id" data)
 find "$data" -name paceborne.db | while read -r file; do
     sqlite3 "$file" "select kind, count(*), sum(value) from reading group by kind; select count(*) from sleep; select sport, count(*) from activity group by sport;" || true

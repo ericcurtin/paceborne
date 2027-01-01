@@ -15,9 +15,9 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 507 |
+| done | 508 |
 | partial | 7 |
-| planned | 6 |
+| planned | 5 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
@@ -641,7 +641,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Import the account export of an activity service | Activities, photos, gear and routes | done | Activities, photos with their captions, gear and routes |
 | Import run logs of story running apps | Files the user can get | done | No documented full export found |
 | Health Connect read and write | All types that make sense | done | Android only. Reads 28 kinds, routes included; writes recordings with their route, and weight |
-| Apple Health read and write | All types that make sense | planned | iPhone only |
+| Apple Health read and write | All types that make sense | done | Activities, steps, heart, sleep and weight are read, recordings with their route and the weight are written. Used in the iPhone simulator, with the values of a second app |
 | Online connection to the service of a tracker maker | Optional, you enter the address, the scopes and your own client | done | Off by default. You enter the address, the scopes and your own client. Used with a made-up service on Linux: set up, fetch, sign-in that ran out, end. With a client in test mode a sign-in can be as short as a week |
 | Watch a folder for new files | On computers | done |  |
 | Bulk import with check for doubles | By time and path | done |  |
