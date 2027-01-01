@@ -366,7 +366,7 @@ table.plain th small { display: block; font-weight: 400; }
 .live-controls .side .glyph { position: relative; }
 .live-extra { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 1.5rem; }
 .live-extra .text-button { display: inline-flex; align-items: center; gap: .375rem; }
-.locked > :not(.live-bottom) { pointer-events: none; }
+.live.locked > :not(.live-bottom) { pointer-events: none; }
 .unlock { position: relative; overflow: hidden; min-height: 4.5rem; touch-action: none; user-select: none; }
 .unlock > * { position: relative; }
 .unlock .fill { position: absolute; inset: 0; background: var(--lamp-wash, var(--card)); transform: translateX(-100%); }

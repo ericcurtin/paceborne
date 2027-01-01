@@ -103,6 +103,7 @@ pub fn Closed() -> Element {
                 } else {
                     Code { of: CODE, onopen: move |()| lock.answered(true) }
                 }
+                crate::screens::people::Others {}
             }
         }
     }

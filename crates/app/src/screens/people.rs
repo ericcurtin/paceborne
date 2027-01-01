@@ -134,7 +134,7 @@ pub fn PeoplePage() -> Element {
             }
         }
         if let Some((number, name)) = asked() {
-            Sheet { title: format!("Take out: {name}"), onclose: move |()| asked.set(None),
+            Sheet { title: if name.is_empty() { "Take out the person without a name".into() } else { format!("Take out: {name}") }, onclose: move |()| asked.set(None),
                 div { class: "form",
                     p { "Everything of this person goes: activities, health values, the diary and the story. A backup made before, under Your data, could bring it back." }
                     button { class: "button bad", onclick: move |_| {
@@ -143,6 +143,33 @@ pub fn PeoplePage() -> Element {
                         all.set(look(app));
                     }, "Yes, delete for good" }
                     button { class: "button second", onclick: move |_| asked.set(None), "Keep it" }
+                }
+            }
+        }
+    }
+}
+
+/// The way to the others from the page that asks for the code of one person.
+#[component]
+pub fn Others() -> Element {
+    let app = use_context::<App>();
+    let data = use_context::<Data>();
+    let turn = use_context::<Turn>();
+    let others = use_hook(|| has_others(app));
+    let mut asked = use_signal(|| false);
+    if !others || run::is_on(&app.live.read()) || data.is_busy() {
+        return rsx! {};
+    }
+    rsx! {
+        button { class: "text-button", onclick: move |_| asked.set(true), "I am somebody else" }
+        if asked() {
+            Sheet { title: "Who are you?", onclose: move |()| asked.set(false),
+                div { class: "form",
+                    for p in look(app).unwrap_or_default().into_iter().filter(|p| !p.here) {
+                        button { key: "{p.number}", class: "button second", onclick: move |_| turn.to(app, p.number),
+                            if p.name.is_empty() { "Without a name" } else { "{p.name}" }
+                        }
+                    }
                 }
             }
         }
