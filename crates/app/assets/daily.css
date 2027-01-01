@@ -223,7 +223,7 @@ textarea { resize: vertical; line-height: 1.45; }
 .plan-days .done { background: var(--good); color: var(--card); }
 .plan-days .missed { color: var(--soft); background: none; border: 1.5px solid var(--line); }
 .plan-days .today { box-shadow: inset 0 0 0 2px var(--lamp); }
-.gym-play { display: grid; grid-template-rows: auto auto 1fr auto auto; gap: .5rem; max-width: 34rem; margin: 0 auto; width: 100%; }
+.gym-play { display: grid; grid-template: auto auto 1fr auto auto / minmax(0, 1fr); gap: .5rem; max-width: 34rem; margin: 0 auto; width: 100%; }
 .play-head { display: flex; align-items: center; gap: .5rem; } .play-head .meter { flex: 1; }
 .play-now { display: grid; gap: .375rem; justify-items: center; align-content: start; text-align: center; }
 .play-now .meter { width: 100%; }
@@ -241,6 +241,19 @@ textarea { resize: vertical; line-height: 1.45; }
 .shell:has(.gym-play.tv) .nav, .page:has(.gym-play.tv) .sample { display: none; }
 .screen:has(.gym-play.tv) { max-width: none; }
 .gym-play.tv { max-width: none; gap: 1rem; }
+/* Large text on a small phone */
+.play-head, .play-figure, .play-now, .play-foot { container-type: inline-size; }
+@container (max-width: 14rem) {
+  .play-head .icon-button { width: 2rem; }
+  .play-head .meter, .play-head .icon-button[aria-label^="Large"] { display: none; }
+  .play-head .play-heart { flex: 1; justify-content: center; }
+  .play-figure .figure { height: 18dvh !important; }
+  .play-now h1 { font-size: 1.125rem; }
+  .play-count { font-size: 2.5rem; }
+  .play-foot .round-button { width: 2.5rem; height: 2.5rem; }
+  .play-foot .wide { min-width: 0; min-height: 2.75rem; padding: .5rem; gap: 0; font-size: 0; }
+  .play-foot .wide svg { width: 1.75rem; height: 1.75rem; }
+}
 .tv .play-figure .figure { height: 34dvh !important; } .tv .play-figure svg { max-height: none; }
 .tv .over { font-size: clamp(1.25rem, 3vmin, 2.25rem); }
 .tv .play-now { align-content: center; gap: 1.5vmin; }
