@@ -337,7 +337,7 @@ pub fn health_apps() -> Vec<Installed> {
 pub fn origin_name(origin: &str) -> String {
     static NAMES: Mutex<Option<HashMap<String, String>>> = Mutex::new(None);
     let own = paceborne_health::origin_name(origin);
-    if !IS_ANDROID || own != origin || !origin.contains('.') {
+    if !IS_PHONE || own != origin || !origin.contains('.') {
         return own;
     }
     let mut names = NAMES.lock().unwrap_or_else(PoisonError::into_inner);

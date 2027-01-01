@@ -92,6 +92,7 @@ pub fn ask(what: &Value) -> Option<Value> {
             }
         }
         "glance" => Value::Bool(crate::glance::json(&data_dir()).is_some_and(|json| outside::glance(&json))),
+        "app-name" => json!({ "name": health::app_name(what["package"].as_str().unwrap_or_default()) }),
         "health-state" => json!({ "state": if health::is_there() { "ready" } else { "none" } }),
         "health-ask" => {
             health::ask(false, |result| match result {

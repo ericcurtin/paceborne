@@ -9,7 +9,7 @@ use objc2::{
     AnyThread,
 };
 use objc2_core_location::{CLLocation, CLLocationCoordinate2D};
-use objc2_foundation::{NSArray, NSDate, NSDictionary, NSError, NSNumber, NSSet, NSString, NSTimeZone};
+use objc2_foundation::{NSArray, NSDate, NSDictionary, NSError, NSNumber, NSSet, NSString, NSTimeZone, NSUserDefaults};
 use objc2_health_kit::{
     HKAnchoredObjectQuery, HKAuthorizationStatus, HKCategorySample, HKDeletedObject, HKHealthStore,
     HKMetadataKeySyncIdentifier, HKMetadataKeySyncVersion, HKObjectType, HKQuantity, HKQuantitySample, HKQuery,
@@ -21,8 +21,12 @@ use paceborne_health::{
     connect::Batch,
 };
 use std::{
+    collections::HashSet,
     ptr::NonNull,
-    sync::mpsc::{channel, Sender},
+    sync::{
+        mpsc::{channel, Sender},
+        Mutex, PoisonError,
+    },
     time::Duration,
 };
 
@@ -89,6 +93,24 @@ fn why(error: *mut NSError) -> String {
     unsafe { error.as_ref() }.map_or_else(|| "no reason given".into(), |e| e.localizedDescription().to_string())
 }
 
+/// Keeps the name people know an app or a watch by. HealthKit tells it only with the samples.
+fn learn(app: &str, name: &NSString) {
+    static KNOWN: Mutex<Option<HashSet<String>>> = Mutex::new(None);
+    let mut known = KNOWN.lock().unwrap_or_else(PoisonError::into_inner);
+    if known.get_or_insert_default().insert(app.into()) {
+        // SAFETY: a text is a value the settings can hold.
+        unsafe {
+            NSUserDefaults::standardUserDefaults()
+                .setObject_forKey(Some(name), &NSString::from_str(&format!("from:{app}")));
+        }
+    }
+}
+
+pub fn app_name(app: &str) -> Option<String> {
+    let name = NSUserDefaults::standardUserDefaults().stringForKey(&NSString::from_str(&format!("from:{app}")));
+    name.map(|n| n.to_string())
+}
+
 /// What came with one sample besides the number.
 fn common(sample: &HKSample, value: f64) -> Sample {
     // SAFETY: plain values of an object that lives through the call.
@@ -96,10 +118,13 @@ fn common(sample: &HKSample, value: f64) -> Sample {
         let start = sample.startDate();
         let device = sample.device();
         let text = |t: Option<Retained<NSString>>| t.map(|t| t.to_string()).unwrap_or_default();
+        let source = sample.sourceRevision().source();
+        let app = source.bundleIdentifier().to_string();
+        learn(&app, &source.name());
         let name = device.map(|d| [text(d.manufacturer()), text(d.model())].join(" ").trim().to_string());
         Sample {
             id: sample.UUID().UUIDString().to_string(),
-            app: sample.sourceRevision().source().bundleIdentifier().to_string(),
+            app,
             device: name.unwrap_or_default(),
             offset_min: (NSTimeZone::localTimeZone().secondsFromGMTForDate(&start) / 60) as i32,
             start_ms: crate::ms(&start),
