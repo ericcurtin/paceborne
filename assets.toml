@@ -60,14 +60,6 @@ size = 13256207
 missions = ["side"]
 
 [[asset]]
-name = "voices-radio.pack"
-what = "The voices of the radio"
-release = "assets-8"
-sha256 = "740d4c7d7e608bd885695035015b3aae8da7e1092db7efe9f8215b021e4fd71c"
-size = 7736746
-missions = ["radio"]
-
-[[asset]]
 name = "voices-interval.pack"
 what = "The voices of the interval missions"
 release = "assets-9"
@@ -90,3 +82,35 @@ release = "assets-11"
 sha256 = "4483b6977f3b875bffd2ceadfb54febe0d307289eed5bdf74cbafbbec8f227cb"
 size = 5306007
 missions = ["b"]
+
+[[asset]]
+name = "voices-radio.pack"
+what = "The voices of the radio"
+release = "assets-12"
+sha256 = "c61c8db0be1bb99253cf21392fc3c9e659e7b71e8dd47c3e654d89615405fd0e"
+size = 8595914
+missions = ["radio"]
+
+[[asset]]
+name = "voices-series.pack"
+what = "The voices of the short series"
+release = "assets-12"
+sha256 = "5f81d5d61b8de025df6ca421cfc536a0b44e0ab13b16ad829b47c7e0e8564dd3"
+size = 5933481
+missions = ["salt", "ember", "history", "space"]
+
+[[asset]]
+name = "voices-day.pack"
+what = "The voices of the special days"
+release = "assets-12"
+sha256 = "b9ef3b17338ad91f6796b17d32bffa761d7ea4e5e0a125bbd3e65696a5964123"
+size = 2888153
+missions = ["day"]
+
+[[asset]]
+name = "voices-supply.pack"
+what = "The voices of the supply runs and the workout at home"
+release = "assets-12"
+sha256 = "6f12f9158a5bdd8b9a461278db88485eb1f83995ae90e2544e78523160fa3e67"
+size = 1612502
+missions = ["supply", "home"]

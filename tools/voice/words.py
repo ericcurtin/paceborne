@@ -17,7 +17,7 @@ SAME = [
     "flour flower", "mike mic", "coal cole", "soled sold", "sole soul", "hiya haya", "clarted clarded", "wee wii we", "an and", "wants once", "marr ma mar",
     "teas tease tees", "brae bray", "beech beach", "mussel muscle", "pane pain", "dues dews", "bonny bonnie", "bee b be", "ninth 9th", "fella fellow fellah",
     "youse yous use yousay", "whisht wisht wished", "toerag towrag towarag", "summat summit someit", "wind wined", "posts post", "fine find",
-    "caulked corked", "hail hale", "ewe you", "pedlar peddler", "tea t", "fines finds", "winds wines", "worse worst", "alto auto alter",
+    "caulked corked", "hail hale", "ewe you", "pedlar peddler", "tea t", "fines finds", "winds wines", "worse worst", "them em", "pear pair", "alto auto alter",
     # A child who lisps.
     "ith if is", "thay say",
     # The same in American English, which some of the voices speak.
@@ -95,6 +95,9 @@ class Judge:
         stem = "".join(a[:-1])
         if len(a) > 1 and a[-1] in ("is", "has") and self.same.get(two, two) in {self.same.get(stem + end, stem + end) for end in ("s", "es")}:
             # "Sleeve is" stands for "sleeve's" here, which sounds like "sleeves".
+            return True
+        if len(b) == 2 and b[1] == "is" and one == b[0] + "s":
+            # And so does "patients'", which is heard as "patient's".
             return True
         if one == two or self.same.get(one, one) == self.same.get(two, two):
             return True

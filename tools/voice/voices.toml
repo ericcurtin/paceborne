@@ -54,6 +54,10 @@ text = "I walked the whole coast road before the sun came up. Nobody else was ou
 "Three! Come along, Gwendoline!" = "Three. Come along, Gwendoline."
 "Three minutes a time today" = "Three minutes, a time, today"
 "They'd a rota" = "They had a rota"
+"I talked to Marlow, mostly" = "I talked, to Marlow mostly"
+'of "would the owner' = 'of: Would the owner'
+'"Who is it that calls me' = 'Who is it, that calls me'
+"with a coat button" = "with a coat-button"
 
 [styles.whisper]
 how = "She or he whispers: very quiet, only breath and no voice, close to the microphone, tense."
@@ -243,6 +247,71 @@ speed = 0.92
 voice = "A British man, 45, born and raised in the north of England, a native speaker of British English. Strong British accent and rhythm, not American. Light, breathy, gentle voice, almost a whisper, halting and shy, with a sad lilt."
 kokoro = "bm_daniel+im_nicola"
 speed = 0.95
+
+[voices.marlow]
+voice = "A British man, 58, born and raised in England, a native speaker of British English. Strong British accent and rhythm, not American. Soft, clear baritone voice, courteous, unhurried and even, never louder and never faster, like the night manager of a very good hotel. A small pause before a joke."
+kokoro = "bm_george+bm_daniel"
+speed = 0.93
+
+[voices.suri]
+voice = "A young woman, 26, born and raised in London, a native speaker of British English. Strong British accent and rhythm, not American. Light, high voice, close to the microphone, fast and nervous, short sentences running straight ahead, a frightened little laugh."
+kokoro = "bf_lily+hf_beta"
+speed = 1.12
+
+[voices.odile]
+voice = "A French woman, 74, speaking English with a clear French accent. A little rough, warm and brisk old voice, good-humoured and sure of herself, a baker who rolls over any objection."
+accent = []
+pitch = [150, 225]
+
+[voices.lady-harcourt]
+voice = "An aristocratic English lady, 61, born and raised in England, a native speaker of British English. Strong British accent and rhythm, not American. High, nasal, crisp and commanding voice, every consonant polished, used to being heard across a field, like a duchess giving orders."
+kokoro = "bf_emma+bf_alice"
+speed = 0.95
+
+[voices.kitty]
+voice = "A little British girl, ten years old, born and raised in the English countryside, a native speaker of British English. Strong British accent and rhythm, not American. High, bright, loud child's voice, breathless and bold, hardly a pause anywhere, up and down, excited."
+accent = ["england", "scotland", "wales", "ireland"]
+pitch = [250, 360]
+
+[voices.finch]
+voice = "A British lawyer, 55, born and raised in the south of England, a native speaker of British English. Strong British accent and rhythm, not American. Thin, dry, fussy tenor voice, exact and pedantic, as if each sentence were read from a document."
+accent = ["england", "scotland", "wales", "ireland"]
+pitch = [125, 180]
+
+[voices.vole]
+voice = "An English judge, 67, born and raised in England, a native speaker of British English. Strong British accent and rhythm, not American. Big, booming, plummy, wet bass-baritone voice, a little drunk, jovial and pompous."
+accent = ["england", "scotland", "wales", "ireland"]
+pitch = [85, 130]
+
+[voices.miller]
+voice = "A British farmer, 49, born and raised in the West Country of England, a native speaker of British English. Strong British accent and rhythm, not American. Broad, cracked, loud and delighted rural voice, shouting happily across a field."
+accent = ["england", "scotland", "wales", "ireland"]
+pitch = [120, 200]
+
+[voices.ned]
+voice = "A young British man, 24, born and raised in the West Country of England, a native speaker of British English. Strong British accent and rhythm, not American. Soft, low, slow and puzzled rural voice, gentle, as one talks to horses."
+kokoro = "bm_fable+bm_lewis"
+speed = 0.9
+
+[voices.wenna]
+voice = "An old British woman, 70, born and raised in Cornwall in England, a native speaker of British English. Strong British accent and rhythm, not American. Deep, quick, earthy old voice, brisk and friendly, a chuckle under every line."
+accent = ["england", "scotland", "wales", "ireland"]
+pitch = [140, 195]
+
+[voices.cinder]
+voice = "A British actor, 45, born and raised in England, a native speaker of British English. Strong British accent and rhythm, not American. Small, grand, proud theatrical voice, rolled and slightly crackly, close to the ear, like a great Shakespearean actor in a tiny box."
+accent = ["england", "scotland", "wales", "ireland"]
+pitch = [100, 160]
+
+[voices.grummet]
+voice = "A British man, 60, born and raised in Yorkshire in England, a native speaker of British English. Strong British accent and rhythm, not American. Extremely deep, very slow bass voice with gravel in it, beautifully polite, every word separate and dignified, like a giant."
+accent = ["england", "scotland", "wales", "ireland"]
+pitch = [55, 90]
+
+[voices.draught]
+voice = "A woman, 50, born and raised in England, a native speaker of British English. Strong British accent and rhythm, not American. All breath and no edges, airy, tired, cold and quiet voice, almost a whisper, slow, from nowhere in particular."
+kokoro = "bf_isabella+af_nicole"
+speed = 0.85
 
 [voices.coach]
 kokoro = "bf_emma"

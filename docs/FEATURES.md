@@ -619,7 +619,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 
 | Feature | Paceborne | State | Note |
 |---|---|---|---|
-| Actors for all people in the story | Own voices made with open models | partial | All missions and the radio have voices. Not human actors. Nuala, Jem, Dilys, Idris, Lowrie, Bee and Doctor Pillai sound American, and nobody has the Scottish, Irish, Welsh, Indian or Nigerian accent of the script |
+| Actors for all people in the story | Own voices made with open models | partial | All missions and the radio have voices. Not human actors. Some of them, such as Nuala, Jem, Dilys, Idris, Lowrie, Bee and Doctor Pillai, sound American, and nobody has the Scottish, Irish, Welsh, Indian or Nigerian accent of the script |
 | Music from any player | Asks for quiet moments only | done | Works with every player that follows the system's rules for sound; lower it, pause it or mix, as you choose |
 | Playlist of own files | Player for files on the device | done | MP3, M4A, AAC, FLAC, OGG and WAV without copy protection |
 | Music control during a workout | Buttons on the live screen | done | Stop, go on and the next song, on the live screen |
