@@ -204,7 +204,7 @@ fn Scores(k: Keep, day: NaiveDate) -> Element {
                 onclick: move |()| daily::open(app, Page::Stress) }
             ScoreTile { name: "Active", icon: Icon::Go, tone: "move",
                 value: active.and_then(|a| a.figure.value).map(|v| format!("{v:.0} min")),
-                text: match active { Some(a) if a.figure.value.is_some() => format!("{goal:.0} a day reach your week"), other => why(other.and_then(|a| a.figure.missing.first())) },
+                text: match active { Some(a) if a.figure.value.is_some() => format!("{goal:.0} min a day reach your goal"), other => why(other.and_then(|a| a.figure.missing.first())) },
                 part: active.and_then(|a| a.figure.value).unwrap_or(0.0) / goal.max(1.0),
                 onclick: move |()| daily::open(app, Page::Active) }
         }

@@ -104,7 +104,7 @@ pub fn Find() -> Element {
         Head { title: "Find an activity" }
         label { class: "field find-field",
             span { "Words, a month or a day" }
-            input { id: FIELD, r#type: "search", enterkeyhint: "search", autocomplete: "off", spellcheck: "false", placeholder: "hills, November 2025, race",
+            input { id: FIELD, r#type: "search", enterkeyhint: "search", autocomplete: "off", spellcheck: "false", placeholder: "hills, November, race",
                 initial_value: "{now.text}", oninput: move |e| change(&|l| l.text = e.value()),
                 onmounted: move |_| {
                     if look.peek().text.is_empty() {
