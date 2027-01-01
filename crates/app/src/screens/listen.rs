@@ -59,17 +59,32 @@ pub fn coach(app: App, coach: Coach) {
         let piece = tokio::task::spawn_blocking(make).await.ok().flatten();
         if let Some(piece) = piece.filter(|_| WANTED.load(Ordering::Relaxed) == turn) {
             *made() = piece;
-            document::eval(ONCE);
+            document::eval(&with_address(ONCE));
         }
     });
+}
+
+/// Gives a page script the address of a piece. The player on Linux now and then reads only zeros
+/// from a blob of some megabytes, so there the piece itself is the address.
+const ADDRESS: &str = "
+    const address = sound => IN_URL ? new Promise((ok, no) => {
+        const r = new FileReader();
+        r.onload = () => ok(r.result); r.onerror = no;
+        r.readAsDataURL(sound);
+    }) : URL.createObjectURL(sound);
+    const drop = src => { if (src.startsWith('blob:')) URL.revokeObjectURL(src); };
+";
+
+fn with_address(script: &str) -> String {
+    ADDRESS.replace("IN_URL", if cfg!(target_os = "linux") { "true" } else { "false" }) + script
 }
 
 /// Plays the piece in place of the one before.
 const ONCE: &str = "
     const sound = await (await fetch('/listen/' + Date.now())).blob();
     window.sample?.pause();
-    window.sample = new Audio(URL.createObjectURL(sound));
-    window.sample.onended = () => URL.revokeObjectURL(window.sample.src);
+    window.sample = new Audio(await address(sound));
+    window.sample.onended = () => drop(window.sample.src);
     window.sample.play();
 ";
 
@@ -78,8 +93,8 @@ const PLAY: &str = "
     const it = document.getElementById('listen');
     try {
         const sound = await (await fetch('/listen/' + Date.now())).blob();
-        if (it.src) URL.revokeObjectURL(it.src);
-        it.src = URL.createObjectURL(sound);
+        drop(it.src);
+        it.src = await address(sound);
         it.onended = () => dioxus.send('ended');
         it.onerror = () => dioxus.send('broken');
         await it.play();
@@ -149,7 +164,7 @@ pub fn Listen(mission: Mission, #[props(default)] only: Option<usize>) -> Elemen
                     };
                     *made() = piece;
                     now.set(Now::Playing(n));
-                    if document::eval(PLAY).recv::<String>().await.ok().as_deref() != Some("ended") {
+                    if document::eval(&with_address(PLAY)).recv::<String>().await.ok().as_deref() != Some("ended") {
                         return now.set(Now::Broken);
                     }
                 }
