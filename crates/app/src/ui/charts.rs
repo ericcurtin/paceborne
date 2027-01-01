@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Charts and the drawing of a route, as plain SVG.
 
+use crate::model::App;
 use dioxus::prelude::*;
-use paceborne_core::geo::{simplify, Bounds, Pos};
+use paceborne_core::{
+    geo::{simplify, Bounds, Pos},
+    Units,
+};
 use std::fmt::Write as _;
 
 /// A line over time. Gaps in the values are gaps in the line.
@@ -171,6 +175,17 @@ pub fn Beside(segment: Vec<Pos>, way: Vec<Pos>, at: Option<Pos>) -> Element {
     }
 }
 
+/// The longest round length up to `most` metres, and its name.
+fn scale_bar(units: Units, most: f64) -> (f64, String) {
+    let (short, name) = if units == Units::Metric { (1.0, "m") } else { (0.3048, "ft") };
+    let long =
+        [0.5, 1.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0].map(|n| (n * units.long(), format!("{n} {}", units.long_name())));
+    let near = [50.0, 100.0, 200.0, 500.0, 1000.0].map(|n| (n * short, format!("{n} {name}")));
+    let fits = |b: &(f64, String)| b.0 < most;
+    let long = long.into_iter().filter(|b| units == Units::Imperial || b.0 >= 1000.0).rfind(fits);
+    long.or_else(|| near.iter().filter(|b| b.0 < units.long()).cloned().rfind(fits)).unwrap_or_else(|| near[0].clone())
+}
+
 /// A route on plain ground, with north at the top.
 #[component]
 pub fn RouteShape(
@@ -198,12 +213,9 @@ pub fn RouteShape(
     }
     let (start, end) = (place(points[0]), place(points[points.len() - 1]));
     // A bar of a round length that is about a fifth of the width.
-    let meters = [50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0, 10_000.0, 20_000.0]
-        .into_iter()
-        .rfind(|m| m * scale < width * 0.28)
-        .unwrap_or(50.0);
-    let bar = meters * scale;
-    let bar_name = if meters >= 1000.0 { format!("{} km", meters / 1000.0) } else { format!("{meters} m") };
+    let units = try_use_context::<App>().map_or(Units::Metric, |app| app.profile.read().units);
+    let (bar, bar_name) = scale_bar(units, width * 0.28 / scale);
+    let bar = bar * scale;
     rsx! {
         svg { class: if small { "route small" } else { "route" }, view_box: "0 0 {width} {tall:.0}", role: "img", "aria-label": "Your route",
             path { class: "route-edge", d: "{d}" }
@@ -217,5 +229,21 @@ pub fn RouteShape(
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_scale_bar_has_a_round_length() {
+        let name = |units, most| scale_bar(units, most).1;
+        assert_eq!(name(Units::Metric, 30.0), "50 m");
+        assert_eq!(name(Units::Metric, 900.0), "500 m");
+        assert_eq!(name(Units::Metric, 2500.0), "2 km");
+        assert_eq!(name(Units::Imperial, 500.0), "1000 ft");
+        assert_eq!(name(Units::Imperial, 900.0), "0.5 mi");
+        assert_eq!(name(Units::Imperial, 4000.0), "2 mi");
     }
 }

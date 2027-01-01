@@ -374,7 +374,7 @@ fn MissionPanel(mission: MissionState, line: Option<usize>, state: State) -> Ele
             div { class: "chase", role: "alert",
                 h2 { span { "Go faster" } span { "{chase.left.ceil()} s" } }
                 div { class: "track", i { style: "width:{lead:.0}%" } }
-                p { "{chase.gap.round()} m ahead of them. Hold {units.rate(state.live.sport, Some(f64::from(chase.target)))} {units.rate_name(state.live.sport)} or quicker." }
+                p { "{units.height(chase.gap)} ahead of them. Hold {units.rate(state.live.sport, Some(f64::from(chase.target)))} {units.rate_name(state.live.sport)} or quicker." }
                 if state.live.pace.is_some() && app.profile.read().chase.steps {
                     p { "Quicker steps count too." }
                 } else if state.live.heart.is_some() && app.profile.read().chase.heart {
