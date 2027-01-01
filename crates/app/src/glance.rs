@@ -71,7 +71,7 @@ impl Glance {
     /// Takes over what sensors, trackers and the diary say about today.
     fn measured(&mut self, day: &Day, drunk: f64, profile: &Profile) {
         let steps = day.get(Kind::Steps).map(|v| v.value);
-        self.steps = steps.map(|s| count(s.round() as i64));
+        self.steps = steps.map(|s| value(&count(s.round() as i64)).into_owned());
         self.steps_part = steps.map_or(0, |s| part(s, f64::from(profile.goals.steps)));
         // Four values stand beside each other in a widget, so they are short.
         self.sleep = day.sleep.as_ref().map(|s| {

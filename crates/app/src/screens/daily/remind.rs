@@ -27,7 +27,7 @@ use paceborne_drive::{
     What,
 };
 use paceborne_health::{active::HOUR_STEPS, usual, Kind as Value};
-use paceborne_words::rsx;
+use paceborne_words::{rsx, t, value};
 use serde_json::json;
 use std::time::Duration;
 
@@ -179,7 +179,7 @@ pub fn follow(app: App, daily: Daily) {
             .map(|(day, r)| {
                 // After midnight it is the next day.
                 let day = day + Days::new(u64::from(r.minute / 1440));
-                json!({ "day": day.to_string(), "minute": r.minute % 1440, "title": if plain { "Paceborne" } else { r.kind.title(daily.settings.peek().reminders.neutral) }, "text": if plain { "A reminder" } else { &r.text }, "open": screen(r.kind) })
+                json!({ "day": day.to_string(), "minute": r.minute % 1440, "title": if plain { "Paceborne" } else { t(r.kind.title(daily.settings.peek().reminders.neutral)) }, "text": if plain { t("A reminder").into() } else { value(&r.text) }, "open": screen(r.kind) })
             })
             .collect();
         let text = json!(list).to_string();

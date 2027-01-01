@@ -25,7 +25,7 @@ use paceborne_diary::{
     lab,
     record::{due, Record, What},
 };
-use paceborne_words::{rsx, say, Dated};
+use paceborne_words::{rsx, say, t, value, Dated};
 use serde::Serialize;
 use serde_json::json;
 
@@ -209,7 +209,11 @@ fn card(app: App, daily: Daily) -> Card {
             .map(|r| {
                 (
                     r.title.clone(),
-                    [r.detail(), r.note.clone()].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join(". "),
+                    [value(&r.detail()).into_owned(), r.note.clone()]
+                        .into_iter()
+                        .filter(|t| !t.is_empty())
+                        .collect::<Vec<_>>()
+                        .join(". "),
                 )
             })
             .collect()
@@ -224,13 +228,13 @@ fn card(app: App, daily: Daily) -> Card {
         })
         .collect();
     Card {
-        name: if profile.name.is_empty() { "Name not given".into() } else { profile.name.clone() },
+        name: if profile.name.is_empty() { t("Name not given").into() } else { profile.name.clone() },
         born: profile.birth_year.map(|y| say!("Born in {y}")),
         parts: vec![
-            ("Allergies", part(&[1])),
-            ("Conditions", part(&[2, 3])),
-            ("Medicines", medicines),
-            ("Also", part(&[0, 4, 5, 7])),
+            (t("Allergies"), part(&[1])),
+            (t("Conditions"), part(&[2, 3])),
+            (t("Medicines"), medicines),
+            (t("Also"), part(&[0, 4, 5, 7])),
         ],
         calls,
     }

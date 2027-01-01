@@ -960,6 +960,8 @@ A record
 	Ein Rekord
 A recording was interrupted
 	Eine Aufzeichnung wurde unterbrochen
+A reminder
+	Eine Erinnerung
 A rest day
 	Ein Ruhetag
 A ride
@@ -15520,6 +15522,8 @@ year
 	Jahr
 years
 	Jahre
+yesterday
+	gestern
 you are away then
 	du dann weg bist
 you are signed out of your server

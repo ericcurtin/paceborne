@@ -18,7 +18,7 @@ use paceborne_story::{
     format::{Kind, Mission},
     listen::listen,
 };
-use paceborne_words::{rsx, say};
+use paceborne_words::{rsx, say, value};
 use std::sync::{
     atomic::{AtomicU64, Ordering},
     Mutex, MutexGuard, PoisonError,
@@ -68,7 +68,7 @@ pub fn coach(app: App, coach: Coach) {
 /// Shows outside of the app what plays.
 pub fn tell(app: App, title: &str, text: &str, on: bool, more: bool) {
     let (title, text) = if app.profile.peek().plain_notices { ("Paceborne", "") } else { (title, text) };
-    system::plays(title, text, on, more);
+    system::plays(&value(title), &value(text), on, more);
 }
 
 /// Gives a page script the address of a piece. The player on Linux now and then reads only zeros

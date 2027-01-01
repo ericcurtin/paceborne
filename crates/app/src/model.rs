@@ -9,7 +9,7 @@ use paceborne_health::Day;
 use paceborne_store::{profile::Theme, Profile, Store, StoryProgress};
 use paceborne_tracker::link::now_ms;
 use paceborne_tracker::{link::Link, Status};
-use paceborne_words::{meant, say, Dated};
+use paceborne_words::{meant, say, t, Dated};
 use std::{
     any::Any,
     cell::RefCell,
@@ -316,10 +316,10 @@ pub fn week_of(date: NaiveDate) -> NaiveDate {
 pub fn ago(ms: i64) -> String {
     let minutes = (paceborne_tracker::link::now_ms() - ms) / 60_000;
     match minutes {
-        ..=1 => "just now".into(),
+        ..=1 => t("just now").into(),
         2..=59 => say!("{minutes} min ago"),
         60..=1439 => say!("{} h ago", minutes / 60),
-        1440..=2879 => "yesterday".into(),
+        1440..=2879 => t("yesterday").into(),
         _ => say!("{} days ago", minutes / 1440),
     }
 }

@@ -12,7 +12,7 @@ use paceborne_store::{
     profile::{Headset, OtherSound, Sensor},
     Store, StoreError,
 };
-use paceborne_words::t;
+use paceborne_words::{t, value};
 use serde::{Deserialize, Serialize};
 use std::{
     io,
@@ -690,14 +690,15 @@ impl Host {
             Phase::Paused => t("Paused").into(),
             Phase::Resting => t("Resting").into(),
             Phase::Finished => t("Saving").into(),
-            Phase::Running => inner.session.title(),
+            Phase::Running => value(&inner.session.title()).into_owned(),
         };
-        let mut text = units.distance_named(live.meters);
+        let mut text = value(&units.distance_named(live.meters)).into_owned();
         if let Some(speed) = live.avg_speed {
-            text += &format!("  \u{b7}  {} {}", units.rate(live.sport, Some(speed)), units.rate_name(live.sport));
+            let rate = format!("{} {}", units.rate(live.sport, Some(speed)), units.rate_name(live.sport));
+            text += &format!("  \u{b7}  {}", value(&rate));
         }
         if let Some(bpm) = live.heart {
-            text += &format!("  \u{b7}  {bpm} bpm");
+            text += &format!("  \u{b7}  {}", value(&format!("{bpm} bpm")));
         }
         Note { title, text, phase: live.phase, moving_s: live.moving_s }
     }

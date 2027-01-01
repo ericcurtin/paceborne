@@ -11,7 +11,7 @@ use crate::{
 use dioxus::prelude::*;
 use paceborne_health::sharing::{only_the_phone, sharing, Sharing};
 use paceborne_tracker::link::now_ms;
-use paceborne_words::{rsx, say};
+use paceborne_words::{rsx, say, value};
 use serde_json::json;
 use std::{
     sync::atomic::{AtomicBool, Ordering},
@@ -100,8 +100,12 @@ pub fn Newest() -> Element {
 /// `Tracker 12 min ago, This phone just now`, for the two newest of the last month.
 fn ages(origins: &[(String, i64)], now_ms: i64) -> String {
     let lately = |o: &&(String, i64)| o.0 != "paceborne" && now_ms - o.1 < 31 * 86_400_000;
-    let two: Vec<_> =
-        origins.iter().filter(lately).take(2).map(|(o, ms)| format!("{} {}", origin_name(o), ago(*ms))).collect();
+    let two: Vec<_> = origins
+        .iter()
+        .filter(lately)
+        .take(2)
+        .map(|(o, ms)| format!("{} {}", value(&origin_name(o)), ago(*ms)))
+        .collect();
     two.join(", ")
 }
 
