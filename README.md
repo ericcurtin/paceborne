@@ -12,7 +12,8 @@ nothing locked.
 - Plan routes on a map that also works without a network, train by a plan, and see what each number means and how it is worked out.
 - Connect straps, scales and other open Bluetooth sensors, and bring in what you recorded elsewhere.
 
-It is written in Rust for Android, iPhone, macOS, Windows and Linux.
+It is written in Rust for Android, iPhone, macOS, Windows and Linux. The pages are in English, German, Spanish and French;
+the story and the voices are in English.
 
 Paceborne is not a medical device.
 

@@ -8,6 +8,7 @@ Thank you for looking in. You can help a lot without writing any code, and small
 - **Try an account export.** The archives in [docs/IMPORT.md](docs/IMPORT.md) were only tested with made-up files. Bring in your own on your own device and tell us which files or columns were left out: names only, no values.
 - **Listen to the missions.** Tell us which line sounds wrong: the mission, the person, the words, and what you heard.
 - **Write a mission.** It is a plain text file. [docs/MISSIONS.md](docs/MISSIONS.md) shows how.
+- **Read it in German, Spanish or French.** Nobody who grew up with these languages has read the texts yet. Tell us which one sounds wrong and what you would say, or correct it in `crates/words/lists`: the English text, and below it, after a tab, the translation.
 - **Use the app with a screen reader** or with very large text, and tell us where you got stuck.
 
 ## Report a bug
@@ -62,6 +63,7 @@ The last one needs `cargo install --locked cargo-deny`. The packages for each sy
 | `crates/device`, `crates/desk` | values from Bluetooth sensors; sound and Bluetooth on computers |
 | `crates/android`, `android` | the Rust and the Kotlin side of the Android app |
 | `crates/health`, `crates/train`, `crates/food` and others | what the numbers mean, one subject each |
+| `crates/words` | the text of the app in other languages |
 | `crates/store`, `crates/server` | the database on the device; the server that you can run yourself |
 | `crates/xtask` | the checks and the packages |
 
@@ -73,6 +75,7 @@ The last one needs `cargo install --locked cargo-deny`. The packages for each sy
 - The story, the names and the texts are our own. Do not copy words, pictures, sounds or designs from other apps.
 - A health or training number needs a published method. The app names its source next to the number. These texts are in `crates/health/src/explain` and `crates/train/src/explain.rs`; [docs/HEALTH.md](docs/HEALTH.md) and [docs/TRAINING.md](docs/TRAINING.md) hold the same, and a test compares them.
 - Paceborne is not a medical device. Do not write as if it could find or treat an illness.
+- Write the text of a page in English, in the source. `cargo xtask words` then lists what German, Spanish and French lack, and a test fails until they have it. If you do not speak them, say so in the pull request and we add the translations.
 - New libraries need a licence that `deny.toml` allows.
 
 ## Pull requests
