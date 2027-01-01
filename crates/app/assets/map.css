@@ -14,7 +14,7 @@
 .map-low > * > * { pointer-events: auto; }
 .map-tools { display: flex; align-items: flex-end; justify-content: space-between; gap: .75rem; padding: .5rem .75rem; }
 .map-foot { min-width: 0; pointer-events: none; }
-.map-credits { font-size: .6875rem; line-height: 1.35; color: #2b3138; background: rgb(255 255 255 / .74); border-radius: 6px; padding: .0625rem .375rem; width: fit-content; }
+.map-credits { font-size: min(.6875rem, 14px); line-height: 1.35; color: #2b3138; background: rgb(255 255 255 / .74); border-radius: 6px; padding: .0625rem .375rem; width: fit-content; }
 .dark .map-credits { color: #c9d0d8; background: rgb(14 18 23 / .7); }
 .map-credits a { color: inherit; pointer-events: auto; text-decoration: none; }
 .map-credits a:hover { text-decoration: underline; }

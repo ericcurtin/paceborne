@@ -364,9 +364,9 @@ table.plain th small { display: block; font-weight: 400; }
 .choice .button { min-height: 4.5rem; }
 .choice p { grid-column: 1 / -1; }
 .live-bottom { position: sticky; bottom: 0; background: var(--page); padding-bottom: calc(1rem + var(--bottom)); }
-.live-controls { display: flex; align-items: center; justify-content: center; gap: 1.5rem; margin-top: auto; padding-top: .5rem; }
-.live-controls .main { width: 5.75rem; height: 5.75rem; border-radius: 50%; background: var(--lamp); color: var(--lamp-ink); display: grid; place-items: center; }
-.live-controls .side { width: 4.25rem; height: 4.25rem; border-radius: 50%; background: var(--sunk); display: grid; place-items: center; position: relative; overflow: hidden; }
+.live-controls { display: flex; align-items: center; justify-content: center; gap: min(1.5rem, 6.5vw); margin-top: auto; padding-top: .5rem; }
+.live-controls .main { width: min(5.75rem, 29vw); height: min(5.75rem, 29vw); border-radius: 50%; background: var(--lamp); color: var(--lamp-ink); display: grid; place-items: center; }
+.live-controls .side { width: min(4.25rem, 22vw); height: min(4.25rem, 22vw); border-radius: 50%; background: var(--sunk); display: grid; place-items: center; position: relative; overflow: hidden; }
 .steer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: .75rem; }
 .steer .side { width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--sunk); display: grid; place-items: center; }
 .steer b { font-size: 1.75rem; font-variant-numeric: tabular-nums; }
@@ -384,8 +384,8 @@ table.plain th small { display: block; font-weight: 400; }
 .unlock.holding .fill { transform: none; transition: transform 1.1s linear; }
 .keeping { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .25rem 1rem; background: var(--card); border-radius: 18px; padding: .75rem 1rem; }
 .keeping.off { background: var(--bad-wash); }
-.control-names { display: flex; justify-content: center; gap: 1.5rem; font-size: .8125rem; color: var(--soft); text-align: center; }
-.control-names span { width: 4.25rem; } .control-names span:nth-child(2) { width: 5.75rem; }
+.control-names { display: flex; justify-content: center; gap: min(1.5rem, 6.5vw); font-size: min(.8125rem, 5.5vw); color: var(--soft); text-align: center; }
+.control-names span { width: min(4.25rem, 22vw); } .control-names span:nth-child(2) { width: min(5.75rem, 29vw); }
 
 /* Hypnogram */
 .night { position: relative; height: 7.5rem; }
