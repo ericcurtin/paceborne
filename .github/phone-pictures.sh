@@ -43,12 +43,6 @@ sim terminate "$id"
 start said-tour --sample --tour
 sleep 45
 shot run
-# Another app in front: the clock goes on around the camera.
-sim launch com.apple.Preferences
-for time in 1 2 3; do
-    sleep 12
-    shot "island$time"
-done
 # Links start and steer a recording. The simulator would ask about each link first.
 xcrun simctl spawn "$phone" defaults write com.apple.launchservices.schemeapproval \
     "com.apple.CoreSimulator.CoreSimulatorBridge-->paceborne" -string "$id" || true
@@ -68,6 +62,12 @@ sleep 6
 shot link3
 sim openurl paceborne://resume || true
 sleep 4
+# Another app in front: the clock goes on around the camera.
+sim launch com.apple.Preferences
+for time in 1 2 3; do
+    sleep 12
+    shot "island$time"
+done
 # The key is slow to arrive. A second press lights the locked screen up again.
 osascript -e 'tell application "Simulator" to activate' \
     -e 'tell application "System Events" to keystroke "l" using command down' || true

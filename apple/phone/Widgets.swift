@@ -253,15 +253,18 @@ private struct Clock: View {
 struct RunLive: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: RunAttributes.self) { context in
-            HStack(alignment: .center) {
-                words(context.state, context.isStale)
-                Spacer()
-                Clock(run: context.state)
-                    .font(.system(size: 34, weight: .semibold, design: .rounded))
-                    .monospacedDigit()
-                    .multilineTextAlignment(.trailing)
-                    .foregroundColor(ink)
-                    .opacity(context.isStale ? 0.4 : 1)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .firstTextBaseline) {
+                    title(context.state).foregroundColor(ink)
+                    Spacer()
+                    Clock(run: context.state)
+                        .font(.system(size: 34, weight: .semibold, design: .rounded))
+                        .monospacedDigit()
+                        .multilineTextAlignment(.trailing)
+                        .foregroundColor(ink)
+                        .opacity(context.isStale ? 0.4 : 1)
+                }
+                values(context.state, context.isStale).foregroundColor(soft)
             }
             .padding()
             .activityBackgroundTint(card)
@@ -269,9 +272,12 @@ struct RunLive: Widget {
             .widgetURL(link("live"))
         } dynamicIsland: { context in
             DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) { words(context.state, context.isStale, onBlack: true).padding(.leading, 4) }
+                DynamicIslandExpandedRegion(.leading) { title(context.state).foregroundColor(.white).padding(.leading, 4) }
                 DynamicIslandExpandedRegion(.trailing) {
                     Clock(run: context.state).font(.title.weight(.semibold)).monospacedDigit().multilineTextAlignment(.trailing).foregroundColor(.white)
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    values(context.state, context.isStale).foregroundColor(.white.opacity(0.7)).frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 4)
                 }
             } compactLeading: {
                 symbol(context.state)
@@ -289,11 +295,11 @@ struct RunLive: Widget {
         Image(systemName: run.since == nil ? "pause.fill" : "location.fill").foregroundColor(lamp)
     }
 
-    private func words(_ run: RunAttributes.ContentState, _ old: Bool, onBlack: Bool = false) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(run.title).font(.headline).foregroundColor(onBlack ? .white : ink).lineLimit(1)
-            Text(old ? "Open Paceborne to go on" : run.text).font(.subheadline).monospacedDigit().foregroundColor(onBlack ? .white.opacity(0.7) : soft)
-        }
-        .minimumScaleFactor(0.8)
+    private func title(_ run: RunAttributes.ContentState) -> some View {
+        Text(run.title).font(.headline).lineLimit(1).minimumScaleFactor(0.8)
+    }
+
+    private func values(_ run: RunAttributes.ContentState, _ old: Bool) -> some View {
+        Text(old ? "Open Paceborne to go on" : run.text).font(.title3.weight(.medium)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
     }
 }
