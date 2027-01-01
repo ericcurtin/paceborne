@@ -25,6 +25,9 @@ pub fn calendar(
         text.extend(steps(s));
         text.extend(s.changed.clone());
         text.retain(|t| !t.is_empty());
+        let length = duration(s.minutes * 60.0);
+        let name = &s.workout.name;
+        let title = if name.contains(&length) { name.clone() } else { format!("{name}, {length}") };
         lines.extend([
             "BEGIN:VEVENT".into(),
             // The same session keeps its name, so a later file moves it instead of adding it again.
@@ -33,7 +36,7 @@ pub fn calendar(
             format!("DTSTAMP:{}", now.format("%Y%m%dT%H%M%SZ")),
             format!("DTSTART;VALUE=DATE:{}", day(s.day)),
             format!("DTEND;VALUE=DATE:{}", day(s.day + Days::new(1))),
-            format!("SUMMARY:{}", escaped(&format!("{}, {}", s.workout.name, duration(s.minutes * 60.0)))),
+            format!("SUMMARY:{}", escaped(&title)),
             format!("DESCRIPTION:{}", escaped(&text.join("\n"))),
             "TRANSP:TRANSPARENT".into(),
             "END:VEVENT".into(),
