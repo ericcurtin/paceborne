@@ -61,6 +61,8 @@ fn Pacing(course: Course, onfollow: EventHandler<f64>, onclose: EventHandler<()>
         _ => 300.0,
     };
     let last = parts.len();
+    // In steps of five grams.
+    let all = |grams: f64| (grams * time() / 18_000.0).round() * 5.0;
     rsx! {
         Sheet { title: "Plan for a race", onclose,
             Stepper { label: "Time to reach", text: clock(time()), onstep: move |d: i32| time.with_mut(|t| *t = (*t + f64::from(d) * step).clamp(60.0, 172_800.0)) }
@@ -81,6 +83,11 @@ fn Pacing(course: Course, onfollow: EventHandler<f64>, onclose: EventHandler<()>
             p { class: "fine",
                 if hills { "Slower up and quicker down, so that every part takes the same effort. It is an estimate from the slope alone: heat, wind and ground are not in it." }
                 else { "The heights of this route are not known, so every part has the same pace." }
+            }
+            if let Some((from, to)) = pacing::fuel(time()).filter(|_| course.sport.is_run()) {
+                h3 { "Eating on the way" }
+                p { "{from:.0} to {to:.0} g of carbohydrate an hour, {all(from):.0} to {all(to):.0} g in all. A gel or a banana has about 25 g." }
+                p { class: "fine", "Begin in the first half hour, drink with it, and try it out in training first. After the joint advice of the American College of Sports Medicine and the dietitians of the United States and Canada, 2016." }
             }
         }
     }

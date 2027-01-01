@@ -352,6 +352,8 @@ A route has a button for a plan with a time for every kilometre or mile. The tim
 
 When you follow the route with this plan, the live screen shows how far you are ahead of the plan or behind it, and the voice says it with every announcement. The clock starts after the first 20 metres of the way, so waiting at the start costs nothing. The time at the end assumes that the rest takes the same effort as the part before it.
 
+For a run of more than 75 minutes the plan also says how much to eat: 30 to 60 g of carbohydrate an hour, and 60 to 90 g beyond two and a half hours (Thomas, Erdman and Burke 2016, Med Sci Sports Exerc 48:543-568). It is general advice; what your stomach takes has to be tried in training.
+
 ## Commutes
 
 For activities tagged as a commute, on foot or by bike, the training log estimates the CO2 that a car would have given off: 167 g for every kilometre, an average car in the factors of the UK government for 2024. Nobody knows whether you would have taken a car.

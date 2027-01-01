@@ -135,9 +135,26 @@ impl Pacer {
     }
 }
 
+/// Grams of carbohydrate to eat or drink in each hour of a race, from and to. `None` when it is so
+/// short that the body has enough. Thomas, Erdman and Burke 2016, Med Sci Sports Exerc 48:543-568.
+pub fn fuel(seconds: f64) -> Option<(f64, f64)> {
+    match seconds / 60.0 {
+        m if m < 75.0 => None,
+        m if m <= 150.0 => Some((30.0, 60.0)),
+        _ => Some((60.0, 90.0)),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_long_races_need_food() {
+        assert_eq!(fuel(3600.0), None);
+        assert_eq!(fuel(7200.0), Some((30.0, 60.0)));
+        assert_eq!(fuel(4.0 * 3600.0), Some((60.0, 90.0)));
+    }
 
     #[test]
     fn a_pacer_knows_the_hills() {
