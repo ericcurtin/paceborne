@@ -21,10 +21,12 @@ use paceborne_health::Kind;
 /// The active minutes of this week. Hard ones count twice, as on their own page, once the figures are worked out.
 pub fn active_week(app: App, daily: Daily) -> f64 {
     let week = week_of(today());
-    match daily.known.read().as_ref() {
+    let minutes: f64 = match daily.known.read().as_ref() {
         Some(k) => k.active.range(week..).filter_map(|(_, a)| a.figure.value).sum(),
         None => app.activities.read().iter().filter(|a| date_of(a) >= week).map(|a| a.summary.moving_s / 60.0).sum(),
-    }
+    };
+    // Nothing added up is minus zero.
+    minutes + 0.0
 }
 
 fn greeting(name: &str) -> String {

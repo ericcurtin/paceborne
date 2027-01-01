@@ -123,7 +123,7 @@ fn facts(a: &Activity, units: Units) -> String {
 }
 
 fn sums(outings: &[Outing], units: Units) -> String {
-    let sum = |f: &dyn Fn(&Activity) -> f64| outings.iter().map(|o| f(&o.activity)).sum::<f64>();
+    let sum = |f: &dyn Fn(&Activity) -> f64| outings.iter().map(|o| f(&o.activity)).sum::<f64>() + 0.0;
     let tiles = [
         ("Activities", count(outings.len() as i64)),
         ("Distance", units.distance_named(sum(&|a| a.summary.meters))),

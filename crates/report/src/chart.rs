@@ -34,7 +34,8 @@ pub fn line(
     let band = usual.into_iter().flat_map(|u| [u.0, u.1]);
     let (low, high) =
         shown.iter().map(|p| p.1).chain(band).fold((f64::MAX, f64::MIN), |(l, h), v| (l.min(v), h.max(v)));
-    if shown.len() < 2 {
+    // Fewer look like an empty picture.
+    if shown.len() < 4 {
         return String::new();
     }
     let grid = step((high - low).max(high.abs() * 0.02).max(0.5));
@@ -114,7 +115,10 @@ mod tests {
     #[test]
     fn lines_are_round_numbers() {
         assert_eq!((step(12.0), step(3.0), step(9000.0)), (5.0, 1.0, 2000.0));
-        let flat = Numbers::from([(day(1), 70.0), (day(2), 70.0)]);
-        assert!(!line("x", "", &flat, day(1), day(3), None).contains("NaN"));
+        let mut flat: Numbers = (1..4).map(|n| (day(n), 70.0)).collect();
+        assert!(line("x", "", &flat, day(1), day(5), None).is_empty());
+        flat.insert(day(4), 70.0);
+        let svg = line("x", "", &flat, day(1), day(5), None);
+        assert!(svg.contains("<path") && !svg.contains("NaN"));
     }
 }
