@@ -14,7 +14,7 @@ use crate::{
 };
 use chrono::{Days, NaiveDate};
 use dioxus::prelude::*;
-use paceborne_core::units::{count, duration};
+use paceborne_core::units::{count, duration, Units};
 use paceborne_diary::{water, Entry, Item};
 use paceborne_health::{Day, Kind};
 use paceborne_store::{Profile, Store};
@@ -75,7 +75,15 @@ impl Glance {
             let minutes = s.asleep().round() as i64;
             format!("{}:{:02} h", minutes / 60, minutes % 60)
         });
-        self.water = (drunk > 0.0).then(|| format!("{} l", (drunk / 10.0).round() / 100.0));
+        let drunk = day.get(Kind::Water).map_or(drunk, |v| drunk.max(v.value * 1000.0));
+        let scales = profile.scales(false);
+        self.water = (drunk > 0.0).then(|| {
+            if scales.weight == Units::Metric {
+                format!("{} l", (drunk / 10.0).round() / 100.0)
+            } else {
+                format!("{:.0} oz", drunk / scales.drink_factor())
+            }
+        });
         self.at = clock();
     }
 
