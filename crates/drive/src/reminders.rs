@@ -317,7 +317,10 @@ mod tests {
         for kind in [Kind::Cycle, Kind::Medicine, Kind::Range, Kind::Pulse] {
             assert!(list.iter().any(|r| r.kind == kind), "{kind:?}");
         }
-        assert!(!["Examplin", "eriod", "ycle", "calm minutes", "heart", "edicine"].iter().any(|w| text.contains(w)), "{text}");
+        assert!(
+            !["Examplin", "eriod", "ycle", "calm minutes", "heart", "edicine"].iter().any(|w| text.contains(w)),
+            "{text}"
+        );
         assert!(!plan(&settings, &day, date("2026-03-03")).iter().any(|r| r.kind == Kind::Cycle));
     }
 
