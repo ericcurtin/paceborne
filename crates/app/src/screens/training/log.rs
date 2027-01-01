@@ -138,7 +138,7 @@ pub fn Log() -> Element {
                                             span { key: "{i}", class: if date == now { "today" }, i { class: "none" } }
                                         } else {
                                             button { key: "{i}", class: if date == now { "today" }, "aria-label": "{day_name(date)}, {duration(time)}", onclick: move |_| open.set(Some(date)),
-                                                i { style: "width:{size(time):.2}rem;height:{size(time):.2}rem" }
+                                                i { style: "width:{size(time):.2}rem" }
                                             }
                                         }
                                     }

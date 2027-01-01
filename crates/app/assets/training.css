@@ -73,7 +73,7 @@
 .log-dots { align-items: center; min-height: 3rem; }
 .log-dots > * { width: 100%; height: 2.75rem; display: grid; place-items: center; border-radius: 12px; }
 .log-dots .today { background: var(--sunk); }
-.log-dots i { border-radius: 50%; background: var(--lamp); }
+.log-dots i { max-width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--lamp); }
 .log-dots i.none { width: .3125rem; height: .3125rem; background: var(--hold); }
 .log-period { width: 100%; text-align: start; display: flex; flex-direction: column; gap: .375rem; }
 .log-period + .log-period { border-top: 1px solid var(--line); padding-top: .75rem; }
