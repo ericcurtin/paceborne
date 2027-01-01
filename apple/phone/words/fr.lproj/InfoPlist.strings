@@ -1,0 +1,7 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+"NSBluetoothAlwaysUsageDescription" = "Pour lire ta ceinture cardiaque, ton capteur de foulée ou un autre capteur pendant l’enregistrement.";
+"NSLocationWhenInUseUsageDescription" = "Pour mesurer la distance et l’allure et tracer ton parcours pendant l’enregistrement. Il ne quitte jamais le téléphone.";
+"NSFaceIDUsageDescription" = "Pour déverrouiller Paceborne, quand tu as activé son verrouillage.";
+"NSMotionUsageDescription" = "Pour compter les pas pendant l’enregistrement. Ils font avancer la distance dans les tunnels et sur le tapis.";
+"NSHealthShareUsageDescription" = "Pour montrer tes pas, ton sommeil, ta fréquence cardiaque et tes séances venus de ta montre et d’autres applis. Ils ne quittent jamais le téléphone.";
+"NSHealthUpdateUsageDescription" = "Pour transmettre tes enregistrements et ton poids à tes autres applis de santé, quand tu l’as activé.";

@@ -164,6 +164,7 @@ fn gather() -> Result<Vec<Found>> {
     }
     files.sort();
     let mut all = packs()?;
+    all.extend(foods()?);
     for path in files {
         let file = path.strip_prefix(&crates).unwrap_or(&path).to_string_lossy().into_owned();
         let text = fs::read_to_string(&path).map_err(|e| format!("{file}: {e}"))?;
@@ -184,6 +185,29 @@ fn packs() -> Result<Vec<Found>> {
         Some(Found { text: text.into(), kind: Kind::Value, file: file.into(), line })
     });
     Ok(names.collect())
+}
+
+/// The foods of the table with their portions, and the simple dishes with how they are made.
+fn foods() -> Result<Vec<Found>> {
+    let mut all = Vec::new();
+    for name in ["common.txt", "ideas.txt"] {
+        let file = format!("food/data/{name}");
+        let text = fs::read_to_string(root().join("crates").join(&file)).map_err(|e| format!("{file}: {e}"))?;
+        for (line, at) in text.lines().zip(1..).filter(|(l, _)| !l.starts_with('#')) {
+            let cells: Vec<&str> = line.split('|').collect();
+            let (Some(food), Some(last)) = (cells.get(1), cells.last()) else { continue };
+            let mut add = |text: String| {
+                all.push(Found { text, kind: Kind::Value, file: file.clone(), line: at });
+            };
+            add((*food).into());
+            if name == "ideas.txt" {
+                add((*last).into());
+            } else {
+                last.split(';').filter_map(|p| p.split_once('=')).for_each(|(p, _)| add(format!("1 {}", p.trim())));
+            }
+        }
+    }
+    Ok(all)
 }
 
 fn sources(dir: &Path, files: &mut Vec<PathBuf>) {
@@ -316,6 +340,14 @@ impl Look {
                         // A date within a text: `"{day.said("%-d %b")}"`.
                         for date in text.split("said(\"").skip(1).filter_map(|t| t.split('"').next()) {
                             self.add(date.to_string(), Kind::Value, at);
+                        }
+                        // The same for `"{counted(n, "day", "days")}"`.
+                        for count in text.split("counted(").skip(1) {
+                            for word in
+                                count.split("\")}").next().into_iter().flat_map(|c| c.split('"').skip(1).step_by(2))
+                            {
+                                self.add(word.to_string(), Kind::Value, at);
+                            }
                         }
                         if !compared && !pattern && reads(&text) && self.claimed.insert((at.line, at.column)) {
                             self.add(text, Kind::Value, at);

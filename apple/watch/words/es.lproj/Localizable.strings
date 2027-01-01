@@ -1,0 +1,13 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+"Ready" = "Todo listo";
+"Start" = "Empezar";
+"Finished" = "Terminada";
+"Open Start in Paceborne on your iPhone. The first time, add this watch there as a heart-rate sensor." = "Abre Empezar en Paceborne en tu iPhone. La primera vez, añade allí este reloj como sensor de pulso.";
+"iPhone out of reach" = "iPhone fuera de alcance";
+"Paused" = "En pausa";
+"Resume" = "Seguir";
+"Finish" = "Terminar";
+"Pause" = "Pausa";
+"Lap" = "Vuelta";
+"Show my place" = "Mostrar dónde estoy";
+"Stop showing my place" = "Dejar de mostrar dónde estoy";

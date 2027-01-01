@@ -33,7 +33,7 @@ pub enum Lang {
 impl Lang {
     pub const ALL: [Self; 4] = [Self::English, Self::German, Self::Spanish, Self::French];
     /// The ones with a whole list. Only these can be chosen.
-    pub const READY: &[Self] = &[Self::English, Self::German];
+    pub const READY: &[Self] = &Self::ALL;
 
     pub fn code(self) -> &'static str {
         ["en", "de", "es", "fr"][self as usize]
@@ -138,6 +138,11 @@ pub fn value(text: &str) -> Cow<'_, str> {
 fn known(lang: Lang, text: &str) -> Cow<'_, str> {
     if text.len() > 400 || text.is_empty() {
         return Cow::Borrowed(text);
+    }
+    let inner = text.trim_matches(' ');
+    if inner.len() < text.len() {
+        let words = known(lang, inner);
+        return if words == inner { Cow::Borrowed(text) } else { Cow::Owned(text.replacen(inner, &words, 1)) };
     }
     if let Some(words) = find(lang, text) {
         return Cow::Borrowed(words);
@@ -263,7 +268,12 @@ fn fill(lang: Lang, key: &'static str, decimals: u32, holes: &[Arguments]) -> St
         .collect();
     let mut out = String::with_capacity(key.len() + 32);
     out.push_str(&key[..key.len() - key.trim_start().len()]);
-    put(&mut out, lang, find(lang, inner).unwrap_or(inner), &values);
+    match find(lang, inner) {
+        Some(words) => put(&mut out, lang, words, &values),
+        // A text of holes and marks only is in no list, but French has a space before a colon.
+        None if lang == Lang::French => put(&mut out, lang, &inner.replace("}: ", "}\u{a0}: "), &values),
+        None => put(&mut out, lang, inner, &values),
+    }
     out.push_str(&key[key.trim_end().len()..]);
     out
 }
@@ -394,10 +404,13 @@ mod tests {
         assert_eq!(day.said("%A, %-d %B"), "Montag, 2. März");
         assert_eq!(say!(" {km:.1} xx {} ", 2.5), " 5,2 xx 2,5 ");
         assert_eq!(value("12.5 xx"), "12,5 xx");
+        assert_eq!(value(" 12.5 xx  "), " 12,5 xx  ");
+        assert_eq!(value("  "), "  ");
         assert_eq!(value("v1.2.5"), "v1.2.5");
         assert_eq!(in_english(|| day.said("%-d %B")), "2 March");
         choose(Lang::French);
         assert_eq!(day.said("%A, %-d %B"), "Lundi 2 mars");
+        assert_eq!(say!("{}: {} xx", "a", 2.5), "a\u{a0}: 2,5 xx");
         choose(Lang::English);
 
         let mut out = String::new();

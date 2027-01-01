@@ -1,0 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+"NSBluetoothAlwaysUsageDescription" = "Para leer tu banda de pulso, tu sensor de zancada u otro sensor mientras grabas.";
+"NSHealthShareUsageDescription" = "Para enviar tu pulso a Paceborne en tu iPhone mientras grabas.";
+"NSHealthUpdateUsageDescription" = "El reloj solo mide todo el tiempo durante un entreno. Al final se descarta, porque tu iPhone guarda la grabación.";

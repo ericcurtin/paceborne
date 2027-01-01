@@ -144,6 +144,8 @@
 	, Bereich {1} bis {2}
 , second side
 	, zweite Seite
+, taken
+	, genommen
 , the amount is a guess
 	, die Menge ist geraten
 , up at {1}
@@ -166,28 +168,320 @@
 	, {1} bergauf
 0 of {1} min
 	0 von {1} min
+1 Italian tomato
+	1 Eiertomate
+1 Potato large
+	1 große Kartoffel
+1 Potato medium
+	1 mittlere Kartoffel
 1 activity
 	1 Aktivität
+1 almond
+	1 Mandel
+1 anchovies
+	1 Sardelle
+1 anchovy
+	1 Sardelle
+1 apricot
+	1 Aprikose
+1 apricot half with liquid
+	1 Aprikosenhälfte mit Saft
+1 artichoke
+	1 Artischocke
+1 avocado
+	1 Avocado
+1 bag
+	1 Tüte
+1 bagel
+	1 Bagel
+1 bar
+	1 Riegel
+1 beet
+	1 Rübe
+1 beets
+	1 Rübe
+1 berries
+	1 Beere
+1 biscuit
+	1 Keks
+1 biscuits
+	1 Keks
+1 block
+	1 Block
+1 breast
+	1 Brust
+1 burrito
+	1 Burrito
+1 burrito frozen
+	1 Burrito, tiefgekühlt
+1 cabbage roll
+	1 Kohlroulade
+1 cake
+	1 Stück
+1 cakes
+	1 Stück
+1 cantaloupe balls
+	1 Melonenkugel
+1 carrot
+	1 Karotte
+1 carton
+	1 Packung
+1 chayote
+	1 Chayote
 1 cheer
 	1 Anfeuerung
+1 cherry
+	1 Kirsche
+1 chicken
+	1 Hähnchen
+1 chips
+	1 Chip
+1 chop
+	1 Kotelett
+1 clove
+	1 Zehe
+1 cookie
+	1 Keks
+1 cracker
+	1 Cracker
+1 crackers
+	1 Cracker
+1 crackers square
+	1 Cracker, eckig
+1 crepe
+	1 Crêpe
+1 crispbread
+	1 Knäckebrot
+1 croissant
+	1 Croissant
 1 crossing. Touch it to remove it, or the map to mark another one.
 	1 Kreuzung. Tippe sie an, um sie zu entfernen, oder auf die Karte, um eine weitere zu markieren.
+1 crust
+	1 Boden
+1 cucumber
+	1 Gurke
+1 cup
+	1 Tasse
+1 cup arils
+	1 Tasse Kerne
+1 cup chips
+	1 Tasse Chips
+1 cup chopped
+	1 Tasse, gehackt
+1 cup hearts
+	1 Tasse Herzen
+1 cup of miniature
+	1 Tasse, ganz klein
+1 cup penne
+	1 Tasse Penne
+1 cup pieces
+	1 Tasse, in Stücken
+1 cup prepared
+	1 Tasse, zubereitet
+1 cup shelled
+	1 Tasse, ohne Schale
+1 cup shredded
+	1 Tasse, geraspelt
+1 cup sliced
+	1 Tasse, in Scheiben
+1 cup slices
+	1 Tasse, in Scheiben
+1 cup spaghetti
+	1 Tasse Spaghetti
+1 cup spaghetti not packed
+	1 Tasse Spaghetti, locker
+1 cup spaghetti packed
+	1 Tasse Spaghetti, gedrückt
+1 cup sprigs
+	1 Tasse Zweige
+1 cup whole kernels
+	1 Tasse ganze Kerne
+1 cupcake
+	1 Cupcake
+1 date
+	1 Dattel
 1 day
 	1 Tag
 1 day left
 	Noch 1 Tag
+1 doughnut hole
+	1 Donutbällchen
+1 doughnut stick
+	1 Donutstange
+1 drink
+	1 Getränk
+1 drink box
+	1 Trinkpäckchen
+1 drumstick with sauce
+	1 Unterschenkel mit Soße
+1 drumstick with skin
+	1 Unterschenkel mit Haut
+1 drumstick without skin
+	1 Unterschenkel ohne Haut
+1 duck
+	1 Ente
+1 each
+	1 Stück
+1 each quesadilla
+	1 Quesadilla
+1 each taco
+	1 Taco
+1 ear
+	1 Kolben
+1 ear medium
+	1 mittlerer Kolben
+1 ear small
+	1 kleiner Kolben
+1 egg
+	1 Ei
+1 egg roll
+	1 Frühlingsrolle
+1 eggplant
+	1 Aubergine
+1 enchilada
+	1 Enchilada
 1 exercise
 	1 Übung
+1 extra large
+	1 sehr großes Stück
+1 extra small
+	1 sehr kleines Stück
+1 fajita
+	1 Fajita
+1 fig
+	1 Feige
+1 fillet
+	1 Filet
+1 floweret
+	1 Röschen
+1 flowerets
+	1 Röschen
 1 follower
 	1 Follower
+1 frankfurter
+	1 Würstchen
+1 fruit
+	1 Frucht
+1 fruit without peel
+	1 Frucht ohne Schale
+1 fruit without refuse
+	1 Frucht, essbarer Teil
+1 fruit without skin and seeds
+	1 Frucht ohne Schale und Kerne
+1 glass
+	1 Glas
+1 goose
+	1 Gans
+1 grapes
+	1 Traube
+1 gumdrops
+	1 Fruchtgummi
+1 gummy bears
+	1 Gummibärchen
+1 half
+	1 Hälfte
+1 half circle
+	1 Halbkreis
+1 halves
+	1 Hälfte
+1 head
+	1 Kopf
+1 honeydew balls
+	1 Melonenkugel
 1 hour
 	1 Stunde
 1 hour without movement.
 	1 Stunde ohne Bewegung.
+1 individual
+	1 Portion
+1 item
+	1 Stück
+1 jigger
+	1 Schnapsglas
+1 kernel
+	1 Kern
+1 kernels
+	1 Kern
+1 large
+	1 großes Stück
+1 leaf
+	1 Blatt
+1 leaf inner
+	1 inneres Blatt
+1 leaf outer
+	1 äußeres Blatt
+1 leaves
+	1 Blatt
+1 leek
+	1 Stange Lauch
+1 leg with sauce
+	1 Keule mit Soße
+1 link
+	1 Wurst
+1 link cooked
+	1 Wurst, gegart
+1 liver
+	1 Leber
+1 medium
+	1 mittleres Stück
+1 mini
+	1 Mini
+1 mini bagel
+	1 Mini-Bagel
+1 mini burrito
+	1 Mini-Burrito
+1 mini taco
+	1 Mini-Taco
+1 miniature box
+	1 kleine Schachtel
 1 mission
 	1 Mission
+1 muffin
+	1 Muffin
+1 mushrooms
+	1 Pilz
+1 nuts
+	1 Nuss
+1 olive
+	1 Olive
+1 order
+	1 Portion
+1 packet
+	1 Päckchen
+1 pancake
+	1 Pfannkuchen
+1 parsnip
+	1 Pastinake
+1 pastry
+	1 Gebäckstück
+1 pat
+	1 Stückchen
+1 pattie
+	1 Bratling
+1 patty
+	1 Bratling
+1 pea pods
+	1 Schote
+1 peanut
+	1 Erdnuss
+1 pepper
+	1 Schote
 1 person
 	1 Person
+1 pie
+	1 ganzer Kuchen
+1 piece
+	1 Stück
+1 piece corner
+	1 Eckstück
+1 piece side
+	1 Randstück
+1 pieces
+	1 Stück
+1 pita
+	1 Pita
+1 plantain
+	1 Kochbanane
 1 point for 2 active minutes
 	1 Punkt für 2 aktive Minuten
 1 point for 2 minutes of an activity
@@ -196,12 +490,154 @@
 	1 Punkt für 200 Schritte
 1 point for a calm minute
 	1 Punkt für eine ruhige Minute
+1 pomegranate
+	1 Granatapfel
+1 portion
+	1 Portion
+1 potato
+	1 Kartoffel
+1 potato large
+	1 große Kartoffel
+1 potato medium
+	1 mittlere Kartoffel
+1 pretzel
+	1 Brezel
+1 prune
+	1 Trockenpflaume
+1 raspberries
+	1 Himbeere
+1 regular
+	1 normales Stück
+1 ring
+	1 Ring
+1 rings
+	1 Ring
+1 roast
+	1 Braten
+1 roll
+	1 Rolle oder Brötchen
+1 root
+	1 Wurzel
+1 sandwich
+	1 Sandwich
+1 sardine
+	1 Sardine
+1 sardines
+	1 Sardine
+1 scoop
+	1 Messlöffel oder Kugel
 1 serving ({1})
 	1 Portion ({1})
+1 sheet
+	1 Blatt
+1 sheets
+	1 Blatt
+1 shell
+	1 Schale
+1 shoot
+	1 Spross
+1 slice
+	1 Scheibe
+1 slice crust not eaten
+	1 Scheibe ohne Rinde
+1 slice large
+	1 große Scheibe
+1 slice or ring
+	1 Scheibe oder Ring
+1 slice presliced
+	1 Scheibe, fertig geschnitten
+1 slice regular
+	1 normale Scheibe
+1 slices
+	1 Scheibe
+1 small
+	1 kleines Stück
+1 small box
+	1 kleine Schachtel
+1 small ear
+	1 kleiner Kolben
+1 small fruit
+	1 kleine Frucht
+1 small glass
+	1 kleines Glas
+1 small or frozen
+	1 kleines oder tiefgekühltes Stück
+1 small pie
+	1 kleiner Kuchen
+1 small quiche
+	1 kleine Quiche
+1 snack stick
+	1 Snackstange
+1 spear
+	1 Stange
+1 spear tip
+	1 Spitze
+1 spears
+	1 Stange
+1 sprig
+	1 Zweig
+1 sprigs
+	1 Zweig
+1 sprout
+	1 Röschen
+1 square
+	1 Quadrat
+1 stalk
+	1 Stange
+1 steak
+	1 Steak
+1 stick
+	1 Stange
+1 strip
+	1 Streifen
+1 strips
+	1 Streifen
+1 tablespoon
+	1 Esslöffel
+1 taco
+	1 Taco
 1 takes part
 	1 macht mit
+1 tbsp
+	1 Esslöffel
+1 tbsp chopped
+	1 Esslöffel, gehackt
+1 thigh with skin
+	1 Oberschenkel mit Haut
+1 thigh without skin
+	1 Oberschenkel ohne Haut
+1 tomato
+	1 Tomate
+1 tortilla
+	1 Tortilla
+1 tortilla medium
+	1 mittlere Tortilla
+1 tsp
+	1 Teelöffel
+1 tsp chopped
+	1 Teelöffel, gehackt
+1 tsp packed
+	1 Teelöffel, gedrückt
+1 tsp unpacked
+	1 Teelöffel, locker
+1 twists
+	1 Brezelchen
 1 value added
 	1 Wert hinzugefügt
+1 wafer
+	1 Waffelblatt
+1 waffle
+	1 Waffel
+1 waterchestnuts
+	1 Wasserkastanie
+1 watermelon balls
+	1 Melonenkugel
+1 wedge
+	1 Spalte
+1 wedge or slice
+	1 Spalte oder Scheibe
+1 wrap
+	1 Wrap
 1,000 metres up in 30 days.
 	1.000 Höhenmeter in 30 Tagen.
 1,906 healthy people rested for five minutes with an ECG. The screen shows the mean of your age and sex, and the standard deviation. Without a sex, both are shown.
@@ -258,6 +694,8 @@
 	7000 Schritte am Tag. In großen Studien waren Menschen mit so vielen Schritten seltener krank als Menschen mit wenigen.
 9 minutes more
 	Noch 9 Minuten
+; without jumps
+	; ohne Sprünge
 ; without {1}
 	; ohne {1}
 >A little harder
@@ -880,6 +1318,8 @@ Against {1}, {2} left
 	Gegen {1}, noch {2}
 Against, from
 	Gegen, von
+Agave syrup
+	Agavendicksaft
 Age
 	Alter
 Age and sex
@@ -898,6 +1338,8 @@ Alarm in light sleep, snoring, light and noise
 	Wecken im leichten Schlaf, Schnarchen, Licht und Geräusche
 Alcohol
 	Alkohol
+Alfalfa sprouts
+	Alfalfasprossen
 All
 	Alle
 All activities
@@ -1002,10 +1444,16 @@ Allow position
 	Standort erlauben
 Allowed
 	Erlaubt
+Almond butter
+	Mandelmus
 Almond milk, unsweetened
 	Mandeldrink, ungesüßt
+Almond paste
+	Marzipanrohmasse
 Almonds
 	Mandeln
+Almonds, roasted, salted
+	Mandeln, geröstet, gesalzen
 Alone
 	Allein
 Alpine skiing
@@ -1020,6 +1468,8 @@ Am I getting faster?
 	Am I getting faster?
 Am I less tense on days with a calm break?
 	Bin ich an Tagen mit einer ruhigen Pause weniger angespannt?
+Amaranth, cooked
+	Amarant, gekocht
 Among the highest quarter
 	Im höchsten Viertel
 Among the highest tenth
@@ -1132,6 +1582,8 @@ An online connection
 	Eine Online-Verbindung
 Anaerobic capacity
 	Anaerobe Kapazität
+Anchovies in oil
+	Sardellen in Öl
 And again. The breath in comes by itself.
 	Und noch einmal. Das Einatmen kommt von selbst.
 And not your best one
@@ -1188,6 +1640,28 @@ Anybody who holds the phone can read this card without unlocking it
 	Wer das Telefon in der Hand hält, kann diese Karte ohne Entsperren lesen
 Appetite
 	Appetit
+Apple crumble, American style
+	Apfel-Crumble, amerikanische Art
+Apple juice
+	Apfelsaft
+Apple pie
+	Gedeckter Apfelkuchen
+Apple sauce, unsweetened
+	Apfelmus, ungesüßt
+Apple with cheese
+	Apfel mit Käse
+Apple, dried
+	Apfel, getrocknet
+Apple, peeled
+	Apfel, geschält
+Apple, with skin
+	Apfel, mit Schale
+Apricot
+	Aprikose
+Apricots, canned in juice
+	Aprikosen in Saft, aus der Dose
+Apricots, dried
+	Aprikosen, getrocknet
 Are you in for this one on Sunday?
 	Bist du am Sonntag dabei?
 Arm and leg long
@@ -1212,6 +1686,8 @@ Around {1}, most likely between {2} and {3}.
 	Um den {1}, am wahrscheinlichsten zwischen {2} und {3}.
 Arrived
 	Angekommen
+Artichoke, boiled
+	Artischocke, gekocht
 As a file
 	Als Datei
 As a picture
@@ -1284,6 +1760,10 @@ Asleep last night
 	Schlaf letzte Nacht
 Asleep, mean
 	Geschlafen, Mittel
+Asparagus, boiled
+	Spargel, gekocht
+Asparagus, raw
+	Spargel, roh
 At 10:00, when a value of the night left your usual range for two days or more. This is not an alarm
 	Um 10:00, wenn ein Wert der Nacht zwei Tage oder länger außerhalb deines üblichen Bereichs lag. Das ist kein Alarm
 At 18:30, when a goal is still open after days in a row
@@ -1344,6 +1824,10 @@ Athletes often have a low heart rate, and coffee, fever or worry raise it. Ask y
 	Sportliche Menschen haben oft einen niedrigen Puls, und Kaffee, Fieber oder Sorgen treiben ihn hoch. Frag deine Ärztin, welche Grenzen zu dir passen. Bei Brustschmerzen, Ohnmacht oder Atemnot ruf sofort Hilfe, egal was ein Tracker sagt.
 Attacks
 	Attacken
+Aubergine, boiled
+	Aubergine, gekocht
+Aubergine, raw
+	Aubergine, roh
 Average
 	Durchschnitt
 Average heart rate
@@ -1360,6 +1844,10 @@ Average, estimate
 	Durchschnitt, geschätzt
 Averages of weeks, months and years
 	Durchschnitte von Wochen, Monaten und Jahren
+Avocado
+	Avocado
+Avocado oil
+	Avocadoöl
 Awake
 	Wach
 Awake after falling asleep
@@ -1426,18 +1914,48 @@ Background
 	Hintergrund
 Backup
 	Sicherung
+Bacon, fried
+	Speck, gebraten
+Bacon, lettuce and tomato sandwich
+	Sandwich mit Speck, Salat und Tomate
 Badges
 	Abzeichen
 Badminton
 	Badminton
+Bagel
+	Bagel
+Baguette, white
+	Baguette, weiß
+Bake the potato at 200 degrees for about an hour. Open it and fill it with the warm beans and the cheese.
+	Die Kartoffel bei 200 Grad etwa eine Stunde backen. Aufschneiden und mit den warmen Bohnen und dem Käse füllen.
+Bake the salmon at 180 degrees for about 15 minutes while potatoes and beans cook.
+	Den Lachs bei 180 Grad etwa 15 Minuten backen, während Kartoffeln und Bohnen kochen.
+Bake the sweet potato at 200 degrees for 45 minutes. Stir tahini and lemon with water for the sauce.
+	Die Süßkartoffel bei 200 Grad 45 Minuten backen. Für die Soße Tahin und Zitrone mit Wasser verrühren.
+Baked beans, canned
+	Gebackene Bohnen in Tomatensoße, aus der Dose
+Baked potato with beans
+	Ofenkartoffel mit Bohnen
+Baklava
+	Baklava
 Balance, hips
 	Gleichgewicht, Hüften
 Balanced
 	Ausgeglichen
+Bamboo shoots, boiled
+	Bambussprossen, gekocht
+Banana
+	Banane
+Banana with kefir
+	Banane mit Kefir
+Bananas, dried
+	Bananen, getrocknet
 Bandages
 	Verbände
 Banister, Calvert, Savage, Bach 1975, Aust J Sports Med 7:57-61. Morton, Fitz-Clarke, Banister 1990, J Appl Physiol 69:1171-1177.
 	Banister, Calvert, Savage, Bach 1975, Aust J Sports Med 7:57-61. Morton, Fitz-Clarke, Banister 1990, J Appl Physiol 69:1171-1177.
+Barbecue sauce
+	Barbecuesoße
 Barcode
 	Barcode
 Barcode {1}
@@ -1446,6 +1964,8 @@ Barcodes, pulse from a fingertip and breathing from the chest, only while that p
 	Barcodes, Puls an der Fingerspitze und Atmung am Brustkorb, nur solange diese Seite offen ist. Es wird kein Bild behalten.
 Base
 	Grundlage
+Basil
+	Basilikum
 Basketball
 	Basketball
 Batch number
@@ -1464,8 +1984,14 @@ Beach Lane
 	Beach Lane
 Beacon hill
 	Signalhügel
+Bean sprouts, mung
+	Mungbohnensprossen
+Beans, black, boiled
+	Bohnen, schwarz, gekocht
 Beans, kidney, canned
-	Kidneybohnen aus der Dose
+	Kidneybohnen, aus der Dose
+Beans, white, boiled
+	Bohnen, weiß, gekocht
 Beat
 	Takt
 Beat your own best
@@ -1484,10 +2010,46 @@ Beds
 	Betten
 Beef
 	Rind
+Beef fillet steak, grilled
+	Rinderfilet, gegrillt
+Beef jerky
+	Trockenfleisch vom Rind
+Beef mince, 10 % fat, fried
+	Rinderhack, 10 % Fett, gebraten
+Beef mince, 20 % fat, fried
+	Rinderhack, 20 % Fett, gebraten
+Beef rib-eye steak, grilled
+	Rinder-Entrecôte, gegrillt
+Beef roast
+	Rinderbraten
+Beef steak, sirloin, grilled
+	Rumpsteak vom Rind, gegrillt
+Beef stew
+	Rindereintopf
+Beef stew, canned
+	Rindereintopf, aus der Dose
+Beef stroganoff
+	Bœuf Stroganoff
+Beef stroganoff with noodles
+	Bœuf Stroganoff mit Nudeln
+Beef with buckwheat and mushrooms
+	Rind mit Buchweizen und Pilzen
+Beef, braised
+	Rindfleisch, geschmort
 Beer
 	Bier
+Beer, light
+	Leichtbier
+Beer, no alcohol
+	Bier, alkoholfrei
 Beetle on its back
 	Käfer auf dem Rücken
+Beetroot, boiled
+	Rote Bete, gekocht
+Beetroot, pickled
+	Rote Bete, eingelegt
+Beetroot, raw
+	Rote Bete, roh
 Before
 	Davor
 Before a meal
@@ -1624,16 +2186,42 @@ Between {1} and {2}, from {3}.
 	Zwischen {1} und {2}, aus {3}.
 Beyond this gate the water rises and falls. A seal looks at you, and is not impressed.
 	Hinter diesem Tor steigt und fällt das Wasser. Ein Seehund sieht dich an und ist nicht beeindruckt.
+Bibimbap
+	Bibimbap
 Biggest climb
 	Größter Anstieg
 Bike
 	Rad
+Biryani with chicken
+	Biryani mit Huhn
+Biryani with vegetables
+	Biryani mit Gemüse
+Biscuits, chocolate chip
+	Kekse mit Schokostückchen
+Biscuits, chocolate sandwich
+	Doppelkekse mit Schokolade
+Biscuits, digestive style
+	Vollkornkekse, Digestive-Art
+Biscuits, ginger
+	Ingwerkekse
+Biscuits, oatmeal
+	Haferkekse
+Biscuits, peanut butter
+	Kekse mit Erdnussbutter
 Black beach
 	Schwarzer Strand
+Black pudding
+	Blutwurst
 Black sheds stand in a row. Somebody mends a net and nods without looking up.
 	Schwarze Schuppen stehen in einer Reihe. Jemand flickt ein Netz und nickt, ohne aufzusehen.
+Black-eyed beans, boiled
+	Augenbohnen, gekocht
+Blackberries
+	Brombeeren
 Bleeding
 	Blutung
+Blend both, or drink the kefir with the banana.
+	Beides mixen oder den Kefir zur Banane trinken.
 Bloating
 	Blähbauch
 Block
@@ -1650,6 +2238,10 @@ Blood sugar at that moment. It matters whether you had eaten before.
 	Blutzucker in diesem Moment. Es ist wichtig, ob du vorher gegessen hattest.
 Blue road shoes
 	Blaue Straßenschuhe
+Blueberries
+	Heidelbeeren
+Blueberries, dried
+	Heidelbeeren, getrocknet
 Bluetooth is switched off
 	Bluetooth ist ausgeschaltet
 Bluetooth sensor
@@ -1670,10 +2262,18 @@ Body temperature
 	Körpertemperatur
 Body, food and cycle
 	Körper, Essen und Zyklus
+Boil the beans for five minutes and add the sesame.
+	Die Bohnen fünf Minuten kochen und den Sesam dazugeben.
+Boil the eggs for seven to nine minutes. Butter the bread and put eggs and tomato on it.
+	Die Eier sieben bis neun Minuten kochen. Das Brot mit Butter bestreichen und mit Ei und Tomate belegen.
+Boiled sweets
+	Bonbons
 Books
 	Bücher
 Born in {1}
 	Geboren {1}
+Borscht
+	Borschtsch
 Both are estimates. The advice on light is for the eye and weighs blue light more, a phone measures white light where it lies. Microphones of phones may be off by 3 dB and more, and very quiet rooms drown in their own noise. A phone that lies face down sees no light.
 	Beides sind Schätzungen. Die Empfehlung zum Licht gilt für das Auge und gewichtet blaues Licht stärker, ein Handy misst weißes Licht dort, wo es liegt. Mikrofone von Handys können um 3 dB und mehr danebenliegen, und sehr leise Räume gehen in ihrem eigenen Rauschen unter. Ein Handy, das auf dem Display liegt, sieht kein Licht.
 Both halves were about equally fast.
@@ -1694,14 +2294,42 @@ Boxing
 	Boxen
 Boxing without a partner
 	Boxen ohne Gegner
+Bran flakes
+	Kleieflocken
 Brand, if any
 	Marke, falls vorhanden
+Bratwurst, cooked
+	Bratwurst, gebraten
+Brazil nuts
+	Paranüsse
+Bread pudding
+	Brotauflauf, süß
+Bread rolls, white
+	Brötchen, weiß
+Bread with cottage cheese and radish
+	Brot mit Hüttenkäse und Radieschen
+Bread, Italian
+	Brot, italienisch
+Bread, gluten free
+	Brot, glutenfrei
+Bread, multi-grain
+	Mehrkornbrot
+Bread, oatmeal
+	Haferbrot
+Bread, pumpernickel
+	Pumpernickel
+Bread, raisin
+	Rosinenbrot
 Bread, rye
 	Roggenbrot
 Bread, white
 	Weißbrot
 Bread, wholemeal
 	Vollkornbrot
+Breadcrumbs
+	Paniermehl
+Breadfruit, raw
+	Brotfrucht, roh
 Breakfast
 	Frühstück
 Breathe and rest
@@ -1778,12 +2406,24 @@ Brisk enough to breathe deeper, easy enough to talk.
 	Zügig genug, um tiefer zu atmen, locker genug, um zu reden.
 Brisk walk
 	Zügiges Gehen
+Broad beans, boiled
+	Dicke Bohnen, gekocht
+Broccoli, boiled
+	Brokkoli, gekocht
+Broccoli, raw
+	Brokkoli, roh
 Brought home
 	Mitgebracht
 Brought in
 	Hereingeholt
 Brown water joins the clear one. For a while they flow side by side.
 	Braunes Wasser kommt zum klaren. Eine Weile fließen sie nebeneinander.
+Brownie
+	Brownie
+Brussels sprouts, boiled
+	Rosenkohl, gekocht
+Buckwheat, cooked
+	Buchweizen, gekocht
 Build
 	Bauen
 Build your own
@@ -1806,20 +2446,40 @@ Builds strength with little impact.
 	Baut Kraft auf, mit wenig Stößen.
 Builds the long run and the pace that can be held for a half marathon.
 	Baut den langen Lauf auf und die Pace, die sich über einen Halbmarathon halten lässt.
+Bulgur salad with herbs
+	Bulgursalat mit Kräutern
 Bulgur, cooked
 	Bulgur, gekocht
+Bulgur, dry
+	Bulgur, trocken
 Bull and others 2019, npj Digital Medicine 2:83. Wilcox and others 1995, N Engl J Med 333:1517-1521. Frank-Herrmann and others 2007, Hum Reprod 22:1310-1319. Usual ranges: Munro and others 2018, Int J Gynaecol Obstet 143:393-408.
 	Bull und andere 2019, npj Digital Medicine 2:83. Wilcox und andere 1995, N Engl J Med 333:1517-1521. Frank-Herrmann und andere 2007, Hum Reprod 22:1310-1319. Übliche Bereiche: Munro und andere 2018, Int J Gynaecol Obstet 143:393-408.
 Bull and others 2020, WHO guidelines on physical activity, Br J Sports Med 54:1451-1462. Limits: Garber and others 2011, ACSM position stand, Med Sci Sports Exerc 43:1334-1359.
 	Bull und andere 2020, WHO guidelines on physical activity, Br J Sports Med 54:1451-1462. Grenzen: Garber und andere 2011, ACSM position stand, Med Sci Sports Exerc 43:1334-1359.
 Bull and others 2020, WHO guidelines on physical activity, Br J Sports Med 54:1451-1462. Limits: Garber and others 2011, Med Sci Sports Exerc 43:1334-1359. Steps: Tudor-Locke and others 2018, Br J Sports Med 52:776-788.
 	Bull und andere 2020, WHO guidelines on physical activity, Br J Sports Med 54:1451-1462. Grenzen: Garber und andere 2011, Med Sci Sports Exerc 43:1334-1359. Schritte: Tudor-Locke und andere 2018, Br J Sports Med 52:776-788.
+Burger bun
+	Burgerbrötchen
+Burger with two patties
+	Burger, doppelt
 Burpee broad jumps
 	Burpee-Weitsprünge
 Burpees
 	Burpees
+Burrito with beans
+	Burrito mit Bohnen
+Burrito with beef and beans
+	Burrito mit Rind und Bohnen
+Burrito with chicken and rice
+	Burrito mit Huhn und Reis
 Butter, salted
 	Butter, gesalzen
+Butter, unsalted
+	Butter, ungesalzen
+Buttermilk
+	Buttermilch
+Butternut squash, baked
+	Butternusskürbis, gebacken
 Button of the headset
 	Taste des Headsets
 By
@@ -1842,8 +2502,20 @@ By your own notes you drank less than usual for this time of the day.
 	Nach deinen eigenen Notizen hast du weniger getrunken als um diese Tageszeit üblich.
 By {1}
 	Bis {1}
+Cabbage, raw
+	Kohl, roh
+Cabbage, red, boiled
+	Rotkohl, gekocht
+Cabbage, red, raw
+	Rotkohl, roh
+Cabbage, savoy, boiled
+	Wirsing, gekocht
+Cabbage, white, boiled
+	Weißkohl, gekocht
 Cadence
 	Kadenz
+Caesar salad, no dressing
+	Caesar Salad, ohne Dressing
 Calf
 	Wade
 Calf raise
@@ -1888,12 +2560,48 @@ Cape and back
 	Zum Kap und zurück
 Cape of cranes
 	Kap der Kraniche
+Capers
+	Kapern
+Caramels
+	Karamellbonbons
 Carbohydrate
 	Kohlenhydrate
+Carp, cooked
+	Karpfen, gegart
+Carrot cake
+	Karottenkuchen
+Carrot juice
+	Karottensaft
+Carrot, raw
+	Karotte, roh
+Carrots, boiled
+	Karotten, gekocht
+Cashew butter
+	Cashewmus
+Cashews
+	Cashewkerne
+Cashews, roasted, salted
+	Cashewkerne, geröstet, gesalzen
+Cassava, raw
+	Maniok, roh
+Catfish, cooked
+	Wels, gegart
+Cauliflower, boiled
+	Blumenkohl, gekocht
+Cauliflower, raw
+	Blumenkohl, roh
 Causeway
 	Dammstraße
 Causeway 40 km
 	Dammstraße 40 km
+Caviar
+	Kaviar
+Celeriac, raw
+	Knollensellerie, roh
+Celery
+	Staudensellerie
+Cereal bar with nuts
+	Müsliriegel mit Nüssen
 Certificate
 	Urkunde
 Chair dip
@@ -1966,6 +2674,8 @@ Changing
 	Wechselhaft
 Chapel Lane
 	Chapel Lane
+Chard, boiled
+	Mangold, gekocht
 Chase
 	Verfolgung
 Chases
@@ -1974,36 +2684,162 @@ Chat deleted
 	Chat gelöscht
 Chatting all the way
 	Die ganze Zeit geredet
+Chayote, raw
+	Chayote, roh
 Cheer
 	Anfeuern
 Cheers
 	Anfeuerungen
+Cheese sandwich
+	Käsesandwich
+Cheese sauce
+	Käsesoße
+Cheese slices, processed
+	Schmelzkäsescheiben
+Cheese, Brie
+	Käse, Brie
+Cheese, Camembert
+	Käse, Camembert
 Cheese, Cheddar
-	Cheddar
+	Käse, Cheddar
+Cheese, Edam
+	Käse, Edamer
 Cheese, Gouda
-	Gouda
+	Käse, Gouda
+Cheese, Gruyère
+	Käse, Greyerzer
 Cheese, Parmesan
-	Parmesan
+	Käse, Parmesan
+Cheese, Roquefort
+	Käse, Roquefort
+Cheese, Swiss
+	Käse, Emmentaler Art
+Cheese, blue
+	Käse, Blauschimmel
 Cheese, cottage, 2 % fat
 	Hüttenkäse, 2 % Fett
+Cheese, cottage, dry, fat free
+	Hüttenkäse, trocken, fettfrei
+Cheese, cream
+	Frischkäse
+Cheese, cream, low fat
+	Frischkäse, fettarm
 Cheese, feta
-	Feta
+	Käse, Feta
+Cheese, fontina
+	Käse, Fontina
+Cheese, goat, hard
+	Ziegenkäse, hart
+Cheese, goat, soft
+	Ziegenkäse, weich
+Cheese, mozzarella
+	Käse, Mozzarella
+Cheese, provolone
+	Käse, Provolone
+Cheese, queso blanco
+	Käse, Queso blanco
 Cheese, ricotta
-	Ricotta
+	Käse, Ricotta
+Cheeseburger
+	Cheeseburger
+Cheesecake
+	Käsekuchen
+Cherimoya
+	Cherimoya
+Cherries, sour
+	Sauerkirschen
+Cherries, sweet
+	Süßkirschen
+Cherry juice, tart
+	Sauerkirschsaft
 Cherry terraces
 	Kirschterrassen
 Chest
 	Brust
 Chest, arms, shoulders
 	Brust, Arme, Schultern
+Chestnuts, roasted
+	Esskastanien, geröstet
+Chia seeds
+	Chiasamen
 Chicken
 	Hähnchen
+Chicken breast, raw
+	Hähnchenbrust, roh
 Chicken breast, roasted, no skin
 	Hähnchenbrust, gebraten, ohne Haut
+Chicken burger
+	Chickenburger
+Chicken drumstick, roasted, no skin
+	Hähnchenunterschenkel, gebraten, ohne Haut
+Chicken liver, cooked
+	Hühnerleber, gegart
+Chicken mince, cooked
+	Hähnchenhack, gegart
+Chicken noodle soup
+	Hühnersuppe mit Nudeln
+Chicken nuggets
+	Chicken Nuggets
+Chicken stew
+	Hühnereintopf
+Chicken stock
+	Hühnerbrühe
+Chicken thigh, roasted, no skin
+	Hähnchenoberschenkel, gebraten, ohne Haut
+Chicken wings, roasted
+	Hähnchenflügel, gebraten
+Chicken with rice and broccoli
+	Hähnchen mit Reis und Brokkoli
+Chicken wrap
+	Wrap mit Hähnchen
+Chicken, roasted, with skin
+	Hähnchen, gebraten, mit Haut
+Chickpea salad with feta
+	Kichererbsensalat mit Feta
+Chickpeas, boiled
+	Kichererbsen, gekocht
+Chickpeas, canned
+	Kichererbsen, aus der Dose
+Chickpeas, dry
+	Kichererbsen, trocken
+Chicory, white
+	Chicorée
 Child's pose
 	Kindhaltung
+Chilli pepper, red
+	Chilischote, rot
+Chilli sauce, hot
+	Chilisoße, scharf
+Chilli with beans
+	Chili mit Bohnen
+Chilli with meat and beans
+	Chili con Carne
+Chinese cabbage, raw
+	Chinakohl, roh
+Chives
+	Schnittlauch
+Chocolate bar with peanuts and caramel
+	Schokoriegel mit Erdnüssen und Karamell
+Chocolate cake with icing
+	Schokoladenkuchen mit Glasur
+Chocolate hazelnut spread
+	Nuss-Nougat-Creme
+Chocolate milk
+	Schokomilch
+Chocolate mousse
+	Mousse au Chocolat
+Chocolate pudding
+	Schokoladenpudding
+Chocolate, dark, 45 to 59 %
+	Zartbitterschokolade, 45 bis 59 %
+Chocolate, dark, 60 to 69 %
+	Zartbitterschokolade, 60 bis 69 %
+Chocolate, dark, 70 to 85 %
+	Zartbitterschokolade, 70 bis 85 %
 Chocolate, milk
-	Milchschokolade
+	Schokolade, Vollmilch
+Chocolate, white
+	Schokolade, weiß
 Choice
 	Entscheidung
 Choices
@@ -2078,12 +2914,26 @@ Choose what others see
 	Wählen, was andere sehen
 Choose what you want to do each day, week, month or year. Days off are part of it.
 	Wähle, was du jeden Tag, jede Woche, jeden Monat oder jedes Jahr tun willst. Freie Tage gehören dazu.
+Chorizo, raw
+	Chorizo, roh
+Chow mein with beef
+	Chow Mein mit Rind
 Church Row
 	Church Row
+Cider with alcohol
+	Apfelwein, Cidre
+Cinnamon
+	Zimt
+Cinnamon roll
+	Zimtschnecke
 Circuit of five
 	Zirkel mit fünf
 City of bridges
 	Stadt der Brücken
+Clam chowder
+	Muschelsuppe, cremig
+Clams, cooked
+	Venusmuscheln, gegart
 Clean, if you do not ask how old.
 	Sauber, wenn du nicht fragst, wie alt.
 Clear
@@ -2100,6 +2950,8 @@ Cleared. Saved areas are still here.
 	Geleert. Gespeicherte Gebiete sind noch da.
 Clearly less than your usual week. Good for a break, too little to keep your fitness for long.
 	Deutlich weniger als deine übliche Woche. Gut für eine Pause, auf Dauer zu wenig, um deine Fitness zu halten.
+Clementine
+	Clementine
 Climb
 	Anstieg
 Climbed
@@ -2140,8 +2992,30 @@ Coast Path
 	Coast Path
 Cobra
 	Kobra
+Cocktail
+	Cocktail
+Cocoa powder
+	Kakaopulver
+Coconut milk drink
+	Kokosdrink
+Coconut milk, canned
+	Kokosmilch, aus der Dose
+Coconut oil
+	Kokosöl
+Coconut water
+	Kokoswasser
+Coconut, dried, unsweetened
+	Kokosraspel, ungesüßt
+Coconut, fresh
+	Kokosnuss, frisch
 Cod
 	Kabeljau
+Cod on lentils
+	Kabeljau auf Linsen
+Cod roe, cooked
+	Dorschrogen, gegart
+Cod, cooked
+	Kabeljau, gegart
 Code
 	Code
 Code from the log of the server
@@ -2152,12 +3026,26 @@ Coffee
 	Kaffee
 Coffee late
 	Später Kaffee
+Coffee, black
+	Kaffee, schwarz
+Coffee, cappuccino
+	Kaffee, Cappuccino
 Coffee, heat, a cold, a meal and joy raise the pulse too. If stress weighs on you for weeks, talk to a doctor or somebody you trust.
 	Kaffee, Hitze, eine Erkältung, eine Mahlzeit und Freude treiben den Puls auch hoch. Wenn dich Stress wochenlang belastet, sprich mit einer Ärztin oder jemandem, dem du vertraust.
+Coffee, latte
+	Milchkaffee, Latte
+Coffee, latte, plant milk
+	Milchkaffee, Latte, mit Pflanzendrink
+Coffee, mocha
+	Kaffee, Mokka mit Schokolade
+Cola
+	Cola
 Cole and others 1992, Sleep 15:461-469. Corrections: Webster and others 1982, Sleep 5:389-399. The scale for phones is our own.
 	Cole und andere 1992, Sleep 15:461-469. Korrekturen: Webster und andere 1982, Sleep 5:389-399. Die Skala für Handys ist unsere eigene.
 Cole and others 1999, N Engl J Med 341:1351-1357, for the fall in the first minute. Buchheit 2014, Front Physiol 5:73, on following it from week to week.
 	Cole und andere 1999, N Engl J Med 341:1351-1357, für den Abfall in der ersten Minute. Buchheit 2014, Front Physiol 5:73, zum Verfolgen von Woche zu Woche.
+Coleslaw
+	Krautsalat
 Colour
 	Farbe
 Colours
@@ -2214,6 +3102,8 @@ Connected: {1} of {2} kinds of data
 	Verbunden: {1} von {2} Datenarten
 Constipation
 	Verstopfung
+Cook the courgette with the pasta for the last three minutes. Stir in ricotta, oil and lemon.
+	Die Zucchini die letzten drei Minuten mit den Nudeln kochen. Ricotta, Öl und Zitrone unterrühren.
 Cool down
 	Auslaufen
 Cooper Street
@@ -2230,6 +3120,20 @@ Core
 	Rumpf
 Core training
 	Rumpftraining
+Coriander leaves
+	Koriandergrün
+Corn flakes
+	Cornflakes
+Corn oil
+	Maiskeimöl
+Corn on the cob
+	Maiskolben
+Corn syrup
+	Maissirup
+Corned beef, canned
+	Corned Beef, aus der Dose
+Cornflour
+	Maisstärke
 Correct
 	Korrigieren
 Cottages
@@ -2264,24 +3168,62 @@ Counts the hours since you last ate
 	Zählt die Stunden, seit du zuletzt gegessen hast
 Counts your steps: all day, and in tunnels and on a treadmill while you record.
 	Zählt deine Schritte: den ganzen Tag, und während der Aufzeichnung auch in Tunneln und auf dem Laufband.
+Courgette, boiled
+	Zucchini, gekocht
 Couscous, cooked
 	Couscous, gekocht
+Couscous, dry
+	Couscous, trocken
+Cover the couscous with hot water for five minutes. Fry the peppers and serve everything together.
+	Den Couscous fünf Minuten mit heißem Wasser bedecken. Die Paprika braten und alles zusammen servieren.
 Cover the lens and the lamp.
 	Bedecke die Linse und die Lampe.
 Cover them
 	Verdecken
 Covers voices and traffic
 	Überdeckt Stimmen und Verkehr
+Crab sticks
+	Surimi-Sticks
+Crab, cooked
+	Krebsfleisch, gegart
+Crackers, cheese
+	Cracker mit Käse
+Crackers, saltine
+	Cracker, gesalzen
+Crackers, wheat
+	Cracker, Weizen
 Cramps
 	Krämpfe
+Cranberries, dried
+	Cranberrys, getrocknet
+Cranberries, fresh
+	Cranberrys, frisch
+Cranberry juice, unsweetened
+	Cranberrysaft, ungesüßt
+Cranberry sauce
+	Cranberrysoße
+Cream, half and half
+	Kaffeesahne
+Cream, single
+	Sahne, leicht
+Cream, whipped, from a can
+	Sprühsahne
+Cream, whipping
+	Schlagsahne
 Creamy
 	Cremig
 Credits
 	Quellenangaben
+Crepe
+	Crêpe
+Crispbread, rye
+	Knäckebrot, Roggen
 Critical power
 	Kritische Leistung
 Critical speed and critical power
 	Kritische Geschwindigkeit und kritische Leistung
+Croissant
+	Croissant
 Crop
 	Zuschneiden
 Crop, divide, join or correct
@@ -2298,6 +3240,36 @@ Crouch down and put your hands on the ground.
 	Geh in die Hocke und setz die Hände auf den Boden.
 Crunch
 	Crunch
+Crème caramel
+	Karamellpudding
+Cucumber
+	Gurke
+Currants, black
+	Johannisbeeren, schwarz
+Currants, red
+	Johannisbeeren, rot
+Curry powder
+	Currypulver
+Curry with beef
+	Curry mit Rind
+Curry with chicken
+	Curry mit Huhn
+Curry with chicken and rice
+	Curry mit Huhn und Reis
+Curry with fish
+	Curry mit Fisch
+Curry with lentils
+	Curry mit Linsen
+Curry with vegetables
+	Curry mit Gemüse
+Curry with vegetables and rice
+	Curry mit Gemüse und Reis
+Custard, baked
+	Eierstich, süß gebacken
+Cut both into slices.
+	Beides in Scheiben schneiden.
+Cut everything small and mix it with oil and lemon.
+	Alles klein schneiden und mit Öl und Zitrone mischen.
 Cut off the standing still?
 	Das Herumstehen abschneiden?
 Cut out here, before anything is sent
@@ -2324,14 +3296,20 @@ Daily
 	Täglich
 Daily values
 	Tageswerte
+Dal
+	Dal
 Dance
 	Tanzen
 Dance in the kitchen
 	Tanz in der Küche
+Dandelion greens, raw
+	Löwenzahnblätter, roh
 Danger
 	Gefahr
 Dangerous
 	Gefährlich
+Danish pastry with fruit
+	Plundergebäck mit Obst
 Dark
 	Dunkel
 Dark enough:
@@ -2341,7 +3319,9 @@ Dashed: what your plan would bring.
 Date: {1}.
 	Datum: {1}.
 Dates
-	Daten
+	Datteln
+Dates and hazelnuts
+	Datteln und Haselnüsse
 Dawn
 	Morgengrauen
 Day
@@ -2470,6 +3450,8 @@ Digesting
 	Verdauung
 Digits under the lines
 	Ziffern unter den Strichen
+Dill
+	Dill
 Dinner
 	Abendessen
 Dioxus, wry and tao (MIT or Apache-2.0), SQLite (public domain), rusqlite (MIT), chrono, serde and tokio (MIT or Apache-2.0), opus-decoder (MIT or Apache-2.0), Symphonia (MPL-2.0), and the smaller libraries they use.
@@ -2556,6 +3538,8 @@ Dose
 	Dosis
 Double sigh
 	Doppelter Seufzer
+Doughnut, glazed
+	Donut, glasiert
 Down, back and up
 	Runter, zurück und hoch
 Download the file first and choose it on this device.
@@ -2570,6 +3554,8 @@ Downward dog
 	Herabschauender Hund
 Drag to turn and tilt. The dot is the highest place. Heights are drawn {1} times as tall.
 	Ziehe, um zu drehen und zu kippen. Der Punkt ist der höchste Ort. Höhen sind {1}-mal so hoch gezeichnet.
+Drain the tuna, mix it with the beans, the onion in thin rings and the tomato. Rocket goes under it.
+	Den Thunfisch abtropfen lassen und mit Bohnen, Zwiebel in dünnen Ringen und Tomate mischen. Rucola kommt darunter.
 Draw a circle on the ceiling with your foot, no bigger than your hips can stay still.
 	Zeichne mit dem Fuß einen Kreis an die Decke, nur so groß, dass die Hüfte still bleibt.
 Draw big circles, forward and up, then back and down.
@@ -2580,6 +3566,12 @@ Draw with a finger
 	Mit dem Finger zeichnen
 Drawing the map…
 	Karte wird gezeichnet …
+Dressing, Caesar
+	Dressing, Caesar
+Dressing, blue cheese
+	Dressing, Blauschimmelkäse
+Dressing, ranch
+	Dressing, Ranch
 Drift
 	Drift
 Drink
@@ -2598,12 +3590,24 @@ Dry
 	Trocken
 Duck and punch
 	Ducken und schlagen
+Duck, roasted, no skin
+	Ente, gebraten, ohne Haut
+Duck, roasted, with skin
+	Ente, gebraten, mit Haut
+Dulce de leche
+	Dulce de Leche
 Dumbbells
 	Kurzhanteln
+Dumplings, fried
+	Teigtaschen, gebraten
+Dumplings, steamed
+	Teigtaschen, gedämpft
 Dunes
 	Dünen
 Duration
 	Dauer
+Durian
+	Durian
 During a recording, a treadmill or bike nearby can show the pulse of your strap or watch. So can any other receiver in the room.
 	Während einer Aufzeichnung kann ein Laufband oder Rad in der Nähe den Puls von deinem Gurt oder deiner Uhr anzeigen. Jeder andere Empfänger im Raum kann es auch.
 E-bike ride
@@ -2686,8 +3690,14 @@ Easy, then six times 20 seconds quick and relaxed, never a sprint.
 	Locker, dann sechsmal 20 Sekunden schnell und entspannt, nie ein Sprint.
 Eating on the way
 	Essen unterwegs
+Edamame
+	Edamame
+Edamame with sesame
+	Edamame mit Sesam
 Edit, share or delete
 	Bearbeiten, teilen oder löschen
+Eel, cooked
+	Aal, gegart
 Effects and music of the story
 	Effekte und Musik der Story
 Effort
@@ -2704,10 +3714,32 @@ Efforts in training are rarely all you have, so the truth may be faster. A long 
 	Im Training gibst du selten alles, deshalb kann die Wahrheit schneller sein. Ein langer Wettkampf braucht auch lange Läufe: Für die meisten ist der Marathon langsamer, als solche Formeln sagen. Hügel, Hitze und Wind sind nicht eingerechnet.
 Egg
 	Ei
+Egg noodles, cooked
+	Eiernudeln, gekocht
+Egg salad
+	Eiersalat
+Egg salad sandwich
+	Sandwich mit Eiersalat
+Egg white
+	Eiweiß
+Egg yolk
+	Eigelb
 Egg, boiled
 	Ei, gekocht
+Egg, duck
+	Entenei
 Egg, fried
 	Spiegelei
+Egg, poached
+	Ei, pochiert
+Egg, quail
+	Wachtelei
+Egg, raw
+	Ei, roh
+Eggs Benedict
+	Eier Benedict
+Eggs on rye bread
+	Eier auf Roggenbrot
 Eggs, scrambled
 	Rührei
 Eight days with ten sets or more in 28 days.
@@ -2724,6 +3756,8 @@ Elapsed
 	Gesamtzeit
 Elbows under your shoulders, toes on the ground.
 	Die Ellbogen unter den Schultern, die Zehen am Boden.
+Elderberries
+	Holunderbeeren
 Eleven gates, eleven gardens. In each garden a different kind of beans.
 	Elf Tore, elf Gärten. In jedem Garten eine andere Sorte Bohnen.
 Elliptical
@@ -2734,8 +3768,12 @@ Emergency contact
 	Notfallkontakt
 Emergency contacts
 	Notfallkontakte
+Empanada with beef
+	Empanada mit Rind
 Empty shelves. Everything you find on a mission ends up here.
 	Leere Regale. Alles, was du auf einer Mission findest, landet hier.
+Enchilada with chicken
+	Enchilada mit Huhn
 Encrypting
 	Wird verschlüsselt
 End
@@ -2766,6 +3804,8 @@ Ended at
 	Beendet um
 Ending it
 	Wird beendet
+Endive
+	Endivie
 Ends
 	Endet
 Ends after
@@ -2784,6 +3824,8 @@ Energy at rest
 	Energie in Ruhe
 Energy comes from the daily energy and your goal for the weight, and never goes below what the body uses at rest or 1200 kcal. Protein begins at 0.83 g for each kilogram, or 1.2 g for people who train. Fat is 20 to 35 % and carbohydrate 45 to 60 % of the energy. For people who train, the energy goes with the training of each day, done or planned, and carbohydrate with its minutes. Over a week that is as much as with the same goal every day. A total says how many foods did not know a value.
 	Die Energie kommt aus der täglichen Energie und deinem Ziel für das Gewicht und fällt nie unter das, was der Körper in Ruhe braucht, oder unter 1200 kcal. Eiweiß beginnt bei 0,83 g pro Kilogramm oder 1,2 g für Menschen, die trainieren. Fett macht 20 bis 35 % und Kohlenhydrate 45 bis 60 % der Energie aus. Bei Menschen, die trainieren, richtet sich die Energie nach dem Training jedes Tages, gemacht oder geplant, und die Kohlenhydrate nach seinen Minuten. Über eine Woche ist das so viel wie mit demselben Ziel an jedem Tag. Eine Summe sagt, bei wie vielen Lebensmitteln ein Wert nicht bekannt war.
+Energy drink
+	Energydrink
 Energy eaten
 	Gegessene Energie
 Energy for a day
@@ -2810,6 +3852,10 @@ Energy, estimate
 	Energie, geschätzt
 Energy, kcal
 	Energie, kcal
+English muffin
+	Englischer Muffin
+English muffin, wholemeal
+	Englischer Muffin, Vollkorn
 Enough for
 	Reicht für
 Enter a number above zero.
@@ -2840,6 +3886,8 @@ Epley 1985, Poundage Chart, Boyd Epley Workout, Lincoln, Nebraska.
 	Epley 1985, Poundage Chart, Boyd Epley Workout, Lincoln, Nebraska.
 Escapes
 	Entkommen
+Espresso
+	Espresso
 Estimate
 	Schätzung
 Estimate from your runs
@@ -3008,6 +4056,10 @@ FIT, or a file of an indoor cycling program
 	FIT oder die Datei eines Programms für das Radtraining drinnen
 Fair
 	Ordentlich
+Fajita with chicken
+	Fajita mit Huhn
+Falafel
+	Falafel
 Family
 	Familie
 Far out somebody is fishing with a lamp. The lamp stands on the water, and under it stands a second one.
@@ -3062,8 +4114,12 @@ Feet far apart, the front knee bent over its foot.
 	Die Füße weit auseinander, das vordere Knie über dem Fuß gebeugt.
 Feet together. Sit back as if on a high chair.
 	Die Füße zusammen. Setz dich nach hinten wie auf einen hohen Stuhl.
+Feijoa
+	Feijoa
 Fell asleep
 	Eingeschlafen
+Fennel
+	Fenchel
 Ferry steps
 	Fährtreppe
 Fertile days
@@ -3092,6 +4148,10 @@ Fifty thousand up
 	Fünfzigtausend hinauf
 Fifty times out
 	Fünfzigmal draußen
+Figs, dried
+	Feigen, getrocknet
+Figs, fresh
+	Feigen, frisch
 Files
 	Dateien
 Files in and out, backups, deleting
@@ -3172,6 +4232,16 @@ First you can read the names on the boats. Then only their colours. Then there a
 	Erst kannst du die Namen auf den Booten lesen. Dann nur noch ihre Farben. Dann sind da nur noch die Lichter.
 Fish and seafood
 	Fisch und Meeresfrüchte
+Fish burger
+	Fischburger
+Fish fingers
+	Fischstäbchen
+Fish in batter, fried
+	Backfisch
+Fish sauce
+	Fischsoße
+Fish soup
+	Fischsuppe
 Fitness
 	Fitness
 Fitness and fatigue by day
@@ -3222,6 +4292,10 @@ Floors
 	Etagen
 Floors climbed
 	Gestiegene Etagen
+Flour, white
+	Weizenmehl, weiß
+Flour, wholemeal
+	Vollkornmehl
 Flow
 	Flow
 Fly
@@ -3232,6 +4306,8 @@ Fly over it
 	Überfliegen
 Flying on the belly
 	Fliegen auf dem Bauch
+Focaccia
+	Focaccia
 Fog
 	Nebel
 Follow
@@ -3400,16 +4476,22 @@ Four weeks of training are needed to say what is usual for you.
 	Es braucht vier Wochen Training, um zu sagen, was für dich üblich ist.
 Four weeks out of breath
 	Vier Wochen außer Atem
+Frankfurter
+	Wiener Würstchen
 Free
 	Frei
 Freezing rain
 	Gefrierender Regen
 Freezing rain makes paths very slippery. A day for indoors.
 	Gefrierender Regen macht Wege sehr rutschig. Ein Tag für drinnen.
+French fries
+	Pommes frites
 Fresh
 	Frisch
 Fri
 	Fr
+Fried rice
+	Gebratener Reis
 Friel, The Triathlete's Training Bible. Threshold pace from a race: Daniels and Gilbert 1979, Oxygen Power.
 	Friel, The Triathlete's Training Bible. Schwellenpace aus einem Wettkampf: Daniels und Gilbert 1979, Oxygen Power.
 Friendly thoughts, for others first and then for you.
@@ -3542,6 +4624,20 @@ Front of the thigh
 	Oberschenkel vorn
 Front of the thighs
 	Vorderseite der Oberschenkel
+Fruit cake
+	Früchtekuchen
+Fruit cocktail, canned in juice
+	Obstcocktail in Saft, aus der Dose
+Fry the beef, let it rest for five minutes and slice it over the buckwheat and mushrooms.
+	Das Rindfleisch braten, fünf Minuten ruhen lassen und in Scheiben auf Buchweizen und Pilze legen.
+Fry the pepper, warm prawns and noodles with it and finish with lemon and onion.
+	Die Paprika anbraten, Garnelen und Nudeln darin erwärmen und mit Zitrone und Zwiebel abschmecken.
+Fry the potato slices first, pour the beaten eggs over them and let them set under a lid.
+	Zuerst die Kartoffelscheiben braten, die verquirlten Eier darübergießen und zugedeckt stocken lassen.
+Fry the tofu until it is brown, add the vegetables and then the soy sauce.
+	Den Tofu braun anbraten, das Gemüse und dann die Sojasoße dazugeben.
+Fudge
+	Fudge
 Full height
 	Volle Höhe
 GPS weak
@@ -3554,10 +4650,16 @@ Garden Street
 	Garden Street
 Gardening
 	Gartenarbeit
+Garlic
+	Knoblauch
+Garlic bread
+	Knoblauchbrot
 Gathering your ways…
 	Deine Strecken werden gesammelt …
 Gave its day to a more important session.
 	Hat ihren Tag für eine wichtigere Einheit hergegeben.
+Gazpacho
+	Gazpacho
 Gear
 	Ausrüstung
 Get
@@ -3574,6 +4676,16 @@ Get {1}
 	{1} laden
 Getting ready
 	Gleich geht es los
+Ghee
+	Ghee
+Gherkins, pickled
+	Gewürzgurken
+Ginger
+	Ingwer
+Ginger ale
+	Ginger Ale
+Gingerbread
+	Lebkuchen
 Give it a name.
 	Gib einen Namen ein.
 Give it to a watch or bike computer
@@ -3610,6 +4722,8 @@ Glucose values
 	Glukosewerte
 Gluten
 	Gluten
+Gnocchi, potato
+	Gnocchi, Kartoffel
 Go down as far as your back stays long.
 	Geh so tief, wie der Rücken lang bleibt.
 Go down into a half squat.
@@ -3666,12 +4780,16 @@ Goes straight to the infirmary.
 	Geht direkt an die Krankenstation.
 Going to bed when you are not sleepy rarely helps. If you often lie awake for long, a doctor can help.
 	Ins Bett zu gehen, wenn du nicht müde bist, hilft selten. Wenn du oft lange wach liegst, kann eine Ärztin oder ein Arzt helfen.
+Goji berries, dried
+	Gojibeeren, getrocknet
 Golf
 	Golf
 Good
 	Gut
 Good afternoon
 	Guten Tag
+Good before a long run, because it is small and has much energy.
+	Gut vor einem langen Lauf, weil es wenig Platz braucht und viel Energie hat.
 Good evening
 	Guten Abend
 Good morning
@@ -3690,14 +4808,44 @@ Good.
 	Gut.
 Good. Write it down for the next device.
 	Gut. Schreib es dir für das nächste Gerät auf.
+Goose fat
+	Gänseschmalz
+Goose, roasted
+	Gans, gebraten
+Gooseberries
+	Stachelbeeren
 Grade-adjusted pace
 	Steigungsbereinigte Pace
 Grams of {1}
 	Gramm von {1}
+Granola
+	Knuspermüsli, Granola
+Granola bar, hard
+	Müsliriegel, knusprig
+Granola bar, soft
+	Müsliriegel, weich
+Grape juice
+	Traubensaft
+Grapefruit
+	Grapefruit
+Grapefruit juice
+	Grapefruitsaft
+Grapes
+	Weintrauben
+Grate the apple, stir everything with a little water and leave it in the fridge overnight.
+	Den Apfel reiben, alles mit etwas Wasser verrühren und über Nacht in den Kühlschrank stellen.
 Gravel
 	Gravel
 Gravel ride
 	Gravelfahrt
+Gravy
+	Bratensoße
+Gravy, white sauce
+	Helle Soße
+Greek salad, no dressing
+	Griechischer Salat, ohne Dressing
+Green beans, boiled
+	Grüne Bohnen, gekocht
 Grey road bike
 	Graues Rennrad
 Ground
@@ -3710,8 +4858,18 @@ Groups, one in a line
 	Gruppen, eine pro Zeile
 Growing by a tenth is a careful habit and no law. In a trial with beginners it did not lower the number of injuries (Buist and others 2008, Am J Sports Med 36:33-39). The plan does not know your body. When something hurts, stop, and see a doctor when it stays.
 	Um ein Zehntel zu wachsen ist eine vorsichtige Gewohnheit und kein Gesetz. In einem Versuch mit Anfängern hat es die Zahl der Verletzungen nicht gesenkt (Buist und andere 2008, Am J Sports Med 36:33-39). Der Plan kennt deinen Körper nicht. Wenn etwas wehtut, hör auf, und geh zu einer Ärztin oder einem Arzt, wenn es bleibt.
+Guacamole
+	Guacamole
+Guava
+	Guave
 Gull Lane
 	Gull Lane
+Gyros in bread
+	Gyros im Brot
+Haddock, cooked
+	Schellfisch, gegart
+Haddock, smoked
+	Schellfisch, geräuchert
 Half an hour before your bedtime, or the one that fits your need for sleep
 	Eine halbe Stunde vor deiner Schlafenszeit oder vor der, die zu deinem Schlafbedarf passt
 Half an hour for arms with dumbbells
@@ -3730,6 +4888,16 @@ Half of the way is done
 	Die Hälfte der Strecke ist geschafft
 Half of them were within {1} minutes of your usual time.
 	Die Hälfte davon lag innerhalb von {1} Minuten um deine übliche Zeit.
+Halibut, cooked
+	Heilbutt, gegart
+Halva
+	Halva
+Ham sandwich
+	Schinkensandwich
+Ham, roasted
+	Schinkenbraten
+Ham, sliced
+	Schinken, in Scheiben
 Hand tools
 	Werkzeug
 Handcycle
@@ -3764,6 +4932,8 @@ Hard but quiet
 	Hart, aber leise
 Hard days on low readiness are moved. Training led by heart-rate variability did as well as or better than a fixed plan in studies (Vesterinen and others 2016, Med Sci Sports Exerc 48:1347-1354).
 	Harte Tage bei niedriger Bereitschaft werden verschoben. Training nach der Herzfrequenzvariabilität schnitt in Studien so gut oder besser ab als ein fester Plan (Vesterinen und andere 2016, Med Sci Sports Exerc 48:1347-1354).
+Hard lemonade
+	Limonade mit Alkohol
 Hard moments
 	Schwere Momente
 Hard work stays under a fifth of the week.
@@ -3776,8 +4946,14 @@ Harrow Light
 	Harrow Light
 Has a lock and shows nothing here.
 	Hat eine Sperre und zeigt hier nichts.
+Hash browns
+	Rösti-Ecken
+Hash with corned beef
+	Labskaus-Pfanne mit Corned Beef
 Have a glass of water
 	Trink ein Glas Wasser
+Hazelnut, roasted
+	Haselnüsse, geröstet
 Hazelnuts
 	Haselnüsse
 Headache
@@ -3932,6 +5108,8 @@ Helpers see it there
 	Helfer sehen es dort
 Helps to show where many people go. Nobody can be told from it.
 	Hilft zu zeigen, wo viele unterwegs sind. Niemand ist darauf zu erkennen.
+Hemp seeds
+	Hanfsamen
 Here
 	Hier
 Here most often in 90 days
@@ -3940,6 +5118,10 @@ Here, touch
 	Tippe hier auf
 Heron Lane
 	Heron Lane
+Herring, cooked
+	Hering, gegart
+Herring, pickled
+	Hering, eingelegt
 Hide it
 	Ausblenden
 Hide this advice
@@ -3998,6 +5180,8 @@ Hirshkowitz and others 2015, Sleep Health 1:40-43.
 	Hirshkowitz und andere 2015, Sleep Health 1:40-43.
 Hockey
 	Hockey
+Hoisin sauce
+	Hoisinsoße
 Hold
 	Halten
 Hold a finger on the text to copy it.
@@ -4024,8 +5208,18 @@ Hold to unlock
 	Zum Entsperren halten
 Hold your shins or your feet, whatever you reach.
 	Halt die Schienbeine oder die Füße, je nachdem, wie weit du kommst.
+Honey
+	Honig
 Hormonal birth control
 	Hormonelle Verhütung
+Horseradish
+	Meerrettich
+Hot and sour soup
+	Sauer-scharfe Suppe
+Hot chocolate, made with milk
+	Heiße Schokolade, mit Milch
+Hot dog in a bun
+	Hotdog im Brötchen
 Hot meals, and a table long enough for everybody.
 	Warme Mahlzeiten und ein Tisch, der lang genug für alle ist.
 Hours
@@ -4242,8 +5436,18 @@ I waved from the quay, @robin.
 	Ich habe vom Kai gewunken, @robin.
 I wrote down “{1}” on {2} of the last 30 days. What can be the reason?
 	Ich habe „{1}“ an {2} der letzten 30 Tage notiert. Woran kann das liegen?
+Ice cream, chocolate
+	Eis, Schokolade
+Ice cream, strawberry
+	Eis, Erdbeere
+Ice cream, vanilla
+	Eis, Vanille
+Ice lolly
+	Wassereis am Stiel
 Ice skating
 	Schlittschuhlaufen
+Iced tea, sweetened
+	Eistee, gesüßt
 Ideas
 	Ideen
 If it goes on like this, you are there around {1}. That is an estimate.
@@ -4396,6 +5600,8 @@ Infirmary
 	Krankenstation
 Inline skating
 	Inlineskaten
+Instant noodles, dry
+	Instantnudeln, trocken
 Instead of it
 	Stattdessen
 Instead of {1}
@@ -4632,8 +5838,20 @@ Its lights go out one after the other. Somebody there looks up, perhaps, and see
 	Seine Lichter gehen eines nach dem anderen aus. Vielleicht sieht dort jemand hoch und sieht deines.
 Its values are here already.
 	Seine Werte sind schon hier.
+Jackfruit, raw
+	Jackfrucht, roh
+Jalapeño pepper
+	Jalapeño
+Jam
+	Marmelade, Konfitüre
 January, on the island of Saint Ebb's. Somebody new comes to the house of the Buttoners, and learns to walk beside people who do not answer.
 	Januar, auf der Insel Saint Ebb's. Jemand Neues kommt ins Haus der Buttoners und lernt, neben Leuten zu gehen, die nicht antworten.
+Jelly sweets
+	Fruchtgummi
+Jelly, made with water
+	Götterspeise, mit Wasser
+Jerusalem artichoke, raw
+	Topinambur, roh
 Jog so slowly that you could talk. Walk whenever you need to.
 	Trab so langsam, dass du reden könntest. Geh, wann immer du musst.
 Join
@@ -4668,6 +5886,10 @@ Jumping jack
 	Hampelmann
 Just go. The coach tells you distance and pace on the way.
 	Lauf einfach los. Der Coach sagt dir unterwegs Distanz und Pace.
+Kale, boiled
+	Grünkohl, gekocht
+Kale, raw
+	Grünkohl, roh
 Kaminsky, Arena, Myers 2015, Mayo Clin Proc 90:1515-1523 (FRIEND registry), table 3.
 	Kaminsky, Arena, Myers 2015, Mayo Clin Proc 90:1515-1523 (FRIEND-Register), Tabelle 3.
 Kayaking
@@ -4730,6 +5952,8 @@ Kept with your recipes, where you can change it
 	Bei deinen Rezepten gespeichert, dort kannst du es ändern
 Kept with your routes.
 	Bei deinen Routen behalten.
+Ketchup
+	Ketchup
 Kettlebell swings
 	Kettlebell-Swings
 Key
@@ -4742,6 +5966,8 @@ Kiln Street
 	Kiln Street
 Kilometres
 	Kilometer
+Kimchi
+	Kimchi
 Kind
 	Art
 Kind of exercise
@@ -4758,10 +5984,14 @@ Kind of workout
 	Art des Workouts
 Kind of zones
 	Art der Zonen
+Kippers
+	Räucherhering
 Kitchen
 	Küche
 Kitesurfing
 	Kitesurfen
+Kiwi
+	Kiwi
 Knee over the toes
 	Knie über die Zehen
 Kneel with one foot flat in front of you.
@@ -4772,6 +6002,14 @@ Kneel, sit on your heels and lean forward.
 	Knie dich hin, setz dich auf die Fersen und lehn dich nach vorn.
 Known voice
 	Bekannte Stimme
+Kohlrabi, raw
+	Kohlrabi, roh
+Kombucha
+	Kombucha
+Kumquat
+	Kumquat
+Kung pao chicken
+	Kung-Pao-Huhn
 Labels long gone. Every meal is a surprise.
 	Die Etiketten sind längst ab. Jede Mahlzeit ist eine Überraschung.
 Labels may be off by a fifth and guesses of an amount by more. Labels give all sugar, not only the added part. In pregnancy, with diabetes or sick kidneys, ask your care team. If counting food worries you, switch it off and talk to a doctor.
@@ -4782,6 +6020,16 @@ Laboratory value
 	Laborwert
 Laboratory values
 	Laborwerte
+Lamb chop, grilled
+	Lammkotelett, gegrillt
+Lamb leg, roasted
+	Lammkeule, gebraten
+Lamb mince, cooked
+	Lammhack, gegart
+Lamb shoulder, braised
+	Lammschulter, geschmort
+Lamb's lettuce
+	Feldsalat
 Lamp oil
 	Lampenöl
 Lamp room
@@ -4814,8 +6062,12 @@ Laps by themselves
 	Runden von selbst
 Larch road
 	Lärchenweg
+Lard
+	Schweineschmalz
 Large, for a TV or from across the room
 	Groß, für den Fernseher oder quer durchs Zimmer
+Lasagne with meat
+	Lasagne mit Fleisch
 Last
 	Zuletzt
 Last 28 days
@@ -4912,6 +6164,8 @@ Leave these messages?
 	Diese Nachrichten verlassen?
 Leave this journey
 	Diese Reise verlassen
+Leek, raw
+	Lauch, roh
 Left
 	Links
 Left out
@@ -4940,6 +6194,14 @@ Legs felt heavy at first, better after 20 minutes.
 	Die Beine waren erst schwer, nach 20 Minuten ging es besser.
 Legs for runners
 	Beine für Läufer
+Lemon
+	Zitrone
+Lemon juice
+	Zitronensaft
+Lemon meringue pie
+	Zitronentarte mit Baiser
+Lemonade
+	Zitronenlimonade
 Length
 	Länge
 Length against your need gives 45 points, usual times 20, the share of the time in bed asleep 15, calm in between 15, deep and REM sleep 5. Stages weigh little, because devices guess them. When a part is not known, it is named, and the others count for all.
@@ -4952,6 +6214,16 @@ Length of the pool
 	Länge des Beckens
 Lengths count only what lies within about {1}. Volunteers mark these trails in OpenStreetMap; signs and closures on the way come first.
 	Längen zählen nur, was im Umkreis von etwa {1} liegt. Freiwillige tragen diese Wege in OpenStreetMap ein. Schilder und Sperrungen unterwegs gehen vor.
+Lentil soup
+	Linsensuppe
+Lentil soup with rye bread
+	Linsensuppe mit Roggenbrot
+Lentils, boiled
+	Linsen, gekocht
+Lentils, dry
+	Linsen, trocken
+Lentils, red, dry
+	Linsen, rot, trocken
 Less
 	Weniger
 Less fit than before
@@ -4984,12 +6256,20 @@ Let the heart come down before you look at the numbers.
 	Lass das Herz herunterkommen, bevor du auf die Zahlen siehst.
 Let the recording go on for a minute after you stop, or nothing can be measured. It falls more after a harder effort and when you stand, and less in the heat, so compare like with like. Sensors at the wrist are often late. It is no medical test.
 	Lass die Aufzeichnung nach dem Anhalten eine Minute weiterlaufen, sonst lässt sich nichts messen. Der Puls fällt nach einer härteren Belastung und im Stehen stärker, bei Hitze weniger, also vergleich Ähnliches mit Ähnlichem. Sensoren am Handgelenk sind oft verspätet. Es ist kein medizinischer Test.
+Let the spinach fall together in the pan before the eggs go in. Serve it with the potatoes.
+	Den Spinat in der Pfanne zusammenfallen lassen, bevor die Eier dazukommen. Mit den Kartoffeln servieren.
 Let the weights down slowly.
 	Lass die Gewichte langsam ab.
 Lets bones, tendons and lungs get used to running bit by bit.
 	Knochen, Sehnen und Lunge gewöhnen sich Stück für Stück ans Laufen.
 Letters
 	Briefe
+Lettuce, green leaf
+	Blattsalat, grün
+Lettuce, iceberg
+	Eisbergsalat
+Lettuce, romaine
+	Romanasalat
 Level
 	Level
 Level {1}
@@ -5088,12 +6368,24 @@ Likely time for 10 km by week
 	Wahrscheinliche Zeit über 10 km nach Woche
 Likely time over 5 km: {1} now, {2} then. Both are estimates.
 	Wahrscheinliche Zeit über 5 km: jetzt {1}, damals {2}. Beides sind Schätzungen.
+Lima beans, boiled
+	Limabohnen, gekocht
+Lime
+	Limette
+Lime juice
+	Limettensaft
 Limits
 	Grenzen
 Line {1}: {2}.
 	Zeile {1}: {2}.
+Linseed
+	Leinsamen
+Linseed oil
+	Leinöl
 Linux computer
 	Linux-Computer
+Liqueur, coffee
+	Likör, Kaffee
 Listen
 	Anhören
 Listen for snoring and noise
@@ -5104,8 +6396,14 @@ Listening
 	Anhören
 Listens
 	Hört zu
+Liver sausage
+	Leberwurst
+Liver, beef, fried
+	Rinderleber, gebraten
 Lloyd 1982, IEEE Trans Inf Theory 28:129-137, for sorting values into groups. The limits are our own.
 	Lloyd 1982, IEEE Trans Inf Theory 28:129-137, für das Sortieren von Werten in Gruppen. Die Grenzen sind unsere eigenen.
+Lo mein with chicken
+	Lo Mein mit Huhn
 Load maps
 	Karten laden
 Load maps from the network
@@ -5124,6 +6422,8 @@ Loading maps from the network is switched off.
 	Das Laden von Karten aus dem Netz ist ausgeschaltet.
 Loading maps from the network is switched off. See Settings, Maps.
 	Das Laden von Karten aus dem Netz ist ausgeschaltet. Siehe Einstellungen, Karten.
+Lobster, cooked
+	Hummer, gegart
 Local cycle route
 	Örtlicher Radweg
 Local walking trail
@@ -5298,10 +6598,14 @@ Loosen
 	Lockern
 Loosen your legs first
 	Erst die Beine lockern
+Loquat
+	Wollmispel, Loquat
 Lost
 	Verloren
 Lost: {1}
 	Verloren: {1}
+Lotus root, boiled
+	Lotuswurzel, gekocht
 Louder than advised:
 	Lauter als empfohlen:
 Loudest over the room
@@ -5342,8 +6646,18 @@ Lowest, at {1}
 	Niedrigster, um {1}
 Lunch
 	Mittagessen
+Lychee
+	Litschi
 Mac
 	Mac
+Macadamia nuts
+	Macadamianüsse
+Macaroni and cheese
+	Makkaroni mit Käse
+Macaroon
+	Kokosmakrone
+Mackerel, cooked
+	Makrele, gegart
 Made by you.
 	Von dir gemacht.
 Made easier by you.
@@ -5418,6 +6732,18 @@ Makes you last longer, the most important run of the week.
 	Lässt dich länger durchhalten. Der wichtigste Lauf der Woche.
 Man
 	Mann
+Mandarin
+	Mandarine
+Mangetout, boiled
+	Zuckerschoten, gekocht
+Mangetout, raw
+	Zuckerschoten, roh
+Mango
+	Mango
+Mango nectar
+	Mangonektar
+Mango, dried
+	Mango, getrocknet
 Many
 	Viele
 Many clinics, insurers and patient portals can give you your records as a file. Paceborne reads files in the format FHIR, which end in .json or .ndjson.
@@ -5452,12 +6778,16 @@ Map of your segments
 	Karte deiner Segmente
 Map to choose an area
 	Karte zum Wählen eines Gebiets
+Maple syrup
+	Ahornsirup
 Maps
 	Karten
 Marathon
 	Marathon
 Marathon distance
 	Marathon-Distanz
+Margarine
+	Margarine
 Mark as dangerous
 	Als gefährlich markieren
 Mark crossings
@@ -5470,16 +6800,26 @@ Marked walks and cycle routes
 	Markierte Wander- und Radwege
 Market Street
 	Market Street
+Marmalade
+	Orangenmarmelade
+Marshmallows
+	Marshmallows
 Martial arts
 	Kampfsport
 Martin and others 1998, J Appl Biomech 14:276-291.
 	Martin und andere 1998, J Appl Biomech 14:276-291.
+Mashed potato with milk and butter
+	Kartoffelpüree mit Milch und Butter
 Maximum
 	Maximum
 Maximum heart rate
 	Maximaler Puls
 May write to Health Connect
 	Darf in Health Connect schreiben
+Mayonnaise
+	Mayonnaise
+Mayonnaise, light
+	Mayonnaise, leicht
 McEvoy and others 2024, ESC guidelines for elevated blood pressure and hypertension, Eur Heart J 45:3912-4018.
 	McEvoy und andere 2024, ESC guidelines for elevated blood pressure and hypertension, Eur Heart J 45:3912-4018.
 Meadow Lane
@@ -5504,6 +6844,10 @@ Measures
 	Maße
 Meat
 	Fleisch
+Meat loaf, beef
+	Hackbraten, Rind
+Meatballs, frozen
+	Fleischbällchen, tiefgekühlt
 Medicine
 	Medikament
 Medicines
@@ -5520,6 +6864,10 @@ Medium
 	Mittel
 Meeting of waters
 	Wo die Wasser sich treffen
+Melon, cantaloupe
+	Melone, Cantaloupe
+Melon, honeydew
+	Honigmelone
 Member
 	Mitglied
 Men
@@ -5562,24 +6910,52 @@ Miles
 	Meilen
 Milk
 	Milch
+Milk powder, skimmed
+	Magermilchpulver
+Milk, 1 % fat
+	Milch, 1 % Fett
 Milk, 2 % fat
 	Milch, 2 % Fett
+Milk, condensed, sweetened
+	Kondensmilch, gezuckert
+Milk, evaporated
+	Kondensmilch, ungezuckert
+Milk, goat
+	Ziegenmilch
+Milk, skimmed
+	Magermilch
+Milk, whole
+	Vollmilch
+Milkshake, chocolate
+	Milchshake, Schokolade
+Milkshake, vanilla
+	Milchshake, Vanille
 Mill Street
 	Mill Street
 Mill bridge
 	Mühlbrücke
 Mill stream
 	Mühlbach
+Millet, cooked
+	Hirse, gekocht
 Mine
 	Meine
+Minestrone
+	Minestrone
 Minetti, Moia, Roi, Susta, Ferretti 2002, J Appl Physiol 93:1039-1046.
 	Minetti, Moia, Roi, Susta, Ferretti 2002, J Appl Physiol 93:1039-1046.
+Mint
+	Minze
 Minutes
 	Minuten
 Minutes and seconds, such as 24:30
 	Minuten und Sekunden, etwa 24:30
 Minutes of the day that count for the public advice of 150 a week.
 	Minuten des Tages, die für die öffentliche Empfehlung von 150 pro Woche zählen.
+Miso
+	Miso
+Miso soup
+	Misosuppe
 Missed
 	Verpasst
 Mission
@@ -5598,14 +6974,24 @@ Missions done, supplies and the base. Your own missions stay
 	Erledigte Missionen, Vorräte und die Basis. Deine eigenen Missionen bleiben
 Mitterling and others 2015, Sleep 38:867-875, table 2: 100 healthy people from 19 to 77 years, one night each in a sleep laboratory.
 	Mitterling und andere 2015, Sleep 38:867-875, Tabelle 2: 100 gesunde Menschen von 19 bis 77 Jahren, je eine Nacht in einem Schlaflabor.
+Mix the cold bulgur with the vegetables, oil and lemon. Fresh herbs suit it.
+	Den kalten Bulgur mit Gemüse, Öl und Zitrone mischen. Frische Kräuter passen dazu.
+Mix the warm quinoa with beans, sweetcorn and pepper. The avocado goes on top with the lemon.
+	Die warme Quinoa mit Bohnen, Mais und Paprika mischen. Die Avocado kommt mit der Zitrone obendrauf.
+Mixed nuts, salted
+	Nussmischung, gesalzen
 Mobility
 	Beweglichkeit
 Moderate
 	Mittel
 Moderate minutes count once, vigorous ones twice. In exercises the training part of the app decides. In the rest of the day the heart rate decides, but only while you walk, because coffee and worry lift it too. A brisk walk is moderate even when a fit heart stays calm. Without a heart rate the number of steps in a minute decides.
 	Mäßige Minuten zählen einfach, anstrengende doppelt. Beim Sport entscheidet der Trainingsteil der App. Im Rest des Tages entscheidet der Puls, aber nur, während du gehst, denn auch Kaffee und Sorgen lassen ihn steigen. Zügiges Gehen ist mäßig, auch wenn ein fittes Herz ruhig bleibt. Ohne Puls entscheidet die Zahl der Schritte pro Minute.
+Molasses
+	Melasse
 Mon
 	Mo
+Monkfish, cooked
+	Seeteufel, gegart
 Monod and Scherrer 1965, Ergonomics 8:329-338. Jones and others 2010, Med Sci Sports Exerc 42:1876-1890.
 	Monod und Scherrer 1965, Ergonomics 8:329-338. Jones und andere 2010, Med Sci Sports Exerc 42:1876-1890.
 Month
@@ -5658,6 +7044,8 @@ Morning flow
 	Flow am Morgen
 Morning {1}
 	{1} am Morgen
+Mortadella
+	Mortadella
 Most climbing in a ride
 	Meiste Höhenmeter auf einer Fahrt
 Most metres up
@@ -5724,14 +7112,36 @@ Much more than your usual week. A few easy days would let your body catch up. Th
 	Viel mehr als deine übliche Woche. Ein paar lockere Tage würden deinen Körper nachkommen lassen. Das vergleicht dich nur mit dir selbst und sagt keine Verletzungen voraus.
 Mucus
 	Schleim
+Muffin, blueberry
+	Muffin, Heidelbeere
+Mulberries
+	Maulbeeren
+Mung beans, boiled
+	Mungbohnen, gekocht
 Muscle pain
 	Muskelschmerzen
 Muscles grow while they rest.
 	Muskeln wachsen, während sie ruhen.
+Mushroom soup, creamy
+	Pilzcremesuppe
+Mushrooms, fried
+	Pilze, gebraten
+Mushrooms, oyster, raw
+	Austernpilze, roh
+Mushrooms, portobello, grilled
+	Portobello-Pilze, gegrillt
+Mushrooms, raw
+	Champignons, roh
+Mushrooms, shiitake, cooked
+	Shiitakepilze, gegart
 Music
 	Musik
 Music for the whole run
 	Musik für den ganzen Lauf
+Mussels, cooked
+	Miesmuscheln, gegart
+Mustard
+	Senf
 Mute
 	Stummschalten
 My blood pressure of the last week was {1}/{2} mmHg on average. Is that fine for me?
@@ -5760,6 +7170,10 @@ My year {1}
 	Mein Jahr {1}
 My {1}
 	Mein {1}
+Naan
+	Naan-Brot
+Nachos with cheese
+	Nachos mit Käse
 Name
 	Name
 Name not given
@@ -5806,6 +7220,8 @@ Nearest point
 	Nächster Punkt
 Neck
 	Hals
+Nectarine
+	Nektarine
 Need, wake time and working days
 	Bedarf, Weckzeit und Arbeitstage
 Needed for a goal
@@ -6174,6 +7590,8 @@ None. Others see where the way begins and ends.
 	Keine. Andere sehen, wo die Strecke beginnt und endet.
 None. Your home would be seen.
 	Keine. Dein Zuhause wäre zu sehen.
+Nopales, raw
+	Nopales, Kaktusblätter, roh
 Normal
 	Normal
 North
@@ -6402,10 +7820,22 @@ Now, from {1}
 	Jetzt, von {1}
 Number {1} of your times
 	Nummer {1} deiner Zeiten
+Nut bar with fruit
+	Nussriegel mit Früchten
 Nuts, peanuts and sesame
 	Nüsse, Erdnüsse und Sesam
+Oat bran, dry
+	Haferkleie, trocken
+Oat milk
+	Haferdrink
+Oats from the fridge with apple
+	Haferflocken aus dem Kühlschrank mit Apfel
+Oats with soy milk and berries
+	Haferflocken mit Sojadrink und Beeren
 Oats, dry
-	Haferflocken
+	Haferflocken, trocken
+Octopus, cooked
+	Krake, gegart
 Of activities and of the body. The activities stay
 	Von Aktivitäten und vom Körper. Die Aktivitäten bleiben
 Of it
@@ -6454,12 +7884,24 @@ Often short, at changing times
 	Oft kurz, zu wechselnden Zeiten
 Often short, at steady times
 	Oft kurz, zu gleichmäßigen Zeiten
+Okra, boiled
+	Okra, gekocht
 Old activities are looked at again after a change.
 	Alte Aktivitäten werden nach einer Änderung neu berechnet.
 Old locks
 	Alte Schleusen
 Old wall
 	Alte Mauer
+Olive oil
+	Olivenöl
+Olives, black
+	Oliven, schwarz
+Olives, green
+	Oliven, grün
+Omelette
+	Omelett
+Omelette with potato and peas
+	Omelett mit Kartoffeln und Erbsen
 On
 	An
 On an Android phone Paceborne reads watches, bands, rings and scales from Health Connect. Here you can write values down yourself.
@@ -6624,6 +8066,12 @@ One thousand sets
 	Tausend Sätze
 One year
 	Ein Jahr
+Onion rings
+	Zwiebelringe, frittiert
+Onion, fried
+	Zwiebel, gebraten
+Onion, raw
+	Zwiebel, roh
 Only activities that are shared with you count here, so others may see another order.
 	Hier zählen nur Aktivitäten, die mit dir geteilt sind. Andere sehen also vielleicht eine andere Reihenfolge.
 Only at the end
@@ -6750,6 +8198,12 @@ Operations
 	Operationen
 Options
 	Optionen
+Orange
+	Orange
+Orange juice
+	Orangensaft
+Orange soda
+	Orangenlimonade
 Orchard Street
 	Orchard Street
 Order
@@ -6850,6 +8304,10 @@ Own map
 	Eigene Karte
 Oxygen in the night
 	Sauerstoff in der Nacht
+Oyster sauce
+	Austernsoße
+Oysters, raw
+	Austern, roh
 Pace
 	Pace
 Pace is averaged over ten seconds, for rides power over twenty, and hills are taken out of the pace. All moments are then sorted into a slow and a fast group. Where the two groups lie clearly apart, every stretch in the fast one is a part. They are shown when there are three or more and most are alike in time or in distance. The name takes the usual distance or time that is nearest.
@@ -6888,10 +8346,16 @@ Paceborne shows what the watch found and does not judge it. A watch can be wrong
 	Paceborne zeigt, was die Uhr gefunden hat, und beurteilt es nicht. Eine Uhr kann sich irren, und einen Herzinfarkt erkennt sie nicht. Zeig einen Hinweis auf einen unregelmäßigen Rhythmus bald in einer Arztpraxis, auch wenn es dir gut geht. Bei Schmerzen in der Brust, Atemnot, Ohnmacht oder einer schwachen oder tauben Körperseite ruf jetzt den Notruf.
 Paceborne then asks {1} for the parts of the map that you look at
 	Paceborne fragt dann {1} nach den Teilen der Karte, die du ansiehst
+Pad thai with chicken
+	Pad Thai mit Huhn
+Pad thai, vegetarian
+	Pad Thai, vegetarisch
 Paddle boarding
 	Stand-up-Paddling
 Padel
 	Padel
+Paella
+	Paella
 Pages of friends
 	Seiten der Freunde
 Pages open while you run the missions.
@@ -6908,8 +8372,28 @@ Pain now
 	Schmerz jetzt
 Pain now, 0 is none and 10 the worst
 	Schmerz jetzt, 0 ist keiner und 10 der schlimmste
+Pak choi, boiled
+	Pak Choi, gekocht
+Pak choi, raw
+	Pak Choi, roh
+Palak paneer
+	Palak Paneer
 Pale ground, as under snow
 	Blasser Boden, wie unter Schnee
+Pancake
+	Pfannkuchen
+Papadum
+	Papadam
+Papaya
+	Papaya
+Paprika powder
+	Paprikapulver
+Parsley
+	Petersilie
+Parsnip, boiled
+	Pastinake, gekocht
+Parsnip, raw
+	Pastinake, roh
 Part
 	Teil
 Part of the club
@@ -6932,6 +8416,8 @@ Parts of the map are not on this device, so they are empty here.
 	Teile der Karte sind nicht auf diesem Gerät, deshalb sind sie hier leer.
 Parts that you have seen stay on this device, and whole areas can be saved for when there is no connection. You can switch this off again in the map settings.
 	Teile, die du gesehen hast, bleiben auf diesem Gerät, und ganze Gebiete lassen sich für Zeiten ohne Verbindung speichern. In den Karteneinstellungen kannst du das wieder ausschalten.
+Passion fruit
+	Passionsfrucht, Maracuja
 Password
 	Passwort
 Password of the backup
@@ -6944,10 +8430,28 @@ Past cycles
 	Frühere Zyklen
 Past the {1} you set. Time for a new one?
 	Über den {1}, die du eingestellt hast. Zeit für neue?
+Pasta salad
+	Nudelsalat
+Pasta sauce, tomato
+	Tomatensoße für Pasta
+Pasta with courgette and ricotta
+	Nudeln mit Zucchini und Ricotta
+Pasta with cream sauce
+	Nudeln mit Sahnesoße
+Pasta with tomato and lentils
+	Nudeln mit Tomate und Linsen
+Pasta with tomato sauce
+	Nudeln mit Tomatensoße
 Pasta, cooked
 	Nudeln, gekocht
+Pasta, dry
+	Nudeln, trocken
+Pasta, gluten free, cooked
+	Nudeln, glutenfrei, gekocht
 Pasta, wholemeal, cooked
 	Vollkornnudeln, gekocht
+Pastrami, lean
+	Pastrami, mager
 Path grade
 	Schwierigkeit der Pfade
 Paths
@@ -6964,10 +8468,46 @@ Pauses, laps and the screen
 	Pausen, Runden und das Display
 Paved
 	Befestigt
+Pea soup
+	Erbsensuppe
+Peach
+	Pfirsich
+Peaches, canned in juice
+	Pfirsiche in Saft, aus der Dose
+Peaches, dried
+	Pfirsiche, getrocknet
 Peak
 	Höhepunkt
 Peanut butter
 	Erdnussbutter
+Peanut butter and jam sandwich
+	Sandwich mit Erdnussbutter und Marmelade
+Peanut oil
+	Erdnussöl
+Peanuts, dry roasted
+	Erdnüsse, trocken geröstet
+Peanuts, raw
+	Erdnüsse, roh
+Pear
+	Birne
+Pear, Asian
+	Nashi-Birne
+Pearl barley, cooked
+	Perlgraupen, gekocht
+Pears, canned in juice
+	Birnen in Saft, aus der Dose
+Pears, dried
+	Birnen, getrocknet
+Peas, fresh, raw
+	Erbsen, frisch, roh
+Peas, frozen, boiled
+	Erbsen, tiefgekühlt, gekocht
+Peas, split, boiled
+	Schälerbsen, gekocht
+Pecan pie
+	Pekannusstarte
+Pecans
+	Pekannüsse
 People
 	Leute
 People differ. If you wake up rested without an alarm, you had enough, whatever the number says.
@@ -6984,10 +8524,22 @@ People, places and finds
 	Menschen, Orte und Funde
 People, places and what is known
 	Menschen, Orte und was man weiß
+Pepper, black
+	Pfeffer, schwarz
+Pepper, green
+	Paprika, grün
+Pepper, red
+	Paprika, rot
+Pepper, yellow
+	Paprika, gelb
+Pepperoni
+	Peperoni-Salami
 Per hour
 	Pro Stunde
 Per kilogram
 	Pro Kilogramm
+Perch, cooked
+	Barsch, gegart
 Perhaps you deleted it.
 	Vielleicht hast du es gelöscht.
 Period
@@ -7000,10 +8552,16 @@ Permissions
 	Berechtigungen
 Permissions and internet
 	Berechtigungen und Internet
+Persimmon
+	Kaki
 Person
 	Person
+Pesto
+	Pesto
 Phillips and others 2017, Sci Rep 7:3216. In about 61 000 adults the middle was 81, and half of them had 74 to 86: Windred and others 2024, Sleep 47:zsad253.
 	Phillips und andere 2017, Sci Rep 7:3216. Bei etwa 61 000 Erwachsenen lag die Mitte bei 81, und die Hälfte hatte 74 bis 86: Windred und andere 2024, Sleep 47:zsad253.
+Pho with meat
+	Pho mit Fleisch
 Phone
 	Telefon
 Phone beside the bed
@@ -7044,12 +8602,34 @@ Pieces in one dose
 	Stück pro Dosis
 Pieces left
 	Stück übrig
+Pierogi
+	Piroggen
 Pilates
 	Pilates
 Pim de Wit
 	Pim de Wit
+Pine nuts
+	Pinienkerne
+Pineapple
+	Ananas
+Pineapple juice
+	Ananassaft
+Pineapple, canned in juice
+	Ananas in Saft, aus der Dose
+Pinto beans, boiled
+	Pintobohnen, gekocht
+Pistachios
+	Pistazien
+Pitta with hummus and raw vegetables
+	Pita mit Hummus und rohem Gemüse
+Pitta, white
+	Pitabrot, weiß
 Pitta, wholemeal
-	Vollkorn-Pita
+	Pitabrot, Vollkorn
+Pizza with cheese
+	Pizza mit Käse
+Pizza with pepperoni
+	Pizza mit Salami
 Place
 	Stelle
 Place in the video
@@ -7060,6 +8640,8 @@ Places
 	Plätze
 Places where many people of this server go
 	Orte, an denen viele von diesem Server unterwegs sind
+Plaice or sole, cooked
+	Scholle oder Seezunge, gegart
 Plain
 	Einfarbig
 Plain arithmetic on the records. How far wearables can be trusted: Chinoy and others 2021, Sleep 44:zsaa291.
@@ -7090,18 +8672,36 @@ Planned for {1}
 	Geplant für {1}
 Planned now {1} {2}
 	Jetzt geplant {1} {2}
+Plantain chips
+	Kochbananenchips
+Plantain, raw
+	Kochbanane, roh
+Plantain, yellow, baked
+	Kochbanane, gelb, gebacken
 Play
 	Abspielen
 Play the music
 	Musik abspielen
 Play the way
 	Strecke abspielen
+Plum
+	Pflaume
 Points
 	Punkte
 Pole to equator
 	Vom Pol zum Äquator
 Pole to pole
 	Von Pol zu Pol
+Polenta, dry
+	Polenta, trocken
+Pollock, cooked
+	Seelachs, gegart
+Pomegranate
+	Granatapfel
+Pomegranate juice
+	Granatapfelsaft
+Pomelo
+	Pomelo
 Pond Path
 	Pond Path
 Pool
@@ -7110,6 +8710,34 @@ Pool swim
 	Schwimmen im Becken
 Poor sleep
 	Schlechter Schlaf
+Popcorn, air-popped
+	Popcorn, ohne Fett
+Popcorn, microwave
+	Popcorn, Mikrowelle
+Poppy seeds
+	Mohn
+Pork belly, raw
+	Schweinebauch, roh
+Pork chop, grilled
+	Schweinekotelett, gegrillt
+Pork fillet, roasted
+	Schweinefilet, gebraten
+Pork loin, roasted
+	Schweinerücken, gebraten
+Pork mince, cooked
+	Schweinehack, gegart
+Pork ribs, roasted
+	Schweinerippchen, gebraten
+Pork sausage, cooked
+	Schweinswurst, gebraten
+Pork scratchings
+	Schweinekrusten
+Porridge made with milk
+	Haferbrei mit Milch
+Porridge made with water
+	Haferbrei mit Wasser
+Porridge with banana
+	Haferbrei mit Banane
 Portion
 	Portion
 Position
@@ -7128,8 +8756,24 @@ Posts
 	Beiträge
 Posture, breath
 	Haltung, Atem
+Potato chips, crisps
+	Kartoffelchips
+Potato flour
+	Kartoffelmehl
+Potato gratin
+	Kartoffelgratin
+Potato pancake
+	Kartoffelpuffer
+Potato salad
+	Kartoffelsalat
+Potato wedges
+	Kartoffelecken
+Potato, baked with skin
+	Ofenkartoffel, mit Schale
 Potato, boiled
 	Kartoffel, gekocht
+Potato, raw
+	Kartoffel, roh
 Power
 	Leistung
 Power curve
@@ -7142,6 +8786,10 @@ Power zones
 	Leistungszonen
 Prawns
 	Garnelen
+Prawns, breaded, fried
+	Garnelen, paniert, frittiert
+Prawns, cooked
+	Garnelen, gegart
 Pregnancy
 	Schwangerschaft
 Pregnant
@@ -7160,6 +8808,12 @@ Press where it begins
 	Tippe dorthin, wo es beginnt
 Press your heels down and lift your hips.
 	Drück die Fersen nach unten und heb die Hüfte.
+Pretzel, soft
+	Laugenbrezel
+Pretzels
+	Salzbrezeln
+Prickly pear
+	Kaktusfeige
 Print
 	Drucken
 Print a report for the visit
@@ -7184,10 +8838,22 @@ Protein
 	Eiweiß
 Protein in the blood or in the urine. The sheet says which of the two was measured.
 	Eiweiß im Blut oder im Urin. Auf dem Blatt steht, was von beidem gemessen wurde.
+Protein powder, soy
+	Proteinpulver, Soja
 Protein, fat and carbohydrate add up to about {1} kcal. Is one number wrong?
 	Eiweiß, Fett und Kohlenhydrate ergeben zusammen etwa {1} kcal. Ist eine Zahl falsch?
+Prune juice
+	Pflaumensaft
+Prunes
+	Trockenpflaumen
 Published in
 	Veröffentlicht in
+Puff pastry
+	Blätterteig
+Puffed rice cereal
+	Puffreis
+Puffed wheat cereal
+	Puffweizen
 Pull down, knee up
 	Zieh runter, Knie hoch
 Pull each fist straight back to your chin. Never lock the elbow.
@@ -7216,6 +8882,14 @@ Pump your straight arms up and down in small moves.
 	Pump mit gestreckten Armen in kleinen Bewegungen auf und ab.
 Pumping arms
 	Pumpende Arme
+Pumpkin pie
+	Kürbiskuchen
+Pumpkin seeds
+	Kürbiskerne
+Pumpkin, boiled
+	Kürbis, gekocht
+Pumpkin, canned
+	Kürbis, aus der Dose
 Punch straight ahead with one hand, then with the other. Turn the hip with the rear hand.
 	Schlag mit einer Hand gerade nach vorn, dann mit der anderen. Dreh bei der hinteren Hand die Hüfte mit.
 Punches into the air, in rounds with a rest. Your hands need nothing.
@@ -7256,6 +8930,8 @@ Put one whole foot on a step that does not move.
 	Setz einen Fuß ganz auf eine Stufe, die sich nicht bewegt.
 Put steps and repeats in a row, by time, by distance or until you press lap, with a pace or a heart rate if you like. The voice leads you through.
 	Reihe Schritte und Wiederholungen aneinander, nach Zeit, nach Distanz oder bis du die Rundentaste drückst, auf Wunsch mit Pace oder Puls. Die Stimme führt dich hindurch.
+Put the berries and the almonds on the yogurt.
+	Die Beeren und die Mandeln auf den Joghurt geben.
 Put the foot back where it was. Hold on to something if you sway.
 	Setz den Fuß zurück, wo er war. Halt dich fest, wenn du schwankst.
 Put the phone into a tight trouser pocket.
@@ -7266,6 +8942,8 @@ Put your forehead on the ground, your arms long or beside you.
 	Leg die Stirn auf den Boden, die Arme lang oder neben dir.
 Puzzles
 	Rätsel
+Pâté, liver
+	Leberpastete
 Quarter
 	Quartal
 Quay Cycles
@@ -7274,10 +8952,18 @@ Quay Road
 	Quay Road
 Quay and gardens
 	Kai und Gärten
+Quesadilla with cheese
+	Quesadilla mit Käse
+Quesadilla with chicken
+	Quesadilla mit Huhn
 Questions for a doctor
 	Fragen für die Arztpraxis
 Questions to ask, one a line
 	Fragen, die du stellen willst, eine pro Zeile
+Quiche with meat
+	Quiche mit Fleisch
+Quiche with spinach
+	Quiche mit Spinat
 Quick, 5:00
 	Schnell, 5:00
 Quicker steps count too
@@ -7302,8 +8988,18 @@ Quieter
 	Leiser
 Quietest
 	Ruhigste
+Quince
+	Quitte
+Quinoa with black beans and sweetcorn
+	Quinoa mit schwarzen Bohnen und Mais
+Quinoa, cooked
+	Quinoa, gekocht
+Quinoa, dry
+	Quinoa, trocken
 REM sleep (estimate)
 	REM-Schlaf (Schätzung)
+Rabbit, roasted
+	Kaninchen, gebraten
 Race
 	Rennen
 Race another person
@@ -7320,12 +9016,16 @@ Race the last time
 	Gegen die letzte Zeit antreten
 Race times
 	Zeiten im Rennen
+Radicchio
+	Radicchio
 Radio after it
 	Danach Radio
 Radio room
 	Funkraum
 Radios eat it by the metre.
 	Funkgeräte fressen ihn meterweise.
+Radish
+	Radieschen
 Rain
 	Regen
 Rain in that hour
@@ -7344,18 +9044,38 @@ Raises the effort that you can hold for a long time.
 	Hebt die Belastung, die du lange halten kannst.
 Raises the pace that you can hold for a long time.
 	Hebt die Pace, die du lange halten kannst.
+Raisins
+	Rosinen
+Rambutan, canned
+	Rambutan, aus der Dose
+Ramen bowl with chicken
+	Ramen mit Huhn
+Ramen bowl, vegetarian
+	Ramen, vegetarisch
 Range for this week
 	Bereich für diese Woche
 Range from
 	Bereich von
 Range to
 	Bereich bis
+Rapeseed oil
+	Rapsöl
 Rash
 	Hautausschlag
+Raspberries
+	Himbeeren
+Raspberries, frozen
+	Himbeeren, tiefgekühlt
+Ratatouille
+	Ratatouille
 Rather early
 	Eher früh
 Rather late
 	Eher spät
+Ravioli with cheese
+	Ravioli mit Käse
+Ravioli with meat
+	Ravioli mit Fleisch
 Reach far to the side, then lower that hand to your shin.
 	Streck dich weit zur Seite, dann senk diese Hand zum Schienbein.
 Reached with {1}.
@@ -7454,6 +9174,8 @@ Regularity
 	Regelmäßigkeit
 Relaxed
 	Entspannt
+Relish, sweet
+	Gurkenrelish, süß
 Remind at, {1}
 	Erinnern bei, {1}
 Remind you to drink
@@ -7524,8 +9246,38 @@ Result: {1} {2} {3}
 	Ergebnis: {1} {2} {3}
 Result: {1}.
 	Ergebnis: {1}.
+Rhubarb, raw
+	Rhabarber, roh
+Rice and beans
+	Reis mit Bohnen
+Rice cake
+	Reiswaffel
+Rice cakes with hummus
+	Reiswaffeln mit Hummus
+Rice crackers
+	Reiscracker
+Rice milk
+	Reisdrink
+Rice noodles with prawns
+	Reisnudeln mit Garnelen
+Rice noodles, cooked
+	Reisnudeln, gekocht
+Rice pilaf
+	Pilaw-Reis
+Rice pudding
+	Milchreis
+Rice, brown, cooked
+	Reis, Vollkorn, gekocht
+Rice, brown, dry
+	Reis, Vollkorn, trocken
+Rice, sticky, cooked
+	Klebreis, gekocht
 Rice, white, cooked
-	Weißer Reis, gekocht
+	Reis, weiß, gekocht
+Rice, white, dry
+	Reis, weiß, trocken
+Rice, wild, cooked
+	Wildreis, gekocht
 Ride
 	Radfahren
 Ride 40 km at an even, brisk speed.
@@ -7546,10 +9298,14 @@ Rise onto your toes as high as you can.
 	Heb dich so hoch auf die Zehen, wie du kannst.
 River from source to sea
 	Ein Fluss von der Quelle bis zum Meer
+Roast the chicken until no pink is left. Cook the broccoli for four minutes and add the oil at the end.
+	Das Hähnchen braten, bis nichts mehr rosa ist. Den Brokkoli vier Minuten kochen und das Öl zum Schluss dazugeben.
 Robin
 	Robin
 Robin Vale
 	Robin Vale
+Rocket
+	Rucola
 Roenneberg, Wirz-Justice, Merrow 2003, J Biol Rhythms 18:80-90. Correction: Roenneberg and others 2004, Curr Biol 14:R1038-R1039. Gap: Wittmann and others 2006, Chronobiol Int 23:497-509.
 	Roenneberg, Wirz-Justice, Merrow 2003, J Biol Rhythms 18:80-90. Korrektur: Roenneberg und andere 2004, Curr Biol 14:R1038-R1039. Abstand: Wittmann und andere 2006, Chronobiol Int 23:497-509.
 Role of {1}
@@ -7634,16 +9390,30 @@ Runs and others
 	Läufe und andere
 Runs the club
 	Leitet den Club
+Rye flour
+	Roggenmehl
 Safety
 	Sicherheit
 Sailcloth
 	Segeltuch
 Sailing
 	Segeln
+Salami
+	Salami
 Salmon
 	Lachs
+Salmon with potatoes and green beans
+	Lachs mit Kartoffeln und grünen Bohnen
+Salmon, canned
+	Lachs, aus der Dose
 Salmon, farmed, cooked
-	Zuchtlachs, gegart
+	Lachs, Zucht, gegart
+Salmon, smoked
+	Lachs, geräuchert
+Salmon, wild, cooked
+	Lachs, Wildfang, gegart
+Salsa
+	Tomatensalsa
 Salt
 	Salz
 Salt gardens
@@ -7652,6 +9422,8 @@ Saltmarsh 10 km
 	Salzwiesen 10 km
 Same course
 	Gleiche Strecke
+Samosa
+	Samosa
 Sample
 	Beispiel
 Sample data
@@ -7662,6 +9434,10 @@ Sample island
 	Beispielinsel
 Sandbag lunges
 	Ausfallschritte mit Sandsack
+Sardines in oil
+	Sardinen in Öl
+Sardines in tomato sauce
+	Sardinen in Tomatensoße
 Sat
 	Sa
 Satellite
@@ -7670,6 +9446,8 @@ Saturated fat
 	Gesättigte Fettsäuren
 Saturday at the harbour
 	Samstag am Hafen
+Sauerkraut
+	Sauerkraut
 Save
 	Speichern
 Save 1 entry
@@ -7750,18 +9528,26 @@ Scales, blood-pressure cuffs, glucose meters, oximeters and thermometers that us
 	Waagen, Blutdruckmessgeräte, Blutzuckermessgeräte, Pulsoximeter und Thermometer, die die üblichen Bluetooth-Dienste nutzen. Viele zeigen sich nur kurz nach einer Messung. Miss also, während die Suche läuft.
 Scales, cuffs and meters
 	Waagen und Messgeräte
+Scallops, cooked
+	Jakobsmuscheln, gegart
 Scan with the camera
 	Mit der Kamera scannen
 School
 	Schule
 School Lane
 	School Lane
+Scone, American style
+	Scone, amerikanische Art
 Score {1}
 	Score {1}
 Score {1}, {2} open
 	Score {1}, {2} fehlen
+Scrambled eggs with spinach
+	Rührei mit Spinat
 Sea
 	Meer
+Sea bass, cooked
+	Wolfsbarsch, gegart
 Sea wall
 	Seemauer
 Search
@@ -7792,6 +9578,10 @@ Season {1}: {2}
 	Staffel {1}: {2}
 Seated fold
 	Vorbeuge im Sitzen
+Seaweed, laver (nori), raw
+	Nori-Algen, roh
+Seaweed, wakame, raw
+	Wakame-Algen, roh
 Second best
 	Zweitbeste
 Second best up to then: {1}{2}.
@@ -7822,6 +9612,8 @@ Segments are looked for where your last activity began. Record one outside first
 	Segmente werden dort gesucht, wo deine letzte Aktivität begann. Zeichne zuerst eine draußen auf.
 Segments without a time
 	Segmente ohne Zeit
+Semolina, dry
+	Grieß, trocken
 Send
 	Senden
 Send as a file
@@ -7846,6 +9638,8 @@ Sensors on the wrist or finger are often wrong. If a second reading is also belo
 	Sensoren an Handgelenk oder Finger irren sich oft. Wenn auch eine zweite Messung unter 92 % liegt oder du schlecht Luft bekommst, hol dir sofort medizinische Hilfe.
 Servings
 	Portionen
+Sesame oil
+	Sesamöl
 Sesame seeds
 	Sesam
 Session
@@ -7964,6 +9758,10 @@ Sharp right
 	Scharf rechts
 Sheep Field
 	Schafwiese
+Shepherd's pie
+	Hackfleischauflauf mit Kartoffelpüree
+Sherbet, orange
+	Milchsorbet, Orange
 Shift your hips to one side and reach up with that arm.
 	Schieb die Hüfte zu einer Seite und streck diesen Arm nach oben.
 Shoes
@@ -7988,6 +9786,10 @@ Short parts of less than 15 seconds are not found, nor are pyramids, where every
 	Kurze Teile unter 15 Sekunden werden nicht gefunden, auch keine Pyramiden, bei denen jeder Teil anders ist. Anfang und Ende können um ein paar Sekunden danebenliegen, weil Satelliten einen Moment brauchen, um einen Wechsel der Pace zu bemerken. Mit der Rundentaste oder einem Workout bekommst du die genauen Teile.
 Short stories to run
 	Kurze Geschichten zum Laufen
+Shortbread
+	Mürbekekse, Shortbread
+Shortcrust pastry
+	Mürbeteig
 Shorter
 	Kürzer
 Shorter and easy, to come back slowly after being ill.
@@ -8080,6 +9882,10 @@ Silence
 	Stille
 Silence with a bell
 	Stille mit Glocke
+Simmer the oats in the milk for five minutes and stir. Slice the banana on top and add the walnuts.
+	Die Haferflocken fünf Minuten in der Milch köcheln lassen und rühren. Die Banane in Scheiben darauflegen und die Walnüsse dazugeben.
+Simmer the oats in the soy milk for five minutes. Frozen berries go in at the end, then the linseed.
+	Die Haferflocken fünf Minuten im Sojadrink köcheln lassen. Tiefgekühlte Beeren kommen zum Schluss dazu, dann die Leinsamen.
 Simple rules on this device look for the time, the parts of the body, the level and the gear.
 	Einfache Regeln auf diesem Gerät suchen nach Zeit, Körperteilen, Niveau und Ausrüstung. Schreib auf Englisch.
 Since
@@ -8212,12 +10018,18 @@ Smaller
 	Kleiner
 Smoke, bread and a bell. You have walked the whole shore.
 	Rauch, Brot und eine Glocke. Du bist die ganze Küste gegangen.
+Smoothie, fruit
+	Smoothie, Obst
+Smoothie, fruit and dairy
+	Smoothie, Obst und Milch
 Smoothing: Brown 1956, Exponential Smoothing for Predicting Demand. Energy: Wishnofsky 1958, Am J Clin Nutr 6:542-546. That real loss gets slower: Hall and others 2011, Lancet 378:826-837.
 	Glättung: Brown 1956, Exponential Smoothing for Predicting Demand. Energie: Wishnofsky 1958, Am J Clin Nutr 6:542-546. Dass der wirkliche Verlust langsamer wird: Hall und andere 2011, Lancet 378:826-837.
 Snack
 	Snack
 Snacks
 	Snacks
+Snapper, cooked
+	Schnapper, gegart
 Snoring
 	Schnarchen
 Snoring alone is common and mostly harmless. Talk to a doctor if somebody notices that your breath stops in the night, if you wake up gasping, or if you are very sleepy by day. This app cannot tell whether your breath stops.
@@ -8246,10 +10058,14 @@ So far. Usually {1} to {2}
 	Bisher. Meistens {1} bis {2}
 So you said, and the night of the tracker does not count.
 	Das hast du gesagt, und die Nacht des Trackers zählt nicht.
+Soba noodles, cooked
+	Sobanudeln, gekocht
 Soft drink
 	Limonade
 Soft noise
 	Weiches Rauschen
+Soften the leek in the oil, add the rest with water and let it cook for ten minutes.
+	Den Lauch im Öl weich dünsten, den Rest mit Wasser dazugeben und zehn Minuten kochen lassen.
 Some clouds
 	Ein paar Wolken
 Some makers of trackers let you read your own values from their servers, also on a computer. This is off, and you do not need it where your phone already shares them.
@@ -8268,6 +10084,8 @@ Somebody marked this place as dangerous, so times are no longer kept.
 	Jemand hat diesen Ort als gefährlich markiert, deshalb werden keine Zeiten mehr behalten.
 Somebody speaks every few minutes, for as long as you are out.
 	Alle paar Minuten spricht jemand, so lange du unterwegs bist.
+Somen noodles, cooked
+	Somennudeln, gekocht
 Someone speaks
 	Jemand spricht
 Something easy fits better than something hard.
@@ -8310,10 +10128,14 @@ Sounds for the night
 	Klänge für die Nacht
 Soup from the left stove, tea from the right one. Your name goes into the book.
 	Suppe vom linken Ofen, Tee vom rechten. Dein Name kommt ins Buch.
+Sour cream
+	Saure Sahne
 Source
 	Quelle
 Sources
 	Quellen
+Soursop
+	Stachelannone
 South
 	Süden
 South-east
@@ -8322,10 +10144,18 @@ South-west
 	Südwesten
 Soy
 	Soja
+Soy beans, boiled
+	Sojabohnen, gekocht
 Soy milk, unsweetened
 	Sojadrink, ungesüßt
 Soy sauce
 	Sojasoße
+Soy yogurt, plain
+	Sojajoghurt, natur
+Soybean oil
+	Sojaöl
+Spaghetti with meat sauce
+	Spaghetti Bolognese
 Spans
 	Zeiträume
 Speed
@@ -8334,22 +10164,44 @@ Speed now
 	Tempo jetzt
 Speed over the time
 	Tempo über die Zeit
+Spelt, cooked
+	Dinkel, gekocht
+Spinach, boiled
+	Spinat, gekocht
+Spinach, raw
+	Spinat, roh
 Spirits
 	Spirituosen
+Spirits, 40 %
+	Spirituosen, 40 %
 Split squat
 	Kniebeuge im Ausfallschritt
 Splits
 	Splits
 Spoken words
 	Gesprochene Worte
+Sponge cake
+	Biskuitkuchen
 Sport
 	Sportart
+Sports drink
+	Sportgetränk
 Sports that pause by themselves
 	Sportarten, die von selbst pausieren
 Sports. None chosen means every one.
 	Sportarten. Ist keine gewählt, gelten alle.
 Spotting
 	Schmierblutung
+Spread the cheese, slice the radish on top and add pepper.
+	Den Hüttenkäse aufstreichen, Radieschen in Scheiben darauflegen und pfeffern.
+Spread the hummus and put the cucumber on it.
+	Mit Hummus bestreichen und mit Gurke belegen.
+Spring greens, boiled
+	Blattkohl, gekocht
+Spring onion
+	Frühlingszwiebel
+Spring roll, vegetable
+	Frühlingsrolle, Gemüse
 Sprint
 	Sprint
 Sprint, attack, climb and long effort
@@ -8366,6 +10218,8 @@ Squat with weight
 	Kniebeuge mit Gewicht
 Squats
 	Kniebeugen
+Squid, fried
+	Tintenfisch, frittiert
 Stadium
 	Stadion
 Stages against your month
@@ -8422,6 +10276,8 @@ Standing and moving without steps are not seen. Nobody knows the best number.
 	Stehen und Bewegung ohne Schritte werden nicht gesehen. Die beste Zahl kennt niemand.
 Star
 	Stern
+Star fruit
+	Sternfrucht
 Starred
 	Mit Stern
 Stars
@@ -8440,6 +10296,8 @@ Start a walk
 	Spaziergang starten
 Start an easy run
 	Lockeren Lauf starten
+Start and end
+	Daten
 Start at your last meal, {1}
 	Bei deiner letzten Mahlzeit starten, {1}
 Start easy. The blocks feel controlled, like the first half of the event.
@@ -8504,6 +10362,8 @@ Steady time
 	Gleichmäßige Zeit
 Steady, 6:00
 	Zügig, 6:00
+Steam the fish for eight to ten minutes. Warm the lentils with the spinach and oil under it.
+	Den Fisch acht bis zehn Minuten dämpfen. Die Linsen mit Spinat und Öl erwärmen und darunter anrichten.
 Steepness
 	Steilheit
 Step
@@ -8606,6 +10466,8 @@ Straight on
 	Geradeaus
 Straight punches into the air
 	Gerade Schläge in die Luft
+Strawberries
+	Erdbeeren
 Street
 	Straße
 Strength and patience for long climbs, also without mountains nearby.
@@ -8656,6 +10518,10 @@ Strong wind. Keep away from trees, cliffs and the open sea front.
 	Starker Wind. Halt Abstand von Bäumen, Klippen und dem offenen Meer.
 Strongest
 	Am stärksten
+Stuffed cabbage rolls
+	Kohlrouladen
+Stuffing
+	Brotfüllung
 Stump light
 	Stumpffeuer
 Such as 2 of 3
@@ -8674,6 +10540,10 @@ Such as your name and date of birth. It may stay empty.
 	Etwa dein Name und Geburtsdatum. Es darf leer bleiben.
 Sugar
 	Zucker
+Sugar, brown
+	Zucker, braun
+Sugar, white
+	Zucker, weiß
 Suggest a loop
 	Runde vorschlagen
 Suggested amount to drink
@@ -8692,6 +10562,10 @@ Sun
 	So
 Sun side
 	Sonnenseite
+Sunflower oil
+	Sonnenblumenöl
+Sunflower seeds
+	Sonnenblumenkerne
 Supple again
 	Wieder beweglich
 Supply runs, as long as you like
@@ -8700,8 +10574,34 @@ Surface
 	Oberfläche
 Surfing
 	Surfen
+Sushi roll, avocado
+	Sushirolle, Avocado
+Sushi roll, salmon
+	Sushirolle, Lachs
+Sushi roll, tuna
+	Sushirolle, Thunfisch
+Sushi, mixed
+	Sushi, gemischt
 Sway and reach
 	Wiegen und strecken
+Swede, boiled
+	Steckrübe, gekocht
+Sweet and sour chicken
+	Huhn süß-sauer
+Sweet and sour sauce
+	Süß-saure Soße
+Sweet potato with chickpeas and tahini
+	Süßkartoffel mit Kichererbsen und Tahin
+Sweet potato, baked
+	Süßkartoffel, gebacken
+Sweet potato, boiled
+	Süßkartoffel, gekocht
+Sweet potato, frozen, baked
+	Süßkartoffel, tiefgekühlt, gebacken
+Sweetcorn, boiled
+	Zuckermais, gekocht
+Sweetcorn, canned
+	Zuckermais, aus der Dose
 Swimming
 	Schwimmen
 Swimming on the mat
@@ -8718,6 +10618,8 @@ Switch on “Autostart” for Paceborne
 	„Autostart“ für Paceborne einschalten
 Switch the connection on for this phone.
 	Schalte die Verbindung für dieses Telefon ein.
+Swordfish, cooked
+	Schwertfisch, gegart
 Symbol on the home screen
 	Symbol auf dem Startbildschirm
 Symptom
@@ -8728,12 +10630,18 @@ Symptoms and mood
 	Beschwerden und Stimmung
 System
 	System
+Tabbouleh
+	Taboulé
 Table tennis
 	Tischtennis
+Taco with beef
+	Taco mit Rind
+Taco with chicken
+	Taco mit Huhn
 Tags
 	Stichworte
 Tahini
-	Tahin
+	Tahin, Sesammus
 Take
 	Nehmen
 Take a big step, the front knee bent, the back leg long.
@@ -8818,16 +10726,30 @@ Taken now
 	Jetzt genommen
 Takes about
 	Dauert etwa
+Tamarind
+	Tamarinde
 Tanaka, Monahan, Seals 2001, J Am Coll Cardiol 37:153-156. Karvonen, Kentala, Mustala 1957, Ann Med Exp Biol Fenn 35:307-315. Threshold zones: Friel, The Triathlete's Training Bible.
 	Tanaka, Monahan, Seals 2001, J Am Coll Cardiol 37:153-156. Karvonen, Kentala, Mustala 1957, Ann Med Exp Biol Fenn 35:307-315. Schwellenzonen: Friel, The Triathlete's Training Bible.
 Taper
 	Tapering
+Taro, boiled
+	Taro, gekocht
 Task Force of the European Society of Cardiology and the North American Society of Pacing and Electrophysiology 1996, Circulation 93:1043-1065.
 	Task Force of the European Society of Cardiology and the North American Society of Pacing and Electrophysiology 1996, Circulation 93:1043-1065.
 Tea
 	Tee
+Tea, black
+	Tee, schwarz
+Tea, green
+	Tee, grün
+Tea, herbal
+	Kräutertee
 Teaches your body to burn fat and your seat to stay in the saddle.
 	Lehrt deinen Körper, Fett zu verbrennen, und dich, im Sattel zu bleiben.
+Teff, cooked
+	Teff, gekocht
+Tempeh
+	Tempeh
 Temperature
 	Temperatur
 Temperature on waking
@@ -8860,6 +10782,10 @@ Tension through the day
 	Anspannung über den Tag
 Tents, coats and, once a year, sails.
 	Zelte, Mäntel und einmal im Jahr Segel.
+Teriyaki chicken
+	Teriyaki-Huhn
+Teriyaki sauce
+	Teriyakisoße
 Thank you. No times are kept here now.
 	Danke. Hier werden jetzt keine Zeiten behalten.
 Thank your feet. Nobody else does.
@@ -10328,6 +12254,8 @@ Tighten your belly and your bottom. You are a board.
 	Spann Bauch und Po an. Du bist ein Brett.
 Tighten your bottom and move your hips forward.
 	Spann den Po an und schieb die Hüfte nach vorn.
+Tilapia, cooked
+	Tilapia, gegart
 Timber
 	Holz
 Time
@@ -10358,6 +12286,8 @@ Time is up
 	Die Zeit ist um
 Time of activities
 	Zeit der Aktivitäten
+Time of day
+	Uhrzeit
 Time on the way
 	Zeit auf der Strecke
 Time since the start of the segment
@@ -10384,6 +12314,8 @@ Tinned food
 	Konserven
 Tip forward while the other leg goes back. Head to heel is one line.
 	Kipp nach vorn, während das andere Bein nach hinten geht. Vom Kopf bis zur Ferse ist es eine Linie.
+Tiramisu
+	Tiramisu
 Tired
 	Müde
 Tiredness
@@ -10436,6 +12368,12 @@ To your week's goal
 	Bis zum Wochenziel
 To {1}
 	An {1}
+Toast the bread, spread the peanut butter and slice the banana on it.
+	Das Brot toasten, mit Erdnussbutter bestreichen und die Banane in Scheiben darauflegen.
+Toast with peanut butter and banana
+	Toast mit Erdnussbutter und Banane
+Toast, white
+	Toast, weiß
 Today
 	Heute
 Today is a training day.
@@ -10446,12 +12384,34 @@ Today's session
 	Einheit von heute
 Today, {1}
 	Heute, {1}
+Tofu with rice and vegetables
+	Tofu mit Reis und Gemüse
 Tofu, firm
 	Tofu, fest
+Tofu, fried
+	Tofu, frittiert
+Tofu, soft
+	Tofu, weich
 Together
 	Zusammen
 Together with
 	Zusammen mit
+Tomato
+	Tomate
+Tomato juice
+	Tomatensaft
+Tomato paste
+	Tomatenmark
+Tomato soup
+	Tomatensuppe
+Tomato, yellow
+	Tomate, gelb
+Tomatoes, canned
+	Tomaten, aus der Dose
+Tomatoes, sun-dried
+	Tomaten, getrocknet
+Tomatoes, sun-dried, in oil
+	Tomaten, getrocknet, in Öl
 Tomorrow
 	Morgen
 Tomorrow the way goes down.
@@ -10462,6 +12422,8 @@ Tone
 	Ton
 Tones
 	Töne
+Tonic water
+	Tonic Water
 Tonight
 	Heute Nacht
 Tonight there is no way at all.
@@ -10478,6 +12440,16 @@ Top
 	Gipfel
 Top Road
 	Top Road
+Tortellini
+	Tortellini
+Tortellini with cheese
+	Tortellini mit Käse
+Tortilla chips
+	Tortillachips
+Tortilla, corn
+	Tortilla, Mais
+Tortilla, wheat
+	Tortilla, Weizen
 Touch Undo right after it. Deleted activities also wait in their own list for a month and come back from there.
 	Tippe gleich danach auf Rückgängig. Gelöschte Aktivitäten warten außerdem einen Monat in einer eigenen Liste und kommen von dort zurück.
 Touch a few places on the map, and the way between them is found for you. Or say how far you want to go.
@@ -10528,6 +12500,8 @@ Traffic, a crossing or a narrow path? Then nobody should race here. All times ar
 	Verkehr, eine Kreuzung oder ein schmaler Weg? Dann sollte hier niemand ein Rennen machen. Alle Zeiten werden gelöscht, und es werden keine neuen behalten.
 Trail
 	Weg
+Trail mix
+	Studentenfutter
 Trail run
 	Trailrun
 Trails are found on the map each time.
@@ -10580,6 +12554,10 @@ Tree line
 	Baumgrenze
 Triangle
 	Dreieck
+Trifle
+	Trifle
+Trout, cooked
+	Forelle, gegart
 Trust {1} more
 	{1} mehr vertrauen
 Trust {1} more for this value
@@ -10598,10 +12576,32 @@ Tue
 	Di
 Tuna
 	Thunfisch
+Tuna and white bean salad
+	Thunfischsalat mit weißen Bohnen
+Tuna salad
+	Thunfischsalat
+Tuna salad sandwich
+	Sandwich mit Thunfischsalat
+Tuna steak, cooked
+	Thunfischsteak, gegart
+Tuna, canned in oil
+	Thunfisch in Öl, aus der Dose
 Tuna, canned in water
 	Thunfisch in Wasser, aus der Dose
+Turbot, cooked
+	Steinbutt, gegart
 Turkey
 	Pute
+Turkey breast, roasted
+	Putenbrust, gebraten
+Turkey mince, cooked
+	Putenhack, gegart
+Turkey with couscous and peppers
+	Pute mit Couscous und Paprika
+Turkey, sliced
+	Putenaufschnitt
+Turmeric powder
+	Kurkumapulver
 Turn on position
 	Standort einschalten
 Turn round
@@ -10610,6 +12610,8 @@ Turn round here
 	Hier umkehren
 Turn your hips to the front and lift your arms.
 	Dreh die Hüfte nach vorn und heb die Arme.
+Turnip, boiled
+	Speiserübe, gekocht
 Turns
 	Abbiegungen
 Turns a minute
@@ -10694,6 +12696,8 @@ Type the weight that you want to reach.
 	Gib das Gewicht ein, das du erreichen willst.
 Type your weight first.
 	Gib zuerst dein Gewicht ein.
+Tzatziki
+	Tsatsiki
 U.S. Department of Agriculture, FoodData Central (public domain)
 	US-Landwirtschaftsministerium, FoodData Central (gemeinfrei)
 Unchanged
@@ -10840,8 +12844,26 @@ Variability
 	Variabilität
 Variability of people of your age
 	Variabilität von Menschen in deinem Alter
+Veal schnitzel, breaded, fried
+	Wiener Schnitzel vom Kalb
+Veal, roasted
+	Kalbsbraten
+Vegetable juice
+	Gemüsesaft
+Vegetable soup
+	Gemüsesuppe
+Vegetable stock
+	Gemüsebrühe
+Vegetarian fillet
+	Vegetarisches Filet
+Vegetarian sausage
+	Vegetarische Wurst
+Veggie burger
+	Gemüseburger
 Velomobile
 	Velomobil
+Venison, roasted
+	Hirschbraten
 Version {1}
 	Version {1}
 Very easy
@@ -10868,6 +12890,12 @@ View
 	Ansicht
 Vigorous, count twice
 	Intensiv, zählen doppelt
+Vinaigrette
+	Vinaigrette
+Vinegar
+	Essig
+Vinegar, balsamic
+	Essig, Balsamico
 Visit
 	Besuch
 Visits
@@ -10884,6 +12912,8 @@ Voss and others 2015, PLoS ONE 10:e0118308, tables 5 and 7.
 	Voss und andere 2015, PLoS ONE 10:e0118308, Tabellen 5 und 7.
 W
 	W
+Waffle
+	Waffel
 Waist
 	Taille
 Waist for your height
@@ -10946,12 +12976,22 @@ Walled garden
 	Ummauerter Garten
 Walls of dry stone hold up the trees. A dog walks with you to the last house.
 	Mauern aus losen Steinen halten die Bäume. Ein Hund geht mit dir bis zum letzten Haus.
+Walnut oil
+	Walnussöl
 Walnuts
 	Walnüsse
 Wants to come in
 	Möchte herein
 Warm
 	Herzlich
+Warm millet with apricots
+	Warme Hirse mit Aprikosen
+Warm the cooked millet in the almond milk, cut the apricots into it and add the seeds.
+	Die gekochte Hirse im Mandeldrink erwärmen, die Aprikosen hineinschneiden und die Kerne dazugeben.
+Warm the lentils in the sauce, mix it with the pasta and put the cheese on top.
+	Die Linsen in der Soße erwärmen, mit den Nudeln mischen und den Käse darübergeben.
+Warm the pitta. Cut the vegetables into sticks and dip everything.
+	Die Pita erwärmen. Das Gemüse in Stifte schneiden und alles dippen.
 Warm up
 	Aufwärmen
 Warm up first, and stop when something hurts, when you get dizzy or when your chest feels tight. With an illness, an injury, in pregnancy, or after a long time without sport, ask a doctor first.
@@ -10980,6 +13020,12 @@ Water and drinks
 	Wasser und Getränke
 Water boils away. Without it the raw weight counts.
 	Wasser verkocht. Ohne diese Angabe zählt das Rohgewicht.
+Water chestnuts, canned
+	Wasserkastanien, aus der Dose
+Watercress
+	Brunnenkresse
+Watermelon
+	Wassermelone
 Watery
 	Wässrig
 Watts
@@ -11271,7 +13317,7 @@ What you and the people you follow share stands here. Open one of your activitie
 What you are good at
 	Worin du gut bist
 What you ate, for example: two eggs, 80 g oats and a banana
-	Was du gegessen hast, zum Beispiel: two eggs, 80 g oats and a banana
+	Was du gegessen hast, zum Beispiel: zwei Eier, 80 g Haferflocken und eine Banane
 What you could run now
 	Was du jetzt laufen könntest
 What you delete, crop, divide or join can be brought back from here.
@@ -11302,6 +13348,12 @@ What your training of the last weeks has built up, how tired it leaves you, and 
 	Was dein Training der letzten Wochen aufgebaut hat, wie müde es dich macht und wie ausgeruht du heute bist.
 What your watch recorded and found
 	Was deine Uhr aufgezeichnet und gefunden hat
+Wheat biscuits, shredded
+	Weizenkissen zum Frühstück
+Wheat bran
+	Weizenkleie
+Wheat gluten
+	Weizengluten
 Wheelchair
 	Rollstuhl
 When
@@ -11416,6 +13468,8 @@ Whether your heart beats slower after breathing exercises or meditation than bef
 	Ob dein Herz nach Atemübungen oder Meditation langsamer schlägt als davor.
 Whether your heart kept in step with your pace or power in a long even session, or had to work more and more for the same.
 	Ob dein Herz in einer langen gleichmäßigen Einheit mit Pace oder Leistung im Takt blieb oder für dasselbe immer mehr arbeiten musste.
+Whey protein powder
+	Molkenproteinpulver
 Which clubs
 	Welche Clubs
 Which device this is
@@ -11456,6 +13510,10 @@ While you record outside, your position, height and distance go to {1} about eve
 	Während du draußen aufzeichnest, gehen deine Position, Höhe und Distanz etwa alle 20 Sekunden an {1}. Dein Puls nicht. Das braucht etwas mehr Akku.
 While you record, you see and hear how far you are ahead or behind. The other one is taken to go at one speed all the way.
 	Während du aufzeichnest, siehst und hörst du, wie weit du vorn oder hinten liegst. Für die andere Person wird die ganze Zeit ein gleiches Tempo angenommen.
+Whisky
+	Whisky
+Whiting, cooked
+	Wittling, gegart
 Who
 	Wer
 Who are you?
@@ -11526,6 +13584,16 @@ Wine
 	Wein
 Wine road
 	Weinstraße
+Wine, red
+	Wein, rot
+Wine, rosé
+	Wein, rosé
+Wine, sparkling
+	Schaumwein, Sekt
+Wine, sweet
+	Wein, süß
+Wine, white
+	Wein, weiß
 Winter
 	Winter
 Wish them something good, in your own words.
@@ -11642,6 +13710,8 @@ Women
 	Frauen
 Wood Lane
 	Wood Lane
+Worcestershire sauce
+	Worcestersoße
 Words on the screen
 	Worte auf dem Bildschirm
 Words with it
@@ -11746,12 +13816,16 @@ Written by a language model. It can be wrong. It is no doctor and does not repla
 	Von einem Sprachmodell geschrieben. Es kann falsch sein. Es ist kein Arzt und ersetzt keinen.
 Wrong positions can make a piece too fast. Impossible speeds are left out, and you can remove a wrong record. Part of a run is no official race time.
 	Falsche Positionen können ein Stück zu schnell machen. Unmögliche Geschwindigkeiten bleiben weg, und einen falschen Rekord kannst du entfernen. Ein Teil eines Laufs ist keine offizielle Wettkampfzeit.
+Yam, boiled
+	Yams, gekocht
 Year
 	Jahr
 Year of birth
 	Geburtsjahr
 Years
 	Jahre
+Yeast extract spread
+	Hefeextrakt-Aufstrich
 Yes, at the times of each medicine. On a locked screen that hides private notices it does not say which medicine.
 	Ja, zu den Uhrzeiten jedes Medikaments. Auf einem gesperrten Bildschirm, der private Benachrichtigungen verbirgt, steht nicht, welches Medikament es ist.
 Yes, delete everything
@@ -11786,12 +13860,30 @@ Yoga for balance and strong legs.
 	Yoga für Gleichgewicht und starke Beine.
 Yoga that begins softly and ends standing.
 	Yoga, das sanft beginnt und im Stehen endet.
+Yogurt with berries and almonds
+	Joghurt mit Beeren und Mandeln
+Yogurt with fruit
+	Joghurt mit Früchten
+Yogurt, Greek, low fat
+	Griechischer Joghurt, fettarm
+Yogurt, Greek, plain
+	Griechischer Joghurt, natur
 Yogurt, Greek, plain, fat free
-	Griechischer Joghurt, natur, ohne Fett
+	Griechischer Joghurt, natur, fettfrei
+Yogurt, Greek, plain, low fat
+	Griechischer Joghurt, natur, fettarm
+Yogurt, Greek, plain, whole milk
+	Griechischer Joghurt, natur, aus Vollmilch
+Yogurt, frozen
+	Frozen Yogurt
+Yogurt, fruit, low fat
+	Fruchtjoghurt, fettarm
 Yogurt, plain, low fat
 	Joghurt, natur, fettarm
 Yogurt, plain, whole milk
 	Joghurt, natur, aus Vollmilch
+Yogurt, vanilla, low fat
+	Vanillejoghurt, fettarm
 You
 	Du
 You already have “{1}” from that time. Both would count.
@@ -12401,7 +14493,7 @@ a half marathon
 a message without its description
 	eine Nachricht ohne ihre Beschreibung
 a minute
-	pro Minute
+	/min
 a month
 	im Monat
 a pause lasts 0.1 to 30 seconds
@@ -13030,6 +15122,10 @@ own archive
 	eigenes Archiv
 pace
 	Pace
+part
+	Teil
+parts
+	Teile
 paved
 	befestigt
 pdf export report paper
@@ -13064,6 +15160,8 @@ privacy scan product
 	datenschutz scannen produkt
 problems
 	Probleme
+quickest
+	am schnellsten
 race
 	Wettkampf
 races
@@ -13453,7 +15551,7 @@ your {1}
 {1} What your value means depends on you and on the laboratory. Ask the one who ordered the test.
 	{1} Was dein Wert bedeutet, hängt von dir und vom Labor ab. Frag die Person, die den Test angeordnet hat.
 {1} a day at most
-	höchstens {1} am Tag
+	Höchstens {1} am Tag
 {1} a day on average, from {2}.
 	{1} pro Tag im Durchschnitt, aus {2}.
 {1} a night
@@ -13478,6 +15576,8 @@ your {1}
 	{1} vorn
 {1} ahead of them. Hold {2} {3} or quicker.
 	{1} Vorsprung. Halte {2} {3} oder schneller.
+{1} ahead of {2}
+	{1} vor {2}
 {1} along the way
 	{1} auf der Strecke
 {1} and {2}
@@ -13508,6 +15608,8 @@ your {1}
 	{1} zurück
 {1} behind your best.
 	{1} hinter deiner besten.
+{1} behind {2}
+	{1} hinter {2}
 {1} both values. At least {2} with a difference between them are needed.
 	{1} beide Werte. Es braucht mindestens {2} mit einem Unterschied dazwischen.
 {1} bpm
@@ -13635,7 +15737,7 @@ your {1}
 {1} kcal in 100 g
 	{1} kcal in 100 g
 {1} kcal left
-	noch {1} kcal
+	Noch {1} kcal
 {1} kcal over
 	{1} kcal darüber
 {1} kcal, {2} g protein
@@ -13649,7 +15751,7 @@ your {1}
 {1} l
 	{1} l
 {1} left
-	noch {1}
+	Noch {1}
 {1} less
 	{1} weniger
 {1} less than in the month before.
@@ -13660,6 +15762,8 @@ your {1}
 	{1} Sätze haben auf diesem Gerät keine Stimme und bleiben stumm.
 {1} long
 	{1} lang
+{1} loop
+	Runde, {1}
 {1} lux
 	{1} Lux
 {1} m
@@ -13822,6 +15926,8 @@ your {1}
 	{1} Radfahren
 {1} rounds
 	{1} {1|Runde|Runden}
+{1} route
+	Route, {1}
 {1} routes
 	{1} Routen
 {1} routes were added.
@@ -13839,7 +15945,7 @@ your {1}
 {1} says {2} ({3}). Both are estimates, each made in its own way.
 	{1} sagt {2} ({3}). Beides sind Schätzungen, jede auf ihre Art.
 {1} seconds left
-	noch {1} Sekunden
+	Noch {1} Sekunden
 {1} seconds were measured, 60 are needed.
 	{1} Sekunden wurden gemessen, 60 werden gebraucht.
 {1} seconds. {2} breaths a minute.
@@ -13877,7 +15983,7 @@ your {1}
 {1} to gain.
 	Noch {1} zuzunehmen.
 {1} to go
-	noch {1}
+	Noch {1}
 {1} to go in {2} days, {3} each day.
 	Noch {1} in {2} Tagen, {3} pro Tag.
 {1} to go in {2} days.
@@ -14136,6 +16242,8 @@ your {1}
 	· folgt {1}
 · {1} up
 	· {1} hinauf
+Éclair or cream puff
+	Eclair oder Windbeutel
 “{1}” begins soon. Your own music until then.
 	„{1}“ beginnt bald. Bis dahin läuft deine eigene Musik.
 “{1}” has a mistake: {2}.

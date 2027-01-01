@@ -334,6 +334,7 @@ fn tails(input: TokenStream) -> TokenStream {
         let last = i + 1 == all.len() || is(all.get(i + 1), ',') || made;
         match literal_unnoted(token) {
             Some(text) if first && last && text.holes.is_empty() && text.has_words() => {
+                note(&text.key, token.span());
                 out.extend(quote_spanned! { token.span() => paceborne_words::t(#token) });
             }
             _ => out.extend([token.clone()]),

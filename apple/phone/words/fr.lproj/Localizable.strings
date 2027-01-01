@@ -1,0 +1,22 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+"Today" = "Aujourd’hui";
+"Steps, sleep, readiness, water, the week goal and what comes next." = "Pas, sommeil, disponibilité, eau, l’objectif de la semaine et la suite.";
+"Start and log" = "Démarrer et noter";
+"Start a recording or the next mission, and write down water or weight." = "Démarre un enregistrement ou la prochaine mission, note l’eau ou le poids.";
+"Steps" = "Pas";
+"Steps: %@" = "Pas : %@";
+"%@ steps" = "%@ pas";
+"Sleep" = "Sommeil";
+"Readiness" = "Disponibilité";
+"Water" = "Eau";
+"Weight" = "Poids";
+"Mission" = "Mission";
+"Start" = "Démarrer";
+"Start a recording" = "Démarrer un enregistrement";
+"Week: %@" = "Semaine : %@";
+"No values yet" = "Pas encore de valeurs";
+"no value yet" = "pas encore de valeur";
+"Open Paceborne to go on" = "Ouvre Paceborne pour continuer";
+"Easy run" = "Course facile";
+"Today, 40 min" = "Aujourd’hui, 40 min";
+"96 of 150 min" = "96 sur 150 min";

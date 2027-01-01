@@ -16,8 +16,8 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 | State | Features |
 |---|---|
 | done | 508 |
-| partial | 7 |
-| planned | 5 |
+| partial | 8 |
+| planned | 4 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
@@ -697,7 +697,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Screen reader and large text | Labels, 200 % text, contrast | done | Names on all buttons and charts, used with a screen reader on a computer; keyboard use; 200 % text on a phone |
 | Reduced motion | Follows the system | done |  |
 | Captions for all speech | Text view for missions and workouts | done | Words of missions, calm sessions and the coach |
-| Several languages | English first, ready for more | planned |  |
+| Several languages | English, German, Spanish and French, as on the device or chosen in Settings | partial | Every page of the app, with the names of foods and dishes; the food search and described meals understand them too. Missions, the radio, the spoken coach and recorded voices, the help on the web and the licences stay English. Before Android 13 and on iPhones the widgets follow the language of the phone. Not yet read by native speakers |
 | Help pages | In the app, offline | done |  |
 | Choice of notices | Per kind, with quiet hours | done | A switch for each kind, quiet hours and at most so many a day; notices used on Android |
 | Test data to try the app | Sample mode with made-up people | done |  |

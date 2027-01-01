@@ -1,0 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+"NSBluetoothAlwaysUsageDescription" = "Pour lire ta ceinture cardiaque, ton capteur de foulée ou un autre capteur pendant l’enregistrement.";
+"NSHealthShareUsageDescription" = "Pour envoyer ta fréquence cardiaque à Paceborne sur ton iPhone pendant l’enregistrement.";
+"NSHealthUpdateUsageDescription" = "La montre ne mesure en continu que pendant une séance. Elle est supprimée à la fin, car ton iPhone garde l’enregistrement.";

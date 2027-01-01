@@ -1,0 +1,7 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+"NSBluetoothAlwaysUsageDescription" = "Para leer tu banda de pulso, tu sensor de zancada u otro sensor mientras grabas.";
+"NSLocationWhenInUseUsageDescription" = "Para medir la distancia y el ritmo y dibujar tu ruta mientras grabas. Nunca sale del teléfono.";
+"NSFaceIDUsageDescription" = "Para desbloquear Paceborne cuando has activado su bloqueo.";
+"NSMotionUsageDescription" = "Para contar pasos mientras grabas. Con ellos la distancia sigue en los túneles y en la cinta.";
+"NSHealthShareUsageDescription" = "Para mostrar tus pasos, tu sueño, tu pulso y tus entrenos del reloj y de otras apps. Nunca salen del teléfono.";
+"NSHealthUpdateUsageDescription" = "Para pasar tus grabaciones y tu peso a tus otras apps de salud, cuando lo has activado.";
