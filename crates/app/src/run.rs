@@ -245,6 +245,15 @@ pub fn tell(mut app: App, ask: Ask) {
     }
 }
 
+/// Throws the run away. A run in this process answers also when it is closed, so nobody asks it again.
+pub fn discard(mut app: App) {
+    tell(app, Ask::Discard);
+    if matches!(&*app.link.peek(), Some(Link::Here(_))) {
+        app.link.set(None);
+        app.live.set(None);
+    }
+}
+
 /// Goes on with a run after the system ended its process, or after the phone was switched off.
 pub fn resume(mut app: App) {
     if system::IS_ANDROID {
