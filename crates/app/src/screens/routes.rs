@@ -781,13 +781,15 @@ pub fn ChosenRoute() -> Element {
     let mut chosen = atlas.book.chosen;
     let mut asks = use_signal(|| false);
     let route = chosen.read().as_deref().and_then(|id| atlas.book.get(id));
+    let has_turns = route.as_ref().is_some_and(|r| r.course.cues.iter().any(|c| c.turn.is_way()));
+    let turns = if has_turns { ", with turns" } else { "" };
     rsx! {
         div { class: "rows",
             match &route {
                 Some(r) => rsx! {
                     div { class: "row",
                         span { class: "route-thumb", "aria-hidden": "true", RouteShape { points: r.line(), small: true } }
-                        span { class: "row-text", b { "{r.course.name}" } span { "{facts(r, units)}, with turns" } }
+                        span { class: "row-text", b { "{r.course.name}" } span { "{facts(r, units)}{turns}" } }
                         button { class: "icon-button", "aria-label": "Without this route", onclick: move |_| chosen.set(None), Glyph { icon: Icon::Close, size: 22 } }
                     }
                 },

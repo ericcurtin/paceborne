@@ -58,7 +58,7 @@ impl Saved {
 
     /// From a file or an activity.
     pub fn from_course(mut course: Course, number: usize) -> Saved {
-        if course.cues.is_empty() {
+        if !course.cues.iter().any(|c| c.turn.is_way()) {
             cues::from_line(&mut course);
         }
         let made_ms = paceborne_tracker::link::now_ms();
@@ -412,6 +412,7 @@ pub fn last_place(app: App) -> Option<Pos> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use paceborne_formats::course::{Cue, Turn};
 
     #[test]
     fn files_get_plain_names() {
@@ -432,5 +433,16 @@ mod tests {
         let back = gpx::read(text.as_bytes()).unwrap().courses.remove(0);
         assert!((back.meters() - made.course.meters()).abs() < 5.0);
         assert_eq!(back.name, made.course.name);
+    }
+
+    #[test]
+    fn named_places_do_not_hide_the_turns() {
+        let start = Pos::new(53.0, -6.0);
+        let corner = start.moved(0.0, 300.0);
+        let leg = |from: Pos, way: f64| (0..30).map(move |i| (from.moved(way, f64::from(i) * 10.0), None));
+        let mut course = Course::new("Corner", Sport::Run, leg(start, 0.0).chain(leg(corner, 90.0)));
+        course.add_place(Cue { pos: start.moved(0.0, 100.0), name: "Old pump".into(), ..Cue::default() });
+        let turns: Vec<Turn> = Saved::from_course(course, 0).course.cues.iter().map(|c| c.turn).collect();
+        assert_eq!(turns, [Turn::Note, Turn::Right]);
     }
 }
