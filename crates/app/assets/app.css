@@ -109,6 +109,7 @@ small { font-size: .8125em; }
 .round-button { width: 3rem; height: 3rem; border-radius: 50%; display: grid; place-items: center; background: var(--sunk); flex: none; }
 .actions { display: flex; flex-wrap: wrap; gap: .625rem; }
 .actions > .button { flex: 1 1 auto; }
+.actions > .field { flex: 1 0 100%; }
 
 /* Cards */
 .card { background: var(--card); border-radius: var(--r); padding: 1.125rem; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: .75rem; }
