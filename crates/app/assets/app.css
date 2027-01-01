@@ -417,6 +417,7 @@ table.plain th small { display: block; font-weight: 400; }
 @media (max-width: 51.99rem) {
   .is-start .nav { display: none; }
   .is-start .page { padding-bottom: calc(2rem + var(--bottom) + var(--keyboard)); }
+  .is-start .dock { padding-bottom: calc(1.25rem + var(--bottom)); }
 }
 
 /* Computers and tablets */
