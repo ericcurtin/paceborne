@@ -290,6 +290,8 @@ textarea { resize: vertical; line-height: 1.45; }
 .done-mark, .done-line { color: var(--good); }
 .done-line { display: flex; align-items: center; gap: .375rem; font-weight: 600; }
 .medals { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.75rem, 1fr)); gap: .75rem .5rem; }
+/* Four in a row, or two and two in less than 22rem. */
+.medals.latest { grid-template-columns: repeat(auto-fill, minmax(clamp(25% - .5rem, (22rem - 100%) * 999, 50% - .5rem), 1fr)); }
 .medal { display: grid; justify-items: center; align-content: start; gap: .25rem; padding: .25rem; text-align: center; min-height: 2.75rem; border-radius: 12px; }
 .medal b { font-size: .8125rem; font-weight: 600; line-height: 1.25; }
 .medal span { font-size: .8125rem; color: var(--soft); }

@@ -168,7 +168,7 @@ pub fn AimsPage() -> Element {
                     div { class: "section-head sub", h2 { "Badges" } button { class: "text-button", onclick: move |_| open(app, Page::Badges), "All {medals::all(&k.facts, k.today).len()}" } }
                     div { class: "card",
                         if earned.is_empty() { p { class: "muted", "None yet. The first ones are near." } }
-                        div { class: "medals", for b in earned.into_iter().take(4) { Medal { key: "{b.key}{b.level}", badge: b, units } } }
+                        div { class: "medals latest", for b in earned.into_iter().take(4) { Medal { key: "{b.key}{b.level}", badge: b, units } } }
                         if let Some(b) = near.first() { p { class: "muted", "Next: {b.name}, {b.text(units)}. You have {b.share() * 100.0:.0} per cent of it." } }
                     }
                 }
