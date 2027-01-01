@@ -17,11 +17,11 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 |---|---|
 | done | 475 |
 | partial | 18 |
-| planned | 23 |
+| planned | 24 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
-| **total** | **556** |
+| **total** | **557** |
 
 Nothing in Paceborne costs money.
 
@@ -154,6 +154,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Effort for the week with a suggested range | Week band from the last weeks | done |  |
 | Weekly load target that follows readiness and plan | Target with reason shown | done |  |
 | Training state: too little, keeping, improving, too much | From seven days against four weeks | done | Described as a trend, not as injury risk |
+| Hard and easy days in a week | Says when the days are all alike | planned |  |
 | Fitness, fatigue and form over time | Public impulse-response model | done |  |
 | Best efforts by distance for running | From 400 m to 50 km, all time and per year | done | All time and by year |
 | Best efforts for cycling | Longest, highest, fastest and strongest | done |  |

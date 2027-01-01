@@ -116,6 +116,27 @@ pub fn balance(done: &Loads, today: NaiveDate) -> Balance {
     Balance { week, usual, trend }
 }
 
+/// How alike the last seven days were: their mean divided by their standard deviation, 2.5 at most.
+/// `None` with less than four days of training, where there is rest enough. Foster 1998.
+pub fn sameness(done: &Loads, today: NaiveDate) -> Option<f64> {
+    let days: Vec<f64> = (0..7).map(|i| done.get(&(today - Days::new(i))).map_or(0.0, |l| l.max(0.0))).collect();
+    if days.iter().filter(|l| **l > 0.0).count() < 4 {
+        return None;
+    }
+    let mean = days.iter().sum::<f64>() / 7.0;
+    let spread = (days.iter().map(|l| (l - mean).powi(2)).sum::<f64>() / 7.0).sqrt();
+    Some((mean / spread.max(mean / 2.5)).min(2.5))
+}
+
+/// What that means. From 2 on the days hardly differ.
+pub fn sameness_text(v: f64) -> &'static str {
+    match v {
+        v if v < 1.5 => "Hard and easy days differ well.",
+        v if v < 2.0 => "The days are rather alike. An easier day between two hard ones helps you to recover.",
+        _ => "Every day is about as hard as the last. Make easy days easier, or take one off.",
+    }
+}
+
 /// A range for the effort of the coming week, from the mean of the last three full weeks.
 pub fn week_range(done: &Loads, week_start: NaiveDate) -> Option<(f64, f64)> {
     let from = week_start - Days::new(21);
@@ -182,6 +203,18 @@ mod tests {
         let (low, high) = week_range(&even("2025-01-01", 90, 40.0), day("2025-03-31")).unwrap();
         assert!((low - 224.0).abs() < 0.1 && (high - 322.0).abs() < 0.1);
         assert_eq!(week_range(&even("2025-03-20", 10, 40.0), day("2025-03-31")), None);
+    }
+
+    #[test]
+    fn days_that_are_all_alike_are_noticed() {
+        let today = day("2025-03-31");
+        assert_eq!(sameness(&even("2025-01-01", 90, 40.0), today), Some(2.5));
+        assert_eq!(sameness(&even("2025-03-29", 3, 40.0), today), None);
+        let mut week = even("2025-03-25", 7, 30.0);
+        week.insert(day("2025-03-27"), 120.0);
+        week.insert(day("2025-03-30"), 150.0);
+        week.remove(&day("2025-03-31"));
+        assert!(sameness_text(sameness(&week, today).unwrap()).starts_with("Hard and easy"));
     }
 
     #[test]

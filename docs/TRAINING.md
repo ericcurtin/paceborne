@@ -160,11 +160,11 @@ What your training of the last weeks has built up, how tired it leaves you, and 
 
 Whether you do less, the same or clearly more than you are used to.
 
-**How.** The effort of the last seven days is compared with your mean week of the last four.
+**How.** The effort of the last seven days is compared with your mean week of the last four. With four days of training or more it also says whether these days differ: from a ratio of 1.5 on they are rather alike, from 2 on hardly different.
 
-**Formula.** `ratio = effort of 7 days / (effort of 28 days / 4)`
+**Formula.** `ratio = effort of 7 days / (effort of 28 days / 4); sameness = mean effort of the 7 days / their standard deviation`
 
-**Source.** Idea of comparing short and long load: Gabbett 2016, Br J Sports Med 50:273-280. Why it must not be used to predict injuries: Impellizzeri and others 2020, Int J Sports Physiol Perform 15:907-913.
+**Source.** Idea of comparing short and long load: Gabbett 2016, Br J Sports Med 50:273-280. Why it must not be used to predict injuries: Impellizzeri and others 2020, Int J Sports Physiol Perform 15:907-913. Days that are alike: Foster 1998, Med Sci Sports Exerc 30:1164-1168; the limit of 1.5 is our own.
 
 **Limits.** It is a mirror and no forecast. A high value does not mean that you will get hurt, and a low one does not protect you.
 

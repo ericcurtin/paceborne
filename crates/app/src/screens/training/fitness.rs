@@ -133,6 +133,7 @@ pub fn Fitness() -> Element {
                 if let Some((low, high)) = range { Stat { name: "Range for this week", value: "{low:.0} to {high:.0}" } }
             }
             p { "{load.trend.text()}" }
+            if let Some(v) = fitness::sameness(&loads, now) { p { "{fitness::sameness_text(v)}" } }
             Bars { bars: weeks, height: 96, goal: range.map(|r| r.1) }
             if range.is_some() { p { class: "fine", "The dashed line is the upper end of the range for this week." } }
             Why { topic: "load-balance" }
