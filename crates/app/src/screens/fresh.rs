@@ -41,6 +41,7 @@ pub fn look(mut app: App, by_hand: bool) {
 /// The answer to a look.
 pub fn take(mut app: App, read: &HealthRead) {
     app.reading.set(false);
+    app.looked.set(true);
     let by_hand = BY_HAND.swap(false, Ordering::Relaxed);
     if read.count > 0 {
         app.reload();

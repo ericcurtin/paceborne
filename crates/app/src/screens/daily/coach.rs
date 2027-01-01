@@ -80,6 +80,16 @@ fn action(app: App, a: Action) -> Option<(&'static str, EventHandler<()>)> {
 
 #[component]
 pub fn CoachPage() -> Element {
+    let daily = use_context::<Daily>();
+    if *daily.settled.read() {
+        rsx! { Whole {} }
+    } else {
+        rsx! { Head { title: "Coach" } Wait {} }
+    }
+}
+
+#[component]
+fn Whole() -> Element {
     let app = use_context::<App>();
     let daily = use_context::<Daily>();
     let known = daily.known.read();
@@ -239,7 +249,7 @@ pub fn CoachCard() -> Element {
     let app = use_context::<App>();
     let daily = use_context::<Daily>();
     let known = daily.known.read();
-    let Some(k) = known.as_ref() else {
+    let Some(k) = known.as_ref().filter(|_| *daily.settled.read()) else {
         if !app.has_health() && app.activities.read().is_empty() {
             return rsx! {};
         }

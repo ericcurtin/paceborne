@@ -225,6 +225,8 @@ pub struct App {
     pub measured: Signal<paceborne_device::Results>,
     /// Health Connect is being read.
     pub reading: Signal<bool>,
+    /// The health store has answered since the app came to the front.
+    pub looked: Signal<bool>,
     store: Signal<Rc<RefCell<Store>>>,
     dir: Signal<PathBuf>,
 }
@@ -423,6 +425,7 @@ impl App {
             early: crate::screens::wrist::Early::new(),
             measured: Signal::new(paceborne_device::Results::default()),
             reading: Signal::new(false),
+            looked: Signal::new(false),
             store: Signal::new(Rc::new(RefCell::new(store))),
             dir: Signal::new(dir),
         };
@@ -591,6 +594,11 @@ impl App {
                 self.news.set(turn);
             }
         });
+    }
+
+    /// What `news` will be once everything is here that was asked for.
+    pub fn newest(self) -> u32 {
+        *self.turn.read()
     }
 
     pub fn activity(self, id: &str) -> Option<Activity> {

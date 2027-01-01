@@ -390,6 +390,7 @@ async fn listen(
                 crate::night::take_in(app);
                 app.reload();
                 data.daily.reload();
+                data.daily.doubt();
                 screens::connect::refresh(app);
             }
         }

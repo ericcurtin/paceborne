@@ -27,6 +27,10 @@ pub struct Daily {
     app: App,
     /// Nothing while it is worked out for the first time.
     pub known: Signal<Option<Rc<Known>>>,
+    /// Everything that was on its way is in `known`, so advice from it stays as it is.
+    pub settled: Signal<bool>,
+    /// The `news` that `known` was worked out from.
+    of: Signal<Option<u32>>,
     pub diary: Signal<Diary>,
     pub settings: Signal<Settings>,
     /// The day that is looked at.
@@ -63,6 +67,8 @@ pub fn provide(app: App) {
         Daily {
             app,
             known: Signal::new(None),
+            settled: Signal::new(false),
+            of: Signal::new(None),
             diary: Signal::new({
                 let diary = Diary::read(&store, today());
                 crate::marks::mark("diary read");
@@ -87,6 +93,14 @@ pub fn provide(app: App) {
         let _ = (app.news.read(), app.activities.read(), weighs.read());
         daily.work(body.read().clone());
     });
+    use_effect(move || {
+        let mut settled = daily.settled;
+        let looks = is_on_its_way(crate::screens::connect::may_read(app), *app.looked.read(), *app.reading.read());
+        if !looks && *daily.of.read() == Some(app.newest()) && !*settled.peek() {
+            settled.set(true);
+        }
+    });
+    use_future(move || daily.lose_patience());
     super::remind::follow(app, daily);
     super::diary::records::follow(app, daily);
     super::tools::follow(app, daily);
@@ -97,6 +111,11 @@ pub fn provide(app: App) {
         }
     });
     use_future(move || turn_over(app, daily));
+}
+
+/// Whether the health store has still to answer.
+fn is_on_its_way(may_read: bool, looked: bool, reading: bool) -> bool {
+    may_read && (reading || !looked)
 }
 
 /// Morning, afternoon and evening, as the notes of the coach have them.
@@ -160,10 +179,33 @@ impl Daily {
                         super::aims::celebrate(app, &self.settings.peek(), &old, &known);
                     }
                     self.known.set(Some(Rc::new(known)));
+                    self.of.set(Some(of));
                     self.look_back(turn).await;
                 }
             }
         });
+    }
+
+    /// Somebody comes back. After an hour the values may be quite different ones, so advice waits for them.
+    pub fn doubt(mut self) {
+        let (now_ms, offset_min) = now();
+        let hour = self.known.peek().as_ref().map(|k| (k.today, k.minute / 60));
+        let clock = crate::model::local(now_ms, offset_min);
+        if hour.is_some_and(|last| last != (clock.date_naive(), clock.hour())) {
+            let mut app = self.app;
+            app.looked.set(false);
+            self.settled.set(false);
+            self.of.set(None);
+            dioxus::core::spawn_forever(self.lose_patience());
+        }
+    }
+
+    /// A health store that never answers must not keep the advice away.
+    async fn lose_patience(mut self) {
+        tokio::time::sleep(Duration::from_secs(30)).await;
+        if !*self.settled.peek() {
+            self.settled.set(true);
+        }
     }
 
     /// Works out the days before those that were read, when the phone has nothing else to do.
@@ -381,4 +423,18 @@ pub fn clock_of(e: &Entry) -> String {
 /// A number that somebody typed, with a comma or a point.
 pub fn number(text: &str) -> Option<f64> {
     text.trim().replace(',', ".").parse::<f64>().ok().filter(|v| v.is_finite())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_on_its_way;
+
+    #[test]
+    fn advice_waits_for_the_health_store() {
+        assert!(!is_on_its_way(false, false, false), "there is none");
+        assert!(is_on_its_way(true, false, false), "it was not asked yet");
+        assert!(is_on_its_way(true, false, true));
+        assert!(!is_on_its_way(true, true, false), "it has answered");
+        assert!(is_on_its_way(true, true, true), "it is asked by hand");
+    }
 }
