@@ -246,7 +246,7 @@ textarea { resize: vertical; line-height: 1.45; }
 .page:has(.gym-play) .sample { width: 100%; }
 .screen:has(.gym-play) { flex: 1; display: grid; width: 100%; }
 .play-figure svg { max-height: 36dvh; }
-@media (max-width: 51.99rem) { .shell:has(.gym-play) .nav { display: none; } }
+@media (max-width: 43.99rem), (max-width: 51.99rem) and (min-height: 30.01rem) { .shell:has(.gym-play) .nav { display: none; } }
 .play-heart { display: flex; align-items: center; gap: .25rem; min-width: 3.25rem; font-variant-numeric: tabular-nums; } .play-heart .glyph { color: var(--bad); }
 .shell:has(.gym-play.tv) .nav, .page:has(.gym-play.tv) .sample { display: none; }
 .screen:has(.gym-play.tv) { max-width: none; }

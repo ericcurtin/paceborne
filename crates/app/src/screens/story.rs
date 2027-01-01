@@ -56,6 +56,11 @@ pub fn Coast() -> Element {
                     stop { offset: "0", stop_color: "#ffd694", stop_opacity: ".42" }
                     stop { offset: "1", stop_color: "#ffd694", stop_opacity: "0" }
                 }
+                // Dusk behind the words, so that they never stand on light.
+                linearGradient { id: "dusk", gradient_units: "userSpaceOnUse", x1: "150", y1: "0", x2: "300", y2: "0",
+                    stop { offset: "0", stop_color: "#101c2a", stop_opacity: ".5" }
+                    stop { offset: "1", stop_color: "#101c2a", stop_opacity: "0" }
+                }
             }
             path { d: "M318 92 40 20v64z", fill: "url(#beam)" }
             path { d: "M318 92 400 62v44z", fill: "#ffd694", opacity: ".22" }
@@ -70,6 +75,7 @@ pub fn Coast() -> Element {
             path { d: "M345 198h3v4h-3zM361 200h3v3h-3zM366 200h3v3h-3z", fill: "#ffc35c" }
             path { d: "M-2000 252H0c40 3 80-3 130 0s90 5 140 0 90-3 130 1", stroke: "#5f7488", stroke_width: "1.2", fill: "none", opacity: ".5" }
             path { d: "M-2000 264H20c50 3 70-3 120 0s70 4 120 0", stroke: "#5f7488", stroke_width: "1.2", fill: "none", opacity: ".4" }
+            path { d: "M-2000-1200H300V280H-2000z", fill: "url(#dusk)" }
         }
     }
 }

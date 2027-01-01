@@ -94,7 +94,7 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 1.5
   .map-head { top: 1.25rem; left: 1.25rem; max-width: 23rem; }
 }
 /* On a phone the map needs the room. The button in its head leads back. */
-@media (max-width: 51.99rem) { .shell:has(.map-page) .nav { display: none; } }
+@media (max-width: 43.99rem), (max-width: 51.99rem) and (min-height: 30.01rem) { .shell:has(.map-page) .nav { display: none; } }
 
 .map-legend { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr)); gap: .5rem .75rem; font-size: .875rem; font-variant-numeric: tabular-nums; }
 .map-legend li { display: flex; align-items: center; gap: .5rem; }

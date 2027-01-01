@@ -33,6 +33,8 @@ fn channel() -> &'static Channel {
 pub struct Insets {
     pub top: f64,
     pub bottom: f64,
+    pub left: f64,
+    pub right: f64,
     pub keyboard: f64,
 }
 
