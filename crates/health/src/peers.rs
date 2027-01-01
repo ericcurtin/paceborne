@@ -41,6 +41,25 @@ pub fn pulse(age: u32, male: Option<bool>) -> Option<Peers> {
     Some(Peers { who, values })
 }
 
+/// Mean and standard deviation.
+pub type Spread = (f64, f64);
+
+/// RMSSD in milliseconds of 1,906 healthy people, five minutes of an ECG at rest:
+/// Voss and others 2015, PLoS ONE 10:e0118308, tables 5 and 7. From this age, then women and men.
+const VARIABILITY: [(u32, &str, Spread, Spread); 5] = [
+    (25, "25 to 34", (42.9, 22.8), (39.7, 19.9)),
+    (35, "35 to 44", (35.4, 18.5), (32.0, 16.5)),
+    (45, "45 to 54", (26.3, 13.6), (23.0, 10.9)),
+    (55, "55 to 64", (21.4, 11.9), (19.9, 11.1)),
+    (65, "65 to 74", (19.1, 11.8), (19.1, 10.7)),
+];
+
+/// The group of an age with women and men. Nothing outside of 25 to 74 years.
+pub fn variability(age: u32) -> Option<(&'static str, Spread, Spread)> {
+    let (_, ages, women, men) = *VARIABILITY.iter().rfind(|l| l.0 <= age).filter(|_| age < 75)?;
+    Some((ages, women, men))
+}
+
 /// The middle, the lowest and the highest of a group.
 pub type Range = [f64; 3];
 
@@ -91,6 +110,14 @@ mod tests {
             }
         }
     }
+
+    #[test]
+    fn variability_falls_with_age() {
+        assert_eq!((variability(24), variability(75)), (None, None));
+        assert_eq!(variability(44).unwrap(), ("35 to 44", (35.4, 18.5), (32.0, 16.5)));
+        assert!(VARIABILITY.windows(2).all(|w| w[0].2 .0 > w[1].2 .0 && w[0].3 .0 > w[1].3 .0));
+    }
+
     #[test]
     fn stages_belong_to_an_age() {
         assert_eq!(stages(18), None);

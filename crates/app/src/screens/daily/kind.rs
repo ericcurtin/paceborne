@@ -85,6 +85,36 @@ fn SameAge() -> Element {
     }
 }
 
+/// The heart-rate variability of other people of the same age.
+#[component]
+fn SameVariability() -> Element {
+    let app = use_context::<App>();
+    let body = super::known::body(&app.profile.read(), today());
+    let found = body.age.and_then(|age| peers::variability(age as u32));
+    rsx! {
+        section { class: "card",
+            h2 { "People of your age" }
+            match found {
+                Some((ages, women, men)) => {
+                    let say = |who: &str, (mean, apart): peers::Spread| format!("{who} aged {ages}: {mean:.0} ms on average, with a standard deviation of {apart:.0} ms.");
+                    let lines = match body.male.map(|m| m > 0.5) {
+                        Some(true) => vec![say("Men", men)],
+                        Some(false) => vec![say("Women", women)],
+                        None => vec![say("Women", women), say("Men", men)],
+                    };
+                    rsx! {
+                        for line in lines { p { key: "{line}", "{line}" } }
+                        p { class: "fine", "Measured with an ECG during five minutes of rest by day. Healthy people differ a lot, so your own weeks tell more than this." }
+                    }
+                }
+                None if body.age.is_none() => rsx! { p { class: "muted", "This needs your year of birth." } button { class: "button second small", onclick: move |_| app.open(Screen::Settings), "Enter it" } },
+                None => rsx! { p { class: "muted", "The study had people from 25 to 74 years." } },
+            }
+            Why { topic: "variability-age", text: "Where these numbers come from" }
+        }
+    }
+}
+
 #[component]
 pub fn KindPage(kind: Kind) -> Element {
     let app = use_context::<App>();
@@ -173,6 +203,7 @@ pub fn KindPage(kind: Kind) -> Element {
                         Why { topic: "usual-range", text: "What usual means here" }
                     }
                     if kind == Kind::RestingHeart { SameAge {} }
+                    if kind == Kind::Hrv { SameVariability {} }
                     if kind == Kind::Steps { StepLength { mean } }
                     section { class: "card",
                         h2 { "The last {length} days and the {length} before" }

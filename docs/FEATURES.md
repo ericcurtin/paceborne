@@ -384,7 +384,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 |---|---|---|---|
 | Heart rate all day | Chart from Health Connect or Apple Health | done |  |
 | Resting heart rate and trend | With own range | done |  |
-| Heart-rate variability at night | Trend with own range | done |  |
+| Heart-rate variability at night | Trend with own range | done | Also the mean of healthy people of the same age |
 | Breathing rate at night | Trend with own range | done |  |
 | Blood oxygen | From an oximeter, an online connection or entry | done | From an oximeter, another app or by hand |
 | Skin temperature change at night | Difference from own normal | done |  |

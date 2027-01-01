@@ -293,7 +293,7 @@ pub fn about(kind: Kind) -> &'static str {
     match kind {
         Kind::Steps => "Counted by your phone or tracker. Adults over 60 gain most up to about 6,000 to 8,000 steps a day, younger ones up to about 8,000 to 10,000 (Paluch and others, The Lancet Public Health, 2022).",
         Kind::RestingHeart => "The pulse at full rest. It differs a lot from person to person, so compare it with your own values. It often rises for a few days with illness, alcohol, heat or hard training.",
-        Kind::Hrv => "How much the time between heartbeats varies during sleep, as RMSSD. Only the comparison with your own values means something.",
+        Kind::Hrv => "How much the time between heartbeats varies during sleep, as RMSSD. The comparison with your own values tells the most.",
         Kind::Oxygen => "How much oxygen the blood carries. Wrist devices are often a few per cent off. If you feel short of breath, see a doctor, whatever the number says.",
         Kind::Vo2Max => "How much oxygen your body can use at full effort. This is an estimate by your device and not a laboratory test.",
         Kind::SkinTemperature => "The change of skin temperature in the night against your usual one. When a source sends the temperature itself, the change is worked out from your own 28 days before. It often rises with a fever, a warm room or late in the cycle.",
