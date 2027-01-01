@@ -16,8 +16,8 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 | State | Features |
 |---|---|
 | done | 507 |
-| partial | 6 |
-| planned | 7 |
+| partial | 7 |
+| planned | 6 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
@@ -688,7 +688,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Feature | Paceborne | State | Note |
 |---|---|---|---|
 | Android phone | First and main platform | done | Used on an ARM64 device and an x86_64 one |
-| iPhone | Same app | planned | Needs own signing without a paid account |
+| iPhone | Same app | partial | Built for every release and used in the simulator, with widgets and live activity. It cannot be signed for real iPhones without a paid account |
 | Tablet layout | Wide layout | done | One to four columns by width, map with a panel beside it |
 | Windows | Native app on two processor types | done | Drawn, driven and filmed on GitHub's Windows machines |
 | macOS | Native app | done | Drawn, driven and filmed on GitHub's Mac machines |
