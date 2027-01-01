@@ -181,11 +181,11 @@ fn known(lang: Lang, text: &str) -> Cow<'_, str> {
     }
 }
 
-/// A short list such as `1 food, 2 recipes`, when each of its parts is known.
+/// A short list such as `1 food, 2 recipes` or `Today, 14:30`, when each of its parts is known.
 fn listed(lang: Lang, text: &str) -> Option<String> {
     let parts = text.split(", ").map(|part| match known(lang, part) {
         Cow::Owned(words) => Some(words),
-        Cow::Borrowed(words) if !std::ptr::eq(words, part) => Some(words.to_string()),
+        Cow::Borrowed(words) if !std::ptr::eq(words, part) || is_clock(part) => Some(words.to_string()),
         Cow::Borrowed(_) => None,
     });
     if text.contains(", ") && text.len() < 120 {
@@ -419,6 +419,8 @@ mod tests {
 
         choose(Lang::German);
         assert_eq!(value("14:30 to 15:00"), "14:30 bis 15:00");
+        assert_eq!(value("Today, 14:30"), "Heute, 14:30");
+        assert_eq!(value("Xyz, 14:30"), "Xyz, 14:30");
         assert_eq!(day.said("%A, %-d %B"), "Montag, 2. März");
         assert_eq!(say!(" {km:.1} xx {} ", 2.5), " 5,2 xx 2,5 ");
         assert_eq!(value("12.5 xx"), "12,5 xx");

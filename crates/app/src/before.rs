@@ -9,6 +9,7 @@ use crate::{
 use chrono::{DateTime, FixedOffset, Local};
 use dioxus::prelude::*;
 use paceborne_store::people;
+use paceborne_words::value;
 use std::path::Path;
 
 pub const FILE: &str = "first-page.html";
@@ -58,7 +59,7 @@ fn sign(at: DateTime<FixedOffset>) -> String {
     }
     let day = match at.date_naive() {
         day if day == Local::now().date_naive() => String::new(),
-        day => format!("{}, ", day_name(day)),
+        day => format!("{}, ", value(&day_name(day))),
     };
     format!("<p class=\"before-sign\">{day}{}</p>", at.format("%H:%M"))
 }

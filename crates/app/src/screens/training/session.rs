@@ -267,7 +267,7 @@ fn done_text(a: &Activity, units: Units) -> String {
     let when = local(a.start_ms, a.offset_min);
     let s = &a.summary;
     let much = if s.meters >= 10.0 { units.distance_named(s.meters) } else { duration(s.moving_s) };
-    format!("{}, {} \u{b7} {much}", day_name(when.date_naive()), when.format("%H:%M"))
+    say!("{}, {} \u{b7} {much}", day_name(when.date_naive()), when.format("%H:%M"))
 }
 
 #[cfg(test)]
