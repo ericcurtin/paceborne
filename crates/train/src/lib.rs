@@ -7,6 +7,7 @@ pub mod athlete;
 pub mod best;
 pub mod courses;
 pub mod critical;
+pub mod drift;
 pub mod effort;
 pub mod explain;
 pub mod facts;

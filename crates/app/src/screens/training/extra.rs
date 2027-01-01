@@ -2,6 +2,7 @@
 //! What the page of an activity says beyond what was recorded.
 
 use super::{
+    fitness::signed,
     parts::Why,
     records::text_of,
     zones::{ranges, ZoneBars},
@@ -25,6 +26,7 @@ use paceborne_core::{
 use paceborne_train::{
     best::power_by_second,
     courses,
+    drift::{self, Drift},
     effort::{weighted_power, work_kj, Method},
     facts, insight, ride,
     zones::Zones,
@@ -169,6 +171,7 @@ pub fn Extra(id: String) -> Element {
                 Why { topic: "effort" }
             }
         }
+        if let Some(d) = i.drift { Heart { id: id.clone(), drift: d } }
         if let Some(z) = zones.filter(|_| timed > 60.0) {
             section { class: "card",
                 h2 { "Heart-rate zones" }
@@ -206,6 +209,37 @@ pub fn Extra(id: String) -> Element {
                 }
                 Why { topic: "same-course" }
             }
+        }
+    }
+}
+
+/// How the heart kept up in a long even session, beside the ones before.
+#[component]
+fn Heart(id: String, drift: Drift) -> Element {
+    let app = use_context::<App>();
+    let training = use_context::<Training>();
+    let units = app.profile.read().units;
+    let all = training.all.read();
+    let sport = all.iter().find(|i| i.id == id).map_or(Sport::Run, |i| i.entry.sport);
+    let each = |d: Drift| if sport.is_ride() { format!("{:.0} J", d.mean() * 1000.0) } else { units.step(d.mean()) };
+    let percent = |d: Drift| signed(d.percent());
+    let before = drift::before(&all, &id);
+    rsx! {
+        section { class: "card",
+            h2 { "Heart against " if sport.is_ride() { "power" } else { "pace" } }
+            dl { class: "stats",
+                Stat { name: "Drift", value: percent(drift), unit: "%" }
+                Stat { name: "Each heartbeat", value: each(drift) }
+            }
+            p { "{drift.words()}" }
+            for (i, d) in before.into_iter().take(4) {
+                button { key: "{i.id}", class: "reached", onclick: { let id = i.id.clone(); move |_| app.open(Screen::Activity(id.clone())) },
+                    span { "{day_name(i.entry.day)}" }
+                    b { "{percent(d)} %" }
+                    span { "{each(d)}" }
+                }
+            }
+            Why { topic: "drift" }
         }
     }
 }

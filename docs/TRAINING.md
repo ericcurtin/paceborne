@@ -108,6 +108,18 @@ How much an activity asked of you. 100 is one hour as hard as you can hold for a
 
 **Limits.** The methods agree roughly and not exactly. A guess from the sport knows nothing of how hard you went: say how it felt, or wear a heart-rate sensor. Strength work and short sprints ask more than the heart rate shows. The score does not compare you with others.
 
+### Heart against pace
+
+Whether your heart kept in step with your pace or power in a long even session, or had to work more and more for the same.
+
+**How.** The first ten minutes are left out, as the heart needs them to settle. The rest is cut into two halves. For each, the metres on level ground, or the kilojoules on a ride with a power meter, are divided by the heartbeats. The drift is how much less a heartbeat brought in the second half.
+
+**Formula.** `drift = (1 - (way / beats of the second half) / (way / beats of the first half)) x 100 %; at least 35 minutes after the first ten, with an even pace: the standard deviation of the two-minute means is at most 10 % for runs and walks and 20 % for rides`
+
+**Source.** Coyle and Gonzalez-Alonso 2001, Exerc Sport Sci Rev 29:88-92, on why the heart rate rises in long exercise. The comparison of two halves is common in endurance coaching; the limits are our own.
+
+**Limits.** Heat, little water, coffee, hills and wind move it as much as your endurance does. A single session says little; several under like conditions say more.
+
 ### Weighted power
 
 The even power that would have been about as tiring as your uneven ride.

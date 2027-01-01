@@ -142,7 +142,7 @@ pub fn Fitness() -> Element {
 }
 
 /// With its sign, but zero is only zero.
-fn signed(v: f64) -> String {
+pub fn signed(v: f64) -> String {
     let v = v.round();
     match v as i64 {
         0 => "0".into(),

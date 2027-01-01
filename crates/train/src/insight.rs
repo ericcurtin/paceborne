@@ -6,6 +6,7 @@ use crate::{
     athlete::Athlete,
     best::{self, Kind, Mark, Records},
     courses::{self, Shape},
+    drift::{drift, Drift},
     effort::{self, Effort},
     fitness::Loads,
     grade,
@@ -23,7 +24,7 @@ use paceborne_core::{
 use serde::{Deserialize, Serialize};
 
 /// Goes up when a method changes, so that kept values are worked out again.
-const VERSION: u32 = 3;
+const VERSION: u32 = 4;
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -45,6 +46,8 @@ pub struct Insight {
     pub power: Vec<(u32, f64)>,
     /// Mean speed on level ground for the same effort.
     pub flat_speed: Option<f64>,
+    /// How the heart kept up, for long even sessions.
+    pub drift: Option<Drift>,
 }
 
 /// Changes when the activity or what is known about the person changes. Small changes of the
@@ -147,6 +150,7 @@ impl Insight {
                 .and_then(|g| g.dist.last().copied())
                 .filter(|_| a.summary.moving_s > 0.0)
                 .map(|d| d / a.summary.moving_s),
+            drift: drift(a.sport, points),
         }
     }
 }
