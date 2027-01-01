@@ -53,8 +53,12 @@ impl Scale {
                 // Slow parts lie close together, so the fast half decides.
                 let rough = (time((least + most) / 2.0) - time(most)) / 2.0;
                 let steps = [1.0, 2.0, 5.0, 10.0, 15.0, 30.0, 60.0, 120.0, 300.0, 600.0];
-                let step = steps.into_iter().find(|s| *s >= rough).unwrap_or(1200.0);
-                let (first, last) = ((time(most) / step).ceil() as i64, (time(least) / step + 1e-9).floor() as i64);
+                let first = |step: f64| (time(most) / step).ceil();
+                let wide = steps.iter().position(|s| *s >= rough).unwrap_or(steps.len() - 1);
+                // The fast part has most of the line, so it gets a mark too.
+                let near = |step: &&f64| down(meters / (first(**step) * **step)) < 25.0;
+                let step = *steps[..=wide].iter().rev().find(near).unwrap_or(&steps[wide]);
+                let (first, last) = (first(step) as i64, (time(least) / step + 1e-9).floor() as i64);
                 (first..=last).map(|i| i as f64 * step).map(|s| (down(meters / s), clock(s))).collect()
             }
         };
@@ -313,6 +317,8 @@ mod tests {
         assert_eq!(texts(Scale::Times(3.6), 2.8, 16.3), ["40", "20"]);
         assert_eq!(texts(Scale::Times(1.0), -12.0, 9.0), ["0", "-10"]);
         assert_eq!(texts(Scale::Time(1000.0), 2.4, 3.8), ["4:30", "5:00", "5:30", "6:00"]);
+        // One slow moment does not take the marks away from the rest.
+        assert_eq!(texts(Scale::Time(1000.0), 1.9, 3.28)[0], "5:30");
         let grid = Scale::Time(1000.0).grid(0.5, 4.0);
         assert!(grid.iter().all(|g| (4.0..=96.0).contains(&g.0)), "{grid:?}");
         assert!((2..=6).contains(&grid.len()), "{grid:?}");
