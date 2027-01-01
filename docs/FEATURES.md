@@ -15,9 +15,9 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 480 |
-| partial | 18 |
-| planned | 19 |
+| done | 483 |
+| partial | 17 |
+| planned | 17 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
@@ -350,7 +350,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Feature | Paceborne | State | Note |
 |---|---|---|---|
 | Sleep time and sleep periods | From health store, files or entry | done |  |
-| Automatic sleep detection by a tracker | Read from Health Connect | planned |  |
+| Automatic sleep detection by a tracker | Read from Health Connect | done | Nights with their stages, used on Android through Health Connect with the values of a made-up tracker |
 | Sleep estimate with the phone alone | From movement and phone use, labelled estimate | planned |  |
 | Sleep stages | Shown when a tracker provides them | done | The phone alone cannot tell stages |
 | Stages compared with age group | Published ranges | done | Deep, REM and awake beside published means for the age |
@@ -374,7 +374,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Oxygen through the night | Minute values as a chart, without a verdict | done | From the values that a watch or an oximeter gave; seen with sample data |
 | Rating of breathing in the night | None | not possible | Closed model, and a rating could be read as a medical finding |
 | Sleep advice | Clear rules with reasons | done |  |
-| Sleep sounds and stories | Generated sounds and calm stories | partial | Sounds and a spoken session for the evening; not yet listened to on a phone |
+| Sleep sounds and stories | Generated sounds and calm stories | done | Sounds, a spoken session for the evening and four stories; heard on an Android device |
 | Sleep from a bedside display | Import only | needs a sensor | Radar in that display |
 | Sleep against training, food and mood | Pairs of values with plain wording | done |  |
 
@@ -416,7 +416,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Breathing paced by own pulse | With a live heart-rate source | done | With a sensor that sends; five to nine beats for a breath in and out; tried with a made-up pulse |
 | Meditation sessions | Own spoken sessions | done | Own spoken sessions, heard on a phone |
 | Videos for calm | Sound sessions with drawn scene | done | Drawn moving scenes behind breathing, sounds and silence, also full screen; no films |
-| Mindful minutes and days with goal | Counts sessions and imports | done | Sessions made here and those from Apple Health; from Health Connect not yet tried on a phone |
+| Mindful minutes and days with goal | Counts sessions and imports | done | Sessions made here, those from Apple Health and from Health Connect |
 | Rate a session afterwards | Short mood question | done |  |
 | Stress advice | Rules with reasons | done |  |
 | Journal with prompts | Private text on the device | done |  |
@@ -444,7 +444,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Weight goal and pace | With safe limits | done |  |
 | Several people on one scale | Ask who it was | done | Asks when a weight is far from your last ones; tried with a made-up scale |
 | Body measures and photos | Private on the device | done | Photos stay on this device and are covered until you ask for them |
-| Food imported from other apps | Through Health Connect and Apple Health | done | With the name of the app they came from; seen with an export of Apple Health, from Health Connect not yet tried on a phone |
+| Food imported from other apps | Through Health Connect and Apple Health | done | With the name of the app they came from; seen with an export of Apple Health and with Health Connect |
 | Fasting timer | Simple timer with a safety text | done |  |
 | Food against sleep and training | Pairs of values with plain wording | done |  |
 
@@ -456,7 +456,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Prediction of the next period | From own cycles, with range | done |  |
 | Fertile days and ovulation estimate | Can be switched off, not for birth control | done |  |
 | Symptoms, mood and body signs | Own list | done |  |
-| Ovulation tests, mucus and bleeding between periods | Log and import | done | By hand and from an export of Apple Health; from Health Connect not yet tried on a phone |
+| Ovulation tests, mucus and bleeding between periods | Log and import | done | By hand, from an export of Apple Health and from Health Connect |
 | Birth-control method noted | Changes predictions | done |  |
 | Reminder before a period | Hidden wording on the lock screen | done | Notice shown on Android with hidden wording |
 | Cycle length and trends | Charts | done |  |
@@ -637,7 +637,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Import the account export of a tracker or health app | Knows several forms by their structure, tested with made-up files | done |  |
 | Import the account export of an activity service | Activities, photos, gear and routes | done | Activities, photos with their captions, gear and routes |
 | Import run logs of story running apps | Files the user can get | done | No documented full export found |
-| Health Connect read and write | All types that make sense | planned | Android only |
+| Health Connect read and write | All types that make sense | done | Android only. Reads 28 kinds, routes included; writes recordings with their route, and weight |
 | Apple Health read and write | All types that make sense | planned | iPhone only |
 | Online connection to the service of a tracker maker | Optional, you enter the address, the scopes and your own client | done | Off by default. You enter the address, the scopes and your own client. Used with a made-up service on Linux: set up, fetch, sign-in that ran out, end. With a client in test mode a sign-in can be as short as a week |
 | Watch a folder for new files | On computers | done |  |
