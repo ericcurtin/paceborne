@@ -22,6 +22,7 @@
     <string name="alarm_rings">The alarm rings</string>
     <string name="alarm_none">No alarm is set</string>
     <string name="alarm_latest">The alarm rings at %1$s at the latest</string>
+    <string name="alarm_rang">The alarm rang at %1$s</string>
     <string name="alarm_up">Time to get up</string>
     <string name="alarm_morning">Good morning</string>
     <string name="alarm_more">9 minutes more</string>

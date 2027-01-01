@@ -5574,8 +5574,8 @@ In the last four weeks you {1} {2} a week.
 	Ces quatre dernières semaines, tu as {1} {2} par semaine.
 In the last four weeks your weight stayed about the same.
 	Ces quatre dernières semaines, ton poids est resté à peu près le même.
-In the last minutes before your time, up to 45, the app looks for movement in two of six minutes, for the light stage of a live source, or for a screen in use. When it sees one of them, it rings. Otherwise it rings at your time, always, also without any data.
-	Dans les dernières minutes avant ton heure, jusqu’à 45, l’appli guette des mouvements pendant deux minutes sur six, la phase légère d’une source en direct ou un écran utilisé. Dès qu’elle en voit un, elle sonne. Sinon, elle sonne à ton heure, toujours, même sans aucune donnée.
+In the last minutes before your time, up to 45, the app looks for movement in two of six minutes, for the light stage of a live source, or for a screen in use. When it sees one of them, it rings, and again at your time if nobody answers. Otherwise it rings at your time, always, also without any data.
+	Dans les dernières minutes avant ton heure, jusqu’à 45, l’appli guette des mouvements pendant deux minutes sur six, la phase légère d’une source en direct ou un écran utilisé. Dès qu’elle en voit un, elle sonne, et encore une fois à ton heure si personne ne réagit. Sinon, elle sonne à ton heure, toujours, même sans aucune donnée.
 In the last three months: {1}.
 	Ces trois derniers mois : {1}.
 In the list of the week you see those you follow, and those who follow you see you. Only what you switch on here is sent.

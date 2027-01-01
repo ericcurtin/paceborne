@@ -171,7 +171,7 @@ class NightService : Service(), SensorEventListener {
         val rings = now.optBoolean("ringing")
         if (rings && player == null) ring()
         if (!rings && player != null) quiet()
-        show(rings)
+        show(rings, now.optLong("rang"))
     }
 
     private fun set(at: Long) {
@@ -281,9 +281,14 @@ class NightService : Service(), SensorEventListener {
     }
 
     /** The system redraws a notification at some cost, so only when the text has changed. */
-    private fun show(rings: Boolean) {
-        val time = if (alarm == 0L) "" else DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(alarm))
-        val text = if (rings) getString(R.string.alarm_rings) else if (alarm == 0L) getString(R.string.alarm_none) else getString(R.string.alarm_latest, time)
+    private fun show(rings: Boolean, rang: Long = 0) {
+        val time = { at: Long -> DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(at)) }
+        val text = when {
+            rings -> getString(R.string.alarm_rings)
+            alarm != 0L -> getString(R.string.alarm_latest, time(alarm))
+            rang != 0L -> getString(R.string.alarm_rang, time(rang))
+            else -> getString(R.string.alarm_none)
+        }
         if (text == shown) return
         shown = text
         val manager = getSystemService(NotificationManager::class.java)

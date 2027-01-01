@@ -22,6 +22,7 @@
     <string name="alarm_rings">Suena el despertador</string>
     <string name="alarm_none">No hay ningún despertador puesto</string>
     <string name="alarm_latest">El despertador suena a las %1$s como muy tarde</string>
+    <string name="alarm_rang">El despertador sonó a las %1$s</string>
     <string name="alarm_up">Hora de levantarse</string>
     <string name="alarm_morning">Buenos días</string>
     <string name="alarm_more">9 minutos más</string>

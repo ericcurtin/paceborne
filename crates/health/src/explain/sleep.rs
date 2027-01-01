@@ -105,7 +105,7 @@ pub const TOPICS: &[Topic] = &[
         key: "smart-alarm",
         title: "Alarm in light sleep",
         meaning: "An alarm that may ring a little earlier when you sleep lightly.",
-        method: "In the last minutes before your time, up to 45, the app looks for movement in two of six minutes, for the light stage of a live source, or for a screen in use. When it sees one of them, it rings. Otherwise it rings at your time, always, also without any data.",
+        method: "In the last minutes before your time, up to 45, the app looks for movement in two of six minutes, for the light stage of a live source, or for a screen in use. When it sees one of them, it rings, and again at your time if nobody answers. Otherwise it rings at your time, always, also without any data.",
         formula: "ring = movement, light stage or screen inside of the window, else at the set time",
         source: "Our own rule. Waking from deep sleep makes people drowsy for longer: Tassi and Muzet 2000, Sleep Med Rev 4:341-353.",
         limits: "Whether such alarms help is not well shown. Every early minute costs sleep, so a short window is better.",

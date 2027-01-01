@@ -22,6 +22,7 @@
     <string name="alarm_rings">Der Wecker klingelt</string>
     <string name="alarm_none">Kein Wecker ist gestellt</string>
     <string name="alarm_latest">Der Wecker klingelt spätestens um %1$s</string>
+    <string name="alarm_rang">Der Wecker hat um %1$s geklingelt</string>
     <string name="alarm_up">Zeit zum Aufstehen</string>
     <string name="alarm_morning">Guten Morgen</string>
     <string name="alarm_more">Noch 9 Minuten</string>

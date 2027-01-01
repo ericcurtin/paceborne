@@ -40,6 +40,13 @@ pub struct Plan {
 }
 
 impl Plan {
+    /// An alarm that rang early in light sleep and that nobody answered rings once more at the time
+    /// that was asked for.
+    fn again(self, rang_ms: i64) -> Option<Alarm> {
+        let asked = self.alarm?.at_ms;
+        (rang_ms < asked).then(|| Alarm { at_ms: asked.max(rang_ms + RINGS_MS), window_min: 0 })
+    }
+
     /// The first line of the file.
     pub fn line(self) -> String {
         Line::Plan(self).text()
@@ -135,10 +142,10 @@ impl Record {
 
     /// The time at which it still has to ring.
     pub fn next_alarm(&self) -> Option<i64> {
-        match (self.snooze, self.rang.is_empty()) {
+        match (self.snooze, self.rang.last()) {
             (Some(at), _) => Some(at),
-            (None, true) => self.plan.alarm.map(|a| a.at_ms),
-            (None, false) => None,
+            (None, None) => self.plan.alarm.map(|a| a.at_ms),
+            (None, Some(r)) => self.plan.again(r.at_ms).map(|a| a.at_ms),
         }
         .filter(|_| self.done.is_none())
     }
@@ -348,11 +355,12 @@ impl Session {
         }
         let mut s = Session::at(r.plan, now_ms);
         s.epochs = r.epochs();
-        s.watch = match (r.snooze, r.rang.is_empty()) {
-            (Some(at_ms), _) => Some(Watch::new(Alarm { at_ms, window_min: 0 })),
-            (None, true) => r.plan.alarm.map(Watch::new),
-            (None, false) => None,
-        };
+        s.watch = match (r.snooze, r.rang.last()) {
+            (Some(at_ms), _) => Some(Alarm { at_ms, window_min: 0 }),
+            (None, None) => r.plan.alarm,
+            (None, Some(x)) => r.plan.again(x.at_ms),
+        }
+        .map(Watch::new);
         s.rang_ms = r.rang.last().filter(|_| r.snooze.is_none()).map(|x| x.at_ms);
         // The last line may be cut off in the middle.
         s.lines = if text.ends_with('\n') { String::new() } else { "\n".into() };
@@ -366,6 +374,10 @@ impl Session {
     /// The time for the alarm clock of the phone, which rings even when this program is gone.
     pub fn next_alarm(&self) -> Option<i64> {
         self.watch.as_ref().map(Watch::at_ms)
+    }
+
+    pub fn last_ring(&self) -> Option<i64> {
+        self.rang_ms
     }
 
     pub fn is_ringing(&self, now_ms: i64) -> bool {
@@ -473,7 +485,7 @@ impl Session {
         };
         let ring = self.watch.as_mut().and_then(|w| w.check(now_ms, look));
         if let Some(why) = ring {
-            self.watch = None;
+            self.watch = self.plan.again(now_ms).map(Watch::new);
             self.rang_ms = Some(now_ms);
             self.lines += &Line::Rang(Rang { at_ms: now_ms, why }).text();
         }
@@ -565,6 +577,30 @@ mod tests {
         let rang = sleep(&mut s, 0, 480, |m| m < 20 || m == 300 || (460..464).contains(&m), &mut String::new());
         assert_eq!(rang.len(), 1);
         assert!((460..467).contains(&rang[0].0) && rang[0].1 == Why::Light, "{rang:?}");
+    }
+
+    #[test]
+    fn an_early_ring_without_an_answer_comes_back_at_the_time_asked_for() {
+        let busy = |m: i64| m < 20 || (460..464).contains(&m);
+        let (mut s, mut file) = (Session::begin(plan(Some(Alarm { at_ms: SEVEN, window_min: 30 }))), String::new());
+        file += &s.tick(0).text;
+        s.screen(5 * MIN, false);
+        let first = sleep(&mut s, 0, 479, busy, &mut file)[0].0 * MIN;
+        assert_eq!(s.next_alarm(), Some(SEVEN));
+        assert!(!s.is_ringing(first + RINGS_MS + MIN));
+        assert_eq!(Record::read(&file).unwrap().next_alarm(), Some(SEVEN));
+        // Also when the program was stopped in between.
+        let mut later = Session::resume(&file, SEVEN - MIN).unwrap();
+        for s in [&mut s, &mut later] {
+            let t = s.tick(SEVEN);
+            assert_eq!((t.ring, s.next_alarm()), (Some(Why::Time), None));
+            assert!(s.is_ringing(SEVEN + MIN));
+        }
+        // Stopped is stopped.
+        let mut s = Session::resume(&file, first + MIN).unwrap();
+        file += &s.stop(first + MIN);
+        assert!(s.next_alarm().is_none() && Record::read(&file).unwrap().next_alarm().is_none());
+        assert_eq!(s.tick(SEVEN).ring, None);
     }
 
     #[test]

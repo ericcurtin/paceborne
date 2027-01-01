@@ -111,7 +111,12 @@ extern "system" fn Java_io_github_ericcurtin_paceborne_Native_nightTick<'a>(
     let out = with(json!({ "over": true }), |s| {
         let tick = s.tick(ms);
         write(&dir, &tick.text);
-        json!({ "over": tick.over, "alarm": s.next_alarm().unwrap_or(0), "ringing": s.is_ringing(ms) })
+        json!({
+            "over": tick.over,
+            "alarm": s.next_alarm().unwrap_or(0),
+            "ringing": s.is_ringing(ms),
+            "rang": s.last_ring().unwrap_or(0),
+        })
     });
     give(&mut env, &out.to_string())
 }

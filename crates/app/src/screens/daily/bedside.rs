@@ -222,8 +222,8 @@ fn Running(record: Record, changed: EventHandler<()>) -> Element {
             h2 { if rings { "Good morning" } else { "The night runs" } }
             dl { class: "stats",
                 Stat { name: "Since", value: at(plan.start_ms) }
-                if let Some(next) = next {
-                    if let Some(a) = plan.alarm.filter(|a| a.at_ms == next && a.window_min > 0) {
+                if let Some(next) = next.filter(|_| !rings) {
+                    if let Some(a) = plan.alarm.filter(|a| record.rang.is_empty() && a.at_ms == next && a.window_min > 0) {
                         Stat { name: "Wakes you", value: "{at(next - i64::from(a.window_min) * 60_000)} to {at(next)}" }
                     } else {
                         Stat { name: "Wakes you", value: at(next) }

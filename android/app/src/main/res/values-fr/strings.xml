@@ -22,6 +22,7 @@
     <string name="alarm_rings">Le réveil sonne</string>
     <string name="alarm_none">Aucun réveil n’est réglé</string>
     <string name="alarm_latest">Le réveil sonne à %1$s au plus tard</string>
+    <string name="alarm_rang">Le réveil a sonné à %1$s</string>
     <string name="alarm_up">C’est l’heure de se lever</string>
     <string name="alarm_morning">Bonjour</string>
     <string name="alarm_more">Encore 9 minutes</string>
