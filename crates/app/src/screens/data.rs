@@ -749,6 +749,7 @@ fn Taken(report: Report) -> Element {
         let all = data.app.activities.read();
         all.iter().find(|a| Some(a.start_ms) == report.first_ms).map(|a| a.id.clone())
     });
+    let route = (report.courses.len() == 1).then(|| data.atlas.book.routes.read().first().map(|r| r.id.clone()));
     rsx! {
         section { class: "card data", role: "status",
             h2 { if !report.is_empty() { "Brought in" } else if span.is_some() { "Nothing new" } else { "Nothing found" } }
@@ -781,6 +782,11 @@ fn Taken(report: Report) -> Element {
                     data.close();
                     app.open(Screen::Activity(id.clone()));
                 }, "Look at it" }
+            } else if let Some(id) = route.flatten() {
+                button { class: "button", onclick: move |_| {
+                    data.close();
+                    data.app.open(Screen::Map(super::maps::Page::Route(id.clone())));
+                }, "Look at the route" }
             }
             button { class: "button second", onclick: move |_| data.close(), "Close" }
         }
