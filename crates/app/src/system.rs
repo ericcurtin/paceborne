@@ -113,6 +113,8 @@ pub struct Event {
     pub unlocked: Option<bool>,
     pub health_read: Option<HealthRead>,
     pub health_written: Option<Value>,
+    /// Why the records of clinics did not come.
+    pub records_failed: Option<String>,
     pub frame: Option<Frame>,
 }
 

@@ -6,6 +6,7 @@ use super::{
 };
 use crate::{
     model::{day_name, midnight, today, App, Screen},
+    screens::daily::data::day_inside,
     ui::{
         icons::Icon,
         parts::{Empty, Head},
@@ -109,7 +110,7 @@ pub fn Vo2() -> Element {
     }
     let stands = standing(&who, value);
     let source = match &last {
-        Some(g) if own.is_none() => format!("From {} on {}", g.origin, day_name(g.day)),
+        Some(g) if own.is_none() => format!("From {}, {}", g.origin, day_inside(g.day)),
         _ => "Estimate from your runs of the last six weeks".into(),
     };
     rsx! {
@@ -128,7 +129,7 @@ pub fn Vo2() -> Element {
             }
             p { class: "fine", "A laboratory test can differ by several points in either direction. The direction over months says more than a single number." }
             if let Some(g) = last.as_ref().filter(|_| own.is_some()) {
-                p { class: "fine", "{g.origin} says {g.value:.0} on {day_name(g.day)}. Both are estimates, each made in its own way." }
+                p { class: "fine", "{g.origin} says {g.value:.0} ({day_inside(g.day)}). Both are estimates, each made in its own way." }
             }
             if own.is_none() { p { class: "fine", "For an estimate of our own: {missing}" } }
             Why { topic: "vo2-max" }

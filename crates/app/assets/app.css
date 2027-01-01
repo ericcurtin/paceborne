@@ -118,7 +118,7 @@ button.card, .tile { width: 100%; align-items: stretch; }
 .row-text span { color: var(--soft); font-size: .875rem; overflow-wrap: anywhere; }
 .row-value { font-weight: 560; text-align: right; }
 .card .rows { background: none; border-radius: 0; box-shadow: none; }
-.card .rows > .row { padding-left: 0; padding-right: 0; }
+.card .rows > .row, .card.form > .row { padding-left: 0; padding-right: 0; }
 .badge { width: 2.5rem; height: 2.5rem; border-radius: 13px; display: grid; place-items: center; background: var(--sunk); color: var(--ink); flex: none; }
 .badge.lamp { background: var(--lamp-wash); color: var(--lamp-text); }
 .badge.heart, .tone-heart { color: var(--heart); }

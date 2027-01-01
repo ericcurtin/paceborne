@@ -356,6 +356,9 @@ async fn listen(
                 "The search for sensors did not start. Is Bluetooth switched on, and may Paceborne use it?"
             });
         }
+        if event.records_failed.is_some() {
+            app.warn("Health Connect did not give the records. Try again later.");
+        }
         if let Some(read) = event.health_read {
             app.reading.set(false);
             app.reload();

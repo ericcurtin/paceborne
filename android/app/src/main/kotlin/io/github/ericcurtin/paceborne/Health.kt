@@ -9,6 +9,9 @@ import android.content.pm.PackageManager
 import android.health.connect.HealthConnectException
 import android.health.connect.HealthConnectManager
 import android.health.connect.InsertRecordsResponse
+import android.health.connect.ReadMedicalResourcesInitialRequest
+import android.health.connect.ReadMedicalResourcesPageRequest
+import android.health.connect.ReadMedicalResourcesResponse
 import android.health.connect.ReadRecordsRequestUsingFilters
 import android.health.connect.ReadRecordsResponse
 import android.health.connect.TimeInstantRangeFilter
@@ -34,6 +37,7 @@ import android.health.connect.datatypes.HydrationRecord
 import android.health.connect.datatypes.InstantRecord
 import android.health.connect.datatypes.IntermenstrualBleedingRecord
 import android.health.connect.datatypes.IntervalRecord
+import android.health.connect.datatypes.MedicalResource
 import android.health.connect.datatypes.MenstruationFlowRecord
 import android.health.connect.datatypes.Metadata
 import android.health.connect.datatypes.NutritionRecord
@@ -52,6 +56,7 @@ import android.os.Build
 import android.os.OutcomeReceiver
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
 import java.time.Duration
 import java.time.Instant
 import java.util.concurrent.CompletableFuture
@@ -76,6 +81,9 @@ object Health {
         Build.VERSION.SDK_INT >= 34 && manager(context) != null -> "ready"
         else -> "none"
     }
+
+    /** Records of clinics are there from Android 16 on. */
+    fun keepsRecords(context: Context) = Build.VERSION.SDK_INT >= 36 && manager(context) != null
 
     fun settings(context: Context): List<Intent> = listOf(
         Intent("android.health.connect.action.MANAGE_HEALTH_PERMISSIONS").putExtra(Intent.EXTRA_PACKAGE_NAME, context.packageName),
@@ -293,6 +301,54 @@ object Health {
         }
         val json = JSONObject().put("kind", kind.name).put("records", all).put("deleted", JSONArray(deleted))
         if (!Native.health(context.filesDir.path, json.toString())) error("the records could not be stored")
+    }
+
+    /**
+     * What clinics wrote, each record as it is: JSON after FHIR, one a line. It arrives like a file
+     * that somebody chose, so nothing is kept before it was looked at.
+     */
+    fun records(context: Context) {
+        if (Build.VERSION.SDK_INT < 36) return
+        worker.execute {
+            val event = JSONObject()
+            try {
+                val dir = File(context.cacheDir, "picked").apply { deleteRecursively(); mkdirs() }
+                val file = File(dir, "health-connect.ndjson")
+                file.bufferedWriter().use { out ->
+                    out.appendLine("{\"resourceType\":\"Bundle\"}")
+                    for ((name, type) in medical()) if (has(context, "READ_MEDICAL_DATA_$name")) medical(context, type) { out.appendLine(it) }
+                }
+                event.put("picked", JSONArray().put(file.path))
+            } catch (e: Exception) {
+                event.put("records_failed", (e.cause ?: e).message ?: e.javaClass.simpleName)
+            }
+            Native.event(event.toString())
+        }
+    }
+
+    @TargetApi(36)
+    private fun medical() = listOf(
+        "ALLERGIES_INTOLERANCES" to MedicalResource.MEDICAL_RESOURCE_TYPE_ALLERGIES_INTOLERANCES,
+        "CONDITIONS" to MedicalResource.MEDICAL_RESOURCE_TYPE_CONDITIONS,
+        "LABORATORY_RESULTS" to MedicalResource.MEDICAL_RESOURCE_TYPE_LABORATORY_RESULTS,
+        "MEDICATIONS" to MedicalResource.MEDICAL_RESOURCE_TYPE_MEDICATIONS,
+        "PROCEDURES" to MedicalResource.MEDICAL_RESOURCE_TYPE_PROCEDURES,
+        "VACCINES" to MedicalResource.MEDICAL_RESOURCE_TYPE_VACCINES,
+        "VISITS" to MedicalResource.MEDICAL_RESOURCE_TYPE_VISITS,
+    )
+
+    @TargetApi(36)
+    private fun medical(context: Context, type: Int, each: (String) -> Unit) {
+        val manager = manager(context) ?: return
+        var page: String? = null
+        do {
+            val request = page?.let { ReadMedicalResourcesPageRequest.Builder(it).setPageSize(PAGE).build() }
+                ?: ReadMedicalResourcesInitialRequest.Builder(type).setPageSize(PAGE).build()
+            val answer = wait<ReadMedicalResourcesResponse> { manager.readMedicalResources(request, answers, it) }
+            // A line end inside of a text is written as \n in JSON, so the others can go.
+            for (one in answer.medicalResources) each(one.fhirResource.data.replace('\n', ' ').replace('\r', ' '))
+            page = answer.nextPageToken
+        } while (page != null)
     }
 
     @TargetApi(34)

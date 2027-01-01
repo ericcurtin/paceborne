@@ -560,6 +560,7 @@ impl Maps {
         let below = if frame.ground.is_empty() { frame.tiles.len() } else { frame.ground.len() };
         for (i, (t, drawn)) in all.zip(ground.into_iter().chain(drawn).chain(heat)).enumerate() {
             let Some(drawn) = drawn else { continue };
+            let kind = drawn.kind();
             missing = missing.or(drawn.missing);
             let [left, top, wide, high] = whole(&t.placed);
             // The ground overlaps a little, or a picture that is made larger shows seams.
@@ -572,7 +573,7 @@ impl Maps {
                 top,
                 wide,
                 high,
-                drawn.kind(),
+                kind,
                 base64(&drawn.png),
             );
         }
@@ -980,7 +981,7 @@ mod tests {
         let (_, maps) = maps(false);
         for wide in [240.0, 320.0, 393.0, 1280.0] {
             let v = View::new(Camera::new(HOME, 12.0, wide, 500.0), Look::default());
-            let (_, taken) = corner(&v, &maps.credits());
+            let (_, taken) = corner(&v, Theme::Light, &maps.credits());
             assert!(taken[0].x0 >= 0.0 && taken[0].x1 <= wide && taken[0].y1 <= 500.0, "{wide}: {taken:?}");
         }
     }

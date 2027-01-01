@@ -32,8 +32,7 @@ pub enum Kind {
 }
 
 impl Kind {
-    pub const ALL: [Kind; 6] =
-        [Kind::Street, Kind::Outdoor, Kind::Photo, Kind::Winter, Kind::Steep, Kind::Facing];
+    pub const ALL: [Kind; 6] = [Kind::Street, Kind::Outdoor, Kind::Photo, Kind::Winter, Kind::Steep, Kind::Facing];
 
     /// One letter for the address of a tile.
     pub fn letter(self) -> char {

@@ -4,7 +4,10 @@
 use super::SaveButton;
 use crate::{
     model::{today, App, Screen},
-    screens::daily::{data::Daily, look::FromPhoto, parts::Field, Page},
+    screens::{
+        connect::FromClinics,
+        daily::{data::Daily, look::FromPhoto, parts::Field, Page},
+    },
     system,
     ui::{
         icons::Icon,
@@ -140,6 +143,7 @@ pub fn ClinicPage() -> Element {
                 p { class: "muted", "From a laboratory you can also choose the sheet with your results as a PDF. The values are read on this device, and you compare them with the sheet." }
                 button { class: "button lamp full", onclick: move |_| system::act("pick"), "Choose a file" }
             }
+            FromClinics {}
             FromPhoto { what: Photo::Sheet, title: "Photo of a laboratory sheet", onread: move |t: String| match sheet::read(&t, today()) {
                 Some(found) => *FOUND.write() = Some(Rc::new(Found { by_model: true, ..found })),
                 None => app.warn("No laboratory values were found in this photo."),

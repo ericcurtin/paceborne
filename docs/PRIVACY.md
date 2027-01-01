@@ -24,4 +24,6 @@ The microphone listens only in a night that you begin with "Listen for snoring a
 
 Pictures from the camera stay in memory and are gone at once: the app keeps a few numbers of each for the length of a measurement, and no picture is saved or sent.
 
+Records of a clinic are read from Health Connect only when you press "From Health Connect" on the page "From a clinic", with a permission of their own for each kind. You see them before anything is kept.
+
 Other apps on the phone get data in two ways only: through Health Connect or Apple Health when you allow writing there, and when you send a file or a picture yourself. Notifications can be set to say nothing about your values. Private places cut the ends off a route before it is shared.

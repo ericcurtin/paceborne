@@ -592,7 +592,8 @@ fn MapSettings() -> Element {
     });
     let used = (*room.read()).flatten().flatten();
     let photos = s.photos.iter().filter(|_| s.kind == Kind::Photo);
-    let mut credits: Vec<_> = std::iter::once(&s.map).chain(&s.heights).chain(photos).flat_map(|s| s.credits.clone()).collect();
+    let mut credits: Vec<_> =
+        std::iter::once(&s.map).chain(&s.heights).chain(photos).flat_map(|s| s.credits.clone()).collect();
     credits.dedup_by(|a, b| a.text == b.text);
     rsx! {
         Head { title: "Maps" }

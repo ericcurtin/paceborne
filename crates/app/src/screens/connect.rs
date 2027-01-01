@@ -48,6 +48,16 @@ const READ: [&str; 28] = [
 const MORE: [&str; 2] = ["READ_HEALTH_DATA_HISTORY", "READ_HEALTH_DATA_IN_BACKGROUND"];
 const WRITE: [&str; 3] = ["WRITE_EXERCISE", "WRITE_EXERCISE_ROUTE", "WRITE_DISTANCE"];
 
+const RECORDS: [&str; 7] = [
+    "READ_MEDICAL_DATA_ALLERGIES_INTOLERANCES",
+    "READ_MEDICAL_DATA_CONDITIONS",
+    "READ_MEDICAL_DATA_LABORATORY_RESULTS",
+    "READ_MEDICAL_DATA_MEDICATIONS",
+    "READ_MEDICAL_DATA_PROCEDURES",
+    "READ_MEDICAL_DATA_VACCINES",
+    "READ_MEDICAL_DATA_VISITS",
+];
+
 /// When HealthKit was read last, in the store.
 pub const LAST: &str = "healthkit-read";
 
@@ -121,6 +131,39 @@ fn OnIPhone() -> Element {
             }
         }
         Broadcast {}
+    }
+}
+
+/// Records that the app of a clinic wrote to Health Connect. They come like a chosen file.
+#[component]
+pub fn FromClinics() -> Element {
+    let app = use_context::<App>();
+    let there = use_hook(|| system::ask(json!({ "do": "health-state" }))["records"] == true);
+    let mut waits = use_signal(|| false);
+    use_effect(move || {
+        let _ = app.asked.read();
+        if *waits.peek() {
+            waits.set(false);
+            if granted(&RECORDS) > 0 {
+                system::act("health-records");
+            } else {
+                app.warn("Health Connect did not allow reading the records.");
+            }
+        }
+    });
+    if !there {
+        return rsx! {};
+    }
+    let read = move |()| {
+        if granted(&RECORDS) > 0 {
+            system::act("health-records");
+        } else {
+            waits.set(true);
+            ask_for(&RECORDS);
+        }
+    };
+    rsx! {
+        div { class: "rows", Row { icon: Icon::Download, title: "From Health Connect", text: "Records that the app of your clinic put there. You see them before anything is kept", onclick: read } }
     }
 }
 
