@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 use super::{
     parts::{Why, Working},
+    session::steps_text,
     Page, Training,
 };
 use crate::{
@@ -9,13 +10,14 @@ use crate::{
         icons::{sport as sport_icon, Glyph, Icon},
         parts::{Head, Row, Segments, Sheet, Stat, Stepper, Switch},
     },
+    ways::share_file,
 };
 use chrono::{Datelike as _, Days, NaiveDate, Weekday};
 use dioxus::prelude::*;
 use paceborne_core::units::duration;
 use paceborne_train::{
     insight,
-    plan::{build, Aim, Level, Plan, Session, Setup, State, Targets, Trip},
+    plan::{build, calendar, Aim, Level, Plan, Session, Setup, State, Targets, Trip},
 };
 
 const DAYS: [(Weekday, &str); 7] = [
@@ -229,6 +231,13 @@ fn Running() -> Element {
     let (kept, passed) = plan.kept(now);
     let show = opened.read().unwrap_or(if current == u32::MAX { plan.weeks.len() as u32 } else { current });
     let over = now > plan.end();
+    let give = move |()| {
+        let units = app.profile.read().units;
+        let steps = |s: &Session| steps_text(&s.workout, s.sport, units);
+        let course = training.course.read();
+        let Some(plan) = &course.plan else { return };
+        share_file(app, "training-plan.ics", "text/calendar", calendar(plan, today(), chrono::Utc::now(), steps));
+    };
     let fresh = course.changed.is_some_and(|d| (now - d).num_days() < 3) && !course.changes.is_empty();
     rsx! {
         Head { title: plan.setup.aim.name(),
@@ -272,7 +281,12 @@ fn Running() -> Element {
         div { class: "rows",
             for s in plan.sessions.iter().filter(|s| s.week == show) { SessionRow { key: "{s.id}", session: s.clone() } }
         }
-        if !over { How {} }
+        if !over {
+            How {}
+            div { class: "rows",
+                Row { icon: Icon::Calendar, title: "Put it into your calendar", text: "A file with every session to come. A newer one moves what has changed", onclick: give }
+            }
+        }
         for text in &plan.advice { p { key: "{text}", class: "plan-note", Glyph { icon: Icon::Alert, size: 18 } "{text}" } }
         if *ending.read() {
             Sheet { title: "End this plan?", onclose: move |()| ending.set(false),

@@ -38,6 +38,24 @@ pub fn goal_text(goal: Goal, sport: Sport, units: Units) -> String {
     }
 }
 
+/// The steps of a workout in words, one in a line.
+pub fn steps_text(workout: &Workout, sport: Sport, units: Units) -> Vec<String> {
+    let line = |s: &Step| {
+        let what = s.station.as_ref().map_or_else(|| length_text(s.length, units), Station::load);
+        let goal = s.goal.map_or(String::new(), |g| format!(", {}", goal_text(g, sport, units)));
+        format!("{}: {what}{goal}", s.name())
+    };
+    let part = |p: &Part| match p {
+        Part::Once(s) => vec![line(s)],
+        Part::Repeat { times, steps } => {
+            let mut out = vec![format!("{times} times:")];
+            out.extend(steps.iter().map(|s| format!("- {}", line(s))));
+            out
+        }
+    };
+    workout.parts.iter().flat_map(part).collect()
+}
+
 #[component]
 fn StepRow(step: Step, sport: Sport) -> Element {
     let units = use_context::<App>().profile.read().units;

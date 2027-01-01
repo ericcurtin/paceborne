@@ -4,10 +4,12 @@
 
 mod adapt;
 mod build;
+mod calendar;
 pub(crate) mod sessions;
 
 pub use adapt::{adapt, Change, Finished, Status, Trip, LOW_READINESS};
 pub use build::build;
+pub use calendar::calendar;
 pub use sessions::Targets;
 
 use crate::totals::Entry;
