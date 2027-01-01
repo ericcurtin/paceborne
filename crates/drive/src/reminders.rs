@@ -57,8 +57,9 @@ impl Kind {
     }
 
     /// What stands above the notice. Other people may see it on a locked phone.
-    pub fn title(self) -> &'static str {
+    pub fn title(self, neutral: bool) -> &'static str {
         match self {
+            Kind::Medicine if neutral => "Your list",
             Kind::Cycle => "Your diary",
             Kind::Range | Kind::Pulse => "Your values",
             kind => kind.name(),
@@ -312,11 +313,11 @@ mod tests {
         };
         let settings = Settings { neutral: true, ..all_on() };
         let list = plan(&settings, &day, date("2026-03-02"));
-        let text: String = list.iter().map(|r| format!("{} {} ", r.kind.title(), r.text)).collect();
+        let text: String = list.iter().map(|r| format!("{} {} ", r.kind.title(true), r.text)).collect();
         for kind in [Kind::Cycle, Kind::Medicine, Kind::Range, Kind::Pulse] {
             assert!(list.iter().any(|r| r.kind == kind), "{kind:?}");
         }
-        assert!(!["Examplin", "eriod", "ycle", "calm minutes", "heart"].iter().any(|w| text.contains(w)), "{text}");
+        assert!(!["Examplin", "eriod", "ycle", "calm minutes", "heart", "edicine"].iter().any(|w| text.contains(w)), "{text}");
         assert!(!plan(&settings, &day, date("2026-03-03")).iter().any(|r| r.kind == Kind::Cycle));
     }
 

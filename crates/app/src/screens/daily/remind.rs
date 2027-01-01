@@ -178,7 +178,7 @@ pub fn follow(app: App, daily: Daily) {
             .map(|(day, r)| {
                 // After midnight it is the next day.
                 let day = day + Days::new(u64::from(r.minute / 1440));
-                json!({ "day": day.to_string(), "minute": r.minute % 1440, "title": if plain { "Paceborne" } else { r.kind.title() }, "text": if plain { "A reminder" } else { &r.text }, "open": screen(r.kind) })
+                json!({ "day": day.to_string(), "minute": r.minute % 1440, "title": if plain { "Paceborne" } else { r.kind.title(daily.settings.peek().reminders.neutral) }, "text": if plain { "A reminder" } else { &r.text }, "open": screen(r.kind) })
             })
             .collect();
         let text = json!(list).to_string();
