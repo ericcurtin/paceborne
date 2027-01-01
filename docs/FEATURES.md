@@ -15,9 +15,9 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 447 |
-| partial | 33 |
-| planned | 31 |
+| done | 451 |
+| partial | 32 |
+| planned | 28 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
@@ -302,7 +302,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Embed an activity in a web page | Web page of a public activity on the server | done | Public activities of the server |
 | Follow professional athletes | None | needs other people |  |
 | Verified accounts | None | not possible | Needs a company that checks identity |
-| Family group with view of children | Profiles per person on one device | planned | No account for children |
+| Family group with view of children | Profiles per person on one device | done | No account for children |
 | Community forum | Issue pages of the project | done | Posts and answers in the clubs of your server |
 | Discounts and rewards from shops | None | not possible | No advertising and no shops |
 
@@ -560,7 +560,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | All missions open | Everything is free | done | Nothing costs anything. Those further on open one after the other |
 | Story parts between your own music | Lowers other audio, then gives it back | planned |  |
 | Mission by time or by distance | Any length, parts are spread over it | done |  |
-| Any pace, also walking and wheelchair | Uses your own usual pace | planned |  |
+| Any pace, also walking and wheelchair | Uses your own usual pace | done | Seen walking, with a wheelchair and with a run |
 | Chases that need a faster pace for a short time | Own rise in per cent, works at walking pace | done |  |
 | Choose how many chases and how hard | Off, few, normal, many, and the rise | done | Off, few, normal, many, and the rise |
 | Chase by heart rate | Rise in heart rate as an option | done | On or off in the settings |
@@ -573,7 +573,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | More land for the base | Unlocked by supplies | done | Seven pieces, paid with supplies |
 | Start the base again and get supplies back | Button | done |  |
 | Buildings open with the story | Tied to missions | done |  |
-| Supply missions without a fixed end | Calm missions of any length | planned |  |
+| Supply missions without a fixed end | Calm missions of any length | done | Seen with a wheelchair and with a run |
 | Mission to a chosen place | Needs a route | done | With a saved route |
 | Interval missions | Any interval plan with story | done |  |
 | Race missions for 5 km, 10 km and longer | Half and full marathon too | done | The story spreads over the distance, or over a route |
@@ -592,7 +592,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Listen again to found recordings | In the codex | done | In the codex, with the moment where a page was found |
 | Side missions and holiday specials | Side stories | planned |  |
 | Other story worlds such as space, history and fantasy | Own short series after the main story | done | Four short series of their own |
-| Choices that change the story | By voice, headset button or pace | partial | With a button on the screen; by pace and headset not yet tried |
+| Choices that change the story | By voice, headset button or pace | partial | With a button on the screen and by speeding up; the headset button not yet tried |
 | Story summary before the next mission | Short recap | done |  |
 | Mission list with a short description | With length, and warnings for hard themes | done |  |
 | Mission download for offline use | Packs, checked after download | done | Settings, Voices. All missions and the radio. Without a pack, the phone's own voice reads the lines |
@@ -687,7 +687,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Dark and light look | Both | done |  |
 | Screen reader and large text | Labels, 200 % text, contrast | partial | Names on all buttons, keyboard use and 200 % text; not yet tried with a screen reader |
 | Reduced motion | Follows the system | done |  |
-| Captions for all speech | Text view for missions and workouts | partial | Words of missions and calm sessions; the cues of the coach were not looked at |
+| Captions for all speech | Text view for missions and workouts | done | Words of missions, calm sessions and the coach |
 | Several languages | English first, ready for more | planned |  |
 | Help pages | In the app, offline | done |  |
 | Choice of notices | Per kind, with quiet hours | done | A switch for each kind, quiet hours and at most so many a day; notices used on Android |
