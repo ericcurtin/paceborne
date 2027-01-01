@@ -20,7 +20,9 @@ pub fn ticks(low: f64, high: f64) -> Vec<f64> {
     let span = (high - low).max(1e-9);
     let rough = span / 4.0;
     let size = 10f64.powf(rough.log10().floor());
-    let step = [1.0, 2.0, 2.5, 5.0, 10.0].iter().map(|s| s * size).find(|s| *s >= rough).unwrap_or(size * 10.0);
+    // Steps of two and a half would be shown as 3, 5, 8.
+    let fits = |s: &f64| *s >= rough && *s != 2.5;
+    let step = [1.0, 2.0, 2.5, 5.0, 10.0].iter().map(|s| s * size).find(fits).unwrap_or(size * 10.0);
     let first = (low / step).ceil() as i64;
     let last = (high / step + 1e-9).floor() as i64;
     (first..=last).map(|i| i as f64 * step).collect()
@@ -130,6 +132,7 @@ mod tests {
     fn ticks_are_round_and_inside() {
         assert_eq!(ticks(0.0, 47.0), [0.0, 20.0, 40.0]);
         assert_eq!(ticks(38.2, 44.9), [40.0, 42.0, 44.0]);
+        assert_eq!(ticks(0.0, 10.0), [0.0, 5.0, 10.0]);
         for (low, high) in [(0.0, 1.0), (-30.0, 25.0), (100.0, 100.5), (0.0, 9000.0)] {
             let t = ticks(low, high);
             assert!((2..=6).contains(&t.len()), "{t:?}");
