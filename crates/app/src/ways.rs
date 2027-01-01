@@ -221,33 +221,39 @@ impl Book {
 
     /// Reads routes from the text of a file. Gives their number, or nothing if there is none in it.
     pub fn read(self, name: &str, bytes: &[u8]) -> Option<usize> {
-        let head = String::from_utf8_lossy(&bytes[..bytes.len().min(4096)]).to_ascii_lowercase();
-        let found = if fit::is_fit(bytes) {
-            fit::read(bytes)
-        } else if head.contains("trainingcenterdatabase") {
-            tcx::read(bytes)
-        } else {
-            gpx::read(bytes)
-        };
-        let found = found.ok()?;
-        let mut courses = found.courses;
-        // Many programs write a route as a track without times.
-        courses.extend(found.recordings.into_iter().map(|r| {
-            let ways = r.points.iter().filter_map(|p| Some((p.pos?, p.alt)));
-            Course::new(&r.activity.name, r.activity.sport, ways)
-        }));
-        courses.retain(|c| c.places.len() > 1 && c.meters() > 20.0);
+        let courses = courses(name, bytes)?;
         let n = courses.len();
-        for (i, mut course) in courses.into_iter().enumerate().rev() {
-            if course.name.trim().is_empty() {
-                course.name = Path::new(name).file_stem().map_or("Route".into(), |s| s.to_string_lossy().into_owned());
-            }
+        for (i, course) in courses.into_iter().enumerate().rev() {
             if !self.keep(Saved::from_course(course, i)) {
                 return None;
             }
         }
         (n > 0).then_some(n)
     }
+}
+
+/// The routes in a file.
+pub fn courses(name: &str, bytes: &[u8]) -> Option<Vec<Course>> {
+    let head = String::from_utf8_lossy(&bytes[..bytes.len().min(4096)]).to_ascii_lowercase();
+    let found = if fit::is_fit(bytes) {
+        fit::read(bytes)
+    } else if head.contains("trainingcenterdatabase") {
+        tcx::read(bytes)
+    } else {
+        gpx::read(bytes)
+    };
+    let found = found.ok()?;
+    let mut courses = found.courses;
+    // Many programs write a route as a track without times.
+    courses.extend(found.recordings.into_iter().map(|r| {
+        let ways = r.points.iter().filter_map(|p| Some((p.pos?, p.alt)));
+        Course::new(&r.activity.name, r.activity.sport, ways)
+    }));
+    courses.retain(|c| c.places.len() > 1 && c.meters() > 20.0);
+    for course in courses.iter_mut().filter(|c| c.name.trim().is_empty()) {
+        course.name = Path::new(name).file_stem().map_or("Route".into(), |s| s.to_string_lossy().into_owned());
+    }
+    Some(courses)
 }
 
 /// A name for a file from the name of a route.

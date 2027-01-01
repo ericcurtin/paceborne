@@ -5702,6 +5702,8 @@ It comes. It passes.
 	Elle vient. Elle passe.
 It comes. It passes. It is gone.
 	Elle vient. Elle passe. Elle n’est plus là.
+It could not be loaded. Check the connection.
+	Il n’a pas pu être chargé. Vérifie la connexion.
 It could not be saved. Is the storage full?
 	Impossible d’enregistrer. L’espace de stockage est-il plein ?
 It could not be saved: {1}.
@@ -6434,18 +6436,24 @@ Load maps from the network
 	Charger des cartes depuis le réseau
 Load maps from the network?
 	Charger les cartes depuis le réseau ?
+Load one and follow it
+	Charges-en un et suis-le
 Load the voices of more missions
 	Charger les voix d’autres missions
 Loaded once when you ask for them. Nothing about you is sent.
 	Chargées une seule fois, quand tu les demandes. Rien sur toi n’est envoyé.
 Loaded so far
 	Déjà chargé
+Loading
+	Chargement
 Loading heights…
 	Chargement des altitudes…
 Loading maps from the network is switched off.
 	Le chargement de cartes depuis le réseau est désactivé.
 Loading maps from the network is switched off. See Settings, Maps.
 	Le chargement de cartes depuis le réseau est désactivé. Voir Réglages, Cartes.
+Loading the list
+	Chargement de la liste
 Lobster, cooked
 	Homard, cuit
 Local cycle route
@@ -7770,6 +7778,8 @@ Nothing saved yet
 	Encore rien d’enregistré
 Nothing since the app was started.
 	Rien depuis le démarrage de l’appli.
+Nothing there yet
+	Encore rien ici
 Nothing to change
 	Rien à changer
 Nothing to cut
@@ -9162,6 +9172,12 @@ Readings
 	Mesures
 Ready
 	C’est prêt
+Ready routes
+	Parcours tout prêts
+Ready routes need the internet to load. Your own routes work without it.
+	Les parcours tout prêts ont besoin d’Internet pour être chargés. Les tiens fonctionnent sans.
+Ready routes show up here as soon as there are some. The app needs no update for that.
+	Les parcours tout prêts apparaissent ici dès qu’il y en a. L’app n’a pas besoin de mise à jour pour cela.
 Ready to run. {1} and {2} words, at most about {3} min of talk in {4} min.
 	La mission est prête. {1} et {2} {2|mot|mots}, au plus environ {3} min de paroles sur {4} min.
 Ready to start
@@ -11238,8 +11254,14 @@ The line is the goal of a usual day, {1} kcal.
 	La ligne est l’objectif d’un jour habituel, {1} kcal.
 The line is the trend, the dots are what the scale said.
 	La ligne est la tendance, les points sont ce qu’a dit la balance.
+The list and the routes come from this project's releases on GitHub, and only when you ask for them. GitHub sees the address of your connection, as every website does. A route that you load is kept with your own, and works without a connection.
+	La liste et les parcours viennent des publications de ce projet sur GitHub, et seulement quand tu les demandes. GitHub voit l’adresse de ta connexion, comme n’importe quel site web. Un parcours chargé est gardé avec les tiens et fonctionne sans connexion.
+The list did not come
+	La liste n’est pas arrivée
 The list has every value that Paceborne works out.
 	La liste contient chaque valeur que Paceborne calcule.
+The list is damaged. Try it again later.
+	La liste est endommagée. Réessaie plus tard.
 The list of medicines, vaccinations, results and other records, heart traces and notices of the watch
 	La liste des médicaments, les vaccins, les résultats et autres documents, les tracés cardiaques et les alertes de la montre
 The log is empty
@@ -15564,6 +15586,8 @@ your {1}
 	tes entrées : {1}
 {1}  ·  {2} % of it
 	{1}  ·  {2} % du total
+{1}  ·  {2} up
+	{1}  ·  {2} de montée
 {1} % below, {2} % within, {3} % above your range
 	{1} % sous ta plage, {2} % dedans, {3} % au-dessus
 {1} % body fat
@@ -15768,6 +15792,8 @@ your {1}
 	{1} : il en reste pour {2} {2|jour|jours}.
 {1} is not in the library.
 	{1} : introuvable dans la bibliothèque.
+{1} is now among your routes.
+	{1} est maintenant dans tes parcours.
 {1} is on this device.
 	Sur cet appareil : {1}.
 {1} is saved.

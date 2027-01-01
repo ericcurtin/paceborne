@@ -38,6 +38,7 @@ A tour of the app on each platform. Everybody and everything in it is made up.
 - [Files that can be imported and exported](docs/IMPORT.md)
 - [Backups](docs/BACKUP.md) and [your own server](docs/SERVER.md)
 - [Write your own mission](docs/MISSIONS.md)
+- [Add a ready route](docs/ROUTES.md)
 - [Help with Paceborne](CONTRIBUTING.md), with or without code
 
 ## Licence

@@ -11,6 +11,7 @@ These parts use the network. Each is off until you switch it on, except where th
 | Weather of an activity | api.open-meteo.com and archive-api.open-meteo.com | the day, and the place of the start rounded to 0.1 degrees, about 10 km | a switch |
 | Weather of the day | api.open-meteo.com | the place of your last outdoor activity rounded to 0.1 degrees, about 10 km, at most every three hours while you look at the coach | a switch |
 | More voices for the story | github.com | which pack you load | a button |
+| Ready routes, see [ROUTES.md](ROUTES.md) | github.com | that you open the list, and which route you load | you open the list, and a button for each route |
 | Packaged food by bar code or name | world.openfoodfacts.org | the bar code or the words | a button |
 | An assistant for the coach | the address you enter | your question and the values you allow | you connect it |
 | Other assistants | nobody: a program on the same device asks the app, with a key | the kinds of values you tick; it may pass them on, as you set it up | a switch |

@@ -61,6 +61,8 @@ pub enum Page {
     /// Marked trails around a place, and one of them by its name.
     Trails,
     Trail(String),
+    /// Routes that can be loaded.
+    Ready,
     /// A flight over the way of an activity, or of a route.
     Fly(String),
     FlyRoute(String),
@@ -87,6 +89,7 @@ impl Page {
             Page::Segments | Page::SegmentMap => "Segments",
             Page::Heat => "Where you have been",
             Page::Trails => "Trails near you",
+            Page::Ready => "Ready routes",
             Page::Trail(_) => "Trail",
             Page::Fly(_) | Page::FlyRoute(_) => "Fly over",
             Page::Hills(_) => "Hills in 3D",
@@ -111,6 +114,7 @@ impl Page {
             "segment-map" => Page::SegmentMap,
             "heat" => Page::Heat,
             "trails" => Page::Trails,
+            "ready" => Page::Ready,
             _ => match name.split_once(':')? {
                 ("trace", id) => Page::Trace(id.into()),
                 ("route", id) => Page::Route(id.into()),
@@ -143,6 +147,7 @@ pub fn MapScreen(page: Page) -> Element {
         Page::Crossings => rsx! { super::crossings::Crossings {} },
         Page::Heat => rsx! { super::heat::HeatPage {} },
         Page::Trails => rsx! { super::trails::TrailsPage {} },
+        Page::Ready => rsx! { super::ready::ReadyPage {} },
         Page::Trail(name) => rsx! { super::trails::TrailPage { name } },
         Page::Fly(id) => rsx! { super::fly::FlyPage { id, route: false } },
         Page::FlyRoute(id) => rsx! { super::fly::FlyPage { id, route: true } },

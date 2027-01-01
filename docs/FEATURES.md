@@ -238,6 +238,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | 3D terrain map | Terrain view drawn from open height data | done | Drawn on the device from the open height data of a map area; turn it, tip it, with your way on it |
 | Flight over a route or activity | 3D-style flight with controls | done |  |
 | Route from a file or from an activity | GPX, TCX and FIT in | done |  |
+| Ready routes to load | A list of routes on the project's releases | done | Loaded only when you ask, then kept with your own routes and usable without a connection |
 | Save the route of somebody's activity | From a file or our server | done | From the page of a friend's activity, or from a file |
 | Send routes to a bike computer or watch | GPX, TCX and FIT course files | partial | GPX, TCX and FIT files; direct sending needs contracts with makers |
 | Print or embed a route | Picture and printable page | done | A page to print and one file for a website, which leaves out private places |

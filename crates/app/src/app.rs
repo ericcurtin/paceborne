@@ -242,6 +242,7 @@ fn Main(app: App) -> Element {
     screens::training::advice::follow_readiness(training, use_context());
     let data = screens::data::provide(app, atlas);
     crate::voices::provide();
+    crate::ready::provide();
     use_hook(|| crate::night::take_in(app));
     let watch = Watch::provide(app);
     watch.follow(data);

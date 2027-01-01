@@ -5702,6 +5702,8 @@ It comes. It passes.
 	Es kommt. Es zieht vorbei.
 It comes. It passes. It is gone.
 	Es kommt. Es zieht vorbei. Es ist weg.
+It could not be loaded. Check the connection.
+	Sie konnte nicht geladen werden. Prüf die Verbindung.
 It could not be saved. Is the storage full?
 	Es ließ sich nicht speichern. Ist der Speicher voll?
 It could not be saved: {1}.
@@ -6434,18 +6436,24 @@ Load maps from the network
 	Karten aus dem Netz laden
 Load maps from the network?
 	Karten aus dem Netz laden?
+Load one and follow it
+	Lade eine und folge ihr
 Load the voices of more missions
 	Stimmen weiterer Missionen laden
 Loaded once when you ask for them. Nothing about you is sent.
 	Werden einmal geladen, wenn du es willst. Nichts über dich wird gesendet.
 Loaded so far
 	Bisher geladen
+Loading
+	Wird geladen
 Loading heights…
 	Höhen werden geladen …
 Loading maps from the network is switched off.
 	Das Laden von Karten aus dem Netz ist ausgeschaltet.
 Loading maps from the network is switched off. See Settings, Maps.
 	Das Laden von Karten aus dem Netz ist ausgeschaltet. Siehe Einstellungen, Karten.
+Loading the list
+	Die Liste wird geladen
 Lobster, cooked
 	Hummer, gegart
 Local cycle route
@@ -7770,6 +7778,8 @@ Nothing saved yet
 	Noch nichts gespeichert
 Nothing since the app was started.
 	Nichts, seit die App gestartet wurde.
+Nothing there yet
+	Noch nichts da
 Nothing to change
 	Nichts zu ändern
 Nothing to cut
@@ -9162,6 +9172,12 @@ Readings
 	Messwerte
 Ready
 	Bereit
+Ready routes
+	Fertige Routen
+Ready routes need the internet to load. Your own routes work without it.
+	Fertige Routen brauchen zum Laden das Internet. Deine eigenen Routen funktionieren ohne.
+Ready routes show up here as soon as there are some. The app needs no update for that.
+	Fertige Routen erscheinen hier, sobald es welche gibt. Die App braucht dafür kein Update.
 Ready to run. {1} and {2} words, at most about {3} min of talk in {4} min.
 	Bereit zum Laufen. {1} und {2} {2|Wort|Wörter}, höchstens etwa {3} min Sprache in {4} min.
 Ready to start
@@ -11238,8 +11254,14 @@ The line is the goal of a usual day, {1} kcal.
 	Die Linie ist das Ziel eines üblichen Tages, {1} kcal.
 The line is the trend, the dots are what the scale said.
 	Die Linie ist der Trend, die Punkte sind, was die Waage gesagt hat.
+The list and the routes come from this project's releases on GitHub, and only when you ask for them. GitHub sees the address of your connection, as every website does. A route that you load is kept with your own, and works without a connection.
+	Die Liste und die Routen kommen von den Veröffentlichungen dieses Projekts auf GitHub, und nur, wenn du sie anforderst. GitHub sieht die Adresse deiner Verbindung, wie jede Webseite. Eine geladene Route bleibt bei deinen eigenen und funktioniert ohne Verbindung.
+The list did not come
+	Die Liste ist nicht angekommen
 The list has every value that Paceborne works out.
 	Die Liste hat jeden Wert, den Paceborne berechnet.
+The list is damaged. Try it again later.
+	Die Liste ist beschädigt. Versuch es später noch einmal.
 The list of medicines, vaccinations, results and other records, heart traces and notices of the watch
 	Die Liste der Medikamente, Impfungen, Laborwerte und andere Einträge, Herzkurven und Hinweise der Uhr
 The log is empty
@@ -15564,6 +15586,8 @@ your {1}
 	deine Einträge: {1}
 {1}  ·  {2} % of it
 	{1}  ·  {2} % davon
+{1}  ·  {2} up
+	{1}  ·  {2} bergauf
 {1} % below, {2} % within, {3} % above your range
 	{1} % unter, {2} % in, {3} % über deinem Bereich
 {1} % body fat
@@ -15768,6 +15792,8 @@ your {1}
 	{1} reicht noch {2} {2|Tag|Tage}.
 {1} is not in the library.
 	{1} ist nicht in der Bibliothek.
+{1} is now among your routes.
+	{1} ist jetzt bei deinen Routen.
 {1} is on this device.
 	{1} ist auf diesem Gerät.
 {1} is saved.

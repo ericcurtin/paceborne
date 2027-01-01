@@ -7,7 +7,7 @@ use serde::Deserialize;
 use sha2::{Digest as _, Sha256};
 use std::{
     fs::File,
-    io::{Read, Write as _},
+    io::{Read, Write},
     path::{Path, PathBuf},
     sync::atomic::{AtomicU32, Ordering},
 };
@@ -131,32 +131,8 @@ impl Offer {
 
     fn fill(&self, part: &Path, from: &mut dyn Read, told: &mut dyn FnMut(u64) -> bool) -> Result<(), KeepError> {
         let mut file = File::create(part)?;
-        let (mut sum, mut size, mut buffer) = (Sha256::new(), 0, vec![0; 64 << 10]);
-        loop {
-            let n = match from.read(&mut buffer) {
-                Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
-                other => other?,
-            };
-            size += n as u64;
-            if !told(size) {
-                return Err(KeepError::Stopped);
-            }
-            if n == 0 {
-                break;
-            }
-            if size > self.size {
-                return Err(KeepError::Damaged);
-            }
-            sum.update(&buffer[..n]);
-            file.write_all(&buffer[..n])?;
-        }
-        file.sync_all()?;
-        let found: String = sum.finalize().iter().map(|b| format!("{b:02x}")).collect();
-        if size == self.size && found == self.sha256 {
-            Ok(())
-        } else {
-            Err(KeepError::Damaged)
-        }
+        take(from, &mut file, self.size, &self.sha256, told)?;
+        Ok(file.sync_all()?)
     }
 
     pub fn remove(&self, data: &Path) -> std::io::Result<()> {
@@ -164,6 +140,42 @@ impl Offer {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
             _ => Ok(()),
         }
+    }
+}
+
+/// Reads a download to its end. It is only right with the size and the sum that were expected.
+/// `told` hears how many bytes have come, and stops the download with `false`.
+pub fn take(
+    from: &mut dyn Read,
+    to: &mut dyn Write,
+    expected: u64,
+    sha256: &str,
+    told: &mut dyn FnMut(u64) -> bool,
+) -> Result<(), KeepError> {
+    let (mut sum, mut size, mut buffer) = (Sha256::new(), 0, vec![0; 64 << 10]);
+    loop {
+        let n = match from.read(&mut buffer) {
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+            other => other?,
+        };
+        size += n as u64;
+        if !told(size) {
+            return Err(KeepError::Stopped);
+        }
+        if n == 0 {
+            break;
+        }
+        if size > expected {
+            return Err(KeepError::Damaged);
+        }
+        sum.update(&buffer[..n]);
+        to.write_all(&buffer[..n])?;
+    }
+    let found: String = sum.finalize().iter().map(|b| format!("{b:02x}")).collect();
+    if size == expected && found == sha256 {
+        Ok(())
+    } else {
+        Err(KeepError::Damaged)
     }
 }
 

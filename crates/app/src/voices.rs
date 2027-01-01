@@ -8,6 +8,7 @@ use paceborne_tracker::Host;
 use paceborne_words::say;
 use std::{
     collections::VecDeque,
+    io::Read,
     path::Path,
     sync::{
         atomic::{AtomicBool, AtomicU64, Ordering},
@@ -18,7 +19,7 @@ use std::{
 use ureq::tls::{TlsConfig, TlsProvider};
 
 /// The connection counts as lost when nothing has come for so long.
-const SILENT: Duration = Duration::from_secs(45);
+pub const SILENT: Duration = Duration::from_secs(45);
 
 #[derive(Clone, PartialEq)]
 pub struct Loading {
@@ -64,23 +65,28 @@ fn agent() -> ureq::Agent {
 }
 
 #[derive(Debug)]
-enum Trouble {
+pub enum Trouble {
     /// No connection, or it broke.
     Network,
     Keep(KeepError),
 }
 
-fn load(offer: &Offer, data: &Path, told: &mut dyn FnMut(u64) -> bool) -> Result<(), Trouble> {
+/// Asks for a file and hands on what comes.
+pub fn fetch(url: &str, keep: impl FnOnce(&mut dyn Read) -> Result<(), KeepError>) -> Result<(), Trouble> {
     /// Tells a broken connection from a full disk.
     struct Watched<R>(R, bool);
-    impl<R: std::io::Read> std::io::Read for Watched<R> {
+    impl<R: Read> Read for Watched<R> {
         fn read(&mut self, buffer: &mut [u8]) -> std::io::Result<usize> {
             self.0.read(buffer).inspect_err(|e| self.1 |= e.kind() != std::io::ErrorKind::Interrupted)
         }
     }
-    let answer = agent().get(offer.url()).call().map_err(|_| Trouble::Network)?;
+    let answer = agent().get(url).call().map_err(|_| Trouble::Network)?;
     let mut from = Watched(answer.into_body().into_reader(), false);
-    offer.keep(data, &mut from, told).map_err(|e| if from.1 { Trouble::Network } else { Trouble::Keep(e) })
+    keep(&mut from).map_err(|e| if from.1 { Trouble::Network } else { Trouble::Keep(e) })
+}
+
+fn load(offer: &Offer, data: &Path, told: &mut dyn FnMut(u64) -> bool) -> Result<(), Trouble> {
+    fetch(&offer.url(), |from| offer.keep(data, from, told))
 }
 
 /// A run may be reading the packs, and on a phone it does so in a process of its own.

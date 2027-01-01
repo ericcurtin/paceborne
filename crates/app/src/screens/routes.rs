@@ -53,6 +53,7 @@ pub fn Routes() -> Element {
         }
         div { class: "rows",
             super::segments::SegmentsRow {}
+            super::ready::ReadyRow {}
             super::trails::TrailsRow {}
             super::heat::HeatRow {}
             Bring {}

@@ -20,6 +20,7 @@ mod online;
 mod options;
 #[cfg(target_os = "android")]
 mod pulse;
+mod ready;
 mod run;
 mod said;
 mod screens;
