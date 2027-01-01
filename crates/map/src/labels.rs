@@ -306,7 +306,7 @@ fn spots(paper: &mut Paper, camera: &Camera, wants: &[Want], theme: Theme) {
             color: css(ink),
             halo: css(p.halo),
             sign: sign.then_some((want.x, want.y)),
-            height: want.place.height.filter(|_| spot == Spot::Peak),
+            height: want.place.height.filter(|_| spot == Spot::Peak).map(f64::from),
         });
     }
 }
