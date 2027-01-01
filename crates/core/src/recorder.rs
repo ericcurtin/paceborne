@@ -157,6 +157,9 @@ impl<T: Copy> Fresh<T> {
 const LOST: i64 = 9_000;
 const STILL: u32 = 6;
 
+/// Metres before an average says something.
+pub const ENOUGH: f64 = 50.0;
+
 #[derive(Clone, Debug)]
 pub struct Recorder {
     settings: Settings,
@@ -703,7 +706,7 @@ impl Recorder {
             moving_s: self.moving_s,
             meters: self.dist,
             speed: self.smooth.filter(|_| running),
-            avg_speed: (self.moving_s >= 5.0 && self.dist > 5.0).then_some(self.dist / self.moving_s),
+            avg_speed: (self.moving_s >= 5.0 && self.dist >= ENOUGH).then_some(self.dist / self.moving_s),
             lap_meters: self.dist - self.lap_from.1,
             lap_s: self.moving_s - self.lap_from.2,
             lap: self.laps.len() + 1,
@@ -797,6 +800,19 @@ mod tests {
                 self.give(Input::Tick);
             }
         }
+    }
+
+    #[test]
+    fn a_few_metres_have_no_average() {
+        let mut run = Run::new(Settings::default());
+        run.go(10, 0.0, true, false);
+        run.give(Input::Do(Command::Start));
+        run.go(12, 1.5, true, true);
+        let live = run.r.live();
+        assert!(live.moving_s >= 5.0 && live.meters < ENOUGH, "{} {}", live.moving_s, live.meters);
+        assert_eq!(live.avg_speed, None);
+        run.go(60, 3.0, true, true);
+        assert!((run.r.live().avg_speed.unwrap() - 2.8).abs() < 0.4);
     }
 
     #[test]

@@ -3,6 +3,7 @@
 //! order.
 
 use crate::{
+    recorder::ENOUGH,
     sport::{Rate, Sport},
     units::{clock, Units},
     Live,
@@ -101,7 +102,7 @@ impl Field {
             Field::LapTime => clock(live.lap_s),
             Field::LapDistance => units.distance(live.lap_meters),
             Field::LapPace => {
-                let known = live.lap_s >= 5.0 && live.lap_meters > 5.0;
+                let known = live.lap_s >= 5.0 && live.lap_meters >= ENOUGH;
                 units.rate(live.sport, known.then_some(live.lap_meters / live.lap_s))
             }
             Field::Heart => whole(live.heart.map(u32::from)),
@@ -128,6 +129,8 @@ mod tests {
         assert_eq!(text(Field::LapPace), "5:00");
         assert_eq!(text(Field::Energy), "42");
         assert!(text(Field::Climb).starts_with("12"));
+        let short = Live { lap_meters: 8.0, lap_s: 7.0, ..live };
+        assert_eq!(Field::LapPace.text(&short, 0.0, Units::Metric), NONE);
     }
 
     #[test]
