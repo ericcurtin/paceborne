@@ -192,13 +192,13 @@ impl Inner {
     }
 
     fn wish(&mut self, address: &str, wish: Wish) -> Option<Command> {
+        // A watch that stayed connected from the page before does not greet again.
+        if wish == Wish::Hello || !self.wrists.iter().any(|w| w.address == address) {
+            self.wrists.retain(|w| w.address != address);
+            self.wrists.push(Wrist { address: address.into(), phase: Phase::Ready, text: Vec::new(), ms: 0 });
+        }
         Some(match wish {
-            Wish::Hello => {
-                self.wrists.retain(|w| w.address != address);
-                let (address, phase) = (address.into(), Phase::Ready);
-                self.wrists.push(Wrist { address, phase, text: Vec::new(), ms: 0 });
-                return None;
-            }
+            Wish::Hello => return None,
             Wish::Start => Command::Start,
             Wish::Pause => Command::Pause,
             Wish::Resume => Command::Resume,

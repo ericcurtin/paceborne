@@ -95,6 +95,9 @@ class EmergencyActivity : Activity() {
         list.addView(text("Call", 15f, R.color.soft, true, 20))
         val calls = card.getJSONArray("calls").arrays()
         if (calls.isEmpty()) list.addView(text("Nobody noted", 17f, R.color.soft))
+        else if (getSystemService(android.app.KeyguardManager::class.java).isDeviceLocked) {
+            list.addView(text("This phone must be unlocked to call from it. Or dial from another phone.", 15f, R.color.soft))
+        }
         for (call in calls) {
             // The number is written out: a locked phone may let nobody dial, but another phone can.
             list.addView(Button(this).apply {

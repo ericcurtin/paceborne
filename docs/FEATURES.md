@@ -15,9 +15,9 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 393 |
-| partial | 42 |
-| planned | 76 |
+| done | 395 |
+| partial | 41 |
+| planned | 75 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
@@ -472,7 +472,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Lab values from a paper or PDF | Entry by hand, text reading on the device later | done | From a PDF with text on the device, from a photo with a connected model, or by hand |
 | Explanation of a lab value | Range of the lab and a neutral text | done |  |
 | Vaccines, allergies, conditions and visits | Simple lists | done |  |
-| Emergency card | Page that opens without unlocking the app | partial | Opens in the app, and on the lock screen of an Android phone when you allow it; the lock screen was not yet tried on a phone |
+| Emergency card | Page that opens without unlocking the app | done | Opens over the lock screen of an Android phone when switched on, also after a restart; calling needs the phone unlocked. On an iPhone it opens inside the app, and the system's own Medical ID covers the lock screen |
 | Questions to prepare for a doctor | List from your own notes and trends | done |  |
 | Printable health report | PDF made on the device | done |  |
 | Symptom questions by a model | None | not possible | Would be a medical judgement |
@@ -672,7 +672,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Apple Watch app | Same small app | planned | Cannot be signed for real watches without a paid account |
 | Watch tile and small values on the watch face | After the watch app | planned |  |
 | Wrist vibrations for pace and chases | Through our watch app | done | On Wear OS. Not on closed trackers |
-| Live segments on the watch | After phone version | planned |  |
+| Live segments on the watch | After phone version | done | With our own watch app: seconds ahead or behind and the way left. Used with a pretended watch over Bluetooth |
 
 ## Platforms
 
