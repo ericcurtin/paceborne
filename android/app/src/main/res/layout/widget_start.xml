@@ -13,7 +13,7 @@
         android:layout_height="match_parent"
         android:layout_weight="1"
         android:background="@drawable/widget_lamp"
-        android:contentDescription="Start a recording"
+        android:contentDescription="Start with the last sport, after three seconds"
         android:gravity="center"
         android:minHeight="48dp"
         android:orientation="vertical">

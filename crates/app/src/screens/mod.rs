@@ -29,6 +29,7 @@ pub mod people;
 pub mod photos;
 pub mod picture;
 pub mod private;
+pub mod quick;
 pub mod recording;
 pub mod routes;
 pub mod segments;

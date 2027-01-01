@@ -249,6 +249,12 @@ pub fn Start(mission: Option<String>) -> Element {
     let phone = app.phone.read();
     let at_home = home && *mode.read() == Mode::Story;
     let outdoor = sport.read().is_outdoor() && !at_home;
+    let mut seeking = app.seeking;
+    use_effect(move || {
+        let at_home = home && *mode.read() == Mode::Story;
+        seeking.set(!at_home && run::uses_gps(app, *sport.read()));
+    });
+    use_drop(move || seeking.set(false));
     let mut shown = app.sports();
     if !shown.contains(&*sport.read()) {
         shown.insert(0, *sport.read());
@@ -411,6 +417,7 @@ pub fn Start(mission: Option<String>) -> Element {
                 }
             }
         }
+        if outdoor { super::quick::Position {} }
         div { class: "dock",
             button { class: "button lamp full", style: "min-height:4rem;font-size:1.1875rem", onclick: move |_| { go(); }, Glyph { icon: Icon::Go } "Start" }
         }
@@ -583,7 +590,7 @@ fn SensorsRow() -> Element {
 
 /// Says why before the system asks. Every one of them can be refused.
 #[component]
-fn Permissions(choice: Choice, onclose: EventHandler<()>) -> Element {
+pub fn Permissions(choice: Choice, onclose: EventHandler<()>) -> Element {
     let mut app = use_context::<App>();
     // The list as it was when the sheet opened, so that nothing jumps while the system asks.
     let needed = use_hook(|| run::missing(app, choice.sport));

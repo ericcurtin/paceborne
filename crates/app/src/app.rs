@@ -231,6 +231,7 @@ fn Main(app: App) -> Element {
     use_future(move || listen(app, atlas, data, training, watch, online, meet, lock));
     use_future(move || run::follow(app));
     screens::fresh::use_looks(app);
+    screens::quick::use_place(app);
     #[cfg(debug_assertions)]
     use_future(crate::steps::follow);
     use_future(move || async move {
@@ -335,6 +336,7 @@ fn Main(app: App) -> Element {
                     }
                 }
             }
+            if app.starting.read().is_some() { screens::quick::Quick {} }
             ToastBar {}
         }
     }
@@ -377,6 +379,10 @@ async fn listen(
             // A tap on the notification of a run that was cut off lets it go on.
             if name == "live" && run::is_waiting(app) {
                 run::resume(app);
+            }
+            // The widget, the tile and the shortcut.
+            if name == "go" {
+                run::quick(app);
             }
             if let Some(what) = name.strip_prefix("said:") {
                 crate::said::act(app, what);
@@ -435,6 +441,9 @@ async fn listen(
         if let Some(sent) = event.sent {
             screens::meters::take(app, &sent);
             screens::wrist::take(app, &sent);
+        }
+        if let Some(meters) = event.located {
+            app.located.set(Some(meters));
         }
         if let Some(good) = event.unlocked {
             lock.answered(good);
@@ -523,6 +532,7 @@ fn tab_icon(tab: &Screen) -> Icon {
 #[component]
 fn Nav() -> Element {
     let app = use_context::<App>();
+    let mut press = screens::quick::use_hold(move || run::quick(app));
     let current = app.tab();
     let on = run::is_on(&app.live.read());
     let tab = |tab: Screen| {
@@ -552,7 +562,12 @@ fn Nav() -> Element {
             button {
                 class: if on { "go is-on" } else { "go" },
                 "aria-label": if on { "Back to the recording" } else { "Start a recording" },
-                onclick: move |_| if on { app.open(Screen::Live) } else { app.open(Screen::Start(None)) },
+                "aria-description": if !on { "Hold it to start the last sport at once" },
+                onpointerdown: move |_| press.down(),
+                onpointerup: move |_| press.up(),
+                onpointerleave: move |_| press.up(),
+                onpointercancel: move |_| press.up(),
+                onclick: move |_| if press.was_held() {} else if on { app.open(Screen::Live) } else { app.open(Screen::Start(None)) },
                 Glyph { icon: if on { Icon::Pulse } else { Icon::Go }, size: 28 }
                 span { class: "wide", if on { "Recording" } else { "Start" } }
             }

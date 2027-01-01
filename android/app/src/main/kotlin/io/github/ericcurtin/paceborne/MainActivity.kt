@@ -157,11 +157,13 @@ abstract class MainActivity : WryActivity() {
 
     override fun onResume() {
         super.onResume()
+        Bridge.front(this, true)
         Native.event("{\"resumed\":true}")
     }
 
     override fun onPause() {
         super.onPause()
+        Bridge.front(this, false)
         Native.event("{\"resumed\":false}")
     }
 

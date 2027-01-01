@@ -73,6 +73,7 @@ small { font-size: .8125em; }
 .tab[aria-current] .glyph { stroke-width: 2.3; }
 .tab span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .go { justify-self: center; width: min(3.75rem, 17vw); height: min(3.75rem, 17vw); border-radius: 50%; background: var(--lamp); color: var(--lamp-ink); display: grid; place-items: center; box-shadow: 0 0 0 5px var(--page); transform: translateY(-.75rem); }
+.go { touch-action: none; -webkit-touch-callout: none; }
 .go .glyph { fill: currentColor; }
 .go.is-on { background: var(--heart); color: #fff; }
 .go.is-on .glyph { fill: none; }
@@ -327,6 +328,21 @@ table.plain th small { display: block; font-weight: 400; }
 .needs { display: grid; gap: .625rem; margin: .5rem 0; }
 .needs > div { display: grid; grid-template-columns: 4.5rem 1fr 2.5rem; align-items: center; gap: .75rem; }
 .needs b { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* The shortest way to a recording */
+.start-row { display: flex; gap: .625rem; }
+.start-now { flex: 1; min-height: 4.75rem; border-radius: 22px; font-size: 1.375rem; gap: .875rem; box-shadow: var(--shadow); }
+.start-now span { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; }
+.start-now small { font-size: .9375rem; font-weight: 560; }
+.start-now.is-on { background: var(--heart); color: var(--card); }
+.start-other { border-radius: 22px; padding: .75rem 1.125rem; }
+.countdown { position: fixed; inset: 0; z-index: 7; background: var(--lamp); color: var(--lamp-ink); animation: dim .12s; }
+.countdown button { width: 100%; height: 100%; padding: calc(var(--top) + 1.5rem) 1.5rem calc(var(--bottom) + 1.5rem); display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; }
+.countdown button:focus-visible { outline-color: var(--lamp-ink); outline-offset: -8px; }
+.countdown-sport { display: flex; align-items: center; gap: .625rem; font-size: 1.375rem; font-weight: 640; }
+.countdown-number { font-size: min(46vh, 60vw); font-weight: 700; line-height: 1; letter-spacing: -.05em; animation: land .3s ease-out; }
+@keyframes land { from { transform: scale(1.25); opacity: .3; } }
+.countdown-hint { font-size: 1.125rem; font-weight: 600; }
 
 /* Live */
 .is-live .page { padding: calc(var(--top) + .5rem) 1rem 0; display: flex; }

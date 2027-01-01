@@ -8,7 +8,10 @@ use serde_json::{json, Value};
 use std::{
     collections::HashMap,
     path::PathBuf,
-    sync::{Mutex, OnceLock, PoisonError},
+    sync::{
+        atomic::{AtomicU32, Ordering},
+        Mutex, OnceLock, PoisonError,
+    },
 };
 use tokio::sync::mpsc::{unbounded_channel, UnboundedReceiver, UnboundedSender};
 
@@ -110,6 +113,8 @@ pub struct Event {
     /// To be watched for new files.
     pub folder: Option<PathBuf>,
     pub saved: Option<bool>,
+    /// The position is known, to so many metres.
+    pub located: Option<f64>,
     /// The answer of the phone's own lock.
     pub unlocked: Option<bool>,
     pub health_read: Option<HealthRead>,
@@ -126,6 +131,13 @@ pub fn attach(dir: PathBuf, call: Call) {
     let _ = HOST.set((dir, call));
 }
 
+static PAUSES: AtomicU32 = AtomicU32::new(0);
+
+/// How often the app has left the front. Known at once, before the events are worked through.
+pub fn pauses() -> u32 {
+    PAUSES.load(Ordering::Relaxed)
+}
+
 /// Called by the platform when something happened.
 pub fn event(json: &str) {
     if let Ok(event) = serde_json::from_str::<Event>(json) {
@@ -136,6 +148,9 @@ pub fn event(json: &str) {
                 all.clear();
             }
             return all.push(frame);
+        }
+        if event.resumed == Some(false) {
+            PAUSES.fetch_add(1, Ordering::Relaxed);
         }
         #[cfg(target_os = "android")]
         if let Some(resumed) = event.resumed {

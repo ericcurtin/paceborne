@@ -53,7 +53,7 @@ pub struct Choice {
 }
 
 impl Choice {
-    /// Just the sport.
+    /// Just go, without a goal.
     pub fn free(sport: Sport) -> Choice {
         Choice {
             sport,
@@ -179,6 +179,49 @@ pub fn missing(app: App, sport: Sport) -> Vec<(&'static str, &'static str, &'sta
     out
 }
 
+/// One touch, from the first page or from outside of the app: the last sport, after a countdown. During a
+/// recording it leads back to it. Only a touch ever leads here.
+pub fn quick(mut app: App) {
+    if is_on(&app.live.peek()) || adopt(app) {
+        return app.open(Screen::Live);
+    }
+    if app.profile.peek().welcomed {
+        app.starting.set(Some(std::time::Instant::now()));
+    }
+}
+
+/// Finds a recording that is on and that this screen does not know yet.
+fn adopt(mut app: App) -> bool {
+    if !system::IS_ANDROID || !is_waiting(app) {
+        return false;
+    }
+    let link = there(app);
+    let Some(status) = link.ask(&Ask::Status) else { return false };
+    app.live.set(Some(status));
+    join(app, link);
+    true
+}
+
+/// A recording that was cut off is saved before the next one takes its place.
+fn clear(app: App) -> bool {
+    if !is_waiting(app) {
+        return true;
+    }
+    match Host::save_left(&app.dir()) {
+        Ok(saved) => {
+            if saved.is_some() {
+                app.reload();
+                app.say("The recording that was cut off is saved.");
+            }
+            true
+        }
+        Err(_) => {
+            app.warn("The recording that was cut off could not be saved. Is the storage full?");
+            false
+        }
+    }
+}
+
 pub fn begin(app: App, choice: &Choice) {
     let sport = choice.sport;
     let mission = choice.mission.as_deref().and_then(|id| crate::screens::builder::find(app, id));
@@ -191,6 +234,13 @@ pub fn begin(app: App, choice: &Choice) {
 
 /// True when the recording began.
 pub fn begin_plan(mut app: App, plan: Plan) -> bool {
+    if adopt(app) {
+        app.open(Screen::Live);
+        return false;
+    }
+    if !clear(app) {
+        return false;
+    }
     let sample = *app.sample.peek();
     let link = if system::IS_ANDROID && !sample {
         let profile = app.profile.peek();

@@ -103,17 +103,25 @@ object Bridge {
             "photo" -> activity.runOnUiThread { activity.photo() }
             "barcode" -> activity.startActivity(Intent(activity, ScanActivity::class.java))
             "pick" -> activity.runOnUiThread { activity.pick(arrayOf(ask.optString("type", "*/*"))) }
-            "meters" -> meters(activity, ask.getJSONArray("devices"))
+            "meters" -> {
+                val devices = ask.getJSONArray("devices")
+                activity.runOnUiThread { listened = devices; radio { meters(activity, devices) } }
+            }
             "tell" -> {
                 val bytes = ask.getJSONArray("bytes")
                 meters?.write(ask.getString("address"), ask.getInt("number"), ByteArray(bytes.length()) { bytes.getInt(it).toByte() })
             }
-            "scan" -> scan(activity, ask.getBoolean("on"))
             "symbol" -> {
                 val name = ask.optString("name")
                 if (name.isNotEmpty()) Symbol.choose(activity, name)
                 out.put("name", Symbol.chosen(activity))
             }
+            "scan" -> {
+                val on = ask.getBoolean("on")
+                activity.runOnUiThread { scanning = on; radio { scan(activity, on) } }
+            }
+            "locate" -> ask.getBoolean("on").let { on -> activity.runOnUiThread { radio { Place.want(activity, on) } } }
+            "inside" -> ask.getBoolean("on").let { on -> activity.runOnUiThread { back?.isEnabled = on } }
             "bars" -> bars(ask.getBoolean("dark"))
             "camera" -> {
                 camera?.close()
@@ -331,6 +339,24 @@ object Bridge {
     }
 
     private var camera: Camera? = null
+
+    /** What the open page wants. It rests while the app is not in front, without a radio in use. */
+    private var scanning = false
+    private var listened = JSONArray()
+
+    /** The app came to the front or left it. */
+    fun front(activity: MainActivity, front: Boolean) {
+        radio { Place.front(activity, front) }
+        if (scanning) radio { scan(activity, front) }
+        if (listened.length() > 0) radio { meters(activity, if (front) listened else JSONArray()) }
+    }
+
+    /** A permission can be taken away at any moment. */
+    private fun radio(work: () -> Unit) = try {
+        work()
+    } catch (_: SecurityException) {
+        // The page says what is missing.
+    }
 
     private var meters: Sensors? = null
 

@@ -50,7 +50,7 @@ pub fn Today() -> Element {
     let last = activities.first().cloned();
     rsx! {
         TabHead { title: greeting(&profile.name), sub: today().format("%A, %-d %B").to_string() }
-        if waiting { Left {} }
+        if waiting { Left {} } else { super::quick::Go {} }
         div { class: "columns",
             div {
                 super::training::home::PlanCard { only_today: true }

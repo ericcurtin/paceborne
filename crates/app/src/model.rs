@@ -15,6 +15,7 @@ use std::{
     collections::{BTreeMap, HashMap},
     path::PathBuf,
     rc::Rc,
+    time::Instant,
 };
 
 #[derive(Clone, Debug, PartialEq)]
@@ -228,6 +229,12 @@ pub struct App {
     pub phone: Signal<system::Phone>,
     /// The app is in front.
     pub awake: Signal<bool>,
+    /// A start was asked for with one touch, at this moment. The countdown is on the screen.
+    pub starting: Signal<Option<Instant>>,
+    /// The start page is open for a sport that needs the position.
+    pub seeking: Signal<bool>,
+    /// To how many metres the position is known before a start.
+    pub located: Signal<Option<f64>>,
     pub sample: Signal<bool>,
     pub days: Signal<BTreeMap<NaiveDate, Day>>,
     pub origins: Signal<Vec<(String, i64)>>,
@@ -363,6 +370,9 @@ impl App {
             insets: Signal::new(system::Insets::default()),
             phone: Signal::new(system::phone()),
             awake: Signal::new(true),
+            starting: Signal::new(None),
+            seeking: Signal::new(false),
+            located: Signal::new(None),
             sample: Signal::new(options.sample),
             days: Signal::new(BTreeMap::new()),
             origins: Signal::new(store.origins().unwrap_or_default()),
@@ -429,6 +439,11 @@ impl App {
 
     /// False when there is nothing to go back to.
     pub fn back(mut self) -> bool {
+        // Back during the countdown means: not now.
+        if self.starting.peek().is_some() {
+            self.starting.set(None);
+            return true;
+        }
         if self.path.peek().len() > 1 {
             self.path.write().pop();
             scroll_back();
