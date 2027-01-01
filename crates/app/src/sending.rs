@@ -150,7 +150,7 @@ fn wished(dir: &Path, to: &Allowed, on: bool) -> &'static str {
         live: live.token,
         from_ms: now_ms(),
         until_ms: live.until_ms,
-        with_activity: false,
+        with_activity: true,
     };
     match write(dir, FILE, Some(&sending)) {
         Ok(()) if to.followers => "Your followers see your place",

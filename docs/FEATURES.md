@@ -15,9 +15,9 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 497 |
+| done | 498 |
 | partial | 9 |
-| planned | 11 |
+| planned | 10 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
@@ -296,7 +296,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Playback of several people on one map | For people who allow it | done |  |
 | Invite somebody who does not record | Copy of the activity for a friend | done |  |
 | Live location for chosen contacts | Link that ends with the activity | done | A link that ends with the activity. Needs a server and mobile data |
-| Live location from a watch | From our own watch app | planned | After the watch app |
+| Live location from a watch | From our own watch app | done | From our own watch app, with a button that the phone must allow first. Ends with the activity. Needs a server and mobile data on the phone |
 | Privacy per activity: all, followers, only me | Only me is the default | done |  |
 | Hidden start and end and private places | Cut before anything is sent | done |  |
 | Hide single values such as heart rate or start time | Per activity and as default | done |  |
