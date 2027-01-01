@@ -107,8 +107,8 @@ pub fn PlanStrip(plan: Against, arrived: bool, sport: Sport, units: Units) -> El
                 if arrived {
                     if let Some(took) = plan.likely { span { "The whole way in {clock(took.round())}" } }
                 } else {
-                    span { if let Some(speed) = plan.speed { "Now {units.rate(sport, Some(speed))} {units.rate_name(sport)}" } }
-                    span { if let Some(likely) = plan.likely { "About {clock(likely.round())} at the end" } }
+                    span { if let Some(speed) = plan.speed { "Planned now {units.rate(sport, Some(speed))} {units.rate_name(sport)}" } }
+                    span { if let Some(likely) = plan.likely { "End at {clock(likely.round())}" } }
                 }
             }
         }
