@@ -20,10 +20,12 @@ import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.media.AudioAttributes
 import android.media.AudioFormat
+import android.media.AudioManager
 import android.media.AudioRecord
 import android.media.MediaPlayer
 import android.media.MediaRecorder
 import android.media.RingtoneManager
+import android.media.ToneGenerator
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
@@ -51,6 +53,7 @@ class NightService : Service(), SensorEventListener {
     private var alarm = 0L
     private var shown = ""
     private var player: MediaPlayer? = null
+    private var tone: ToneGenerator? = null
 
     @Volatile private var hearing = false
 
@@ -95,7 +98,7 @@ class NightService : Service(), SensorEventListener {
 
     /** True when the microphone may be used, which the system only allows from an open app. */
     private fun foreground(opened: Boolean): Boolean {
-        val note = note("Your night", "Lay the phone beside you", false)
+        val note = note("Lay the phone beside you")
         val health = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH else 0
         if (Build.VERSION.SDK_INT < 30) {
             startForeground(ID, note)
@@ -203,11 +206,15 @@ class NightService : Service(), SensorEventListener {
                 player.release()
                 null
             }
-        } ?: MediaPlayer()
+        } ?: MediaPlayer().also {
+            // No sound of the phone can be played. An alarm must be heard all the same.
+            tone = try { ToneGenerator(AudioManager.STREAM_ALARM, 90).apply { startTone(ToneGenerator.TONE_SUP_RINGTONE) } } catch (_: RuntimeException) { null }
+        }
         louder(player, 1)
         @Suppress("DEPRECATION")
         (getSystemService(VIBRATOR_SERVICE) as Vibrator)
             .vibrate(VibrationEffect.createWaveform(longArrayOf(1000, 400, 600, 400, 1600), 0), use)
+        rings = true
         show(true)
     }
 
@@ -221,8 +228,13 @@ class NightService : Service(), SensorEventListener {
     private fun quiet() {
         player?.release()
         player = null
+        tone?.release()
+        tone = null
         @Suppress("DEPRECATION")
         (getSystemService(VIBRATOR_SERVICE) as Vibrator).cancel()
+        rings = false
+        getSystemService(NotificationManager::class.java).cancel(CALL)
+        WakeActivity.close()
     }
 
     /** The sound stays in the memory of this process, a tenth of a second at a time. */
@@ -278,28 +290,46 @@ class NightService : Service(), SensorEventListener {
     /** The system redraws a notification at some cost, so only when the text has changed. */
     private fun show(rings: Boolean) {
         val time = if (alarm == 0L) "" else DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(alarm))
-        val text = if (rings) "Good morning" else if (alarm == 0L) "No alarm is set" else "The alarm rings at $time at the latest"
+        val text = if (rings) "The alarm rings" else if (alarm == 0L) "No alarm is set" else "The alarm rings at $time at the latest"
         if (text == shown) return
         shown = text
-        getSystemService(NotificationManager::class.java).notify(ID, note(if (rings) "Time to get up" else "Your night", text, rings))
+        val manager = getSystemService(NotificationManager::class.java)
+        manager.notify(ID, note(text))
+        if (rings) manager.notify(CALL, call())
     }
 
-    private fun note(title: String, text: String, rings: Boolean): Notification {
-        val builder = Notification.Builder(this, if (rings) App.WAKE else App.NIGHT)
+    private fun note(text: String): Notification {
+        val builder = Notification.Builder(this, App.NIGHT)
             .setSmallIcon(R.drawable.ic_track)
-            .setContentTitle(title)
+            .setContentTitle("Your night")
             .setContentText(text)
             .setOngoing(true)
             .setShowWhen(false)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setContentIntent(TrackService.open(this, SCREEN))
         if (Build.VERSION.SDK_INT >= 31) builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
-        if (rings) {
-            builder.setCategory(Notification.CATEGORY_ALARM)
-                .addAction(Notification.Action.Builder(null, "Stop", command("stop")).build())
-                .addAction(Notification.Action.Builder(null, "9 minutes more", command("snooze")).build())
-        }
         return builder.build()
+    }
+
+    /** The system opens a screen only for a new notification, so the alarm has one of its own. */
+    private fun call(): Notification {
+        val page = PendingIntent.getActivity(
+            this, 0, Intent(this, WakeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE,
+        )
+        return Notification.Builder(this, App.WAKE)
+            .setSmallIcon(R.drawable.ic_track)
+            .setContentTitle("Time to get up")
+            .setContentText("Good morning")
+            .setCategory(Notification.CATEGORY_ALARM)
+            .setOngoing(true)
+            .setShowWhen(false)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setContentIntent(page)
+            .setFullScreenIntent(page, true)
+            .setDeleteIntent(command("snooze"))
+            .addAction(Notification.Action.Builder(null, "Stop", command("stop")).build())
+            .addAction(Notification.Action.Builder(null, "9 minutes more", command("snooze")).build())
+            .build()
     }
 
     private fun command(action: String) = PendingIntent.getForegroundService(
@@ -338,6 +368,11 @@ class NightService : Service(), SensorEventListener {
 
     companion object {
         private const val ID = 30
+        private const val CALL = 33
+
+        @Volatile var rings = false
+            private set
+
         private const val RATE = 16_000
         private const val SCREEN = "night"
 
