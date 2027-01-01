@@ -51,7 +51,8 @@ pub fn Fitness() -> Element {
         };
     };
     let days = [42u64, 91, 365][*span.read()];
-    let from = (now - Days::new(days)).max(first);
+    // Two weeks at least, or there would be no line yet.
+    let from = (now - Days::new(days)).max(first).min(now - Days::new(13));
     // A look ahead is only as good as the plan, so it stays short.
     let course = training.course.read();
     let planned = course.plan.as_ref().map(|p| p.loads()).unwrap_or_default();
@@ -93,6 +94,10 @@ pub fn Fitness() -> Element {
     let lately: Vec<Method> =
         all.iter().filter(|i| i.entry.day + Days::new(42) > now).filter_map(|i| Some(i.effort?.method)).collect();
     let guessed = lately.iter().filter(|m| **m == Method::Sport).count();
+    let guesses = match (guessed, lately.len()) {
+        (1, 1) => "The effort of your activity is guessed from the sport and the time.".to_string(),
+        (a, b) => format!("Effort guessed from the sport and the time: {a} of {b} activities of the last six weeks."),
+    };
     rsx! {
         Head { title: "Fitness and form" }
         Working {}
@@ -113,7 +118,7 @@ pub fn Fitness() -> Element {
                     p { class: "fine", "Fitness is what the last six weeks left in you, fatigue the last week. Form is their difference on the evening before: well above zero you are rested, far below you are tired." }
                 }
                 if guessed * 4 > lately.len() {
-                    p { class: "fine", "The effort of {guessed} of the {lately.len()} activities of the last six weeks is guessed from the sport and the time, as nothing told how hard they were." }
+                    p { class: "fine", "{guesses} Nothing told how hard it was." }
                 }
             }
         }

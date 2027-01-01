@@ -99,7 +99,7 @@ pub fn WeekCard() -> Element {
             div {
                 p { class: "muted", "This week" }
                 p { class: "big", "{text(this)}" }
-                p { class: "fine", "Four weeks before, on average: {text(before)}" }
+                if before > 0.0 { p { class: "fine", "Four weeks before, on average: {text(before)}" } }
             }
             Bars { bars: weeks, height: 104 }
             if streak.now > 1 { p { class: "fine", "Active for {streak.now} weeks in a row." } }

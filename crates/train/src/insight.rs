@@ -159,17 +159,23 @@ impl Insight {
     }
 }
 
-/// The best efforts of running as a base for predictions.
+/// The best efforts of running as a base for predictions. A run without points has no best parts,
+/// so the whole of it stands for what was possible.
 pub fn shown(all: &[Insight]) -> Vec<Shown> {
     let of = |i: &Insight| {
-        let race = i.race;
-        i.marks
+        let show = |meters, seconds| Shown { meters, seconds, day: i.entry.day, race: i.race };
+        let mut out: Vec<Shown> = i
+            .marks
             .iter()
-            .filter_map(move |m| match m.kind {
-                Kind::RunTime(meters) => Some(Shown { meters: f64::from(meters), seconds: m.value, day: m.day, race }),
+            .filter_map(|m| match m.kind {
+                Kind::RunTime(meters) => Some(show(f64::from(meters), m.value)),
                 _ => None,
             })
-            .collect::<Vec<_>>()
+            .collect();
+        if out.is_empty() && i.entry.moving_s > 0.0 && i.marks.iter().any(|m| m.kind == Kind::LongestRun) {
+            out.push(show(i.entry.meters, i.entry.moving_s));
+        }
+        out
     };
     all.iter().flat_map(of).collect()
 }
@@ -312,5 +318,12 @@ mod tests {
         assert_eq!(i.stamp, same, "the weight changes nothing here");
         a.felt = Some(3);
         assert_ne!(i.stamp, stamp(&a, &Athlete::default()));
+        // An unusual length sets no best time, but says what was possible.
+        a.summary.meters = 7300.0;
+        let odd = Insight::new(&a, &[], &Athlete::default());
+        assert_eq!(odd.marks.len(), 1);
+        assert_eq!(shown(&[odd]).iter().map(|s| s.meters).collect::<Vec<_>>(), [7300.0]);
+        a.extra.insert(BY_STEPS.into(), true.into());
+        assert!(shown(&[Insight::new(&a, &[], &Athlete::default())]).is_empty());
     }
 }
