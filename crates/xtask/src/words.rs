@@ -141,10 +141,12 @@ fn fits(english: &str, said: &str) -> Result {
 fn sort(all: &[Found]) -> Result {
     let used: HashSet<&str> = all.iter().map(|f| &f.text[..]).collect();
     for lang in &Lang::ALL[1..] {
-        let mut words: Vec<_> =
-            pairs(*lang)?.into_iter().filter(|(k, _)| used.contains(&k[..]) || k.starts_with('%')).collect();
+        let mut words = pairs(*lang)?;
         words.sort();
         words.dedup_by(|a, b| a.0 == b.0);
+        // Small words that stand alone in the code, such as "north", are not seen, so nothing goes by itself.
+        let unseen = words.iter().filter(|(k, _)| !used.contains(&k[..]) && !k.starts_with('%') && reads(k));
+        unseen.for_each(|(k, _)| println!("{}\tnot found in the code\t{k}", lang.code()));
         let text: String =
             words.iter().map(|(k, w)| format!("{}\n\t{}\n", k.replace('\n', "\\n"), w.replace('\n', "\\n"))).collect();
         let path = root().join("crates/words/lists").join(format!("{}.txt", lang.code()));

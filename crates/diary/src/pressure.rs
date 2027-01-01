@@ -3,6 +3,7 @@
 
 use crate::{Entry, Item};
 use chrono::{Days, NaiveDate};
+use paceborne_words::meant;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -57,10 +58,10 @@ impl Class {
 
     pub fn name(self) -> &'static str {
         match self {
-            Class::Low => "Low",
+            Class::Low => meant("Low (pressure)"),
             Class::NotElevated => "Not raised",
             Class::Elevated => "A little raised",
-            Class::High => "High",
+            Class::High => meant("High (pressure)"),
         }
     }
 

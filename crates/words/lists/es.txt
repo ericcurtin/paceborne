@@ -1263,6 +1263,8 @@ Adds time on your feet without the impact of running.
 Advice of today by fixed rules
 	Consejo de hoy según reglas fijas
 After
+	Después
+After (one on)
 	Siguiente
 After a training
 	Tras un entrenamiento
@@ -1864,6 +1866,8 @@ B was {1} s {2}.
 	B terminó {1} s {2}.
 Back
 	Atrás
+Back (of the body)
+	Detrás
 Back after a break
 	Volver tras un parón
 Back after a long break.
@@ -2051,6 +2055,8 @@ Beetroot, pickled
 Beetroot, raw
 	Remolacha cruda
 Before
+	Antes
+Before (one back)
 	Anterior
 Before a meal
 	Antes de una comida
@@ -2258,6 +2264,8 @@ Body composition
 	Composición corporal
 Body fat
 	Grasa corporal
+Body height
+	Estatura
 Body mass index
 	Índice de masa corporal
 Body temperature
@@ -2940,12 +2948,16 @@ Clean, if you do not ask how old.
 	Limpias, si no preguntas de cuándo son.
 Clear
 	Claro
+Clear (see-through)
+	Transparente
 Clear a piece of ground first.
 	Despeja antes un terreno.
 Clear and stretchy
 	Claro y elástico
 Clear it
 	Despejar
+Clear sky
+	Despejado
 Clear what was looked at
 	Borrar lo que has visto
 Cleared. Saved areas are still here.
@@ -3906,6 +3918,8 @@ Estimated from your speed and your weight.
 	Estimado a partir de tu velocidad y tu peso.
 Even
 	A la par
+Even (regular)
+	Regular
 Even if the phone stops a recording, nothing is lost: everything is written down each second, and Paceborne offers to go on.
 	Aunque el teléfono detenga una grabación, no se pierde nada: todo se anota cada segundo y Paceborne te ofrece continuar.
 Even waves
@@ -4787,7 +4801,7 @@ Goji berries, dried
 Golf
 	Golf
 Good
-	Bueno
+	Bien
 Good afternoon
 	Buenas tardes
 Good before a long run, because it is small and has much energy.
@@ -5134,6 +5148,8 @@ Hides the times and stops the race there
 	Oculta los tiempos y detiene allí la competición
 High
 	Alto
+High (pressure)
+	Alta
 High heart rate at rest
 	Pulso alto en reposo
 High intensity
@@ -6172,6 +6188,8 @@ Left
 	Izquierda
 Left out
 	Omitido
+Left out (medicine)
+	Omitido
 Left out of what you share
 	Fuera de todo lo que compartes
 Left out, because {1} and the week is full.
@@ -6337,6 +6355,8 @@ Lift your shoulders to your ears, hold them, and let them drop.
 Lifted in all
 	Peso total levantado
 Light
+	Ligero
+Light (colours)
 	Claro
 Light and noise in the bedroom
 	Luz y ruido en el dormitorio
@@ -6498,6 +6518,8 @@ Longer runs and steady hard work for a good 10 km.
 	Carreras más largas y trabajo duro y constante para unos buenos 10 km.
 Longest
 	Racha más larga
+Longest (activities)
+	Más largas
 Longest distance, {1}
 	Mayor distancia, {1}
 Longest ride
@@ -6615,7 +6637,9 @@ Loudest over the room
 Lovely light over the water.
 	Una luz preciosa sobre el agua.
 Low
-	Bajo
+	Mal
+Low (pressure)
+	Baja
 Low heart rate
 	Pulso bajo
 Low is calm. It follows your pulse at rest, not your thoughts.
@@ -7102,6 +7126,8 @@ Movement from the slope of the brightness: Lucas and Kanade 1981, Proc IJCAI 674
 	Movimiento a partir de la pendiente del brillo: Lucas y Kanade 1981, Proc IJCAI 674-679. La regla de coincidencia es nuestra.
 Moving
 	En movimiento
+Moving (on foot or wheels)
+	Cómo te mueves
 Moving every hour
 	Moverse cada hora
 Moving time
@@ -8210,6 +8236,8 @@ Orchard Street
 	Orchard Street
 Order
 	Clasificación
+Order (of a list)
+	Orden
 Ostchega and others 2011, National Health Statistics Reports 41, tables 1 to 3.
 	Ostchega y otros 2011, National Health Statistics Reports 41, tablas 1 a 3.
 Other
@@ -9161,6 +9189,8 @@ Records that the app of your clinic put there. You see them before anything is k
 Recover
 	Recuperación
 Recovery
+	Recuperación
+Recovery (injury)
 	Recuperación
 Regional cycle route
 	Ruta ciclista regional
@@ -12378,6 +12408,8 @@ Toast, white
 	Tostada de pan blanco
 Today
 	Hoy
+Today (first page)
+	Hoy
 Today is a training day.
 	Hoy toca entrenar.
 Today's advice of the coach
@@ -12873,11 +12905,11 @@ Very easy
 Very even
 	Muy regular
 Very good
-	Muy bueno
+	Muy bien
 Very hard
 	Muy duro
 Very low
-	Muy bajo
+	Muy mal
 Very rested
 	Mucho descanso
 Very sore

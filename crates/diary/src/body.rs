@@ -48,7 +48,7 @@ pub fn trend(days: &Numbers) -> Numbers {
 pub fn mass_index(kg: f64, height_cm: Option<f64>) -> Figure {
     match height_cm.filter(|h| (100.0..=250.0).contains(h)) {
         Some(h) => Figure::new("mass-index", (kg / (h / 100.0).powi(2) * 10.0).round() / 10.0, "kg/m\u{b2}"),
-        None => Figure::none("mass-index", "kg/m\u{b2}", vec![Missing::new("Height", "enter it in the profile.")]),
+        None => Figure::none("mass-index", "kg/m\u{b2}", vec![Missing::new("Body height", "enter it in the profile.")]),
     }
 }
 

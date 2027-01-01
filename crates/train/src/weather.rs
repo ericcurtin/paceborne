@@ -83,7 +83,7 @@ pub fn read(json: &[u8], at_ms: i64) -> Option<Weather> {
 /// The sky in words, by the WMO number.
 fn sky(code: u8) -> Option<&'static str> {
     Some(match code {
-        0 => "Clear",
+        0 => "Clear sky",
         1 => "Mostly clear",
         2 => "Some clouds",
         3 => "Cloudy",

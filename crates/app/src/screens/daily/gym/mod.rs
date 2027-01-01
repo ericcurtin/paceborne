@@ -25,7 +25,7 @@ use paceborne_gym::{
     programme::{self, Taken},
     ready, Gear, Group, Workout, CARE,
 };
-use paceborne_words::{rsx, say};
+use paceborne_words::{meant, rsx, say};
 
 pub mod builder;
 pub mod exercises;
@@ -353,7 +353,7 @@ pub fn LogPage() -> Element {
                 button { class: "button lamp", onclick: move |_| open(app, Page::Workouts), "Choose a workout" } } }
         } else {
             if let Some(text) = log::recovery(&diary.logs, today()) {
-                section { class: "card", h2 { "Recovery" } p { "{text}" } p { class: "fine", "Only what you wrote down. The app gives no advice about an injury." } }
+                section { class: "card", h2 { {meant("Recovery (injury)")} } p { "{text}" } p { class: "fine", "Only what you wrote down. The app gives no advice about an injury." } }
             }
             div { class: "rows",
                 for l in logs.iter().take(100) {

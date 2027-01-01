@@ -28,7 +28,7 @@ pub fn resting(body: &Body) -> Figure {
         ok
     };
     let weight = need("Weight", body.weight_kg, 25.0, 400.0);
-    let height = need("Height", body.height_cm, 100.0, 250.0);
+    let height = need("Body height", body.height_cm, 100.0, 250.0);
     let age = need("Year of birth", body.age, 15.0, 110.0);
     let (Some(kg), Some(cm), Some(age)) = (weight, height, age) else {
         return Figure::none("resting-energy", "kcal", missing);

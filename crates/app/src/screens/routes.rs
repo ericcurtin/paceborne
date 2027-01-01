@@ -28,7 +28,7 @@ use paceborne_route::{
     profile::{Ground, Hills},
     Mix, Mode, Plan, Profile, Toil,
 };
-use paceborne_words::{chosen, rsx, say, value, Lang};
+use paceborne_words::{chosen, meant, rsx, say, value, Lang};
 use std::sync::Arc;
 
 #[component]
@@ -764,7 +764,7 @@ fn Options(profile: Signal<Profile>, round: bool, onclose: EventHandler<()>) -> 
     let nearest = |v: f32| care.iter().position(|c| (c - v).abs() < 0.5).unwrap_or(1);
     rsx! {
         Sheet { title: "What kind of way?", onclose,
-            Segments { label: "Moving", options: MODES.iter().map(|m| m.0.to_string()).collect::<Vec<_>>(), chosen: MODES.iter().position(|m| m.1 == p.mode).unwrap_or(0),
+            Segments { label: meant("Moving (on foot or wheels)"), options: MODES.iter().map(|m| m.0.to_string()).collect::<Vec<_>>(), chosen: MODES.iter().position(|m| m.1 == p.mode).unwrap_or(0),
                 onchange: move |i: usize| profile.write().mode = MODES[i].1 }
             if !round {
                 div { class: "rows flat",

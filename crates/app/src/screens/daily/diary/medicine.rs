@@ -316,7 +316,7 @@ pub fn MedicinePage(id: String) -> Element {
                         h2 { "The last 30 days" }
                         dl { class: "stats",
                             Stat { name: "Taken", value: "{k.taken}", unit: "of {k.planned}" }
-                            Stat { name: "Left out", value: "{k.skipped}" }
+                            Stat { name: paceborne_words::meant("Left out (medicine)"), value: "{k.skipped}" }
                             Stat { name: "Not answered", value: "{k.missed}" }
                         }
                     }

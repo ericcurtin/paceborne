@@ -127,6 +127,16 @@ pub fn t(text: &'static str) -> &'static str {
     }
 }
 
+/// A word with several meanings that other languages say differently: `Light (colours)`. What stands in
+/// the brackets is only for the lists.
+pub fn meant(text: &'static str) -> &'static str {
+    let found = match chosen() {
+        Lang::English => None,
+        lang => find(lang, text),
+    };
+    found.unwrap_or_else(|| text.rsplit_once(" (").map_or(text, |(word, _)| word))
+}
+
 /// A text from elsewhere, when it is one that the app knows: the name of a sport, a word, a number.
 pub fn value(text: &str) -> Cow<'_, str> {
     match chosen() {
@@ -399,11 +409,13 @@ mod tests {
         let (km, n) = (5.24, 3);
         assert_eq!(say!("{km:.1} km in {} days, {n:>2}", n + 1), "5.2 km in 4 days,  3");
         assert_eq!(day.said("%A, %-d %B"), "Monday, 2 March");
+        assert_eq!([meant("Light (colours)"), meant("Light")], ["Light"; 2]);
 
         choose(Lang::German);
         assert_eq!(day.said("%A, %-d %B"), "Montag, 2. März");
         assert_eq!(say!(" {km:.1} xx {} ", 2.5), " 5,2 xx 2,5 ");
         assert_eq!(value("12.5 xx"), "12,5 xx");
+        assert_eq!([meant("Light (colours)"), t("Light"), meant("No such (word)")], ["Hell", "Leicht", "No such"]);
         assert_eq!(value(" 12.5 xx  "), " 12,5 xx  ");
         assert_eq!(value("  "), "  ");
         assert_eq!(value("v1.2.5"), "v1.2.5");

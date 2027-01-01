@@ -3,7 +3,7 @@
 
 use crate::day_of;
 use paceborne_core::{sport::Rate, track::Activity, Sport};
-use paceborne_words::Dated;
+use paceborne_words::{meant, Dated};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Order {
@@ -19,7 +19,7 @@ impl Order {
     pub fn name(self) -> &'static str {
         match self {
             Order::Newest => "Newest",
-            Order::Longest => "Longest",
+            Order::Longest => meant("Longest (activities)"),
             Order::Climb => "Climb",
             Order::Fastest => "Fastest",
         }

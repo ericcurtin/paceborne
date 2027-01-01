@@ -7,7 +7,7 @@ use crate::{
     Figure, Missing, Sleep, StageKind,
 };
 use chrono::{Days, NaiveDate};
-use paceborne_words::say;
+use paceborne_words::{meant, say};
 
 const DAY: i64 = 86_400_000;
 const STEP: i64 = 5 * 60_000;
@@ -63,7 +63,7 @@ pub fn index_word(value: f64) -> &'static str {
     match value {
         v if v < 74.0 => "Changing",
         v if v < 81.0 => "Somewhat even",
-        v if v < 86.0 => "Even",
+        v if v < 86.0 => meant("Even (regular)"),
         _ => "Very even",
     }
 }

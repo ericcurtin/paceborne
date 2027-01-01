@@ -27,7 +27,7 @@ use paceborne_map::{
     Maps, Overlay, Tone, View,
 };
 use paceborne_report::card::{Card, Ground, Shape, Value, MAP_SCALE};
-use paceborne_words::{rsx, say, Dated};
+use paceborne_words::{meant, rsx, say, Dated};
 
 /// Lays the drawing over the photo, if there is one, and hands the picture over in base64.
 const PAINT: &str = "
@@ -207,7 +207,7 @@ pub fn Picture(id: String) -> Element {
     };
     let all = values(app, a);
     let on = |v: &(Value, bool)| v.1 != flipped.read().contains(&v.0.name);
-    let mut names = vec!["Dark".to_string(), "Light".into(), "Clear".into()];
+    let mut names = vec!["Dark".to_string(), meant("Light (colours)").into(), meant("Clear (see-through)").into()];
     if !photos.is_empty() {
         names.push("Photo".into());
     }

@@ -9,7 +9,7 @@ use paceborne_health::Day;
 use paceborne_store::{profile::Theme, Profile, Store, StoryProgress};
 use paceborne_tracker::link::now_ms;
 use paceborne_tracker::{link::Link, Status};
-use paceborne_words::{say, Dated};
+use paceborne_words::{meant, say, Dated};
 use std::{
     any::Any,
     cell::RefCell,
@@ -81,7 +81,7 @@ impl Screen {
 
     pub fn name(&self) -> &'static str {
         match self {
-            Screen::Today => "Today",
+            Screen::Today => meant("Today (first page)"),
             Screen::Train => "Train",
             Screen::Story => "Story",
             Screen::Health => "Health",

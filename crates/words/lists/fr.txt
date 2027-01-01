@@ -1264,6 +1264,8 @@ Advice of today by fixed rules
 	Conseil du jour selon des règles fixes
 After
 	Après
+After (one on)
+	Suivant
 After a training
 	Après un entraînement
 After a while she stops talking, and the silence is as good as the talk was.
@@ -1864,6 +1866,8 @@ B was {1} s {2}.
 	B a été {2} de {1} s.
 Back
 	Retour
+Back (of the body)
+	Arrière
 Back after a break
 	Retour après une pause
 Back after a long break.
@@ -2052,6 +2056,8 @@ Beetroot, raw
 	Betterave, crue
 Before
 	Avant
+Before (one back)
+	Précédent
 Before a meal
 	Avant un repas
 Before a period
@@ -2258,6 +2264,8 @@ Body composition
 	Composition corporelle
 Body fat
 	Masse grasse
+Body height
+	Taille
 Body mass index
 	IMC
 Body temperature
@@ -2940,12 +2948,16 @@ Clean, if you do not ask how old.
 	Propres, si tu ne demandes pas leur âge.
 Clear
 	Modéré
+Clear (see-through)
+	Transparent
 Clear a piece of ground first.
 	Déblaie d’abord un terrain.
 Clear and stretchy
 	Claire et élastique
 Clear it
 	Déblayer
+Clear sky
+	Ciel dégagé
 Clear what was looked at
 	Effacer les cartes vues
 Cleared. Saved areas are still here.
@@ -3906,6 +3918,8 @@ Estimated from your speed and your weight.
 	Estimé d’après ta vitesse et ton poids.
 Even
 	À égalité
+Even (regular)
+	Régulier
 Even if the phone stops a recording, nothing is lost: everything is written down each second, and Paceborne offers to go on.
 	Même si le téléphone arrête un enregistrement, rien n’est perdu : tout est noté chaque seconde, et Paceborne te propose de continuer.
 Even waves
@@ -5133,6 +5147,8 @@ Hide your home or your work. What you recorded there is left out of the files an
 Hides the times and stops the race there
 	Masque les temps et arrête la course à cet endroit
 High
+	Élevé
+High (pressure)
 	Élevée
 High heart rate at rest
 	Pouls élevé au repos
@@ -6171,6 +6187,8 @@ Leek, raw
 Left
 	À gauche
 Left out
+	Omis
+Left out (medicine)
 	Non pris
 Left out of what you share
 	Retirés de ce que tu partages
@@ -6337,6 +6355,8 @@ Lift your shoulders to your ears, hold them, and let them drop.
 Lifted in all
 	Total soulevé
 Light
+	Léger
+Light (colours)
 	Clair
 Light and noise in the bedroom
 	Lumière et bruit dans la chambre
@@ -6498,6 +6518,8 @@ Longer runs and steady hard work for a good 10 km.
 	Des courses plus longues et un travail dur et régulier pour un bon 10 km.
 Longest
 	Le plus long
+Longest (activities)
+	Plus longues
 Longest distance, {1}
 	Plus longue distance, {1}
 Longest ride
@@ -6615,6 +6637,8 @@ Loudest over the room
 Lovely light over the water.
 	Une lumière magnifique sur l’eau.
 Low
+	Mal
+Low (pressure)
 	Basse
 Low heart rate
 	Pouls bas
@@ -7102,6 +7126,8 @@ Movement from the slope of the brightness: Lucas and Kanade 1981, Proc IJCAI 674
 	Le mouvement d’après la pente de la luminosité : Lucas et Kanade 1981, Proc IJCAI 674-679. La règle de concordance est la nôtre.
 Moving
 	Bouger
+Moving (on foot or wheels)
+	Déplacement
 Moving every hour
 	Bouger chaque heure
 Moving time
@@ -8210,6 +8236,8 @@ Orchard Street
 	Orchard Street
 Order
 	Classement
+Order (of a list)
+	Trier par
 Ostchega and others 2011, National Health Statistics Reports 41, tables 1 to 3.
 	Ostchega et autres 2011, National Health Statistics Reports 41, tableaux 1 à 3.
 Other
@@ -9161,6 +9189,8 @@ Records that the app of your clinic put there. You see them before anything is k
 Recover
 	Récupération
 Recovery
+	Récupération
+Recovery (injury)
 	Rééducation
 Regional cycle route
 	Véloroute régionale
@@ -12321,7 +12351,7 @@ Tiramisu
 Tired
 	Fatigue
 Tiredness
-	Tiredness
+	Fatigue
 To
 	À
 To a day
@@ -12378,6 +12408,8 @@ Toast, white
 	Pain grillé, blanc
 Today
 	Aujourd’hui
+Today (first page)
+	Accueil
 Today is a training day.
 	C’est un jour d’entraînement.
 Today's advice of the coach
@@ -12513,7 +12545,7 @@ Trails are read from the map, and loading maps is switched off.
 Trails near you
 	Chemins près de toi
 Train
-	Entraînement
+	Sport
 Trainer
 	Home-trainer
 Training
@@ -12877,7 +12909,7 @@ Very good
 Very hard
 	Très dur
 Very low
-	Très basse
+	Très mal
 Very rested
 	Grande fraîcheur
 Very sore

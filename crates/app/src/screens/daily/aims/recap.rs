@@ -25,7 +25,7 @@ use paceborne_drive::{
 };
 use paceborne_report::card::{Card, Ground, Shape, Value};
 use paceborne_train::totals::Period;
-use paceborne_words::{rsx, say, Dated};
+use paceborne_words::{meant, rsx, say, Dated};
 
 const PERIODS: [Period; 3] = [Period::Week, Period::Month, Period::Year];
 const DAYS: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -54,9 +54,9 @@ pub fn RecapPage() -> Element {
         Head { title: "Look back" }
         Segments { label: "Time", options: ["Week", "Month", "Year"].map(String::from).to_vec(), chosen: *which.read(), onchange: move |i| { which.set(i); chosen.set(None); } }
         div { class: "day-pick",
-            button { class: "icon-button", "aria-label": "Before", onclick: move |_| chosen.set(Some(start - Days::new(1))), Glyph { icon: Icon::Back, size: 20 } }
+            button { class: "icon-button", "aria-label": meant("Before (one back)"), onclick: move |_| chosen.set(Some(start - Days::new(1))), Glyph { icon: Icon::Back, size: 20 } }
             h2 { "aria-live": "polite", "{title}" }
-            button { class: "icon-button", "aria-label": "After", disabled: last, onclick: move |_| chosen.set(Some(period.next(start))), Glyph { icon: Icon::Next, size: 20 } }
+            button { class: "icon-button", "aria-label": meant("After (one on)"), disabled: last, onclick: move |_| chosen.set(Some(period.next(start))), Glyph { icon: Icon::Next, size: 20 } }
         }
         if let Some(r) = r {
             section { class: "card",
@@ -150,7 +150,7 @@ fn PictureSheet(
     rsx! {
         Sheet { title: "As a picture", onclose,
             div { class: "{frame(shape())}", img { src: "{drawing}", alt: "{title}" } }
-            Segments { label: "Background", options: vec!["Dark".into(), "Light".into()], chosen: usize::from(light()), onchange: move |i| light.set(i == 1) }
+            Segments { label: "Background", options: vec!["Dark".into(), meant("Light (colours)").into()], chosen: usize::from(light()), onchange: move |i| light.set(i == 1) }
             Segments { label: "Size", options: SHAPES.map(|s| s.1.into()).to_vec(), chosen: SHAPES.iter().position(|s| s.0 == shape()).unwrap_or(0), onchange: move |i: usize| shape.set(SHAPES[i].0) }
             p { class: "muted", "Up to six values fit on it." }
             div { class: "rows",

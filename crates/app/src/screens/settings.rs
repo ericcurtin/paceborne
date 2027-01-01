@@ -13,7 +13,7 @@ use paceborne_core::Units;
 use paceborne_session::{Coach, Every};
 use paceborne_store::profile::{OtherSound, Sex, Theme};
 use paceborne_story::chase::HowMany;
-use paceborne_words::{rsx, say, Lang};
+use paceborne_words::{meant, rsx, say, Lang};
 
 /// The voices for the cues. The deeper and the brighter one are made from the recording.
 const COACHES: [(Coach, &str); 4] = [
@@ -124,7 +124,7 @@ pub fn SettingsPage() -> Element {
                 section { class: "card", h2 { "You" } BodyFields {} }
                 section { class: "card",
                     h2 { "Look" }
-                    Segments { label: "Theme", options: vec!["System".into(), "Light".into(), "Dark".into()],
+                    Segments { label: "Theme", options: vec!["System".into(), meant("Light (colours)").into(), "Dark".into()],
                         chosen: match p.theme { Theme::System => 0, Theme::Light => 1, Theme::Dark => 2 },
                         onchange: move |i| app.set(|p| p.theme = [Theme::System, Theme::Light, Theme::Dark][i]) }
                     Language {}

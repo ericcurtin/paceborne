@@ -437,16 +437,19 @@ textarea { resize: vertical; line-height: 1.45; }
 .lane-dot.note-dot { background: var(--soft); }
 .lane-hours { margin-top: .25rem; }
 
-/* With very large letters the words of a row need the whole width: no picture, and the value below. */
+/* With large letters the words of a row need the whole width: no picture, and the value below. */
 .rows { container-type: inline-size; align-self: stretch; }
-@container (max-width: 13rem) {
+@container (max-width: 17rem) {
   .rows .row { flex-wrap: wrap; }
-  .rows .row > .badge { display: none; }
-  .rows .row > .row-text { flex-basis: 6rem; }
+  .rows .row:has(> .row-value, > .chip) > .badge { display: none; }
+  .rows .row > .row-text { flex-basis: 6.5rem; }
   .rows .row:has(> .glyph:last-child) { position: relative; padding-right: 1.75rem; }
   .rows .row > .glyph:last-child { position: absolute; right: .375rem; top: 50%; translate: 0 -50%; }
   .rows .gym-open { flex: 1 1 100%; flex-wrap: wrap; }
   .rows .gym-open .row-text { flex-basis: 6rem; }
+}
+@container (max-width: 13rem) {
+  .rows .row > .badge { display: none; }
 }
 .card { overflow-wrap: break-word; }
 
@@ -500,9 +503,11 @@ textarea { resize: vertical; line-height: 1.45; }
 /* Other languages have longer words than English: the buttons of a row go below its text when there is no room. */
 html:not(:lang(en)) .rows .row:has(> button) { flex-wrap: wrap; }
 html:not(:lang(en)) .rows .row:has(> button) > .row-text { flex-basis: 8rem; }
-html:not(:lang(en)) :is(h2, h3, dt, .row-text, .tile, table.plain th) { hyphens: auto; hyphenate-limit-chars: 10 4 4; }
+html:not(:lang(en)) :is(h2, h3, dt, .row-text, .tile, .chip, .medal b, table.plain th) { hyphens: auto; hyphenate-limit-chars: 10 4 4; }
+html:not(:lang(en)) :is(.chips.wrap .chip, .medal b) { overflow-wrap: anywhere; min-width: 0; }
 html:not(:lang(en)) table.plain th { min-width: 4rem; overflow-wrap: anywhere; }
 html:not(:lang(en)) .needs > div { grid-template-columns: 6.25rem 1fr 2.5rem; }
-@media (max-width: 24rem) { html:not(:lang(en)) .tab { font-size: min(.75rem, 3vw); letter-spacing: -.01em; } }
+@media (max-width: 24rem) { .faces { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .125rem; } .faces button { padding-inline: 0; font-size: min(.8125rem, 3.4vw); } .mood-face { max-width: 100%; } }
+@media (max-width: 24rem) { html:not(:lang(en)) .tab { font-size: min(.75rem, 3.3vw); letter-spacing: -.01em; } }
 html:not(:lang(en)) .stats:not(.tight) .stat dd { white-space: normal; }
 @media (max-width: 24rem) { html:not(:lang(en)) .rows .row:has(> button + button) > .row-text { flex-basis: calc(100% - 5rem); } }

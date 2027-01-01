@@ -1264,6 +1264,8 @@ Advice of today by fixed rules
 	Rat für heute nach festen Regeln
 After
 	Danach
+After (one on)
+	Danach
 After a training
 	Nach einem Training
 After a while she stops talking, and the silence is as good as the talk was.
@@ -1864,6 +1866,8 @@ B was {1} s {2}.
 	B lag {1} s {2}.
 Back
 	Zurück
+Back (of the body)
+	Hinten
 Back after a break
 	Zurück nach einer Pause
 Back after a long break.
@@ -2051,6 +2055,8 @@ Beetroot, pickled
 Beetroot, raw
 	Rote Bete, roh
 Before
+	Davor
+Before (one back)
 	Davor
 Before a meal
 	Vor einer Mahlzeit
@@ -2258,6 +2264,8 @@ Body composition
 	Körperzusammensetzung
 Body fat
 	Körperfett
+Body height
+	Körpergröße
 Body mass index
 	Body-Mass-Index
 Body temperature
@@ -2940,12 +2948,16 @@ Clean, if you do not ask how old.
 	Sauber, wenn du nicht fragst, wie alt.
 Clear
 	Deutlich
+Clear (see-through)
+	Durchsichtig
 Clear a piece of ground first.
 	Räum zuerst ein Stück Boden frei.
 Clear and stretchy
 	Klar und dehnbar
 Clear it
 	Räumen
+Clear sky
+	Klarer Himmel
 Clear what was looked at
 	Angesehenes löschen
 Cleared. Saved areas are still here.
@@ -3906,6 +3918,8 @@ Estimated from your speed and your weight.
 	Geschätzt aus deinem Tempo und deinem Gewicht.
 Even
 	Gleichauf
+Even (regular)
+	Gleichmäßig
 Even if the phone stops a recording, nothing is lost: everything is written down each second, and Paceborne offers to go on.
 	Auch wenn das Telefon eine Aufzeichnung stoppt, geht nichts verloren: Alles wird jede Sekunde festgehalten, und Paceborne bietet an weiterzumachen.
 Even waves
@@ -5134,6 +5148,8 @@ Hides the times and stops the race there
 	Verbirgt die Zeiten und beendet das Rennen dort
 High
 	Hoch
+High (pressure)
+	Hoch
 High heart rate at rest
 	Hoher Puls in Ruhe
 High intensity
@@ -6172,6 +6188,8 @@ Left
 	Links
 Left out
 	Ausgelassen
+Left out (medicine)
+	Ausgelassen
 Left out of what you share
 	Weggelassen aus allem, was du teilst
 Left out, because {1} and the week is full.
@@ -6337,6 +6355,8 @@ Lift your shoulders to your ears, hold them, and let them drop.
 Lifted in all
 	Insgesamt gehoben
 Light
+	Leicht
+Light (colours)
 	Hell
 Light and noise in the bedroom
 	Licht und Lärm im Schlafzimmer
@@ -6498,6 +6518,8 @@ Longer runs and steady hard work for a good 10 km.
 	Längere Läufe und gleichmäßige harte Arbeit für gute 10 km.
 Longest
 	Am längsten
+Longest (activities)
+	Längste
 Longest distance, {1}
 	Längste Distanz, {1}
 Longest ride
@@ -6616,6 +6638,8 @@ Lovely light over the water.
 	Wunderbares Licht über dem Wasser.
 Low
 	Schlecht
+Low (pressure)
+	Niedrig
 Low heart rate
 	Niedriger Puls
 Low is calm. It follows your pulse at rest, not your thoughts.
@@ -7102,6 +7126,8 @@ Movement from the slope of the brightness: Lucas and Kanade 1981, Proc IJCAI 674
 	Bewegung aus dem Gefälle der Helligkeit: Lucas und Kanade 1981, Proc IJCAI 674-679. Die Regel der Übereinstimmung ist unsere eigene.
 Moving
 	In Bewegung
+Moving (on foot or wheels)
+	Fortbewegung
 Moving every hour
 	Jede Stunde bewegen
 Moving time
@@ -8209,6 +8235,8 @@ Orange soda
 Orchard Street
 	Orchard Street
 Order
+	Rangliste
+Order (of a list)
 	Reihenfolge
 Ostchega and others 2011, National Health Statistics Reports 41, tables 1 to 3.
 	Ostchega und andere 2011, National Health Statistics Reports 41, Tabellen 1 bis 3.
@@ -9161,6 +9189,8 @@ Records that the app of your clinic put there. You see them before anything is k
 Recover
 	Erholen
 Recovery
+	Erholung
+Recovery (injury)
 	Genesung
 Regional cycle route
 	Regionaler Radweg
@@ -12377,6 +12407,8 @@ Toast with peanut butter and banana
 Toast, white
 	Toast, weiß
 Today
+	Heute
+Today (first page)
 	Heute
 Today is a training day.
 	Heute ist ein Trainingstag.

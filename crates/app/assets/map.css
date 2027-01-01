@@ -102,7 +102,7 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 1.5
 
 /* Routes */
 .map-panel .actions { display: flex; gap: .625rem; }
-.map-panel .actions .button { flex: 1; min-width: 0; }
+.map-panel .actions .button { flex: 1 1 auto; min-width: 0; padding-inline: .75rem; }
 .route-thumb { flex: none; width: 3.25rem; height: 3.25rem; border-radius: 14px; background: var(--sunk); overflow: hidden; display: grid; place-items: center; }
 .route-thumb svg { width: 100%; height: 100%; }
 .hills-text { display: flex; justify-content: space-between; font-size: .75rem; color: var(--soft); }

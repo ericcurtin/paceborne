@@ -2,7 +2,7 @@
 //! A body from the front and from the back. The parts that worked are shaded by their sets.
 
 use dioxus::prelude::*;
-use paceborne_words::rsx;
+use paceborne_words::{meant, rsx};
 
 /// Half of a body, 50 wide and 216 tall. The other half is its mirror image.
 const OUTLINE: &str = "M50.4 26L45 28L44 36C38 40 30 40 26 46C22 52 21 62 19 76C17 88 13 100 11 112C10 119 15 120 16.5 115C20 104 25 92 28 78L31.5 62C32.5 76 34 84 34 92C32 102 31 112 32 126C33 142 37 152 37 162C36 176 39 190 41 204L35 210C36 213 46 213 47 210L47.5 200C47 188 48 176 47 162C48 148 49.5 134 50.4 117Z";
@@ -60,7 +60,7 @@ pub fn Body(parts: Vec<(String, usize)>) -> Element {
     let said = parts.iter().map(|(name, n)| format!("{name} {n}")).collect::<Vec<_>>().join(", ");
     rsx! {
         svg { class: "body", view_box: "0 0 200 230", role: "img", "aria-label": "Sets for each part of the body: {said}",
-            for (side, areas, x) in [("Front", FRONT, 0), ("Back", BACK, 100)] {
+            for (side, areas, x) in [("Front", FRONT, 0), (meant("Back (of the body)"), BACK, 100)] {
                 g { key: "{side}", transform: "translate({x} 0)",
                     ellipse { class: "body-base", cx: "50", cy: "15", rx: "9.5", ry: "12.5" }
                     for turn in ["", "matrix(-1 0 0 1 100 0)"] {

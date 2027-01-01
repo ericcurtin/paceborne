@@ -12,7 +12,7 @@ use dioxus::prelude::*;
 use paceborne_core::{units::duration, Activity, Sport};
 use paceborne_diary::gear::Gear;
 use paceborne_train::find::{words_of, Order, Wanted};
-use paceborne_words::{rsx, say};
+use paceborne_words::{meant, rsx, say};
 
 const STEP: usize = 40;
 const FIELD: &str = "find-text";
@@ -134,7 +134,7 @@ pub fn Find() -> Element {
                 }
             }
         } else {
-            Segments { label: "Order", options: choices.iter().map(|o| o.name().to_string()).collect::<Vec<_>>(), chosen, onchange: move |i: usize| change(&|l| l.order = choices[i]) }
+            Segments { label: meant("Order (of a list)"), options: choices.iter().map(|o| o.name().to_string()).collect::<Vec<_>>(), chosen, onchange: move |i: usize| change(&|l| l.order = choices[i]) }
             section {
                 p { class: "muted find-sum", "aria-live": "polite", "{summed(&list, app)}" }
                 div { class: "rows",

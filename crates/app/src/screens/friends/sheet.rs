@@ -20,7 +20,7 @@ use dioxus::prelude::*;
 use paceborne_core::{units::duration, Units};
 use paceborne_report::card::{Card, Ground, Shape, Value};
 use paceborne_social::{Event, Events, Seen};
-use paceborne_words::{chosen, rsx, say, t, value, Dated};
+use paceborne_words::{chosen, meant, rsx, say, t, value, Dated};
 use std::fmt::Write as _;
 
 const STYLE: &str = "@page{margin:14mm}body{margin:0 auto;max-width:45rem;padding:1rem;font:17px/1.5 system-ui,sans-serif;color:#171c23;background:#fff}\
@@ -149,7 +149,7 @@ pub fn EventSheet(id: String) -> Element {
                     if wait { p { class: "drawing", role: "status", "Drawing the map\u{2026}" } }
                     img { src: "{drawing}", alt: "{card.title}, {card.sub}" }
                 }
-                Segments { label: "Background", options: vec!["Dark".into(), "Light".into()], chosen: ground(), onchange: move |i| ground.set(i) }
+                Segments { label: "Background", options: vec!["Dark".into(), meant("Light (colours)").into()], chosen: ground(), onchange: move |i| ground.set(i) }
                 Segments { label: "Size", options: SHAPES.map(|s| s.1.into()).to_vec(), chosen: SHAPES.iter().position(|s| s.0 == shape()).unwrap_or(0), onchange: move |i: usize| shape.set(SHAPES[i].0) }
                 if gaps { p { class: "muted", "Parts of the map are not on this device, so they are empty here." } }
                 button { class: "button full", disabled: busy() || wait, onclick: send, if busy() { "One moment\u{2026}" } else if system::IS_PHONE { "Send the picture" } else { "Save the picture" } }
