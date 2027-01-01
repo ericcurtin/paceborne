@@ -91,18 +91,19 @@
 .workout-step .fine { grid-column: 1 / -1; }
 .workout-repeat { border: 1.5px solid var(--line); border-radius: 17px; padding: .625rem; display: flex; flex-direction: column; gap: .5rem; }
 .workout-repeat > b { padding: 0 .25rem; }
-.own-part { display: flex; gap: .25rem; align-items: center; }
-.own-part > :first-child { flex: 1; min-width: 0; }
+.own-part { display: flex; flex-wrap: wrap; gap: .25rem; align-items: center; container-type: inline-size; align-self: stretch; }
+.own-part > :first-child { flex: 1 1 min(11rem, 100%); min-width: 0; }
 .own-order { display: flex; flex-direction: column; }
 .own-order :disabled { opacity: .3; }
 .own-part:has(> .own-step) .own-order { flex-direction: row; }
 .own-part:has(> .own-step) .own-order > * { width: 2.25rem; }
+@container (max-width: 13rem) { .own-part > .own-order { flex: 1 1 100%; flex-direction: row; justify-content: flex-end; } }
 .own-part + .own-part { margin-top: -.375rem; }
 .own-step { width: 100%; min-height: 3.25rem; align-items: center; text-align: left; }
 .own-part > .own-step { background: var(--card); border: 1.5px solid var(--line); }
 .own-dock { display: flex; gap: .625rem; }
 .own-dock .button, .own-add .button { flex: 1; }
-.own-add { display: flex; gap: .625rem; }
+.own-add { display: flex; flex-wrap: wrap; gap: .625rem; }
 .script { font: .875rem/1.5 ui-monospace, monospace; }
 .plan-note { display: flex; gap: .625rem; font-size: .9375rem; background: var(--lamp-wash); color: var(--ink); border-radius: 13px; padding: .6875rem .875rem; }
 .plan-note .glyph { color: var(--lamp-text); margin-top: .125rem; }

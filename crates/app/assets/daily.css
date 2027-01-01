@@ -412,6 +412,8 @@ textarea { resize: vertical; line-height: 1.45; }
   .rows .row { flex-wrap: wrap; }
   .rows .row > .badge { display: none; }
   .rows .row > .row-text { flex-basis: 6rem; }
+  .rows .row:has(> .glyph:last-child) { position: relative; padding-right: 1.75rem; }
+  .rows .row > .glyph:last-child { position: absolute; right: .375rem; top: 50%; translate: 0 -50%; }
   .rows .gym-open { flex: 1 1 100%; flex-wrap: wrap; }
   .rows .gym-open .row-text { flex-basis: 6rem; }
 }
