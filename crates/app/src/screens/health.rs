@@ -27,6 +27,7 @@ pub fn kind_icon(kind: Kind) -> (Icon, &'static str) {
         Kind::Steps => (Icon::Steps, "move"),
         Kind::Distance => (Icon::Route, "move"),
         Kind::Floors | Kind::Ascent => (Icon::Stairs, "move"),
+        Kind::Water => (count((value / scales.drink_factor()).round() as i64), scales.drink_unit().into()),
         Kind::Energy | Kind::ActiveEnergy => (Icon::Flame, "lamp"),
         Kind::Heart | Kind::BloodPressure => (Icon::Heart, "heart"),
         Kind::RestingHeart | Kind::Hrv => (Icon::Pulse, "heart"),
@@ -51,11 +52,12 @@ pub fn shown(kind: Kind, value: f64, value2: Option<f64>, scales: Scales) -> (St
             Some(lower) => (format!("{}/{}", value.round(), lower.round()), unit),
             None => (format!("{}", value.round()), unit),
         },
+        Kind::Water => (count((value / scales.drink_factor()).round() as i64), scales.drink_unit().into()),
         Kind::Energy | Kind::ActiveEnergy | Kind::Food => (count(value.round() as i64), unit),
         Kind::Weight => (format!("{:.1}", value / scales.weight_factor()), scales.weight_unit().into()),
         Kind::Glucose if scales.mg => (format!("{:.0}", value * MG), "mg/dL".into()),
         Kind::BodyTemperature => (format!("{:.1}", scales.warmth(value)), scales.warmth_unit().into()),
-        Kind::BodyFat | Kind::Breathing | Kind::Glucose | Kind::Water | Kind::Vo2Max => (format!("{value:.1}"), unit),
+        Kind::BodyFat | Kind::Breathing | Kind::Glucose | Kind::Vo2Max => (format!("{value:.1}"), unit),
         // A change against the usual one. Only the first days of some sources are the temperature itself.
         Kind::SkinTemperature if value.abs() < 0.03 => ("0.0".into(), scales.warmth_unit().into()),
         Kind::SkinTemperature if value.abs() < 15.0 => {

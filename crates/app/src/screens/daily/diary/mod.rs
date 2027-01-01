@@ -74,7 +74,7 @@ pub fn glucose_text(mmol: f64, mg: bool) -> String {
 pub fn line(e: &Entry, scales: Scales, names: &dyn Fn(&str) -> Option<String>) -> Line {
     let joined = |parts: Vec<String>| parts.into_iter().filter(|p| !p.is_empty()).collect::<Vec<_>>().join(", ");
     let (icon, tone, title, text) = match &e.item {
-        Item::Water(d) => (Icon::Water, "water", d.what.name().to_string(), format!("{:.0} ml", d.ml)),
+        Item::Water(d) => (Icon::Water, "water", d.what.name().to_string(), scales.drink(d.ml)),
         Item::Meal(m) => {
             let from = food::amount_or_app(m);
             let kcal = m.nutrients().kcal.map(|k| format!("{k:.0} kcal")).unwrap_or("energy not known".into());

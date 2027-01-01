@@ -15,6 +15,8 @@ pub enum Units {
 pub const MILE: f64 = 1609.344;
 pub const POUND: f64 = 0.453_592_37;
 const INCH: f64 = 2.54;
+/// A fluid ounce of the United States in millilitres.
+pub const OUNCE: f64 = 29.573_529_562_5;
 
 /// The unit of each kind of value. People mix them: miles, but kilograms and degrees Celsius.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -56,6 +58,26 @@ impl Scales {
             Units::Metric => 1.0,
             Units::Imperial => INCH,
         }
+    }
+
+    pub fn drink_unit(self) -> &'static str {
+        match self.weight {
+            Units::Metric => "ml",
+            Units::Imperial => "fl oz",
+        }
+    }
+
+    /// One of its units in millilitres.
+    pub fn drink_factor(self) -> f64 {
+        match self.weight {
+            Units::Metric => 1.0,
+            Units::Imperial => OUNCE,
+        }
+    }
+
+    /// Something to drink, such as `1,500 ml` or `12 fl oz`.
+    pub fn drink(self, ml: f64) -> String {
+        format!("{} {}", count((ml / self.drink_factor()).round() as i64), self.drink_unit())
     }
 
     pub fn warmth_unit(self) -> &'static str {
@@ -220,6 +242,14 @@ pub fn count(n: i64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn drinks_are_in_the_unit_of_the_kitchen() {
+        let ounces = Scales { weight: Units::Imperial, ..Scales::default() };
+        assert_eq!(Scales::default().drink(1500.0), "1,500 ml");
+        assert_eq!(ounces.drink(355.0), "12 fl oz");
+        assert_eq!(ounces.drink(8.0 * ounces.drink_factor()), "8 fl oz");
+    }
 
     #[test]
     fn weights_go_up_and_down_the_same_way() {

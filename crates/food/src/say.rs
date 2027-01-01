@@ -220,7 +220,7 @@ fn drink(part: &str, usual: Units) -> Option<Item> {
     } else if has(part, &["l", "liter", "litre", "liters", "litres"]) {
         1000.0
     } else if has(part, &["oz", "ounce", "ounces"]) {
-        29.57
+        paceborne_core::units::OUNCE
     } else if has(part, &["pint", "pints"]) {
         // The pint of the United States, where weights are in pounds, is smaller.
         if usual == Units::Imperial {

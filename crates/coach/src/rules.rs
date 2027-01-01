@@ -263,7 +263,11 @@ fn water(k: &Known) -> Option<Advice> {
         key: "water",
         title: "Have a glass of water",
         text: "By your own notes you drank less than usual for this time of the day.".into(),
-        because: vec![format!("{drunk:.0} ml of {goal:.0} ml, on {}", k.today.weekday())],
+        because: vec![format!(
+            "{:.0} percent of your goal for the day, on {}",
+            drunk / goal * 100.0,
+            k.today.weekday()
+        )],
         rule: "Less than 60 percent of your goal for this hour. Thirst is a good guide too.",
         action: Action::Drink,
         weight: 1,
