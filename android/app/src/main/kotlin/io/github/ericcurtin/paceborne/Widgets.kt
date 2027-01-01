@@ -90,20 +90,20 @@ object Widgets {
             val value = glance?.text(key)
             views.setTextViewText(id, value ?: "–")
             views.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_DIP, size)
-            views.setContentDescription(box, "$name: ${value ?: "no value yet"}")
+            views.setContentDescription(box, "$name: ${value ?: context.getString(R.string.no_value)}")
             views.setOnClickPendingIntent(box, TrackService.open(context, screen))
         }
         if (open) {
-            one(R.id.steps_box, R.id.steps, "steps", "Steps", "health")
-            one(R.id.sleep_box, R.id.sleep, "sleep", "Sleep", "sleep")
-            one(R.id.readiness_box, R.id.readiness, "readiness", "Readiness", "health")
-            one(R.id.water_box, R.id.water, "water", "Water", "daily:water")
-            views.setTextViewText(R.id.week, "Week: ${glance.text("week").orEmpty()}")
+            one(R.id.steps_box, R.id.steps, "steps", context.getString(R.string.steps), "health")
+            one(R.id.sleep_box, R.id.sleep, "sleep", context.getString(R.string.sleep), "sleep")
+            one(R.id.readiness_box, R.id.readiness, "readiness", context.getString(R.string.readiness), "health")
+            one(R.id.water_box, R.id.water, "water", context.getString(R.string.water), "daily:water")
+            views.setTextViewText(R.id.week, context.getString(R.string.week, glance.text("week").orEmpty()))
             views.setProgressBar(R.id.week_bar, 100, glance.optInt("week_part"), false)
             views.setOnClickPendingIntent(R.id.week_box, TrackService.open(context, "today"))
         }
         val next = glance?.takeIf { open }?.let { it.optJSONObject("session") ?: it.optJSONObject("mission") }
-        views.setTextViewText(R.id.next, next?.text("title") ?: "Start a recording")
+        views.setTextViewText(R.id.next, next?.text("title") ?: context.getString(R.string.start_recording))
         views.setTextViewText(R.id.next_text, next?.text("text") ?: if (open) glance?.text("sport").orEmpty() else "Paceborne")
         views.setOnClickPendingIntent(R.id.next_box, TrackService.open(context, next?.text("open") ?: "go"))
         views.setOnClickPendingIntent(android.R.id.background, TrackService.open(context, "today"))
@@ -138,10 +138,10 @@ object Widgets {
         }
         try {
             manager.dynamicShortcuts = listOf(
-                one("go", "Start", R.drawable.ic_go),
-                one("story", "Next mission", R.drawable.ic_story),
-                one("daily:water", "Log water", R.drawable.ic_water),
-                one("daily:weight", "Log weight", R.drawable.ic_scale),
+                one("go", context.getString(R.string.tile_start), R.drawable.ic_go),
+                one("story", context.getString(R.string.next_mission), R.drawable.ic_story),
+                one("daily:water", context.getString(R.string.log_water), R.drawable.ic_water),
+                one("daily:weight", context.getString(R.string.log_weight), R.drawable.ic_scale),
             )
         } catch (_: RuntimeException) {
             // The phone is not unlocked yet, or allows no more. The next start tries again.
@@ -200,7 +200,7 @@ class DrinkReceiver : BroadcastReceiver() {
             val saved = Native.drink(app.filesDir.path)
             Widgets.draw(app)
             app.mainExecutor.execute {
-                val text = if (saved) "250 ml of water written down" else "The water could not be written down"
+                val text = if (saved) app.getString(R.string.water_saved) else app.getString(R.string.water_lost)
                 Toast.makeText(app, text, Toast.LENGTH_SHORT).show()
             }
         }
@@ -214,7 +214,7 @@ class StartTile : TileService() {
     override fun onStartListening() {
         val tile = qsTile ?: return
         val on = running()
-        tile.label = if (on) "Recording" else "Start"
+        tile.label = if (on) getString(R.string.recording) else getString(R.string.tile_start)
         if (Build.VERSION.SDK_INT >= 29) tile.subtitle = "Paceborne"
         tile.state = if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
         tile.updateTile()

@@ -232,7 +232,7 @@ abstract class MainActivity : WryActivity() {
             return code.launch(keys.createConfirmDeviceCredentialIntent("Paceborne", null))
         }
         BiometricPrompt.Builder(this)
-            .setTitle("Unlock Paceborne")
+            .setTitle(getString(R.string.unlock))
             .setAllowedAuthenticators(Authenticators.BIOMETRIC_WEAK or Authenticators.DEVICE_CREDENTIAL)
             .setConfirmationRequired(false)
             .build()

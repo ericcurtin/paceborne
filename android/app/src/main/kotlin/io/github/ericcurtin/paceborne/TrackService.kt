@@ -89,7 +89,7 @@ class TrackService : Service(), LocationListener, SensorEventListener {
 
     /** False when the system does not let the app use the position now, as after a restart in the background. */
     private fun foreground(): Boolean {
-        val note = note("Paceborne", "Getting ready", null, false)
+        val note = note("Paceborne", getString(R.string.getting_ready), null, false)
         val play = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK
         if (Build.VERSION.SDK_INT < 30) {
             startForeground(ID, note)
@@ -198,14 +198,14 @@ class TrackService : Service(), LocationListener, SensorEventListener {
         if (Build.VERSION.SDK_INT >= 31) builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
         if (since != null) {
             builder.setUsesChronometer(!paused).setWhen(since)
-            val (name, action) = if (paused) "Resume" to "go" else "Pause" to "pause"
+            val (name, action) = if (paused) getString(R.string.resume) to "go" else getString(R.string.pause) to "pause"
             builder.addAction(Notification.Action.Builder(null, name, command(action)).build())
-            if (!paused) builder.addAction(Notification.Action.Builder(null, "Lap", command("lap")).build())
+            if (!paused) builder.addAction(Notification.Action.Builder(null, getString(R.string.lap), command("lap")).build())
         }
         if (Build.VERSION.SDK_INT >= 36) {
             // A live update: first on the lock screen, and with the time in the status bar.
             builder.addExtras(Bundle().apply { putBoolean("android.requestPromotedOngoing", true) })
-            if (paused) builder.setShortCriticalText("Paused")
+            if (paused) builder.setShortCriticalText(getString(R.string.paused))
         }
         return builder.build()
     }
@@ -306,8 +306,8 @@ class TrackService : Service(), LocationListener, SensorEventListener {
         fun interrupted(context: Context) {
             val note = Notification.Builder(context, App.ALERT)
                 .setSmallIcon(R.drawable.ic_track)
-                .setContentTitle("Your recording was interrupted")
-                .setContentText("Nothing is lost. Tap to go on or to finish.")
+                .setContentTitle(context.getString(R.string.interrupted_yours))
+                .setContentText(context.getString(R.string.interrupted_go_on))
                 .setContentIntent(open(context, "live"))
                 .setAutoCancel(true)
                 .build()

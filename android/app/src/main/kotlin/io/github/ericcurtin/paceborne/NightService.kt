@@ -99,7 +99,7 @@ class NightService : Service(), SensorEventListener {
 
     /** True when the microphone may be used, which the system only allows from an open app. */
     private fun foreground(opened: Boolean): Boolean {
-        val note = note("Lay the phone beside you")
+        val note = note(getString(R.string.night_beside))
         val health = if (Build.VERSION.SDK_INT >= 34) ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH else 0
         if (Build.VERSION.SDK_INT < 30) {
             startForeground(ID, note)
@@ -283,7 +283,7 @@ class NightService : Service(), SensorEventListener {
     /** The system redraws a notification at some cost, so only when the text has changed. */
     private fun show(rings: Boolean) {
         val time = if (alarm == 0L) "" else DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(alarm))
-        val text = if (rings) "The alarm rings" else if (alarm == 0L) "No alarm is set" else "The alarm rings at $time at the latest"
+        val text = if (rings) getString(R.string.alarm_rings) else if (alarm == 0L) getString(R.string.alarm_none) else getString(R.string.alarm_latest, time)
         if (text == shown) return
         shown = text
         val manager = getSystemService(NotificationManager::class.java)
@@ -294,7 +294,7 @@ class NightService : Service(), SensorEventListener {
     private fun note(text: String): Notification {
         val builder = Notification.Builder(this, App.NIGHT)
             .setSmallIcon(R.drawable.ic_track)
-            .setContentTitle("Your night")
+            .setContentTitle(getString(R.string.night))
             .setContentText(text)
             .setOngoing(true)
             .setShowWhen(false)
@@ -311,8 +311,8 @@ class NightService : Service(), SensorEventListener {
         )
         return Notification.Builder(this, App.WAKE)
             .setSmallIcon(R.drawable.ic_track)
-            .setContentTitle("Time to get up")
-            .setContentText("Good morning")
+            .setContentTitle(getString(R.string.alarm_up))
+            .setContentText(getString(R.string.alarm_morning))
             .setCategory(Notification.CATEGORY_ALARM)
             .setOngoing(true)
             .setShowWhen(false)
@@ -320,8 +320,8 @@ class NightService : Service(), SensorEventListener {
             .setContentIntent(page)
             .setFullScreenIntent(page, true)
             .setDeleteIntent(command("snooze"))
-            .addAction(Notification.Action.Builder(null, "Stop", command("stop")).build())
-            .addAction(Notification.Action.Builder(null, "9 minutes more", command("snooze")).build())
+            .addAction(Notification.Action.Builder(null, getString(R.string.alarm_stop), command("stop")).build())
+            .addAction(Notification.Action.Builder(null, getString(R.string.alarm_more), command("snooze")).build())
             .build()
     }
 

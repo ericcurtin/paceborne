@@ -59,7 +59,7 @@ class ScanActivity : Activity(), SurfaceHolder.Callback {
         dark()
         view = SurfaceView(this)
         words = TextView(this).apply {
-            text = "Hold the barcode inside the frame"
+            text = getString(R.string.scan_hold)
             textSize = 18f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
@@ -67,9 +67,9 @@ class ScanActivity : Activity(), SurfaceHolder.Callback {
             setPadding(dp(16), dp(12), dp(16), dp(12))
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
-        light = button("Light on", 0xCC171D24.toInt(), Color.WHITE) { shine() }
+        light = button(getString(R.string.scan_light), 0xCC171D24.toInt(), Color.WHITE) { shine() }
         light.visibility = View.GONE
-        val close = button("Close", getColor(R.color.lamp), getColor(R.color.lamp_ink)) { finish() }
+        val close = button(getString(R.string.scan_close), getColor(R.color.lamp), getColor(R.color.lamp_ink)) { finish() }
         frame = View(this).apply {
             background = GradientDrawable().apply {
                 setStroke(dp(3), Color.WHITE)
@@ -108,7 +108,7 @@ class ScanActivity : Activity(), SurfaceHolder.Callback {
         if (results.firstOrNull() == PackageManager.PERMISSION_GRANTED) prepare()
         else {
             frame.visibility = View.GONE
-            words.text = "Paceborne may not use the camera. Type the digits, or allow it in the settings of the phone."
+            words.text = getString(R.string.scan_refused)
         }
     }
 
@@ -216,7 +216,7 @@ class ScanActivity : Activity(), SurfaceHolder.Callback {
 
     private fun shine() {
         shines = !shines
-        light.text = if (shines) "Light off" else "Light on"
+        light.text = if (shines) getString(R.string.scan_dark) else getString(R.string.scan_light)
         request?.set(CaptureRequest.FLASH_MODE, if (shines) CaptureRequest.FLASH_MODE_TORCH else CaptureRequest.FLASH_MODE_OFF)
         again()
     }
@@ -240,7 +240,7 @@ class ScanActivity : Activity(), SurfaceHolder.Callback {
 
     private fun failed() {
         close()
-        if (!done) words.text = "The camera does not answer. Another app may be using it. You can type the digits."
+        if (!done) words.text = getString(R.string.scan_silent)
     }
 
     private fun close() {

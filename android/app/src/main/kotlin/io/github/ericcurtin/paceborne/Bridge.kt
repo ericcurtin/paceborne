@@ -5,6 +5,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.app.KeyguardManager
+import android.app.LocaleManager
 import android.app.NotificationManager
 import android.bluetooth.BluetoothManager
 import android.bluetooth.le.ScanCallback
@@ -20,6 +21,7 @@ import android.location.LocationManager
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
+import android.os.LocaleList
 import android.os.Looper
 import android.os.ParcelUuid
 import android.os.PowerManager
@@ -70,6 +72,14 @@ object Bridge {
             "night" -> activity.startForegroundService(NightService.intent(activity, ask.getString("action")))
             "play" -> PlayService.set(activity, ask.optJSONObject("what"))
             "phone" -> phone(activity, out)
+            "languages" -> {
+                val all = activity.resources.configuration.locales
+                out.put("all", JSONArray((0 until all.size()).map { all[it].toLanguageTag() }))
+            }
+            // Notices, widgets and shortcuts follow too. Older versions show those in the language of the phone.
+            "language" -> if (Build.VERSION.SDK_INT >= 33) {
+                activity.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList.forLanguageTags(ask.getString("code"))
+            }
             "battery" -> open(activity, batteryScreens(activity, ask.optString("which")))
             "app-settings" -> open(activity, listOf(details(activity)))
             "location-settings" -> open(activity, listOf(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)))

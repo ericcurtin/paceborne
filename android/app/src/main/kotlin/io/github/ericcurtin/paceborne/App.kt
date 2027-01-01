@@ -13,45 +13,45 @@ class App : Application() {
         if (getProcessName() == packageName) Widgets.shortcuts(this)
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
-            NotificationChannel(TRACK, "Recording", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "Time and distance while an activity is recorded"
+            NotificationChannel(TRACK, getString(R.string.recording), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = getString(R.string.recording_about)
                 setShowBadge(false)
                 setSound(null, null)
             },
         )
         manager.deleteNotificationChannel("track")
         manager.createNotificationChannel(
-            NotificationChannel(ALERT, "Recording was interrupted", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "Shown when the phone stopped a recording that can go on"
+            NotificationChannel(ALERT, getString(R.string.interrupted), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = getString(R.string.interrupted_about)
             },
         )
         manager.createNotificationChannel(
-            NotificationChannel(REMIND, "Reminders", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "The reminders that you switched on"
+            NotificationChannel(REMIND, getString(R.string.reminders), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = getString(R.string.reminders_about)
             },
         )
         manager.createNotificationChannel(
-            NotificationChannel(NIGHT, "Your night", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Shown while the phone measures your night"
+            NotificationChannel(NIGHT, getString(R.string.night), NotificationManager.IMPORTANCE_LOW).apply {
+                description = getString(R.string.night_about)
                 setShowBadge(false)
             },
         )
         // The service plays the sound itself, louder and louder.
         manager.createNotificationChannel(
-            NotificationChannel(WAKE, "Alarm in the morning", NotificationManager.IMPORTANCE_HIGH).apply {
-                description = "The buttons of the alarm that you set for your night"
+            NotificationChannel(WAKE, getString(R.string.alarm), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = getString(R.string.alarm_about)
                 setSound(null, null)
             },
         )
         manager.createNotificationChannel(
-            NotificationChannel(PLAY, "Listening", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Buttons for a mission or a sound that plays without a run"
+            NotificationChannel(PLAY, getString(R.string.listening), NotificationManager.IMPORTANCE_LOW).apply {
+                description = getString(R.string.listening_about)
                 setShowBadge(false)
             },
         )
         manager.createNotificationChannel(
-            NotificationChannel(CARD, "Emergency card", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                description = "The card on the lock screen, when you switched it on"
+            NotificationChannel(CARD, getString(R.string.card), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                description = getString(R.string.card_about)
                 setShowBadge(false)
                 setSound(null, null)
             },

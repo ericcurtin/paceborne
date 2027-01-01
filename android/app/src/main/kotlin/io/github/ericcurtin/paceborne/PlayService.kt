@@ -86,10 +86,10 @@ class PlayService : Service() {
             )
         if (Build.VERSION.SDK_INT >= 31) builder.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
         when {
-            playing -> builder.addAction(button(android.R.drawable.ic_media_pause, "Pause", "pause"))
-            else -> builder.addAction(button(android.R.drawable.ic_media_play, "Play", "play"))
+            playing -> builder.addAction(button(android.R.drawable.ic_media_pause, getString(R.string.pause), "pause"))
+            else -> builder.addAction(button(android.R.drawable.ic_media_play, getString(R.string.play), "play"))
         }
-        if (more) builder.addAction(button(android.R.drawable.ic_media_next, "Next part", "next"))
+        if (more) builder.addAction(button(android.R.drawable.ic_media_next, getString(R.string.play_next), "next"))
         return builder.setStyle(Notification.MediaStyle().setMediaSession(session.sessionToken).setShowActionsInCompactView(0)).build()
     }
 

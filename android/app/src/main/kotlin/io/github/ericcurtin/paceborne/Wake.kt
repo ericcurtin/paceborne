@@ -38,7 +38,7 @@ class WakeActivity : Activity() {
             gravity = Gravity.CENTER
         }
         val words = TextView(this).apply {
-            text = "Time to get up"
+            text = getString(R.string.alarm_up)
             textSize = 20f
             setTextColor(SOFT)
             gravity = Gravity.CENTER
@@ -50,8 +50,8 @@ class WakeActivity : Activity() {
             addView(clock, LinearLayout.LayoutParams(-1, -2))
             addView(words, LinearLayout.LayoutParams(-1, -2))
             addView(View(context), LinearLayout.LayoutParams(-1, 0, 3f))
-            addView(button("9 minutes more", SUNK, INK, "snooze"), LinearLayout.LayoutParams(-1, dp(72)).apply { bottomMargin = dp(12) })
-            addView(button("Stop", getColor(R.color.lamp), getColor(R.color.lamp_ink), "stop"), LinearLayout.LayoutParams(-1, dp(72)))
+            addView(button(getString(R.string.alarm_more), SUNK, INK, "snooze"), LinearLayout.LayoutParams(-1, dp(72)).apply { bottomMargin = dp(12) })
+            addView(button(getString(R.string.alarm_stop), getColor(R.color.lamp), getColor(R.color.lamp_ink), "stop"), LinearLayout.LayoutParams(-1, dp(72)))
         }
         all.setOnApplyWindowInsetsListener { view, insets ->
             @Suppress("DEPRECATION")

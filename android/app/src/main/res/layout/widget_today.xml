@@ -37,7 +37,7 @@
                 style="@style/Small"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Steps" />
+                android:text="@string/steps" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/sleep_box"
@@ -60,7 +60,7 @@
                 style="@style/Small"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Sleep" />
+                android:text="@string/sleep" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/readiness_box"
@@ -83,7 +83,7 @@
                 style="@style/Small"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Ready" />
+                android:text="@string/ready" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/water_box"
@@ -105,7 +105,7 @@
                 style="@style/Small"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Water" />
+                android:text="@string/water" />
         </LinearLayout>
     </LinearLayout>
     <LinearLayout
@@ -150,14 +150,14 @@
                 style="@style/Big"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Start a recording"
+                android:text="@string/start_recording"
                 android:textSize="14sp" />
             <TextView
                 android:id="@+id/next_text"
                 style="@style/Small"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Running" />
+                android:text="@string/running" />
         </LinearLayout>
         <ImageView
             android:layout_width="24dp"

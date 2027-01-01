@@ -90,7 +90,7 @@ object Remind {
             // The name of a medicine is nobody else's business, so a locked screen does not show it.
             val outside = Notification.Builder(context, App.REMIND)
                 .setSmallIcon(R.drawable.ic_track)
-                .setContentTitle("A reminder")
+                .setContentTitle(context.getString(R.string.reminder))
                 .build()
             val note = Notification.Builder(context, App.REMIND)
                 .setSmallIcon(R.drawable.ic_track)

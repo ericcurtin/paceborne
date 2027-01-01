@@ -54,8 +54,8 @@ object Emergency {
         )
         val note = Notification.Builder(context, App.CARD)
             .setSmallIcon(R.drawable.ic_track)
-            .setContentTitle("Emergency card")
-            .setContentText("Tap to read it. The phone stays locked.")
+            .setContentTitle(context.getString(R.string.card))
+            .setContentText(context.getString(R.string.card_tap))
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setContentIntent(open)
             .setOngoing(true)
@@ -80,23 +80,23 @@ class EmergencyActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(20), dp(20), dp(28))
         }
-        list.addView(text("Emergency card", 15f, R.color.soft))
+        list.addView(text(getString(R.string.card), 15f, R.color.soft))
         list.addView(text(card.getString("name"), 28f, R.color.ink, true))
         if (!card.isNull("born")) list.addView(text(card.getString("born"), 17f, R.color.ink))
         for (part in card.getJSONArray("parts").arrays()) {
             list.addView(text(part.getString(0), 15f, R.color.soft, true, 20))
             val lines = part.getJSONArray(1).arrays()
-            if (lines.isEmpty()) list.addView(text("Nothing noted", 17f, R.color.soft))
+            if (lines.isEmpty()) list.addView(text(getString(R.string.card_nothing), 17f, R.color.soft))
             for (line in lines) {
                 list.addView(text(line.getString(0), 19f, R.color.ink, true, 6))
                 if (line.getString(1).isNotEmpty()) list.addView(text(line.getString(1), 17f, R.color.ink))
             }
         }
-        list.addView(text("Call", 15f, R.color.soft, true, 20))
+        list.addView(text(getString(R.string.card_call), 15f, R.color.soft, true, 20))
         val calls = card.getJSONArray("calls").arrays()
-        if (calls.isEmpty()) list.addView(text("Nobody noted", 17f, R.color.soft))
+        if (calls.isEmpty()) list.addView(text(getString(R.string.card_nobody), 17f, R.color.soft))
         else if (getSystemService(android.app.KeyguardManager::class.java).isDeviceLocked) {
-            list.addView(text("This phone must be unlocked to call from it. Or dial from another phone.", 15f, R.color.soft))
+            list.addView(text(getString(R.string.card_locked), 15f, R.color.soft))
         }
         for (call in calls) {
             // The number is written out: a locked phone may let nobody dial, but another phone can.
