@@ -58,7 +58,11 @@ pub fn provide(app: App) {
         Daily {
             app,
             known: Signal::new(None),
-            diary: Signal::new(Diary::read(&store, today())),
+            diary: Signal::new({
+                let diary = Diary::read(&store, today());
+                crate::marks::mark("diary read");
+                diary
+            }),
             settings: Signal::new(store.get(KEY).unwrap_or_default()),
             day: Signal::new(today()),
             ready: Signal::new(None),

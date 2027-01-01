@@ -223,18 +223,35 @@ pub fn AdviceCard(advice: Advice, #[props(default)] short: bool) -> Element {
     }
 }
 
+#[component]
+fn Title() -> Element {
+    let app = use_context::<App>();
+    rsx! {
+        div { class: "section-head", h2 { "Coach" } button { class: "text-button", onclick: move |_| open(app, Page::Coach), "More" } }
+    }
+}
+
 /// The most important advice on the first page, or nothing.
 #[component]
 pub fn CoachCard() -> Element {
     let app = use_context::<App>();
     let daily = use_context::<Daily>();
     let known = daily.known.read();
-    let Some(k) = known.as_ref() else { return rsx! {} };
+    let Some(k) = known.as_ref() else {
+        if !app.has_health() && app.activities.read().is_empty() {
+            return rsx! {};
+        }
+        // Keeps the place, so that nothing jumps when the advice arrives.
+        return rsx! {
+            Title {}
+            section { class: "card advice is-coming", role: "status", p { class: "muted", "Looking at your days\u{2026}" } }
+        };
+    };
     let muted: Muted = daily.settings.read().muted.clone();
     let list = told(daily, k, |t| advise(t, &muted, 1));
     let Some(a) = list.into_iter().next() else { return rsx! {} };
     rsx! {
-        div { class: "section-head", h2 { "Coach" } button { class: "text-button", onclick: move |_| open(app, Page::Coach), "More" } }
+        Title {}
         AdviceCard { advice: a, short: true }
     }
 }

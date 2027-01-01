@@ -65,6 +65,10 @@ small { font-size: .8125em; }
 .page { flex: 1; min-height: 0; background: var(--page); overflow-y: auto; overflow-x: hidden; padding: calc(var(--top) + .75rem) 1rem calc(2rem + var(--keyboard)); scrollbar-width: none; }
 .page::-webkit-scrollbar { display: none; }
 .screen { display: flex; flex-direction: column; gap: 1rem; max-width: 46rem; margin: 0 auto; animation: rise .22s ease-out; }
+/* The first page as it was last seen, until the page itself is there. */
+#before { position: fixed; inset: 0; z-index: 8; background: var(--page); }
+#before *, #before *::before, #before *::after { animation: none !important; transition: none !important; }
+.before-sign { position: absolute; top: calc(var(--top) + .5rem); right: 1rem; padding: .25rem .75rem; border-radius: 99px; background: var(--ink); color: var(--page); font-size: .875rem; }
 /* Never from nothing: on a slow phone the first picture may stay for a while. */
 @keyframes rise { from { transform: translateY(6px); } }
 .nav { flex: none; position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr 4.75rem 1fr 1fr; align-items: center; background: var(--card); border-top: 1px solid var(--line); padding: 0 .375rem var(--bottom); }

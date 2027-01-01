@@ -35,18 +35,18 @@ pub fn launch(options: Options) {
     let mut index = INDEX.replace("</head>", &format!("<style>{CSS}</style></head>"));
     // The page starts in the chosen theme, so a dark app never flashes light.
     let dir = options.data_dir.clone().unwrap_or_else(system::data_dir);
-    let _ = people::settle(&dir);
-    let theme = options
-        .theme
-        .or_else(|| {
-            dir.join(paceborne_store::FILE)
-                .is_file()
-                .then(|| Store::open(&dir).ok()?.profile().ok())
-                .flatten()
-                .map(|p| p.theme)
-        })
-        .unwrap_or_default();
+    let crate::model::Look { theme, open } = crate::model::read_first(&options);
+    crate::marks::mark("theme known");
     index = index.replace("<html", &format!("<html data-theme=\"{}\"", theme_name(theme)));
+    if system::IS_PHONE && open && options.screen.is_none() {
+        index = crate::before::into_index(&index, &dir);
+    }
+    if system::IS_ANDROID {
+        let edges = system::Insets::kept(&dir);
+        if edges != system::Insets::default() {
+            index = index.replace("<html", &format!("<html style=\"{}\"", edges.style()));
+        }
+    }
     // Shows how the layout holds up with larger system text.
     if let Ok(percent) = std::env::var("PACEBORNE_TEXT") {
         if let Ok(percent) = percent.parse::<u32>() {
@@ -183,10 +183,12 @@ fn Person(first: bool) -> Element {
     let options = use_context::<Options>();
     let turn = use_context::<Turn>();
     let app = use_hook(|| {
+        crate::marks::mark("page asks for its content");
         let mut app = App::create(&Options { screen: options.screen.clone().filter(|_| first), ..options })?;
         app.insets.set(turn.insets.peek().clone());
         Ok::<_, String>(app)
     });
+    crate::marks::use_first_page();
     match app {
         Ok(app) => rsx! { Main { app } },
         Err(why) => rsx! {
@@ -230,7 +232,9 @@ fn Main(app: App) -> Element {
     let lock = Lock::provide(app);
     use_future(move || listen(app, atlas, data, training, watch, online, meet, lock));
     use_future(move || run::follow(app));
+    use_future(move || app.settle());
     screens::fresh::use_looks(app);
+    crate::before::follow(app);
     screens::quick::use_place(app);
     #[cfg(debug_assertions)]
     use_future(crate::steps::follow);
@@ -249,15 +253,8 @@ fn Main(app: App) -> Element {
         system::ask(serde_json::json!({ "do": "bars", "dark": dark }));
     });
     use_effect(move || {
-        // An iPhone tells the page by itself.
-        if !system::IS_ANDROID {
-            return;
-        }
-        let i = app.insets.read();
-        document::eval(&format!(
-            "const s = document.documentElement.style; s.setProperty('--top', '{}px'); s.setProperty('--bottom', '{}px'); s.setProperty('--keyboard', '{}px');",
-            i.top, i.bottom, i.keyboard
-        ));
+        // Here the activity gives the page its edges, and an iPhone tells them by itself. They are kept for the next start.
+        app.insets.read().keep(&app.dir());
     });
     if system::IS_ANDROID {
         use_back_button(app);
@@ -365,8 +362,10 @@ async fn listen(
         }
         if let Some(resumed) = event.resumed {
             lock.seen(resumed);
+            // The first start has just read everything, and looks for news once its page is there.
+            let back = resumed && !*app.awake.peek();
             app.awake.set(resumed);
-            if resumed {
+            if back {
                 run::stir();
                 app.phone.set(system::phone());
                 crate::night::take_in(app);

@@ -26,6 +26,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import dev.dioxus.main.WryActivity
 import java.io.File
+import kotlin.concurrent.thread
 import kotlin.math.roundToInt
 import org.json.JSONArray
 import org.json.JSONObject
@@ -58,6 +59,7 @@ abstract class MainActivity : WryActivity() {
     }
 
     private var saving: String? = null
+    private lateinit var firstFrame: FirstFrame
     private var page: WebView? = null
 
     private val place = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -70,7 +72,8 @@ abstract class MainActivity : WryActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        App.unpackVoices(this)
+        firstFrame = FirstFrame(this)
+        thread(name = "voices") { App.unpackVoices(applicationContext) }
         Bridge.activity = this
         Native.attach(filesDir.path, Bridge::class.java)
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -89,6 +92,7 @@ abstract class MainActivity : WryActivity() {
         }
         page = webView
         textSize(resources.configuration.fontScale)
+        firstFrame.waitFor(webView)
         webView.setBackgroundColor(Color.TRANSPARENT)
         webView.isVerticalScrollBarEnabled = false
         webView.overScrollMode = WebView.OVER_SCROLL_NEVER

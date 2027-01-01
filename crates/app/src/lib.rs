@@ -3,6 +3,7 @@
 
 mod app;
 mod atlas;
+mod before;
 mod circle;
 mod desktop;
 mod folder;
@@ -11,6 +12,7 @@ pub mod glance;
 #[cfg(target_os = "ios")]
 mod ios;
 mod lock;
+mod marks;
 mod model;
 mod net;
 pub mod night;
@@ -51,6 +53,7 @@ pub fn run() {
     if paceborne_setup::handle(version()) {
         return;
     }
+    marks::mark("library runs");
     if let Err(e) = unpack_voices(&options.data_dir.clone().unwrap_or_else(system::data_dir)) {
         eprintln!("The recorded voices could not be unpacked: {e}");
     }

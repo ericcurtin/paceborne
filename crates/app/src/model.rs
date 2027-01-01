@@ -6,7 +6,7 @@ use chrono::{DateTime, Datelike as _, Days, FixedOffset, Local, NaiveDate, TimeZ
 use dioxus::{core::spawn_forever, prelude::*};
 use paceborne_core::{Activity, Sport};
 use paceborne_health::Day;
-use paceborne_store::{Profile, Store, StoryProgress};
+use paceborne_store::{profile::Theme, Profile, Store, StoryProgress};
 use paceborne_tracker::link::now_ms;
 use paceborne_tracker::{link::Link, Status};
 use std::{
@@ -330,10 +330,23 @@ fn read_day(store: &Store, date: NaiveDate, order: &[String]) -> Day {
     Day::new(&readings, &sleeps, from, to, order)
 }
 
-impl App {
-    /// Opens the database. A damaged or newer one is reported and left untouched.
-    pub fn create(options: &Options) -> Result<App, String> {
-        let dir = options.data_dir.clone().unwrap_or_else(system::data_dir);
+/// What the first page needs. It is read by a thread of its own, while the system makes the window.
+struct First {
+    dir: PathBuf,
+    store: Store,
+    profile: Profile,
+    activities: Vec<Activity>,
+    story: StoryProgress,
+    origins: Vec<(String, i64)>,
+    day: (NaiveDate, Day),
+}
+
+type Reading = std::thread::JoinHandle<Result<First, String>>;
+
+static FIRST: std::sync::Mutex<Option<Reading>> = std::sync::Mutex::new(None);
+
+impl First {
+    fn read(dir: PathBuf, options: &Options, look: impl FnOnce(Look)) -> Result<First, String> {
         let store = if options.sample {
             let mut store = Store::in_memory().map_err(|e| e.to_string())?;
             crate::sim::fill(&mut store).map_err(|e| e.to_string())?;
@@ -342,40 +355,90 @@ impl App {
             paceborne_store::people::settle(&dir).map_err(|e| e.to_string())?;
             Store::open(&dir).map_err(|e| e.to_string())?
         };
-        // What was deleted a month ago is forgotten now.
-        let _ = store.purge(now_ms() - crate::screens::edit::BIN_DAYS * 86_400_000);
         let mut profile = store.profile().map_err(|e| e.to_string())?;
         if let Some(theme) = options.theme {
             profile.theme = theme;
         }
-        let activities = store.activities().map_err(|e| e.to_string())?;
+        look(Look { theme: profile.theme, open: !options.sample && profile.welcomed && !profile.lock });
+        let now = today();
+        Ok(First {
+            activities: store.activities().map_err(|e| e.to_string())?,
+            story: store.story().map_err(|e| e.to_string())?,
+            origins: store.origins_since(midnight(now - Days::new(3))).unwrap_or_default(),
+            day: (now, read_day(&store, now, &profile.origins)),
+            dir,
+            store,
+            profile,
+        })
+    }
+
+    fn take(options: &Options) -> Result<First, String> {
+        let reading = FIRST.lock().ok().and_then(|mut f| f.take());
+        match reading.map(std::thread::JoinHandle::join) {
+            Some(Ok(first)) => first,
+            _ => First::read(options.data_dir.clone().unwrap_or_else(system::data_dir), options, |_| ()),
+        }
+    }
+}
+
+/// What the window has to know before the first page.
+#[derive(Default)]
+pub struct Look {
+    pub theme: Theme,
+    /// Whether the last page may be shown again: nobody has to unlock the app first.
+    pub open: bool,
+}
+
+/// Begins to read the data for the first page and tells its look.
+pub fn read_first(options: &Options) -> Look {
+    let (send, look) = std::sync::mpsc::channel();
+    let (dir, of) = (options.data_dir.clone().unwrap_or_else(system::data_dir), options.clone());
+    let thread = std::thread::Builder::new().name("first".into()).spawn(move || {
+        let first = First::read(dir, &of, |look| {
+            let _ = send.send(look);
+        });
+        crate::marks::mark("data read");
+        first
+    });
+    if let (Ok(thread), Ok(mut first)) = (thread, FIRST.lock()) {
+        *first = Some(thread);
+    }
+    // Without an answer the data could not be opened, and the first page says why.
+    look.recv().unwrap_or(Look { theme: options.theme.unwrap_or_default(), open: false })
+}
+
+impl App {
+    /// Takes the data as it was read while the window was made.
+    pub fn create(options: &Options) -> Result<App, String> {
+        let first = First::take(options)?;
+        let First { dir, store, profile, activities, story, origins, day } = first;
         // "activity:newest" is for tests and pictures, where the number is not known before.
         let newest = activities.first().map_or("", |a| a.id.as_str());
-        let first = options.screen.as_deref().and_then(|s| Screen::from_name(&s.replace("newest", newest)));
+        let screen = options.screen.as_deref().and_then(|s| Screen::from_name(&s.replace("newest", newest)));
         let mut path = vec![Screen::Today];
-        match first {
+        match screen {
             Some(tab) if Screen::TABS.contains(&tab) => path[0] = tab,
             Some(other) => path.push(other),
             None => {}
         }
         let app = App {
             activities: Signal::new(activities),
-            story: Signal::new(store.story().map_err(|e| e.to_string())?),
+            story: Signal::new(story),
             profile: Signal::new(profile),
             path: Signal::new(path),
             live: Signal::new(None),
             link: Signal::new(None),
             fresh: Signal::new(None),
             toast: Signal::new(None),
-            insets: Signal::new(system::Insets::default()),
+            insets: Signal::new(if options.sample { system::Insets::default() } else { system::Insets::kept(&dir) }),
             phone: Signal::new(system::phone()),
             awake: Signal::new(true),
             starting: Signal::new(None),
             seeking: Signal::new(false),
             located: Signal::new(None),
             sample: Signal::new(options.sample),
-            days: Signal::new(BTreeMap::new()),
-            origins: Signal::new(store.origins().unwrap_or_default()),
+            days: Signal::new([day].into()),
+            origins: Signal::new(origins),
             news: Signal::new(0),
             turn: Signal::new(0),
             asked: Signal::new(system::Asked::default()),
@@ -509,6 +572,22 @@ impl App {
         };
         std::thread::Builder::new().name("aside".into()).spawn(run).ok()?;
         answer.await.ok()
+    }
+
+    /// What can wait until the first page is there.
+    pub async fn settle(mut self) {
+        tokio::time::sleep(std::time::Duration::from_secs(2)).await;
+        if *self.awake.peek() {
+            crate::screens::connect::refresh(self);
+        }
+        tokio::time::sleep(std::time::Duration::from_secs(2)).await;
+        let origins = self.aside(|store| store.origins().unwrap_or_default()).await;
+        if let Some(origins) = origins.filter(|o| *self.origins.peek() != *o) {
+            self.origins.set(origins);
+        }
+        tokio::time::sleep(std::time::Duration::from_secs(4)).await;
+        // What was deleted a month ago is forgotten now.
+        self.aside(|store| store.purge(now_ms() - crate::screens::edit::BIN_DAYS * 86_400_000)).await;
     }
 
     /// Reads again what another process may have written. The values of the days follow a moment

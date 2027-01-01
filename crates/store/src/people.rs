@@ -14,12 +14,13 @@ const LIST: &str = "people.json";
 const FOLDER: &str = "people";
 /// What belongs to one person. Voices, saved maps and songs serve everybody, and other files in a
 /// folder that somebody chose are not touched.
-pub const OWN: [&str; 11] = [
+pub const OWN: [&str; 12] = [
     crate::FILE,
     "paceborne.db-wal",
     "paceborne.db-shm",
     "live.json",
     "glance.json",
+    "first-page.html",
     "launch.json",
     "chat-key",
     "open-key",

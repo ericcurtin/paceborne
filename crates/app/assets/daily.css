@@ -337,6 +337,8 @@ textarea { resize: vertical; line-height: 1.45; }
 /* Coach, chat and report */
 .tight { gap: .375rem; }
 .advice { display: grid; grid-template-columns: minmax(0, 1fr); gap: .625rem; }
+.advice.is-coming { min-height: 10.5rem; align-content: start; }
+.advice.is-last > * { opacity: .6; }
 .because { border-left: 3px solid var(--lamp); padding-left: .875rem; display: grid; gap: .375rem; }
 .because ul { padding-left: 1.125rem; }
 .chat-log, .answers { display: grid; gap: .75rem; }

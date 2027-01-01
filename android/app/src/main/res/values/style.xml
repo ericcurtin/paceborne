@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- The first frame has the colour of the page in both themes. -->
     <color name="page">#F6F5F2</color>
     <style name="App" parent="Theme.AppCompat.DayNight.NoActionBar">
@@ -9,5 +9,7 @@
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
+        <!-- Else the system shows only the colour when the process already runs, as it does after the background job. -->
+        <item name="android:windowSplashScreenBehavior" tools:targetApi="33">icon_preferred</item>
     </style>
 </resources>

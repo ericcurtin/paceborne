@@ -424,7 +424,8 @@ impl Data {
     }
 }
 
-const OWN_FILES: [&str; 10] = [
+const OWN_FILES: [&str; 11] = [
+    crate::before::FILE,
     "live.json",
     "glance.json",
     "launch.json",

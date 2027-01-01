@@ -3,11 +3,11 @@
 //! answers come from Kotlin; both sides speak JSON.
 
 use paceborne_food::barcode;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{
     collections::HashMap,
-    path::PathBuf,
+    path::{Path, PathBuf},
     sync::{
         atomic::{AtomicU32, Ordering},
         Mutex, OnceLock, PoisonError,
@@ -28,7 +28,7 @@ fn channel() -> &'static Channel {
     })
 }
 
-#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Insets {
     pub top: f64,
@@ -36,6 +36,32 @@ pub struct Insets {
     pub left: f64,
     pub right: f64,
     pub keyboard: f64,
+}
+
+const INSETS: &str = "insets.json";
+
+impl Insets {
+    /// The edges as they were at the last start. The system tells them only when the page is
+    /// already there, and everything would move then.
+    pub fn kept(dir: &Path) -> Insets {
+        std::fs::read(dir.join(INSETS)).ok().and_then(|b| serde_json::from_slice(&b).ok()).unwrap_or_default()
+    }
+
+    pub fn keep(&self, dir: &Path) {
+        if self.keyboard == 0.0 && *self != Insets::default() && *self != Insets::kept(dir) {
+            if let Ok(text) = serde_json::to_vec(self) {
+                let _ = std::fs::write(dir.join(INSETS), text);
+            }
+        }
+    }
+
+    /// For the style of the page.
+    pub fn style(&self) -> String {
+        format!(
+            "--top:{}px;--bottom:{}px;--left:{}px;--right:{}px;--keyboard:{}px;",
+            self.top, self.bottom, self.left, self.right, self.keyboard
+        )
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]
@@ -345,6 +371,20 @@ pub fn offset_min() -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn edges_are_kept_for_the_next_start() {
+        let dir = std::env::temp_dir().join(format!("paceborne-insets-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        assert_eq!(super::Insets::kept(&dir), super::Insets::default());
+        let edges = super::Insets { top: 31.5, bottom: 24.0, ..Default::default() };
+        edges.keep(&dir);
+        // An open keyboard is not an edge.
+        super::Insets { keyboard: 300.0, ..edges.clone() }.keep(&dir);
+        assert_eq!(super::Insets::kept(&dir), edges);
+        assert!(edges.style().starts_with("--top:31.5px;--bottom:24px;"));
+        let _ = std::fs::remove_dir_all(dir);
+    }
 
     #[test]
     fn events_have_one_part_each() {
