@@ -15,8 +15,8 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 372 |
-| partial | 55 |
+| done | 374 |
+| partial | 53 |
 | planned | 84 |
 | needs a sensor | 4 |
 | needs other people | 10 |
@@ -54,7 +54,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Keep the screen on | Setting | done |  |
 | Lock the live screen against touches | Hold to unlock | done |  |
 | Live values on the lock screen | Ongoing notification on Android, Live Activity on iPhone | planned | iPhone part needs a small Swift extension |
-| Phone as a second display for a watch workout | Heart rate live from our own watch app | partial | The recording runs on the phone; the watch shows its time, distance and pace |
+| Phone as a second display for a watch workout | Heart rate live from our own watch app | done | The recording runs on the phone; the watch shows it, and starts, pauses and ends it. Used with a pretended watch over Bluetooth |
 | Reminder to end a workout after a long stop | Asks after some minutes without movement | partial | Not yet tried on a phone |
 | Detect walks, runs and rides without starting a recording | Suggestion from phone movement and from imported exercises | partial | Walks and runs from the steps of the day; rides only from imported exercises |
 | Confirm, change or refuse a detected activity | Review card with one tap | done |  |
@@ -191,7 +191,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Custom workout builder | Editor for run, ride and strength | done |  |
 | Repeat blocks and circuits | Groups with a repeat count | done |  |
 | Save favourite workouts | Saved list | done |  |
-| Follow a workout step by step on phone and watch | Phone first, watch with our own app | partial | On the phone; the watch shows no steps yet |
+| Follow a workout step by step on phone and watch | Phone first, watch with our own app | done | On the phone and with our own watch app. Used with a pretended watch over Bluetooth |
 | Plan sessions combined with story missions | Any plan session can carry a mission | done |  |
 | Leave or restart a plan | At any time, history kept | done |  |
 | Send workouts to other devices | Workout files for export | done | As a workout file for a watch or a bike computer |
