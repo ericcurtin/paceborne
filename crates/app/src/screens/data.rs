@@ -734,6 +734,12 @@ fn Taken(report: Report) -> Element {
     if report.cycle > 0 {
         lines.push(count(report.cycle, "day of your cycle", "days of your cycle"));
     }
+    if report.traces > 0 {
+        lines.push(count(report.traces, "heart trace", "heart traces"));
+    }
+    if report.notices > 0 {
+        lines.push(count(report.notices, "notice about your heartbeat", "notices about your heartbeat"));
+    }
     if !report.courses.is_empty() {
         lines.push(count(report.courses.len(), "route", "routes"));
     }

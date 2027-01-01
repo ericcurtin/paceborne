@@ -48,10 +48,10 @@ impl View {
 
     fn class(self) -> &'static str {
         match self {
-            View::Sea => "scene sea",
-            View::Rain => "scene rain",
-            View::Wind => "scene wind",
-            View::Stars | View::Nothing => "scene stars",
+            View::Sea => "vista sea",
+            View::Rain => "vista rain",
+            View::Wind => "vista wind",
+            View::Stars | View::Nothing => "vista starry",
         }
     }
 }

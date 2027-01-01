@@ -37,6 +37,8 @@ pub enum Item {
     Picture(Box<Picture>),
     /// Something that is known but not kept, in plain words.
     LeftOut(&'static str),
+    Notice(Notice),
+    Trace(Trace),
     /// What could not be read, in plain words. Reading goes on after it.
     Problem(String),
     /// Files done, and files in all.

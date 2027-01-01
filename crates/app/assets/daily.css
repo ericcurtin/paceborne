@@ -403,37 +403,39 @@ textarea { resize: vertical; line-height: 1.45; }
 .card { overflow-wrap: break-word; }
 
 /* Drawn scenes for quiet times. They are night pictures in both themes. */
-.scene { position: relative; overflow: hidden; width: 100%; min-height: 16rem; display: grid; border-radius: calc(var(--r) - 6px); isolation: isolate; color: #f3f5f8; background: linear-gradient(#0b1526, #1c3350 55%, #35516d); }
+.vista { position: relative; overflow: hidden; width: 100%; min-height: 16rem; display: grid; justify-items: center; border-radius: calc(var(--r) - 6px); isolation: isolate; color: #f3f5f8; background: linear-gradient(#0b1526, #1c3350 55%, #35516d); }
 .scene-back { position: absolute; inset: 0; z-index: -1; }
 .scene-back > * { position: absolute; }
 .scene-back svg { inset: 0; width: 100%; height: 100%; }
 .scene-text { display: grid; place-items: center; }
-.scene .scene-text { padding: 1rem; text-shadow: 0 1px 10px rgb(5 12 24 / .85), 0 0 2px rgb(5 12 24 / .7); }
-.scene .muted { color: #d3dae3; }
-.scene[data-still="true"] .scene-back * { animation-play-state: paused; }
-.scene.sea .scene-back svg { width: 200%; animation: scene-along 16s linear infinite; will-change: transform; }
-.scene.sea .one { fill: #24486a; animation-duration: 38s !important; } .scene.sea .two { fill: #1c3b59; animation-duration: 29s !important; animation-direction: reverse !important; }
-.scene.sea .three { fill: #142d47; animation-duration: 24s !important; } .scene.sea .four { fill: #0d2036; animation-duration: 33s !important; animation-direction: reverse !important; }
-.scene .moon { left: 68%; top: 14%; width: 2.75rem; aspect-ratio: 1; border-radius: 50%; background: #f4ecd6; box-shadow: 0 0 3rem .5rem rgb(244 236 214 / .28); }
-.scene .shine { left: calc(68% - .5rem); top: 54%; width: 3.75rem; height: 40%; background: linear-gradient(rgb(244 236 214 / .3), transparent); filter: blur(6px); }
-.scene.rain { background: linear-gradient(#1b2530, #33434f 60%, #46565f); }
-.scene.rain .far { fill: #2c3b45; } .scene.rain .near { fill: #1f2b33; }
-.scene.rain .fall { height: 200%; fill: none; stroke: #b9cbd8; stroke-linecap: round; animation: scene-fall 1.9s linear infinite; will-change: transform; }
-.scene.rain .slow { stroke-width: .7; opacity: .4; } .scene.rain .fast { stroke-width: 1.1; opacity: .5; animation-duration: 1.2s; }
-.scene.wind { background: linear-gradient(#2b3f63, #7a6b86 55%, #d79a78); }
-.scene.wind .far { fill: #4b4c68; } .scene.wind .near { fill: #2f3c46; }
-.scene.wind .grass { fill: none; stroke-linecap: round; transform-origin: bottom; animation: scene-sway 6s ease-in-out infinite alternate; will-change: transform; }
-.scene.wind .back { stroke: #22313a; stroke-width: 1.6; } .scene.wind .front { stroke: #131f27; stroke-width: 2.2; animation-duration: 4.4s; }
-.scene .cloud { left: 0; width: 46%; height: 12%; border-radius: 50%; background: rgb(255 238 226 / .2); filter: blur(9px); animation: scene-drift 90s linear infinite; will-change: transform; }
-.scene .cloud.a { top: 12%; } .scene .cloud.b { top: 26%; width: 34%; animation-duration: 70s; animation-delay: -30s; } .scene .cloud.c { top: 38%; width: 58%; animation-duration: 120s; animation-delay: -80s; }
-.scene.stars { background: linear-gradient(#070b16, #14203a 70%, #2a3a5a); }
-.scene.stars .sky { fill: #e9eefc; animation: scene-glow 7s ease-in-out infinite alternate; will-change: opacity; }
-.scene.stars .b { animation-duration: 11s; animation-delay: -4s; } .scene.stars .c { animation-duration: 16s; animation-delay: -9s; }
-.scene.stars .far { fill: #101a2e; } .scene.stars .near { fill: #090f1c; }
+.vista .scene-text { padding: 1rem; text-shadow: 0 1px 10px rgb(5 12 24 / .85), 0 0 2px rgb(5 12 24 / .7); }
+.vista .muted { color: #d3dae3; }
+.vista[data-still="true"] .scene-back * { animation-play-state: paused; }
+.vista.sea .scene-back svg { width: 200%; animation: scene-along 16s linear infinite; will-change: transform; }
+.vista.sea .one { fill: #24486a; animation-duration: 38s !important; } .vista.sea .two { fill: #1c3b59; animation-duration: 29s !important; animation-direction: reverse !important; }
+.vista.sea .three { fill: #142d47; animation-duration: 24s !important; } .vista.sea .four { fill: #0d2036; animation-duration: 33s !important; animation-direction: reverse !important; }
+.vista .moon { left: 68%; top: 14%; width: 2.75rem; aspect-ratio: 1; border-radius: 50%; background: #f4ecd6; box-shadow: 0 0 3rem .5rem rgb(244 236 214 / .28); }
+.vista .shine { left: calc(68% - .5rem); top: 54%; width: 3.75rem; height: 40%; background: radial-gradient(closest-side, rgb(244 236 214 / .4), transparent); filter: blur(6px); }
+.vista.rain { background: linear-gradient(#1b2530, #33434f 60%, #46565f); }
+.vista.rain .far { fill: #2c3b45; } .vista.rain .near { fill: #1f2b33; }
+.vista.rain .fall { height: 200%; fill: none; stroke: #b9cbd8; stroke-linecap: round; animation: scene-fall 1.9s linear infinite; will-change: transform; }
+.vista.rain .slow { stroke-width: .7; opacity: .4; } .vista.rain .fast { stroke-width: 1.1; opacity: .5; animation-duration: 1.2s; }
+.vista.wind { background: linear-gradient(#2b3f63, #7a6b86 55%, #d79a78); }
+.vista.wind .far { fill: #4b4c68; } .vista.wind .near { fill: #2f3c46; }
+.vista.wind .grass { fill: none; stroke-linecap: round; transform-origin: bottom; animation: scene-sway 6s ease-in-out infinite alternate; will-change: transform; }
+.vista.wind .back { stroke: #22313a; stroke-width: 1.6; } .vista.wind .front { stroke: #131f27; stroke-width: 2.2; animation-duration: 4.4s; }
+.vista .cloud { left: 0; width: 46%; height: 12%; border-radius: 50%; background: rgb(255 238 226 / .2); filter: blur(9px); animation: scene-drift 90s linear infinite; will-change: transform; }
+.vista .cloud.a { top: 12%; } .vista .cloud.b { top: 26%; width: 34%; animation-duration: 70s; animation-delay: -30s; } .vista .cloud.c { top: 38%; width: 58%; animation-duration: 120s; animation-delay: -80s; }
+.vista.starry { background: linear-gradient(#070b16, #14203a 70%, #2a3a5a); }
+.vista.starry .sky { fill: #e9eefc; animation: scene-glow 7s ease-in-out infinite alternate; will-change: opacity; }
+.vista.starry .b { animation-duration: 11s; animation-delay: -4s; } .vista.starry .c { animation-duration: 16s; animation-delay: -9s; }
+.vista.starry .far { fill: #101a2e; } .vista.starry .near { fill: #090f1c; }
 .whole { position: fixed; inset: 0; z-index: 60; margin: 0; padding: 0; border: 0; border-radius: 0; background: #070b16; gap: 0; grid-template-rows: 1fr; }
-.whole .scene { border-radius: 0; height: 100%; padding: calc(1rem + var(--top)) 1rem calc(5rem + var(--bottom)); }
+.whole .vista { border-radius: 0; height: 100%; padding: calc(1rem + var(--top)) 1rem calc(5rem + var(--bottom)); }
 .whole > .meter, .whole > .breath-left { display: none; }
-.whole > .actions { position: absolute; bottom: calc(1.25rem + var(--bottom)); left: 0; right: 0; }
+.sit .actions { align-items: center; }
+.whole > .actions { max-width: 28rem; margin-inline: auto; position: absolute; bottom: calc(1.25rem + var(--bottom)); left: 1rem; right: 1rem; }
+.whole > .actions .icon-button { background: var(--sunk); border-radius: 50%; }
 @keyframes scene-along { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @keyframes scene-fall { from { transform: translateY(-50%); } to { transform: translateY(0); } }
 @keyframes scene-sway { from { transform: skewX(4deg); } to { transform: skewX(-9deg); } }

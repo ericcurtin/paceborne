@@ -47,6 +47,9 @@ pub struct Report {
     pub calm: usize,
     /// Days with signs of the cycle.
     pub cycle: usize,
+    /// Notices of the watch about the rhythm of the heart.
+    pub notices: usize,
+    pub traces: usize,
     pub courses: Vec<Course>,
     pub first_ms: Option<i64>,
     pub last_ms: Option<i64>,
@@ -73,6 +76,8 @@ impl Report {
         self.meals += r.meals;
         self.calm += r.calm;
         self.cycle += r.cycle;
+        self.notices += r.notices;
+        self.traces += r.traces;
         self.courses.extend(r.courses);
         if let (Some(from), Some(to)) = (r.first_ms, r.last_ms) {
             self.span(from, to);

@@ -87,7 +87,7 @@ fn ToldRow(mission: String, title: String, number: u32, by: Told) -> Element {
     let app = use_context::<App>();
     let (mine, item) = (app.story.read().is_done(&mission), by.item.clone());
     rsx! {
-        li { class: "told",
+        li { class: "heard-part",
             button { class: "row", onclick: move |_| {
                     if !app.story.peek().knows(&mission) {
                         app.set_story(|s| { s.told.insert(mission.clone()); });

@@ -63,7 +63,7 @@ pub struct Span {
 
 const IN_TIME: &str = "(SELECT id FROM activity WHERE start_ms >= ?1 AND start_ms < ?2)";
 
-const MEDICAL: [&str; 2] = ["medicine", "record"];
+const MEDICAL: [&str; 4] = ["medicine", "record", "rhythm", "trace"];
 
 fn count(db: &Connection, sql: &str) -> Result<u64> {
     Ok(db.query_row(sql, [], |r| r.get::<_, i64>(0))?.unsigned_abs())

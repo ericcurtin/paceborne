@@ -27,7 +27,7 @@ use std::rc::Rc;
 /// What the last file held, until it is kept or left.
 static FOUND: GlobalSignal<Option<Rc<Found>>> = Signal::global(|| None);
 
-/// For the next person on this device.
+/// A file that was left without saving does not come back.
 pub fn forget() {
     *FOUND.write() = None;
 }
