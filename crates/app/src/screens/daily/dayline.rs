@@ -76,7 +76,7 @@ pub fn DayLinePage() -> Element {
     let day = *daily.day.read();
     let (from_ms, to_ms) = (midnight(day), midnight(day + Days::new(1)));
     let heart = use_memo(use_reactive!(|from_ms, to_ms| {
-        let _ = app.origins.read();
+        let _ = app.news.read();
         night::read(app, from_ms, to_ms, 96)
     }));
     let heart = heart.read().clone();

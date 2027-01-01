@@ -130,7 +130,7 @@ fn PulseAround() -> Element {
     let app = use_context::<App>();
     let daily = use_context::<Daily>();
     let list = use_memo(move || {
-        let _ = app.origins.read();
+        let _ = app.news.read();
         let since = today() - Days::new(BACK);
         let store = app.store();
         let store = store.borrow();

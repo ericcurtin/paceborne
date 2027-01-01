@@ -151,6 +151,7 @@ fn DayCard() -> Element {
                     }
                 }
             }
+            super::fresh::Newest {}
         }
     }
 }

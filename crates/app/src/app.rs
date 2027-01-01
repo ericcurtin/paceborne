@@ -230,6 +230,7 @@ fn Main(app: App) -> Element {
     let lock = Lock::provide(app);
     use_future(move || listen(app, atlas, data, training, watch, online, meet, lock));
     use_future(move || run::follow(app));
+    screens::fresh::use_looks(app);
     #[cfg(debug_assertions)]
     use_future(crate::steps::follow);
     use_future(move || async move {
@@ -366,8 +367,8 @@ async fn listen(
             if resumed {
                 run::stir();
                 app.phone.set(system::phone());
-                app.reload();
                 crate::night::take_in(app);
+                app.reload();
                 data.daily.reload();
                 screens::connect::refresh(app);
             }
@@ -460,15 +461,7 @@ async fn listen(
             crate::given::written(app, &result);
         }
         if let Some(read) = event.health_read {
-            app.reading.set(false);
-            app.reload();
-            if !read.failed.is_empty() && read.count == 0 {
-                app.warn(if system::IS_IPHONE {
-                    "The iPhone gave no health data. A copy of Paceborne that was signed without the right to read it cannot do so."
-                } else {
-                    "Health Connect did not answer. Paceborne tries again later."
-                });
-            }
+            screens::fresh::take(app, &read);
         }
     }
 }

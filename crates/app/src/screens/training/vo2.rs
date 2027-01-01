@@ -37,7 +37,7 @@ pub struct Given {
 
 /// The values of trackers in the last year, oldest first.
 pub fn given(app: App) -> Vec<Given> {
-    let _ = app.origins.read();
+    let _ = app.news.read();
     let now = midnight(today() + Days::new(1));
     let list = app.store().borrow().readings_of(Kind::Vo2Max, now - 365 * 86_400_000, now).unwrap_or_default();
     let given = |r: &Reading| {

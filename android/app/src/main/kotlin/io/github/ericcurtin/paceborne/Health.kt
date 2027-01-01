@@ -55,6 +55,8 @@ import android.health.connect.datatypes.units.Length
 import android.health.connect.datatypes.units.Mass
 import android.os.Build
 import android.os.OutcomeReceiver
+import android.os.Process
+import android.os.SystemClock
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -64,6 +66,7 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Reads Health Connect, the store on the phone that trackers, watches, scales and other apps write
@@ -74,7 +77,12 @@ object Health {
     private const val PAGE = 1000
 
     /** One read at a time. */
-    private val worker = Executors.newSingleThreadExecutor { Thread(it, "health").apply { isDaemon = true } }
+    private val worker = Executors.newSingleThreadExecutor {
+        Thread({
+            Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
+            it.run()
+        }, "health").apply { isDaemon = true }
+    }
     private val answers = Executors.newCachedThreadPool { Thread(it, "health-answers").apply { isDaemon = true } }
 
     /** none: this phone has no Health Connect. */
@@ -175,33 +183,53 @@ object Health {
         }
     }
 
-    /** Starts a read in the background. The screen hears about its end when it waits for it. */
-    fun read(context: Context, tell: Boolean, done: (() -> Unit)? = null) {
+    @Volatile
+    private var free = 0L
+
+    /** The start of the app comes first: a look that is on its way rests until the page is there, or for this long. */
+    fun rest(millis: Long) {
+        free = SystemClock.elapsedRealtime() + millis
+    }
+
+    /** Set while a look is waiting or on its way. */
+    private val busy = AtomicBoolean()
+
+    /** Kinds that could not be read are left alone until then. */
+    private var again = 0L
+
+    /**
+     * Looks for new records in the background, and tells the screen when it is there. With [force]
+     * somebody asked for it; otherwise a look that is still on its way is enough.
+     */
+    fun read(context: Context, force: Boolean, done: (() -> Unit)? = null) {
         if (Build.VERSION.SDK_INT < 34) {
             done?.invoke()
             return
         }
+        if (busy.getAndSet(true) && !force && done == null) return
         worker.execute {
+            busy.set(true)
             val failed = JSONArray()
             var count = 0
-            for (kind in kinds()) {
-                if (!has(context, kind.permission)) continue
-                try {
-                    count += readKind(context, kind)
-                } catch (e: Exception) {
-                    failed.put(JSONObject().put("kind", kind.name).put("why", (e.cause ?: e).message ?: e.javaClass.simpleName))
-                }
+            try {
+                count = look(context, force, failed)
+            } catch (e: Exception) {
+                failed.put(failure("all", e))
             }
-            if (tell) {
-                val result = JSONObject().put("count", count).put("failed", failed)
-                Native.event(JSONObject().put("health_read", result).toString())
-            }
+            busy.set(false)
+            val result = JSONObject().put("count", count).put("failed", failed)
+            Native.event(JSONObject().put("health_read", result).toString())
+            Widgets.renew(context, count > 0)
             done?.invoke()
         }
     }
 
+    private fun failure(kind: String, e: Exception) =
+        JSONObject().put("kind", kind).put("why", (e.cause ?: e).message ?: e.javaClass.simpleName)
+
     @TargetApi(34)
     private fun <A> wait(start: (OutcomeReceiver<A, HealthConnectException>) -> Unit): A {
+        while (SystemClock.elapsedRealtime() < free) Thread.sleep(50)
         val answer = CompletableFuture<A>()
         start(object : OutcomeReceiver<A, HealthConnectException> {
             override fun onResult(result: A) {
@@ -215,36 +243,97 @@ object Health {
         return answer.get(60, TimeUnit.SECONDS)
     }
 
+    /**
+     * One change token stands for all kinds that may be read, so a look without news is one short
+     * question. Only a kind that was not read before is read in full. Returns how many records are
+     * new, changed or gone.
+     */
     @TargetApi(34)
-    private fun <T : Record> readKind(context: Context, kind: Kind<T>): Int {
+    private fun look(context: Context, force: Boolean, failed: JSONArray): Int {
         val manager = manager(context) ?: return 0
         val prefs = context.getSharedPreferences("health", Context.MODE_PRIVATE)
-        val key = "token-${kind.name}"
+        val granted = kinds().filter { has(context, it.permission) }
+        if (granted.isEmpty()) return 0
+        val names = granted.map { it.name }.toSet()
+        // More history is there after its permission was given, so all is read once more.
         val history = has(context, "READ_HEALTH_DATA_HISTORY")
-        // More history is there after its permission was given, so it is read once more.
-        val old = prefs.getString(key, null).takeIf { prefs.getBoolean("$key-history", false) == history }
-        if (old != null) {
+        // A token does not answer any more when one of its kinds may not be read now.
+        val asked = prefs.getStringSet("asked", null).orEmpty()
+        val old = prefs.getString("token", null).takeIf { names.containsAll(asked) }
+        var known = if (old != null && prefs.getBoolean("history", false) == history) {
+            prefs.getStringSet("known", null).orEmpty().toSet()
+        } else {
+            emptySet()
+        }
+        val now = SystemClock.elapsedRealtime()
+        if (old != null && (known == names || (!force && now < again && asked == names))) {
             try {
-                return changes(context, manager, kind, old) { prefs.edit().putString(key, it).apply() }
-            } catch (_: ExecutionException) {
-                // A token is good for 30 days. After that everything is read again.
+                return changes(context, manager, old) { prefs.edit().putString("token", it).apply() }
+            } catch (e: ExecutionException) {
+                if (!expired(e)) throw e
+                known = emptySet()
             }
         }
-        // The token comes first, so that nothing falls between the two reads.
+        // The new token comes first, so that nothing falls between the reads.
         val token = wait<ChangeLogTokenResponse> {
-            manager.getChangeLogToken(ChangeLogTokenRequest.Builder().addRecordType(kind.type).build(), answers, it)
+            val request = ChangeLogTokenRequest.Builder().apply { granted.forEach { kind -> addRecordType(kind.type) } }
+            manager.getChangeLogToken(request.build(), answers, it)
         }.token
-        val now = Instant.now()
         var count = 0
-        var to = now
-        val first = now.minus(Duration.ofDays(if (history) 730 else 29))
+        if (old != null) {
+            try {
+                count += changes(context, manager, old) {}
+            } catch (e: ExecutionException) {
+                if (!expired(e)) throw e
+                known = emptySet()
+            }
+        }
+        prefs.edit().putString("token", token).putStringSet("asked", names).putStringSet("known", known)
+            .putBoolean("history", history).apply()
+        for (kind in granted) {
+            if (kind.name in known) continue
+            try {
+                count += first(context, manager, kind, history)
+                known = known + kind.name
+                prefs.edit().putStringSet("known", known).apply()
+            } catch (e: Exception) {
+                failed.put(failure(kind.name, e))
+            }
+        }
+        again = if (known == names) 0 else now + 15 * 60 * 1000L
+        return count
+    }
+
+    /** A token is good for about 30 days. */
+    @TargetApi(34)
+    private fun expired(e: ExecutionException) =
+        (e.cause as? HealthConnectException)?.errorCode == HealthConnectException.ERROR_INVALID_ARGUMENT
+
+    /** Everything of a kind that was not read before. */
+    @TargetApi(34)
+    private fun <T : Record> first(context: Context, manager: HealthConnectManager, kind: Kind<T>, history: Boolean): Int {
+        // Up to version 0.1.42 each kind had a token of its own. It still knows what is new.
+        val prefs = context.getSharedPreferences("health", Context.MODE_PRIVATE)
+        val key = "token-${kind.name}"
+        val own = prefs.getString(key, null).takeIf { prefs.getBoolean("$key-history", false) == history }
+        val drop = { prefs.edit().remove(key).remove("$key-history").apply() }
+        if (own != null) {
+            try {
+                return changes(context, manager, own) {}.also { drop() }
+            } catch (e: ExecutionException) {
+                if (!expired(e)) throw e
+            }
+        }
+        var count = 0
+        var to = Instant.now()
+        val first = to.minus(Duration.ofDays(if (history) 730 else 29))
         // Newest first, so that today is there at once.
         while (to > first) {
             val from = maxOf(first, to.minus(Duration.ofDays(14)))
             count += range(context, manager, kind, from, to)
             to = from
         }
-        prefs.edit().putString(key, token).putBoolean("$key-history", history).apply()
+        drop()
         return count
     }
 
@@ -257,24 +346,20 @@ object Health {
             val request = ReadRecordsRequestUsingFilters.Builder(kind.type).setTimeRangeFilter(filter).setPageSize(PAGE)
                 .apply { if (page != -1L) setPageToken(page) else setAscending(false) }.build()
             val answer = wait<ReadRecordsResponse<T>> { manager.readRecords(request, answers, it) }
-            store(context, kind, answer.records, emptyList())
-            count += answer.records.size
+            count += store(context, kind, answer.records, emptyList())
             page = answer.nextPageToken
         } while (page != -1L)
         return count
     }
 
     @TargetApi(34)
-    private fun <T : Record> changes(
-        context: Context, manager: HealthConnectManager, kind: Kind<T>, from: String, keep: (String) -> Unit,
-    ): Int {
+    private fun changes(context: Context, manager: HealthConnectManager, from: String, keep: (String) -> Unit): Int {
         var token = from
         var count = 0
         do {
             val answer = wait<ChangeLogsResponse> { manager.getChangeLogs(ChangeLogsRequest.Builder(token).setPageSize(PAGE).build(), answers, it) }
-            val records = answer.upsertedRecords.filter { kind.type.isInstance(it) }.map { kind.type.cast(it)!! }
-            store(context, kind, records, answer.deletedLogs.map { it.deletedRecordId })
-            count += records.size
+            for (kind in kinds()) count += pick(context, kind, answer.upsertedRecords)
+            count += store(context, kinds().first(), emptyList(), answer.deletedLogs.map { it.deletedRecordId })
             token = answer.nextChangesToken
             keep(token)
         } while (answer.hasMorePages())
@@ -282,8 +367,12 @@ object Health {
     }
 
     @TargetApi(34)
-    private fun <T : Record> store(context: Context, kind: Kind<T>, records: List<T>, deleted: List<String>) {
-        if (records.isEmpty() && deleted.isEmpty()) return
+    private fun <T : Record> pick(context: Context, kind: Kind<T>, records: List<Record>): Int =
+        store(context, kind, records.filter { kind.type.isInstance(it) }.map { kind.type.cast(it)!! }, emptyList())
+
+    /** Returns how many records were news. */
+    @TargetApi(34)
+    private fun <T : Record> store(context: Context, kind: Kind<T>, records: List<T>, deleted: List<String>): Int {
         val all = JSONArray()
         for (record in records) {
             val meta = record.metadata
@@ -300,8 +389,10 @@ object Health {
             kind.values(record, one)
             all.put(one)
         }
+        if (all.length() == 0 && deleted.isEmpty()) return 0
         val json = JSONObject().put("kind", kind.name).put("records", all).put("deleted", JSONArray(deleted))
         if (!Native.health(context.filesDir.path, json.toString())) error("the records could not be stored")
+        return all.length() + deleted.size
     }
 
     /**

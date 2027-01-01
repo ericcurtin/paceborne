@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use std::{
     fs, io,
     path::{Path, PathBuf},
+    sync::{PoisonError, RwLock, RwLockReadGuard},
 };
 
 const LIST: &str = "people.json";
@@ -26,6 +27,13 @@ pub const OWN: [&str; 11] = [
     "reminders.json",
     "emergency.json",
 ];
+
+static STAY: RwLock<()> = RwLock::new(());
+
+/// Nobody else gets the app while this is held, so work on another thread stays with one person's files.
+pub fn stay() -> RwLockReadGuard<'static, ()> {
+    STAY.read().unwrap_or_else(PoisonError::into_inner)
+}
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 enum Step {
@@ -98,6 +106,7 @@ pub fn turn_to(dir: &Path, person: u32) -> io::Result<()> {
     if list.now == person || !all(dir)?.contains(&person) {
         return Ok(());
     }
+    let _alone = STAY.write().unwrap_or_else(PoisonError::into_inner);
     write(dir, List { turn: Some((Step::Away, person)), ..list })?;
     settle(dir)
 }

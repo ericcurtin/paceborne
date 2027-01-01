@@ -8,13 +8,10 @@ import android.app.job.JobService
 import android.content.ComponentName
 import android.content.Context
 
-/** Reads new health records about once an hour, when somebody has allowed it. */
+/** Reads new health records every quarter of an hour, the shortest time that Android allows, when somebody has allowed it. */
 class HealthJob : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
-        Health.read(applicationContext, false) {
-            Widgets.refresh(applicationContext)
-            jobFinished(params, false)
-        }
+        Health.read(applicationContext, false) { jobFinished(params, false) }
         return true
     }
 
@@ -22,13 +19,15 @@ class HealthJob : JobService() {
 
     companion object {
         private const val ID = 7
+        private const val EVERY = 15 * 60 * 1000L
 
         fun plan(context: Context, on: Boolean) {
             val scheduler = context.getSystemService(JobScheduler::class.java)
             if (!on) return scheduler.cancel(ID)
-            if (scheduler.getPendingJob(ID) != null) return
+            // Older versions had planned it once an hour.
+            if (scheduler.getPendingJob(ID)?.intervalMillis == EVERY) return
             val job = JobInfo.Builder(ID, ComponentName(context, HealthJob::class.java))
-                .setPeriodic(60 * 60 * 1000L)
+                .setPeriodic(EVERY)
                 .setRequiresBatteryNotLow(true)
                 .setPersisted(true)
                 .build()

@@ -2,7 +2,7 @@
 //! One kind of value over time, against the person's own usual range.
 
 use super::{
-    data::{aside, Daily},
+    data::Daily,
     parts::{dots, Dot, Trend, Wait, Why},
     scores::has_topic,
 };
@@ -25,7 +25,7 @@ const SPANS: [(&str, u64); 4] = [("Week", 7), ("Month", 30), ("Quarter", 91), ("
 
 /// The days of a year are read only when somebody asks for them.
 async fn year(app: App, order: Vec<String>, kind: Kind) -> Numbers {
-    let read = move |store: &Store| {
+    let read = move |store: &mut Store| {
         let first = today() - Days::new(SPANS[3].1 + 28);
         let spans: Vec<Span> = first
             .iter_days()
@@ -34,7 +34,7 @@ async fn year(app: App, order: Vec<String>, kind: Kind) -> Numbers {
             .collect();
         store.history(kind, &spans, &order).map(|h| h.numbers()).unwrap_or_default()
     };
-    aside(app, read).await.unwrap_or_default()
+    app.aside(read).await.unwrap_or_default()
 }
 
 /// One dot for each week.

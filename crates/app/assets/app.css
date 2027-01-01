@@ -202,6 +202,10 @@ a.row { color: inherit; text-decoration: none; }
 .hero-side { flex: 1 1 7.25rem; min-width: 0; display: flex; flex-direction: column; gap: .75rem; }
 .hero-side div b { display: block; font-size: 1.1875rem; font-weight: 630; letter-spacing: -.015em; }
 .hero-side div span { font-size: .8125rem; color: var(--soft); }
+.newest { display: flex; align-items: center; margin: .25rem -.75rem -.75rem 0; }
+.newest .text-button { flex: 1; padding: 0; text-align: left; font-size: .8125rem; font-weight: 400; color: var(--soft); }
+.newest .icon-button { color: var(--soft); }
+.newest-list { margin: .5rem 0; padding: 0; list-style: none; }
 
 /* Charts */
 .line-chart { display: block; width: 100%; overflow: visible; }

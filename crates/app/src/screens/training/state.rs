@@ -144,7 +144,7 @@ pub fn provide(app: App) {
     });
     use_context_provider(|| training);
     let who = use_memo(move || {
-        app.origins.read();
+        app.news.read();
         entered(app)
     });
     use_effect(move || {

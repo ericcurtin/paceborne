@@ -151,8 +151,8 @@ fn of(app: App, daily: Daily, training: Training) -> Glance {
     out
 }
 
-/// Reads the numbers of today again without the screen, for example after the hourly look into
-/// Health Connect. What needs more work stays from the last time the app was open.
+/// Reads the numbers of today again without the screen, for example after a look into Health
+/// Connect in the background. What needs more work stays from the last time the app was open.
 pub fn refresh(dir: &Path) -> bool {
     let work = || -> Option<()> {
         let store = Store::open(dir).ok()?;

@@ -11,6 +11,7 @@ pub mod data;
 pub mod edit;
 pub mod film;
 pub mod fly;
+pub mod fresh;
 pub mod friends;
 pub mod health;
 pub mod heat;

@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Health Connect: the store on the phone that trackers write to.
 
-use super::sensors::Broadcast;
+use super::{
+    fresh::{look, Shared},
+    sensors::Broadcast,
+};
 use crate::{
     model::App,
     system,
@@ -86,18 +89,16 @@ pub fn kinds_allowed() -> String {
     }
 }
 
-/// Reads what is new, when anything may be read.
-pub fn refresh(mut app: App) {
-    if system::IS_IPHONE && !*app.sample.peek() && !*app.reading.peek() && last(app).is_some() {
-        app.reading.set(true);
-        system::act("health-read");
-    }
-    if system::IS_ANDROID && !*app.sample.peek() && !*app.reading.peek() && granted(&READ) > 0 {
-        app.reading.set(true);
-        system::act("health-read");
-        if app.profile.peek().health_daily {
-            system::ask(json!({ "do": "health-daily", "on": true }));
-        }
+/// Whether the health store may be asked at all.
+pub fn may_read(app: App) -> bool {
+    (system::IS_IPHONE && last(app).is_some()) || (system::IS_ANDROID && granted(&READ) > 0)
+}
+
+/// At a start and when somebody comes back.
+pub fn refresh(app: App) {
+    look(app, false);
+    if system::IS_ANDROID && !*app.sample.peek() && app.profile.peek().health_daily {
+        system::ask(json!({ "do": "health-daily", "on": true }));
     }
 }
 
@@ -194,7 +195,7 @@ pub fn Connect() -> Element {
 
 #[component]
 fn OnAndroid() -> Element {
-    let mut app = use_context::<App>();
+    let app = use_context::<App>();
     let ready = use_hook(|| system::ask(json!({ "do": "health-state" }))["state"] == "ready");
     let mut may = use_signal(|| granted(&READ));
     let mut more = use_signal(|| MORE.map(|m| granted(&[m]) == 1));
@@ -237,14 +238,14 @@ fn OnAndroid() -> Element {
                 p { class: "fine", "If nothing happens when you touch it, Android has stopped asking. " button { class: "text-button", style: "min-height:0;padding:0", onclick: |_| system::act("health-settings"), "Open its settings" } }
             } else {
                 div { class: "actions",
-                    button { class: "button small", disabled: reading, onclick: move |_| { app.reading.set(false); refresh(app); }, if reading { "Reading" } else { "Read now" } }
+                    button { class: "button small", disabled: reading, onclick: move |_| look(app, true), if reading { "Reading" } else { "Read now" } }
                     button { class: "button small second", onclick: |_| system::act("health-settings"), "Permissions" }
                 }
             }
         }
         if *may.read() > 0 {
             div { class: "rows",
-                Switch { title: "Keep up in the background", text: "About once an hour, also when the app is closed", on: daily, onchange: move |on: bool| {
+                Switch { title: "Keep up in the background", text: "Every quarter of an hour, also when the app is closed", on: daily, onchange: move |on: bool| {
                     if on && !more.peek()[1] { ask_for(&MORE[1..]); }
                     app.set(|p| p.health_daily = on);
                     system::ask(json!({ "do": "health-daily", "on": on }));
@@ -276,6 +277,7 @@ fn MakerApp() -> Element {
         system::health_apps()
     });
     rsx! {
+        Shared { others: !apps.read().is_empty() }
         section { class: "card",
             h2 { "The app of your tracker" }
             p { class: "muted", "The app of the maker stays installed: it sets the tracker up, updates it and fetches its data. It passes them on when you allow it once:" }

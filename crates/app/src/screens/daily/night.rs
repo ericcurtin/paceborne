@@ -68,7 +68,7 @@ fn HeartLine(
 pub fn HeartNight(sleep: Sleep) -> Element {
     let app = use_context::<App>();
     let line = use_memo(use_reactive!(|sleep| {
-        let _ = app.origins.read();
+        let _ = app.news.read();
         read(app, sleep.start_ms, sleep.end_ms, 100)
     }));
     let line = line.read().clone();
@@ -91,7 +91,7 @@ pub fn HeartNight(sleep: Sleep) -> Element {
 pub fn OxygenNight(sleep: Sleep) -> Element {
     let app = use_context::<App>();
     let line = use_memo(use_reactive!(|sleep| {
-        let _ = app.origins.read();
+        let _ = app.news.read();
         let readings = app.store().borrow().readings_of(Kind::Oxygen, sleep.start_ms, sleep.end_ms).unwrap_or_default();
         (readings.len() >= 12).then(|| Line::new(&readings, sleep.start_ms, sleep.end_ms, 60))
     }));
@@ -113,7 +113,7 @@ pub fn HeartDay() -> Element {
     let day = *daily.day.read();
     let (from_ms, to_ms) = (midnight(day), midnight(day + Days::new(1)));
     let line = use_memo(use_reactive!(|from_ms, to_ms| {
-        let _ = app.origins.read();
+        let _ = app.news.read();
         read(app, from_ms, to_ms, 144)
     }));
     let line = line.read().clone();

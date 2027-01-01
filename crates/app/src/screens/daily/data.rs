@@ -31,8 +31,8 @@ pub struct Daily {
     /// A workout as it was changed for this day, on its way to the screen that leads through it.
     pub ready: Signal<Option<Workout>>,
     turn: Signal<u32>,
-    /// When the earlier days were last gone through.
-    looked: Signal<Option<Instant>>,
+    /// When the earlier days may be gone through again.
+    look: Signal<Option<Instant>>,
 }
 
 /// The parts of the profile that change what is worked out.
@@ -63,7 +63,7 @@ pub fn provide(app: App) {
             day: Signal::new(today()),
             ready: Signal::new(None),
             turn: Signal::new(0),
-            looked: Signal::new(None),
+            look: Signal::new(None),
         }
     });
     let body = use_memo(move || of_body(&app.profile.read()));
@@ -74,8 +74,7 @@ pub fn provide(app: App) {
         (s.sleep_hours, s.work.clone(), s.wake, limits, s.least)
     });
     use_effect(move || {
-        // Every reading of the database sets the sources again.
-        let _ = (app.origins.read(), app.activities.read(), weighs.read());
+        let _ = (app.news.read(), app.activities.read(), weighs.read());
         daily.work(body.read().clone());
     });
     super::remind::follow(app, daily);
@@ -126,11 +125,6 @@ impl Daily {
             if *self.turn.peek() != turn {
                 return;
             }
-            let store = app.store();
-            let diary = Diary::read(&store.borrow(), today());
-            if *self.diary.peek() != diary {
-                self.diary.set(diary.clone());
-            }
             let (now_ms, offset_min) = now();
             let given = Given {
                 profile,
@@ -140,20 +134,16 @@ impl Daily {
                 offset_min,
             };
             let settings = self.settings.peek().clone();
-            let known = if *app.sample.peek() {
-                Some(Known::new(&store.borrow(), &given, &settings, &diary))
-            } else {
-                let dir = app.dir();
-                let (send, answer) = tokio::sync::oneshot::channel();
-                let _ = std::thread::Builder::new().name("daily".into()).spawn(move || {
-                    if let Ok(store) = Store::open(&dir) {
-                        let _ = send.send(Known::new(&store, &given, &settings, &diary));
-                    }
-                });
-                answer.await.ok()
+            let work = move |store: &mut Store| {
+                let diary = Diary::read(store, today());
+                (Known::new(store, &given, &settings, &diary), diary)
             };
+            let known = app.aside(work).await;
             if *self.turn.peek() == turn {
-                if let Some(known) = known {
+                if let Some((known, diary)) = known {
+                    if *self.diary.peek() != diary {
+                        self.diary.set(diary);
+                    }
                     let old = self.known.peek().clone();
                     // Earlier days that were found are nothing that was done just now.
                     if let Some(old) = old.filter(|old| old.past == known.past) {
@@ -172,12 +162,13 @@ impl Daily {
         if *self.app.sample.peek() {
             return;
         }
-        let last = self.looked.peek().map_or(REST, |at| at.elapsed());
-        tokio::time::sleep(REST.saturating_sub(last).max(Duration::from_secs(4))).await;
-        if *self.turn.peek() != turn {
+        let wait = self.look.peek().map_or(Duration::ZERO, |at| at.saturating_duration_since(Instant::now()));
+        tokio::time::sleep(wait.max(Duration::from_secs(4))).await;
+        if *self.turn.peek() != turn || !*self.app.awake.peek() {
             return;
         }
-        self.looked.set(Some(Instant::now()));
+        let start = Instant::now();
+        self.look.set(Some(start + REST));
         let (now_ms, offset_min) = now();
         let given = Given {
             profile: self.app.profile.peek().clone(),
@@ -187,7 +178,10 @@ impl Daily {
             offset_min,
         };
         let settings = self.settings.peek().clone();
-        if aside(self.app, move |store| super::past::refresh(store, &given, &settings)).await == Some(true) {
+        let new = self.app.aside(move |store| super::past::refresh(store, &given, &settings)).await;
+        // Years of values take a while, and new ones come all day. So it works for a small part of the time.
+        self.look.set(Some(start + REST.max(start.elapsed() * 200)));
+        if new == Some(true) {
             self.work(self.app.profile.peek().clone());
         }
     }
@@ -301,7 +295,8 @@ impl Daily {
             self.app.warn(FULL);
             return false;
         }
-        // At once, because the lists of the diary are on the screen.
+        // At once, because the lists of the diary are on the screen. What is being worked out is older.
+        *self.turn.write() += 1;
         self.diary.set(Diary::read(&self.app.store().borrow(), today()));
         self.app.reload();
         true
@@ -356,19 +351,4 @@ pub fn clock_of(e: &Entry) -> String {
 /// A number that somebody typed, with a comma or a point.
 pub fn number(text: &str) -> Option<f64> {
     text.trim().replace(',', ".").parse::<f64>().ok().filter(|v| v.is_finite())
-}
-
-/// Reads much from the store without holding up the screen. The sample is only in memory and is read in place.
-pub async fn aside<T: Send + 'static>(app: App, read: impl FnOnce(&Store) -> T + Send + 'static) -> Option<T> {
-    if *app.sample.peek() {
-        return Some(read(&app.store().borrow()));
-    }
-    let dir = app.dir();
-    let (send, answer) = tokio::sync::oneshot::channel();
-    let _ = std::thread::Builder::new().name("aside".into()).spawn(move || {
-        if let Ok(store) = Store::open(&dir) {
-            let _ = send.send(read(&store));
-        }
-    });
-    answer.await.ok()
 }

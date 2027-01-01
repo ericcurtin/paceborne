@@ -25,7 +25,7 @@ pub fn follow(app: App) {
         return;
     }
     use_effect(move || {
-        let _ = (app.activities.read(), app.origins.read());
+        let _ = (app.activities.read(), app.news.read());
         if app.profile.read().health_write {
             next(app);
         }

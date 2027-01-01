@@ -3,7 +3,7 @@
 
 use crate::{options::Options, system};
 use chrono::{DateTime, Datelike as _, Days, FixedOffset, Local, NaiveDate, TimeZone as _, Utc};
-use dioxus::prelude::*;
+use dioxus::{core::spawn_forever, prelude::*};
 use paceborne_core::{Activity, Sport};
 use paceborne_health::Day;
 use paceborne_store::{Profile, Store, StoryProgress};
@@ -231,6 +231,10 @@ pub struct App {
     pub sample: Signal<bool>,
     pub days: Signal<BTreeMap<NaiveDate, Day>>,
     pub origins: Signal<Vec<(String, i64)>>,
+    /// Counts up when the values of the days, the nights or the sources may have changed.
+    pub news: Signal<u32>,
+    /// The number of the last request to read them again.
+    turn: Signal<u32>,
     /// Answers of the system to the last request for permissions.
     pub asked: Signal<system::Asked>,
     pub found: Signal<Vec<system::Found>>,
@@ -312,6 +316,13 @@ pub fn ago(ms: i64) -> String {
     }
 }
 
+fn read_day(store: &Store, date: NaiveDate, order: &[String]) -> Day {
+    let (from, to) = (midnight(date), midnight(date + Days::new(1)));
+    let readings = store.readings(from, to).unwrap_or_default();
+    let sleeps = store.sleeps(from, to).unwrap_or_default();
+    Day::new(&readings, &sleeps, from, to, order)
+}
+
 impl App {
     /// Opens the database. A damaged or newer one is reported and left untouched.
     pub fn create(options: &Options) -> Result<App, String> {
@@ -355,6 +366,8 @@ impl App {
             sample: Signal::new(options.sample),
             days: Signal::new(BTreeMap::new()),
             origins: Signal::new(store.origins().unwrap_or_default()),
+            news: Signal::new(0),
+            turn: Signal::new(0),
             asked: Signal::new(system::Asked::default()),
             found: Signal::new(Vec::new()),
             linked: Signal::new(Vec::new()),
@@ -466,7 +479,25 @@ impl App {
         }
     }
 
-    /// Reads again what another process may have written.
+    /// Does something with the data away from the screen. Only the made-up data, which is in memory, is used in place.
+    pub async fn aside<T: Send + 'static>(self, work: impl FnOnce(&mut Store) -> T + Send + 'static) -> Option<T> {
+        if *self.sample.peek() {
+            return Some(work(&mut self.store().borrow_mut()));
+        }
+        let dir = self.dir();
+        let (send, answer) = tokio::sync::oneshot::channel();
+        let run = move || {
+            let _one = paceborne_store::people::stay();
+            if let Ok(mut store) = Store::open(&dir) {
+                let _ = send.send(work(&mut store));
+            }
+        };
+        std::thread::Builder::new().name("aside".into()).spawn(run).ok()?;
+        answer.await.ok()
+    }
+
+    /// Reads again what another process may have written. The values of the days follow a moment
+    /// later, and what is on the screen stays there until then.
     pub fn reload(mut self) {
         let store = self.store();
         let store = store.borrow();
@@ -481,8 +512,25 @@ impl App {
                 self.profile.set(profile);
             }
         }
-        self.origins.set(store.origins().unwrap_or_default());
-        self.days.write().clear();
+        let turn = *self.turn.peek() + 1;
+        self.turn.set(turn);
+        let mut dates: Vec<NaiveDate> = self.days.peek().keys().copied().collect();
+        if !dates.contains(&today()) {
+            dates.push(today());
+        }
+        let order = self.profile.peek().origins.clone();
+        spawn_forever(async move {
+            let read = self.aside(move |store| {
+                let days = dates.into_iter().map(|date| (date, read_day(store, date, &order))).collect();
+                (store.origins().unwrap_or_default(), days)
+            });
+            let Some((origins, days)) = read.await else { return };
+            if *self.turn.peek() == turn {
+                self.origins.set(origins);
+                self.days.set(days);
+                *self.news.write() += 1;
+            }
+        });
     }
 
     pub fn activity(self, id: &str) -> Option<Activity> {
@@ -528,12 +576,7 @@ impl App {
         if let Some(day) = self.days.read().get(&date) {
             return day.clone();
         }
-        let (from, to) = (midnight(date), midnight(date + Days::new(1)));
-        let store = self.store();
-        let store = store.borrow();
-        let readings = store.readings(from, to).unwrap_or_default();
-        let sleeps = store.sleeps(from, to).unwrap_or_default();
-        let day = Day::new(&readings, &sleeps, from, to, &self.profile.read().origins);
+        let day = read_day(&self.store().borrow(), date, &self.profile.read().origins);
         let mut days = self.days;
         // Written outside of the drawing of the screen, which must not change what it reads.
         let copy = day.clone();

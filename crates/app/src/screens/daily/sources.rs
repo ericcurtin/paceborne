@@ -2,11 +2,12 @@
 //! Who sent what, when it last did, and whom to trust first for each kind of value.
 
 use super::{
-    data::{aside, Daily},
+    data::Daily,
     parts::{Wait, Why},
 };
 use crate::{
     model::{ago, App, Screen},
+    screens::fresh::use_sent,
     system::origin_name,
     ui::{
         icons::{Glyph, Icon},
@@ -14,7 +15,7 @@ use crate::{
     },
 };
 use dioxus::prelude::*;
-use paceborne_health::Kind;
+use paceborne_health::{merge, Kind};
 use std::collections::BTreeMap;
 
 /// The name under which the order of the nights is kept.
@@ -37,23 +38,19 @@ fn higher(names: &[String], origin: &str) -> Vec<String> {
 }
 
 fn sort(names: &mut [(String, i64)], order: &[String]) {
-    names.sort_by_key(|o| (order.iter().position(|x| *x == o.0).unwrap_or(order.len()), -o.1));
+    names.sort_by_key(|o| (merge::rank(order, &o.0), -o.1));
 }
 
 #[component]
 pub fn SourcesPage() -> Element {
     let app = use_context::<App>();
     let daily = use_context::<Daily>();
-    // Read again whenever new values came in.
-    let sent = use_resource(move || {
-        let _ = app.origins.read();
-        aside(app, |store| store.deliveries().unwrap_or_default())
-    });
+    let sent = use_sent(app);
     let sent = sent.read();
-    let Some(Some(sent)) = sent.as_ref() else { return rsx! { Head { title: "Sources" } Wait {} } };
+    let Some(sent) = sent.as_ref() else { return rsx! { Head { title: "Sources" } Wait {} } };
     let mut kinds: BTreeMap<String, Vec<(String, i64)>> = BTreeMap::new();
     let mut origins: BTreeMap<String, (i64, Vec<&'static str>)> = BTreeMap::new();
-    for (kind, origin, ms) in sent {
+    for (kind, origin, ms) in sent.iter() {
         kinds.entry(kind.clone()).or_default().push((origin.clone(), *ms));
         let o = origins.entry(origin.clone()).or_default();
         o.0 = o.0.max(*ms);
@@ -93,7 +90,7 @@ pub fn SourcesPage() -> Element {
                         }
                     }
                 }
-                p { class: "fine after", "When several sources saw the same walk, only the upper one is counted for that quarter of an hour. The arrow moves a source up. As long as you have not chosen, the source that saw more of the day comes first, and for single values the newest one." }
+                p { class: "fine after", "When several sources saw the same walk, only the upper one is counted for that quarter of an hour. The arrow moves a source up. As long as you have not chosen, a tracker comes before the phone, then the source that saw more of the day, and for single values the newest one." }
                 Why { topic: "sources", text: "How sources are joined" }
             }
             for (kind, list, chosen) in several {

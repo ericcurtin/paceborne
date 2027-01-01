@@ -110,6 +110,7 @@ pub fn Health() -> Element {
         TabHead { title: "Health" }
         if has {
             DayPick { day: daily.day }
+            super::fresh::Newest {}
             if let Some(k) = known.as_ref() { Scores { k: Keep(k.clone()), day: *daily.day.read() } } else { Wait {} }
         } else {
             div { class: "card",

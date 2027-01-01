@@ -21,6 +21,7 @@ pub mod merge;
 pub mod pairs;
 pub mod peers;
 pub mod readiness;
+pub mod sharing;
 pub mod sleep;
 pub mod stats;
 pub mod stress;

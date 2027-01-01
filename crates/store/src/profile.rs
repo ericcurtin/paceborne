@@ -105,7 +105,7 @@ pub struct Profile {
     pub meters: Vec<Sensor>,
     /// Where daily values come from, the most trusted first.
     pub origins: Vec<String>,
-    /// Read Health Connect about once an hour.
+    /// Read Health Connect every quarter of an hour, also while the app is closed.
     pub health_daily: bool,
     /// Write own recordings to Health Connect.
     pub health_write: bool,

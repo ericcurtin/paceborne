@@ -79,7 +79,7 @@ object Bridge {
             "bluetooth-settings" -> open(activity, listOf(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)))
             "health-settings" -> open(activity, Health.settings(activity))
             "health-state" -> out.put("state", Health.state(activity)).put("records", Health.keepsRecords(activity))
-            "health-read" -> Health.read(activity.applicationContext, true)
+            "health-read" -> Health.read(activity.applicationContext, ask.optBoolean("force"))
             "health-records" -> Health.records(activity.applicationContext)
             "health-daily" -> HealthJob.plan(activity, ask.getBoolean("on"))
             "health-write" -> Health.write(activity.applicationContext, ask.getJSONObject("activity"))

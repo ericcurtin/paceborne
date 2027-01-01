@@ -43,6 +43,11 @@ object Widgets {
         draw(context)
     }
 
+    /** After a look at the health store: only when it brought news, or when the numbers are of another day. */
+    fun renew(context: Context, news: Boolean) {
+        if (news || glance(context) == null) refresh(context)
+    }
+
     private fun ids(context: Context, widget: Class<*>): IntArray =
         AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, widget))
 
@@ -78,14 +83,14 @@ object Widgets {
         val next = glance?.takeIf { open }?.let { it.optJSONObject("session") ?: it.optJSONObject("mission") }
         views.setTextViewText(R.id.next, next?.text("title") ?: "Start a recording")
         views.setTextViewText(R.id.next_text, next?.text("text") ?: if (open) glance?.text("sport").orEmpty() else "Paceborne")
-        views.setOnClickPendingIntent(R.id.next_box, TrackService.open(context, next?.text("open") ?: "start"))
+        views.setOnClickPendingIntent(R.id.next_box, TrackService.open(context, next?.text("open") ?: "go"))
         views.setOnClickPendingIntent(android.R.id.background, TrackService.open(context, "today"))
         return views
     }
 
     private fun start(context: Context): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_start)
-        views.setOnClickPendingIntent(R.id.go, TrackService.open(context, "start"))
+        views.setOnClickPendingIntent(R.id.go, TrackService.open(context, "go"))
         views.setOnClickPendingIntent(R.id.mission, TrackService.open(context, "story"))
         views.setOnClickPendingIntent(R.id.weigh, TrackService.open(context, "daily:weight"))
         val drink = Intent(context, DrinkReceiver::class.java)
@@ -111,7 +116,7 @@ object Widgets {
         }
         try {
             manager.dynamicShortcuts = listOf(
-                one("start", "Start", R.drawable.ic_go),
+                one("go", "Start", R.drawable.ic_go),
                 one("story", "Next mission", R.drawable.ic_story),
                 one("daily:water", "Log water", R.drawable.ic_water),
                 one("daily:weight", "Log weight", R.drawable.ic_scale),
@@ -189,7 +194,7 @@ class StartTile : TileService() {
 
     @Suppress("DEPRECATION", "StartActivityAndCollapseDeprecated")
     override fun onClick() = unlockAndRun {
-        val screen = if (running()) "live" else "start"
+        val screen = if (running()) "live" else "go"
         if (Build.VERSION.SDK_INT >= 34) {
             startActivityAndCollapse(TrackService.open(this, screen))
         } else {
