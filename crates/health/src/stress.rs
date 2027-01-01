@@ -9,6 +9,7 @@ use crate::{
 use serde::Serialize;
 
 const MIN: i64 = 60_000;
+const HOUR: i64 = 60 * MIN;
 /// Length of a block of the day view.
 pub const BLOCK: i64 = 15 * MIN;
 /// The heart needs this long after movement, in minutes.
@@ -46,6 +47,19 @@ pub(crate) fn quiet(readings: &[Reading], sleeps: &[Sleep], busy: &[(i64, i64)])
     out
 }
 
+/// When the day begins for this page. Without a sleep the tracker wrote down, or before it did,
+/// a heart at night is most likely one asleep and would look far too calm.
+fn is_up(readings: &[Reading], sleeps: &[Sleep], (from_ms, to_ms): (i64, i64)) -> i64 {
+    let noon = (from_ms + 12 * HOUR).min(to_ms);
+    if sleeps.iter().any(|s| s.start_ms < noon && s.end_ms > from_ms) {
+        return from_ms;
+    }
+    let early = from_ms + 4 * HOUR;
+    let steps = readings.iter().filter(|r| r.kind == Kind::Steps && r.value >= 10.0);
+    let first = steps.map(|r| r.start_ms).filter(|ms| (early..to_ms).contains(ms)).min();
+    first.unwrap_or(from_ms + 6 * HOUR)
+}
+
 /// The own quiet heart rate by day.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
 pub struct Base {
@@ -64,7 +78,8 @@ pub fn base(readings: &[Reading], sleeps: &[Sleep], busy: &[(i64, i64)], days: &
     let mut middles = Vec::new();
     let mut spreads = Vec::new();
     for (from, to) in days {
-        let mine: Vec<f64> = all.iter().filter(|q| q.0 >= *from && q.0 < *to).map(|q| q.1).collect();
+        let up = is_up(readings, sleeps, (*from, *to));
+        let mine: Vec<f64> = all.iter().filter(|q| q.0 >= up && q.0 < *to).map(|q| q.1).collect();
         if mine.len() >= LEAST {
             middles.extend(median(&mine));
             spreads.extend(spread(&mine));
@@ -143,7 +158,8 @@ pub fn day(
         Err(m) => return none(vec![m.clone()]),
     };
     let all = quiet(readings, sleeps, busy);
-    let mine: Vec<(i64, f64)> = all.into_iter().filter(|q| q.0 >= from_ms && q.0 < to_ms).collect();
+    let up = is_up(readings, sleeps, (from_ms, to_ms));
+    let mine: Vec<(i64, f64)> = all.into_iter().filter(|q| q.0 >= up && q.0 < to_ms).collect();
     if mine.len() < LEAST {
         let why = format!("{} minutes with a heart rate at rest were seen, {LEAST} are needed.", mine.len());
         return none(vec![Missing::new("Heart rate at rest", why)]);
@@ -198,7 +214,6 @@ mod tests {
     use super::*;
     use crate::history::tests::reading;
 
-    const HOUR: i64 = 60 * MIN;
     const DAY: i64 = 24 * HOUR;
 
     /// Heart rate every minute from 8 to 20 o'clock with a walk at noon.
@@ -250,6 +265,19 @@ mod tests {
         let without = day(&ride, &[], &[(14 * DAY + 17 * HOUR, 14 * DAY + 20 * HOUR)], &b, None, span);
         assert!(without.minutes[3] == 0.0 && without.word == "As usual");
         assert!(day(&ride, &[], &[], &b, None, span).minutes[3] > 100.0);
+    }
+
+    #[test]
+    fn a_night_without_a_sleep_is_no_calm_day() {
+        let (past, days) = weeks();
+        let b = base(&past, &[], &[], &days);
+        let (zero, span) = (14 * DAY, (14 * DAY, 15 * DAY));
+        let night: Vec<Reading> =
+            (0..5 * 60).map(|m| reading(Kind::Heart, zero + m * MIN, zero + m * MIN + MIN, 50.0, "band")).collect();
+        assert!(day(&night, &[], &[], &b, None, span).figure.value.is_none());
+        let mut all = heart(14, 68.0);
+        all.extend(night);
+        assert_eq!(day(&all, &[], &[], &b, None, span).word, "As usual");
     }
 
     #[test]
