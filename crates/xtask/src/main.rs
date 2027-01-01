@@ -10,6 +10,7 @@ mod images;
 mod notices;
 mod package;
 mod phone;
+mod speed;
 mod watch;
 
 use std::{
@@ -32,6 +33,8 @@ const HELP: &str = "Usage: cargo xtask <command>
                             android, android-emulator, linux, windows, macos, ios, ios-sim
   demo PLATFORM           Record the tour of the running app as a video:
                             android, ios-sim, linux, windows, macos
+  speed [APK]             Measure the installed app on a connected Android device: start, frames, memory.
+                          With a package, install it first and measure its first start too
 
 The version of a package comes from PACEBORNE_VERSION, or from Cargo.toml.";
 
@@ -49,6 +52,7 @@ fn main() -> ExitCode {
             package::package(target).map(|all| all.iter().for_each(|p| println!("{}", p.display())))
         }
         (Some("demo"), Some(platform)) => demo::run(platform),
+        (Some("speed"), package) => speed::run(package),
         _ => {
             println!("{HELP}");
             Ok(())
