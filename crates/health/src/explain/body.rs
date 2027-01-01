@@ -21,6 +21,15 @@ pub const TOPICS: &[Topic] = &[
         limits: "It cannot tell fat from muscle and says little about one person. It does not fit children, pregnancy, very muscular or old people. In people with roots in Asia, risks begin at lower values.",
     },
     Topic {
+        key: "fat-index",
+        title: "Fat for your height",
+        meaning: "The fat mass index: how much fat you carry in relation to your height, whatever you weigh with muscle.",
+        method: "The fat of your last weight with a body fat share, in kilograms, is divided by the height in metres twice. The usual band is 3 to 6 for men and 5 to 9 for women from 20 years. It was set so that at 25 years as many people fall outside of it as outside of the usual band of the body mass index.",
+        formula: "fat index = weight * body fat / 100 / height^2",
+        source: "Kelly and others 2009, PLoS ONE 4:e7038, table 4, from a survey of the people of the United States with X-ray scans.",
+        limits: "The bands come from X-ray scans of white people; those of the other groups in the survey were similar. Scales that measure body fat through the feet may be off by several per cent, so the word may be wrong near an edge. Not shown below 20 years or without your sex in the profile.",
+    },
+    Topic {
         key: "water-goal",
         title: "Suggested amount to drink",
         meaning: "About how much to drink in a day.",

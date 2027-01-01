@@ -12,7 +12,10 @@ use crate::{
 use dioxus::prelude::*;
 use paceborne_core::units::Scales;
 use paceborne_diary::{
-    body::{check_goal, lean_kg, mass_index, mass_index_word, trend, way, Goal, Measure, Weighing},
+    body::{
+        check_goal, fat_index, fat_index_word, lean_kg, mass_index, mass_index_word, trend, way, Goal, Measure,
+        Weighing,
+    },
     Item,
 };
 use paceborne_food::say::PLACES;
@@ -45,6 +48,11 @@ pub fn WeightPage() -> Element {
         _ => None,
     });
     let index = mass_index(now.map_or(0.0, |n| n.1), who.height_cm);
+    let adult = who.male.filter(|_| who.age.is_some_and(|a| a >= 20.0)).map(|m| m > 0.5);
+    let fat_part = last.zip(adult).and_then(|(w, male)| {
+        let figure = fat_index(&w, who.height_cm)?;
+        Some((figure.value?, male, figure))
+    });
     let save = move |()| {
         let (mut weight, mut fat) = (weight, fat);
         let Some(typed) = number(&weight.peek()) else { return app.warn("Type your weight first.") };
@@ -92,6 +100,9 @@ pub fn WeightPage() -> Element {
                         FigureTile { name: "Body mass index", text: format!("{:.1}", index.value.unwrap_or(0.0)), note: index.value.map(mass_index_word).unwrap_or("").to_string(), figure: index }
                         if let Some((w, lean)) = last.and_then(|w| { let lean = lean_kg(&w)?; Some((w, lean)) }) {
                             div { class: "tile", span { class: "tile-name", "Without fat" } b { "{show(lean)}" } span { "At {show(w.kg)} and {w.fat.unwrap_or(0.0):.1}\u{a0}% body fat" } }
+                        }
+                        if let Some((value, male, figure)) = fat_part {
+                            FigureTile { name: "Fat for your height", text: format!("{value:.1}"), note: fat_index_word(value, male), figure }
                         }
                     }
                 }

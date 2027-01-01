@@ -62,6 +62,24 @@ pub fn mass_index_word(value: f64) -> &'static str {
     }
 }
 
+/// Fat over the square of the height.
+pub fn fat_index(w: &Weighing, height_cm: Option<f64>) -> Option<Figure> {
+    let fat = w.kg * w.fat? / 100.0;
+    Some(Figure { topic: "fat-index", ..mass_index(fat, height_cm) })
+}
+
+/// The usual fat index of women and men from 20 years: Kelly and others 2009, PLoS ONE 4:e7038, table 4.
+pub const USUAL_FAT: [(f64, f64); 2] = [(5.0, 9.0), (3.0, 6.0)];
+
+pub fn fat_index_word(value: f64, male: bool) -> &'static str {
+    let (low, high) = USUAL_FAT[usize::from(male)];
+    match value {
+        v if v < low => "Below the usual band",
+        v if v <= high => "In the usual band",
+        _ => "Above the usual band",
+    }
+}
+
 /// Everything but fat, in kilograms.
 pub fn lean_kg(w: &Weighing) -> Option<f64> {
     w.fat.map(|f| w.kg * (1.0 - f / 100.0))
@@ -178,6 +196,13 @@ mod tests {
         assert!(check_goal(&goal(60.0, 0.5), 65.0, Some(170.0), Some(15.0)).is_err());
         assert!(check_goal(&goal(56.0, 0.3), 50.0, Some(175.0), Some(20.0)).is_ok(), "gaining is fine");
         assert_eq!(mass_index_word(mass_index(70.0, Some(175.0)).value.unwrap()), "In the usual band");
+        let index = fat_index(&Weighing { kg: 80.0, fat: Some(25.0) }, Some(200.0)).unwrap();
+        assert_eq!((index.value, index.topic), (Some(5.0), "fat-index"));
+        assert_eq!(
+            (fat_index_word(5.0, false), fat_index_word(6.1, true)),
+            ("In the usual band", "Above the usual band")
+        );
+        assert_eq!(fat_index(&Weighing { kg: 80.0, fat: None }, Some(200.0)), None);
         assert_eq!(lean_kg(&Weighing { kg: 80.0, fat: Some(25.0) }), Some(60.0));
     }
 }
