@@ -193,6 +193,7 @@ fn Scores(k: Keep, day: NaiveDate) -> Element {
                 text: match (night, sleep.and_then(|s| s.figure.value)) {
                     (Some(_), Some(v)) => format!("{}, {v:.0} of 100", sleep.map_or("", |s| s.word)),
                     (Some(_), None) => "No score".into(),
+                    _ if day == today() && daily::sleep::night_runs() => "The night is not over yet".into(),
                     _ => "Nothing recorded for this night".into(),
                 },
                 part: sleep.and_then(|s| s.figure.value).unwrap_or(0.0) / 100.0,

@@ -30,7 +30,7 @@ use paceborne_health::{
 };
 
 /// Before five in the morning most people are still to sleep, or asleep.
-fn night_runs() -> bool {
+pub fn night_runs() -> bool {
     Local::now().hour() < 5
 }
 
