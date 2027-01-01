@@ -14958,6 +14958,8 @@ log fast sentence voice dictate
 	anotar rápido rapido frase voz dictar
 long and easy
 	de sesión larga y suave
+longer
+	más largo
 lose
 	perder
 lost
@@ -15248,6 +15250,8 @@ set
 	serie
 sets
 	series
+shorter
+	más corto
 sick fever warning
 	enfermo enferma fiebre aviso
 side of the belly
@@ -15464,6 +15468,8 @@ until {1}
 	hasta el {1}
 up or down
 	subida o bajada
+uphill
+	cuesta arriba
 usual
 	habitual
 vaccinations that are due within a year

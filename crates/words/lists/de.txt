@@ -14958,6 +14958,8 @@ log fast sentence voice dictate
 	eintragen schnell satz stimme diktieren
 long and easy
 	lang und locker
+longer
+	länger
 lose
 	abnehmen
 lost
@@ -15248,6 +15250,8 @@ set
 	Satz
 sets
 	Sätze
+shorter
+	kürzer
 sick fever warning
 	krank fieber warnung
 side of the belly
@@ -15464,6 +15468,8 @@ until {1}
 	bis {1}
 up or down
 	hinauf oder hinab
+uphill
+	bergauf
 usual
 	üblich
 vaccinations that are due within a year
