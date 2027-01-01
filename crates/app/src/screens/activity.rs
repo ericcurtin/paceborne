@@ -10,7 +10,7 @@ use crate::{
     },
     system,
     ui::{
-        charts::Line,
+        charts::{reach, Line},
         counted,
         icons::{Glyph, Icon},
         parts::{Empty, Head, Segments, Sheet, Stat, Switch},
@@ -276,16 +276,25 @@ fn Chart(
         let value = values.get(i).copied().flatten().map_or_else(|| "\u{2013}".to_string(), |v| show.call(v));
         format!("{value} at {}", clock(seconds * i as f64 / last as f64))
     });
+    // The unit is in the head of the card already.
+    let plain = |v: f64| {
+        let text = show.call(v);
+        text.rsplit_once(char::is_whitespace).map_or_else(|| text.clone(), |(value, _)| value.to_string())
+    };
+    let side = reach(&values, covers).map(|(least, most)| [most, (least + most) / 2.0, least].map(plain));
     rsx! {
         section { class: "card",
             div { class: "section-head", style: "margin:0", h2 { "{title}" } span { class: "muted", {words.clone().unwrap_or(low)} } }
-            div { class: "scrub",
-                Line { values, label: title.clone(), tone, covers }
-                if let Some(i) = marked { i { style: "left:{i as f64 / last as f64 * 100.0:.1}%" } }
-                input { r#type: "range", min: "0", max: "{last}", value: "{marked.unwrap_or(0)}", "aria-label": "{title} along the way", "aria-valuetext": words.unwrap_or_default(),
-                    oninput: move |e| at.set(e.value().parse().ok()) }
+            div { class: "chart",
+                div { class: "scrub",
+                    Line { values, label: title.clone(), tone, covers }
+                    if let Some(i) = marked { i { style: "left:{i as f64 / last as f64 * 100.0:.1}%" } }
+                    input { r#type: "range", min: "0", max: "{last}", value: "{marked.unwrap_or(0)}", "aria-label": "{title} along the way", "aria-valuetext": words.unwrap_or_default(),
+                        oninput: move |e| at.set(e.value().parse().ok()) }
+                }
+                div { class: "chart-side", "aria-hidden": "true", for (i, text) in side.into_iter().flatten().enumerate() { span { key: "{i}", "{text}" } } }
+                div { class: "chart-names", span { "0:00" } span { "{clock(seconds / 2.0)}" } span { "{clock(seconds)}" } }
             }
-            div { class: "chart-names", span { "0:00" } span { "{clock(seconds / 2.0)}" } span { "{clock(seconds)}" } }
         }
     }
 }

@@ -9,6 +9,14 @@ use paceborne_core::{
 };
 use std::fmt::Write as _;
 
+/// From the least to the most of the values, widened evenly until it covers enough.
+pub fn reach(values: &[Option<f64>], covers: f64) -> Option<(f64, f64)> {
+    let known = || values.iter().flatten().copied();
+    let (least, most) = (known().fold(f64::INFINITY, f64::min), known().fold(f64::NEG_INFINITY, f64::max));
+    let wider = ((covers - (most - least)) / 2.0).max(0.0);
+    (known().count() > 1).then_some((least - wider, most + wider))
+}
+
 /// A line over time. Gaps in the values are gaps in the line.
 #[component]
 pub fn Line(
@@ -26,14 +34,10 @@ pub fn Line(
     #[props(default = 120)] height: u32,
     #[props(default = true)] fill: bool,
 ) -> Element {
-    let known: Vec<f64> = values.iter().flatten().copied().collect();
-    let least = low.unwrap_or_else(|| known.iter().copied().fold(f64::INFINITY, f64::min));
-    let most = high.unwrap_or_else(|| known.iter().copied().fold(f64::NEG_INFINITY, f64::max));
-    if known.len() < 2 || !least.is_finite() {
+    let Some((least, most)) = reach(&values, covers) else {
         return rsx! {};
-    }
-    let wider = ((covers - (most - least)) / 2.0).max(0.0);
-    let (least, most) = (least - wider, most + wider);
+    };
+    let (least, most) = (low.unwrap_or(least), high.unwrap_or(most));
     let span = (most - least).max(1e-6);
     let step = 600.0 / (values.len() - 1).max(1) as f64;
     let y = |v: f64| {
