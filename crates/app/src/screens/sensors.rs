@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 use crate::{
-    model::App,
+    model::{App, Screen},
     system,
     ui::{
         icons::{Glyph, Icon},
@@ -110,18 +110,20 @@ pub fn SensorsPage() -> Element {
 
 /// How a wrist tracker becomes a heart-rate sensor.
 #[component]
-pub fn Broadcast() -> Element {
+pub fn Broadcast(#[props(default)] elsewhere: bool) -> Element {
+    let app = use_context::<App>();
     rsx! {
         section { class: "card",
             h2 { "Wrist trackers and watches" }
             p { class: "muted", "Many watches and bands can send your pulse like a chest strap. The words differ a little between makers:" }
             ol { class: "steps",
                 li { div { "On the tracker, look in the quick settings or among the exercises for the " b { "heart-rate broadcast" } " and switch it on." } }
-                li { div { "Here, touch " b { "Search" } " and add the tracker." } }
+                li { div { if elsewhere { "Open the page Sensors, touch " } else { "Here, touch " } b { "Search" } " and add the tracker." } }
                 li { div { "When the tracker asks, allow it to share, and start." } }
                 li { div { "Some then say \"Go on with the equipment\" or \"Continue on the other device\". That is right: leave this page of the tracker open. Paceborne is the equipment, so go on here with " b { "Search" } "." } }
             }
             p { class: "fine", "Many trackers connect to one app at a time. If it does not show up here, close other apps that may hold it. Broadcasting uses more of its battery." }
+            if elsewhere { button { class: "button second full", onclick: move |_| app.open(Screen::Sensors), "Sensors" } }
         }
     }
 }

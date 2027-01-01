@@ -8,7 +8,7 @@ use crate::{
         icons::{Glyph, Icon},
         parts::Head,
     },
-    voices::{get, is_in_use, remove, stop, Fetching},
+    voices::{get, get_all, is_in_use, remove, stop, Fetching},
 };
 use dioxus::prelude::*;
 use paceborne_audio::shelf::{offer_for, offers, Offer, State};
@@ -16,19 +16,28 @@ use paceborne_audio::shelf::{offer_for, offers, Offer, State};
 #[component]
 pub fn VoicesPage() -> Element {
     let app = use_context::<App>();
+    let fetching = use_context::<Fetching>();
+    let _ = fetching.turn.read();
     let offers = offers();
+    let data = app.dir();
+    let wanted: Vec<Offer> = offers.iter().filter(|o| o.state(&data) != State::Here).cloned().collect();
+    let size = bytes(wanted.iter().map(|o| o.size).sum());
+    let device = if cfg!(any(target_os = "android", target_os = "ios")) { "phone" } else { "computer" };
     rsx! {
         Head { title: "Voices" }
-        p { class: "muted", "The coach and the first three missions have their voices already. Voices for more of the story can be loaded here. Without them the phone's own voice reads the lines, or you read them on the screen." }
+        p { class: "muted", "The coach and the first three missions have their voices already. Voices for more of the story can be loaded here. Without them the {device}'s own voice reads the lines, or you read them on the screen." }
         if offers.is_empty() {
             p { "There are no more voices yet." }
         } else {
+            if wanted.len() > 1 && fetching.now.read().is_none() {
+                button { class: "button full", disabled: is_in_use(app), onclick: move |_| get_all(app, fetching, wanted.clone()), "Get them all, {size}" }
+            }
             div { class: "rows",
                 for offer in offers { Pack { key: "{offer.name}", offer } }
             }
         }
         if is_in_use(app) { p { class: "muted", role: "status", "A run is not finished yet. Voices can be changed after it." } }
-        p { class: "fine", "The files come from this project's releases on GitHub, and only when you tap Get. GitHub sees the address of your connection, as every website does. Nothing about you, your runs or your health is sent. The voices are made by a computer. They are not recordings of actors." }
+        p { class: "fine", "The files come from this project's releases on GitHub, and only when you ask for them. GitHub sees the address of your connection, as every website does. Nothing about you, your runs or your health is sent. The voices are made by a computer. They are not recordings of actors." }
     }
 }
 
@@ -44,6 +53,7 @@ fn Pack(offer: Offer) -> Element {
     let size = bytes(offer.size);
     let text = match (&mine, state) {
         (Some(l), _) => format!("{} of {size}", bytes(l.bytes)),
+        _ if fetching.queue.read().iter().any(|o| o.name == offer.name) => format!("Waits for its turn, {size}"),
         (_, State::Here) => format!("On this device, {size}"),
         (_, State::Other) => format!("A new version is there, {size}"),
         (_, State::Missing) => size,
@@ -64,7 +74,7 @@ fn Pack(offer: Offer) -> Element {
                     button { class: "button small second", disabled: used || busy, "aria-label": "Remove {offer.what}", onclick: move |_| remove(app, fetching, &unwanted), "Remove" }
                 }
                 if state != State::Here {
-                    button { class: "button small", disabled: used || busy, "aria-label": "Get {offer.what}", onclick: move |_| get(app, fetching, wanted.clone()), "Get" }
+                    button { class: "button small second", disabled: used || busy, "aria-label": "Get {offer.what}", onclick: move |_| get(app, fetching, wanted.clone()), "Get" }
                 }
             }
         }

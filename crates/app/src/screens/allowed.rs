@@ -107,10 +107,10 @@ pub fn Allowed() -> Element {
             h2 { "Nothing is collected" }
             p { class: "muted", "Paceborne has no account, no advertising and no statistics about you. Your activities are not used for studies, for maps or to train anything, so there is no such choice to make. Everything below can stay off." }
         }
-        div { class: "columns",
-            div {
-                div { class: "section-head sub", h2 { if system::IS_PHONE { "What the phone allows" } else { "What the computer allows" } } }
-                if system::IS_PHONE {
+        div { class: if system::IS_PHONE { "columns" },
+            if system::IS_PHONE {
+                div {
+                    div { class: "section-head sub", h2 { "What the phone allows" } }
                     div { class: "rows",
                         for (given, icon, name, why, asks) in list.read().iter().cloned() {
                             Row { key: "{name}", icon, title: name, text: why, value: if given { "Allowed" } else { "Off" },
@@ -120,8 +120,6 @@ pub fn Allowed() -> Element {
                     }
                     p { class: "fine", "Touch one that is off and the phone asks you. To take one back, touch it and switch it off in the settings of the phone. If the phone no longer asks, they are there too. "
                         button { class: "text-button", style: "min-height:0;padding:0", onclick: |_| system::act("app-settings"), "Open them" } }
-                } else {
-                    p { class: "muted", "A computer has no position and no steps to ask for. Bluetooth is used only while you look for a sensor or record with one." }
                 }
             }
             div {
@@ -135,6 +133,9 @@ pub fn Allowed() -> Element {
                     Row { icon: Icon::Link, title: "Other assistants", text: "A program on this device can ask for values that you tick.", value: if open { "Open" } else { "Closed" }, onclick: move |()| app.open(Screen::Daily(daily::Page::Open)) }
                     Row { icon: Icon::People, title: "Friends and clubs", text: "A server that you choose gets only what you share.", value: if friends.is_in() { "On" } else { "Off" }, onclick: move |()| app.open(Screen::Friends(friends::Page::Home)) }
                     Row { icon: Icon::Voice, title: "Voices", text: "Loaded once when you ask for them. Nothing about you is sent.", onclick: move |()| app.open(Screen::Voices) }
+                }
+                if !system::IS_PHONE {
+                    p { class: "fine", "A computer has no position and no steps to ask for. Bluetooth is used only while you look for a sensor or record with one." }
                 }
             }
         }

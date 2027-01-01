@@ -6,6 +6,7 @@ use dioxus::prelude::*;
 use paceborne_audio::shelf::{KeepError, Offer};
 use paceborne_tracker::Host;
 use std::{
+    collections::VecDeque,
     path::Path,
     sync::{
         atomic::{AtomicBool, AtomicU64, Ordering},
@@ -30,6 +31,8 @@ pub struct Fetching {
     pub now: Signal<Option<Loading>>,
     /// Changes when a pack has come or gone.
     pub turn: Signal<u32>,
+    /// Packs that wait for their turn.
+    pub queue: Signal<VecDeque<Offer>>,
     stop: Signal<Arc<AtomicBool>>,
 }
 
@@ -37,6 +40,7 @@ pub fn provide() {
     use_context_provider(|| Fetching {
         now: Signal::new(None),
         turn: Signal::new(0),
+        queue: Signal::new(VecDeque::new()),
         stop: Signal::new(Arc::default()),
     });
 }
@@ -98,7 +102,16 @@ pub fn remove(app: App, mut fetching: Fetching, offer: &Offer) {
 
 pub fn stop(mut fetching: Fetching) {
     fetching.stop.peek().store(true, Ordering::Relaxed);
+    fetching.queue.write().clear();
     fetching.now.set(None);
+}
+
+/// One after the other, until the last, a stop or a fault.
+pub fn get_all(app: App, mut fetching: Fetching, offers: Vec<Offer>) {
+    let mut queue = VecDeque::from(offers);
+    let Some(first) = queue.pop_front() else { return };
+    fetching.queue.set(queue);
+    get(app, fetching, first);
 }
 
 pub fn get(app: App, mut fetching: Fetching, offer: Offer) {
@@ -106,6 +119,7 @@ pub fn get(app: App, mut fetching: Fetching, offer: Offer) {
         return app.warn("One download is running. Wait for it, or stop it first.");
     }
     if is_in_use(app) {
+        fetching.queue.write().clear();
         return app.warn(IN_USE);
     }
     let stop = Arc::new(AtomicBool::new(false));
@@ -153,7 +167,16 @@ pub fn get(app: App, mut fetching: Fetching, offer: Offer) {
             fetching.now.set(None);
         }
         fetching.turn += 1;
+        if result.is_err() {
+            fetching.queue.write().clear();
+        }
+        let next = fetching.queue.write().pop_front();
         match result {
+            Ok(()) if next.is_some() => {
+                if let Some(next) = next {
+                    get(app, fetching, next);
+                }
+            }
             Ok(()) => app.say(format!("{what} is on this device.")),
             Err(Trouble::Keep(KeepError::Stopped)) => app.say("Stopped."),
             Err(Trouble::Network) => app.warn("The voices could not be loaded. Try again later."),

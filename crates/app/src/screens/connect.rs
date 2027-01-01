@@ -6,7 +6,7 @@ use super::{
     sensors::Broadcast,
 };
 use crate::{
-    model::App,
+    model::{App, Screen},
     system,
     ui::{
         icons::{Glyph, Icon},
@@ -143,7 +143,7 @@ fn OnIPhone() -> Element {
                 } }
             }
         }
-        Broadcast {}
+        Broadcast { elsewhere: true }
     }
 }
 
@@ -213,6 +213,17 @@ fn OnAndroid() -> Element {
     let reading = *app.reading.read();
     let daily = app.profile.read().health_daily && more.read()[1];
     let write_on = app.profile.read().health_write && *writes.read();
+    if !system::IS_PHONE {
+        return rsx! {
+            Head { title: "Trackers and watches" }
+            section { class: "card",
+                h2 { "From a file" }
+                p { class: "muted", "A computer has no health store to read from. Bring in a file from your watch, your tracker or another app instead." }
+                button { class: "button lamp", onclick: move |_| app.open(Screen::Data), "Bring files in" }
+            }
+            Broadcast { elsewhere: true }
+        };
+    }
     if !ready {
         return rsx! {
             Head { title: "Trackers and watches" }
@@ -220,7 +231,7 @@ fn OnAndroid() -> Element {
                 h2 { "This phone has no Health Connect" }
                 p { class: "muted", "Paceborne reads trackers through Health Connect, which is part of Android from version 14 on. Heart-rate sensors work here all the same." }
             }
-            Broadcast {}
+            Broadcast { elsewhere: true }
         };
     }
     rsx! {
@@ -263,7 +274,7 @@ fn OnAndroid() -> Element {
             }
         }
         MakerApp {}
-        Broadcast {}
+        Broadcast { elsewhere: true }
     }
 }
 

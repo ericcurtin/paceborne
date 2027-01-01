@@ -53,6 +53,19 @@ fn square(middle: Pos) -> Bounds {
     Bounds { south: low.lat, west: low.lon, north: high.lat, east: high.lon }
 }
 
+/// All that was found, and the place it was found from. Of a long trail only what was searched.
+fn whole(found: &Found) -> Option<Bounds> {
+    let all =
+        Bounds::of(found.trails.iter().flat_map(|(t, _)| t.lines.iter().flatten().copied()).chain([found.middle]))?;
+    let most = square(found.middle);
+    Some(Bounds {
+        south: all.south.max(most.south),
+        west: all.west.max(most.west),
+        north: all.north.min(most.north),
+        east: all.east.min(most.east),
+    })
+}
+
 fn look(maps: &Maps, middle: Pos) -> Result<Found, Missing> {
     let found = trails::find(maps, square(middle))?;
     let mut trails: Vec<_> = found.trails.into_iter().map(|t| (t.away(middle), t)).map(|(d, t)| (t, d)).collect();
@@ -76,6 +89,8 @@ fn kind(net: Net) -> &'static str {
 fn away(meters: f64, units: Units) -> String {
     if meters < 100.0 {
         "right here".into()
+    } else if units == Units::Metric && meters < 995.0 {
+        format!("{:.0} m away", (meters / 10.0).round() * 10.0)
     } else {
         format!("{} away", units.distance_named(meters))
     }
@@ -126,7 +141,7 @@ pub fn TrailsPage() -> Element {
             match done {
                 Ok(Ok(found)) => {
                     only.set(0);
-                    chart.fit(Some(square(middle)));
+                    chart.fit(if found.trails.is_empty() { Some(square(middle)) } else { whole(&found) });
                     *LAST.write() = Some(Arc::new(found));
                 }
                 Ok(Err(why)) => trouble.set(Some(why)),
@@ -137,7 +152,9 @@ pub fn TrailsPage() -> Element {
     let place = use_hook(|| {
         let known = LAST.peek().as_ref().map(|f| f.middle);
         let place = known.or_else(|| ways::last_place(app));
+        let found = LAST.peek().clone().filter(|f| !f.trails.is_empty());
         match place {
+            Some(_) if found.is_some() => chart.fit(found.and_then(|f| whole(&f))),
             Some(p) => chart.fit(Some(square(p))),
             None => chart.go(Pos::new(48.0, 9.0), 4.2),
         }

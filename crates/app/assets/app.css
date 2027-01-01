@@ -439,7 +439,8 @@ table.plain th small { display: block; font-weight: 400; }
 .fold[open] summary::after { transform: rotate(-135deg); }
 .card.fold:not([open]) { gap: 0; }
 .fold .in-card .card { padding: 0; box-shadow: none; }
-.licence { padding: .25rem 1rem; }
+.licences { padding-block: .25rem; }
+.licence + .licence { border-top: 1px solid var(--line); }
 .licence-names { width: 100%; min-height: 2.75rem; padding: .5rem 0; text-align: left; font-size: .875rem; overflow-wrap: anywhere; }
 .licence pre { margin: 0; padding: .5rem 0 1rem; font-size: .8125rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 
@@ -472,7 +473,11 @@ table.plain th small { display: block; font-weight: 400; }
   .is-live .screen, .is-live .sample { max-width: 40rem; }
 }
 .columns, .columns > div { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
-@media (min-width: 52rem) { .chips { flex-wrap: wrap; } }
+@media (min-width: 52rem) {
+  .chips { flex-wrap: wrap; }
+  /* A button as wide as a window says no more than one of a hand's width. */
+  .screen > .button.full, .screen > .card > .button.full, .screen .data > .button { width: auto; min-width: 17rem; align-self: start; justify-self: start; }
+}
 @media (min-width: 52rem), (min-width: 44rem) and (max-height: 30rem) { .columns { display: grid; gap: 1.25rem; } .columns > div { gap: 1.25rem; } }
 
 /* A phone on its side is wide but low: a slim bar leaves the room to the page. */

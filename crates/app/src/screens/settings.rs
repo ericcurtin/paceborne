@@ -255,10 +255,14 @@ pub fn Licences() -> Element {
                 p { "Libraries with a choice of licences are used under the text shown here. Paceborne itself has the Apache licence 2.0." }
             }
         }
-        for (i, (names, text)) in parts.enumerate() {
-            section { key: "{i}", class: "card licence",
-                button { class: "licence-names", aria_expanded: open() == Some(i), onclick: move |_| open.set(if open() == Some(i) { None } else { Some(i) }), "{names}" }
-                if open() == Some(i) { pre { "{text}" } }
+        if !LICENCES.is_empty() {
+            section { class: "card licences",
+                for (i, (names, text)) in parts.enumerate() {
+                    div { key: "{i}", class: "licence",
+                        button { class: "licence-names", aria_expanded: open() == Some(i), onclick: move |_| open.set(if open() == Some(i) { None } else { Some(i) }), "{names}" }
+                        if open() == Some(i) { pre { "{text}" } }
+                    }
+                }
             }
         }
     }
