@@ -3,7 +3,7 @@
 
 use super::{open, Page};
 use crate::{
-    model::{day_name, today, App},
+    model::{day_name, today, week_of, App},
     ui::{
         icons::{Glyph, Icon},
         parts::Ring,
@@ -45,6 +45,9 @@ pub fn Trend(
     /// The value of today is not finished yet.
     #[props(default)]
     grows: bool,
+    /// Each value is the mean of the week that begins on its day.
+    #[props(default)]
+    weekly: bool,
     #[props(default)] tone: String,
     #[props(default = 140)] height: u32,
     #[props(default)] low: Option<f64>,
@@ -96,11 +99,16 @@ pub fn Trend(
         _ => "",
     };
     let sparse = n <= 45;
+    let named = |day: NaiveDate| match day {
+        day if !weekly => day_name(day),
+        day if day == week_of(today()) => "This week".into(),
+        day => format!("Week of {}", day.format("%-d %B")),
+    };
     rsx! {
         figure { class: "trend {tone}",
             figcaption { "aria-live": "polite",
                 b { if one.value.is_some() { "{one.text}" } else { "No value" } }
-                span { "{day_name(one.day)}" if !place.is_empty() { ", {place}" } }
+                span { "{named(one.day)}" if !place.is_empty() { ", {place}" } }
             }
             div { class: "trend-plot", style: "height:{height}px", onpointerleave: move |_| picked.set(None),
                 if let Some((low, high)) = usual {
@@ -133,7 +141,7 @@ pub fn Trend(
                     }
                 }
             }
-            div { class: "chart-names", "aria-hidden": "true", span { "{dots[0].day.format(\"%-d %b\")}" } span { "{dots[n / 2].day.format(\"%-d %b\")}" } span { "{day_name(dots[n - 1].day)}" } }
+            div { class: "chart-names", "aria-hidden": "true", span { "{dots[0].day.format(\"%-d %b\")}" } span { "{dots[n / 2].day.format(\"%-d %b\")}" } span { "{named(dots[n - 1].day)}" } }
             if usual.is_some() || goal.is_some() {
                 div { class: "trend-legend",
                     if usual.is_some() { span { i { class: "is-usual" } "Your usual range" } }
@@ -143,10 +151,10 @@ pub fn Trend(
             details { class: "trend-table",
                 summary { "{name} as a list" }
                 table {
-                    thead { tr { th { scope: "col", "Day" } th { scope: "col", "{name}" } } }
+                    thead { tr { th { scope: "col", if weekly { "Week of" } else { "Day" } } th { scope: "col", "{name}" } } }
                     tbody {
                         for d in dots.iter().rev().filter(|d| d.value.is_some()) {
-                            tr { key: "{d.day}", td { "{d.day.format(\"%a %-d %b\")}" } td { "{d.text}" } }
+                            tr { key: "{d.day}", td { if weekly { "{d.day.format(\"%-d %b %Y\")}" } else { "{d.day.format(\"%a %-d %b\")}" } } td { "{d.text}" } }
                         }
                     }
                 }

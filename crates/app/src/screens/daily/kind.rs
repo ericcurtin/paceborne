@@ -170,7 +170,7 @@ pub fn KindPage(kind: Kind) -> Element {
                         span { class: "badge {tone}", Glyph { icon } }
                         div { p { class: "big mid", "{show(mean)}" } p { class: "muted", if kind.is_sum() { "A day, on average" } else { "On average" } } }
                     }
-                    {rsx! { Trend { key: "{length}", name: kind.name(), dots: if long { by_week(&numbers, show) } else { dots(&numbers, length, show) }, bars: kind.is_sum(), grows, tone: line, goal,
+                    {rsx! { Trend { key: "{length}", name: kind.name(), dots: if long { by_week(&numbers, show) } else { dots(&numbers, length, show) }, bars: kind.is_sum(), grows, weekly: long, tone: line, goal,
                         usual: notice.as_ref().filter(|_| !kind.is_sum()).map(|n| (n.usual.low, n.usual.high)), height: 170 } }}
                     dl { class: "stats",
                         Stat { name: "Lowest", value: show(least) }
