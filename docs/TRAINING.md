@@ -338,7 +338,7 @@ The plans are made by rules in `crates/train/src/plan`. They are not taken from 
 | 40 km ride | 5, 8, 14 | 210 to 420 | 120 min |
 | 100 mile ride | 9, 14, 22 | 360 to 630 | 300 min |
 
-Somebody who already does more keeps that amount and adds up to a tenth.
+Somebody who already does more keeps that amount and adds up to a tenth. When the weeks before a half marathon, a marathon or 100 miles on the bike cannot grow to 85 % of this, the plan says so before you begin it.
 
 **First 5 km.** Pieces of jogging grow from one minute to about half an hour, with walks in between. All jogging of a session together grows from 8 to 30 minutes. When a plan is too short, the last steps are left out and not squeezed in. Walking a part of the 5 km is a finish too.
 

@@ -151,6 +151,7 @@ fn weeks(setup: &mut Setup, advice: &mut Vec<String>) -> Vec<PlanWeek> {
         setup.race_day = race;
     }
     let mut minutes = volumes(setup, count as usize);
+    advice.extend(too_early(setup, &minutes, count < most));
     // With an event before Thursday, the days before it lie in the week before.
     let early = setup.race_day.is_some_and(|d| d.weekday().num_days_from_monday() < 3);
     if let (true, [.., load, before, _]) = (early && aim != Aim::FirstFive, &mut minutes[..]) {
@@ -165,6 +166,28 @@ fn weeks(setup: &mut Setup, advice: &mut Vec<String>) -> Vec<PlanWeek> {
             minutes: minutes.round(),
         })
         .collect()
+}
+
+/// What to say when the weeks cannot grow to the size that a long event asks for.
+fn too_early(setup: &Setup, minutes: &[(Phase, f64)], can_wait: bool) -> Option<String> {
+    let (before, goal) = match setup.aim {
+        Aim::Half => ("10 km", "a half marathon"),
+        Aim::Marathon => ("half marathon", "a marathon"),
+        Aim::RideCentury => ("40 km", "100 miles"),
+        _ => return None,
+    };
+    let usual = shape(setup.aim).0[usize::from(setup.days_per_week) - 3];
+    let top = minutes.iter().map(|(_, m)| *m).fold(0.0, f64::max);
+    (top < usual * 0.85).then(|| {
+        let round = |m: f64| duration((m / 10.0).round() * 600.0);
+        let kinder = if can_wait {
+            format!("More weeks, or the {before} plan first, would be kinder to your body.")
+        } else {
+            format!("The {before} plan first would be kinder to your body.")
+        };
+        let (top, usual) = (round(top), round(usual));
+        format!("From what you do now, the biggest week only grows to {top}. Before {goal} {usual} are usual. {kinder}")
+    })
 }
 
 /// Phase and minutes of every week.
@@ -684,6 +707,18 @@ pub(crate) mod tests {
         let late = on("2027-03-07");
         assert_eq!((late.weeks.len(), late.advice.len()), (24, 1));
         assert!(late.sessions[0].day > day("2026-09-01"));
+    }
+
+    #[test]
+    fn says_when_the_body_is_not_ready_for_it() {
+        let from = |aim, weekly| build(&Setup { level: Level { weekly, longest: weekly / 3.0 }, ..setup(aim) }).advice;
+        let text = from(Aim::Marathon, 30.0);
+        assert!(
+            text.len() == 1 && text[0].contains("grows to 4\u{a0}h") && text[0].contains("half marathon plan"),
+            "{text:?}"
+        );
+        assert!(from(Aim::Marathon, 200.0).is_empty() && from(Aim::Half, 120.0).is_empty());
+        assert!(from(Aim::Ten, 0.0).is_empty());
     }
 
     #[test]
