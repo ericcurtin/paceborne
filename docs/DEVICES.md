@@ -27,7 +27,7 @@ The simulator for Bluetooth is a second program that acts as the sensor, with th
 | Health Connect | All-day values that other apps put into the health store of the phone | Android |
 | Apple Health | All-day values that other apps put into the health store of the phone | iPhone |
 | File | Activities and account exports: FIT, TCX, GPX and the archives of some makers | all |
-| Watch app | Our own small app: live heart rate, start, pause, lap, finish and chase alerts | Wear OS 3 or newer, and Apple Watch with watchOS 9 or newer, which you have to sign yourself |
+| Watch app | Our own small app: live heart rate, start, pause, lap, finish and pace alerts | Wear OS 3 or newer, and Apple Watch with watchOS 9 or newer, which you have to sign yourself |
 
 There is also an optional online connection, for a maker who offers one. It is described below.
 

@@ -15,13 +15,13 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 509 |
-| partial | 10 |
-| planned | 2 |
+| done | 460 |
+| partial | 9 |
+| planned | 1 |
 | needs a sensor | 4 |
-| needs other people | 10 |
-| not possible | 26 |
-| **total** | **561** |
+| needs other people | 9 |
+| not possible | 25 |
+| **total** | **508** |
 
 Nothing in Paceborne costs money.
 
@@ -33,7 +33,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 |---|---|---|---|
 | Record a run, walk, hike or ride with GPS | Own recorder with filtered GPS that runs with the screen off | done |  |
 | Record about 60 other sports | Sport list covering foot, cycle, water, winter, gym, racket and team sports | done | GPS only where it makes sense |
-| Wheelchair, handcycle and velomobile as full sports | Same recording, analysis and missions as running | done |  |
+| Wheelchair, handcycle and velomobile as full sports | Same recording and analysis as running | done |  |
 | Start, pause, resume, finish and discard | Large buttons, hold to finish | done |  |
 | Choose sport from the last one used | Start screen remembers the last sport | done |  |
 | Start the last sport with one touch | After three seconds, from Today, by holding the start button, from the widget and the tile | done | Used on Android |
@@ -41,7 +41,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Automatic laps by distance or time | Lap every set distance or time | done | By distance or by time |
 | Manual lap button | Lap button on the live screen, headset button as an option | done | On the live screen; the headset button as an option |
 | Splits per km or mile | Split table and chart | done |  |
-| Structured intervals with run and rest parts | Interval builder used by free runs, plans and missions | done |  |
+| Structured intervals with run and rest parts | Interval builder used by free runs and plans | done |  |
 | Move to the next interval by itself or by hand | Setting per workout | done |  |
 | Goal for one workout by time, distance, energy or zone minutes | Goal with half-way and finished cues | done | Time, distance, energy or zone minutes |
 | Pace target with alerts above, in and below the range | Spoken and vibrating pace guard | done |  |
@@ -62,7 +62,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Confirm, change or refuse a detected activity | Review card with one tap | done |  |
 | Minimum time per sport for detection | Setting | done |  |
 | Treadmill and indoor runs by step count | Step-based distance with calibration | done | Used on Android: steps felt from the movement of the phone; the distance can be corrected by hand |
-| Simulated pace for machines and bikes without sensors | Set a pace, the run and the mission advance with it | done |  |
+| Simulated pace for machines and bikes without sensors | Set a pace, the run advances with it | done |  |
 | Correct indoor distance after the run | Edit distance, stride length learns from it | done | The step length learns from it |
 | Pool swim with pool length and lengths | Manual lengths on the phone, automatic from imports | done | Lengths are counted by a tap; automatic counting needs a worn sensor |
 | Open-water swim | Import, or phone in a dry bag | done |  |
@@ -185,7 +185,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 
 | Feature | Paceborne | State | Note |
 |---|---|---|---|
-| Beginner plan to a first 5 km | Eight-week plan, with or without the story | done |  |
+| Beginner plan to a first 5 km | Eight-week plan | done |  |
 | Plans for 5 km, 10 km, half and marathon | Plans by goal, level and days per week | done |  |
 | Cycling plans by weekly hours | Four-week blocks by type of effort | done |  |
 | Weekly plan from goals, time and equipment | Plan made by open rules on the device | done |  |
@@ -199,7 +199,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Repeat blocks and circuits | Groups with a repeat count | done |  |
 | Save favourite workouts | Saved list | done |  |
 | Follow a workout step by step on phone and watch | Phone first, watch with our own app | done | On the phone and with our own watch app. Used with a pretended watch over Bluetooth |
-| Plan sessions combined with story missions | Any plan session can carry a mission | done |  |
+| Race certificate | Page to print | done |  |
 | Leave or restart a plan | At any time, history kept | done |  |
 | Send workouts to other devices | Workout files for export | done | As a workout file for a watch or a bike computer |
 | Plan in the calendar of the phone | A calendar file of the sessions to come | done | A newer file moves what has changed |
@@ -244,7 +244,6 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Print or embed a route | Picture and printable page | done | A page to print and one file for a website, which leaves out private places |
 | Name of the start place | Looked up from the offline map | done |  |
 | Maps on the tracker | None | not possible | Closed function of the watch |
-| Run to a chosen place as a mission | Mission lasts as long as the way there | done | The parts are spread over the chosen route, and the story ends where you arrive |
 | Out-and-back and turn-round hint | Cue to turn for a wanted distance | done | Sign on the live screen, voice and vibration at half of a wanted distance or time |
 
 ## Segments
@@ -346,7 +345,6 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Notes on days and symptoms | Free notes and tags | done |  |
 | Signs of an unusual trend | Several values outside the own range | done | No diagnosis, the page says so |
 | Comparison with other people of the same age | Published reference tables | done | Resting pulse, VO₂ max and the stages of sleep |
-| Daily walking story by steps | Slow story that moves with daily steps | done | 28 parts; 5,000 steps open one, at most one more a day |
 
 ## Sleep
 
@@ -495,7 +493,6 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 |---|---|---|---|
 | Badges for steps, floors, distance and firsts | Drawn by code, many levels | done |  |
 | Badges for finished challenges | Trophy page | done |  |
-| Trophies and finds from missions | In base and codex | done |  |
 | Weekly streak of activities | With a rest week that does not break it | done |  |
 | Daily streaks for goals | With days off | done |  |
 | Goals per week, month and year | For all sports and values | done |  |
@@ -535,7 +532,6 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Programmes over several weeks | Four to twelve weeks | done |  |
 | Rehabilitation exercises logged | Own sport type with muscle map | done | No treatment advice |
 | Workout on a TV | Large view, uses the mirroring of the phone | done |  |
-| Story workouts at home without distance | Home missions with body-weight moves | done |  |
 | Workout made from one sentence | Rules on the device, better with a connected model | done |  |
 | Count repeats with the phone or watch | Motion count for simple moves | done | Accuracy differs by move. The phone counted 14 made-up squats aloud and went on by itself; the watch does not count |
 
@@ -561,71 +557,17 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Data open to other assistants | Local interface that is off by default | done | For programs on the same device, read only, with a key; you tick the values |
 | Coach with a human trainer | None | not possible | A paid service by people |
 
-## Story running
-
-| Feature | Paceborne | State | Note |
-|---|---|---|---|
-| Missions as audio episodes with you as the hero | Own world, people and tone | done |  |
-| Hundreds of missions in seasons | 40 first, at least 200 later | done | 245 written, in five seasons, side stories, races, intervals and a beginner course, all with voices |
-| All missions open | Everything is free | done | Nothing costs anything. Those further on open one after the other |
-| Story parts between your own music | Lowers other audio, then gives it back | done | Used on a phone with another player: the music gets quiet for the voices and loud again after them |
-| Mission by time or by distance | Any length, parts are spread over it | done |  |
-| Any pace, also walking and wheelchair | Uses your own usual pace | done | Seen walking, with a wheelchair and with a run |
-| Chases that need a faster pace for a short time | Own rise in per cent, works at walking pace | done |  |
-| Choose how many chases and how hard | Off, few, normal, many, and the rise | done | Off, few, normal, many, and the rise |
-| Chase by heart rate | Rise in heart rate as an option | done | On or off in the settings |
-| Chase by steps indoors | Rise in step rate | done | On or off in the settings |
-| Items lost when caught, story goes on | You drop some supplies and carry on | done |  |
-| Supplies found on the way | Spoken finds by time or distance | done |  |
-| Base that grows with supplies | Own settlement to build | done |  |
-| Buildings, upgrades and add-ons | With clear effects | done | Raising a building works; a new building and its effect not yet tried |
-| Food, housing, morale and defence | Balanced values | done |  |
-| More land for the base | Unlocked by supplies | done | Seven pieces, paid with supplies |
-| Start the base again and get supplies back | Button | done |  |
-| Buildings open with the story | Tied to missions | done |  |
-| Supply missions without a fixed end | Calm missions of any length | done | Seen with a wheelchair and with a run |
-| Mission to a chosen place | Needs a route | done | With a saved route |
-| Interval missions | Any interval plan with story | done |  |
-| Race missions for 5 km, 10 km and longer | Half and full marathon too | done | The story spreads over the distance, or over a route |
-| Virtual race events with training missions | Always open, with letters and extras | done | A series of five missions up to the race, with a letter after each |
-| Race leaderboard | On a server | needs other people |  |
-| Race certificate | Page to print | done |  |
-| Beginner programme in story form | Eight weeks, three sessions a week | done |  |
-| Drills such as heel lifts, knee lifts and squats in the programme | Shown by the drawn figure before the start | done |  |
-| Radio show after a mission | Own presenters, plays until you stop | done | Up to six in a row |
-| Radio show on its own | From the story page | done | Plays as a run or by itself; one heard to the end counts |
-| Radio that fits time of day and story progress | Clip rules | done |  |
-| Several missions in a row | Queue | done | Up to four |
-| Repeat a mission | At any time | done |  |
-| Codex of finds, people and places | Fills as you go | done |  |
-| Letters and messages from people in the story | Opened after missions | done |  |
-| Listen again to found recordings | In the codex | done | In the codex, with the moment where a page was found |
-| Side missions and holiday specials | Side stories | done | Side stories, and four specials for days of the year. Each can be run at any time |
-| Other story worlds such as space, history and fantasy | Own short series after the main story | done | Four short series of their own |
-| Choices that change the story | By voice, headset button or pace | done | By a button on the screen, by speeding up, and by one or two presses of the headset button: used on Android |
-| Story summary before the next mission | Short recap | done |  |
-| Mission list with a short description | With length, and warnings for hard themes | done |  |
-| Mission download for offline use | Packs, checked after download | done | Settings, Voices. All missions and the radio. Without a pack, the phone's own voice reads the lines |
-| Text of all episodes | Reading view and captions | done |  |
-| Epilogue, scripts and other extras | Notes in the codex | done | Notes in the codex after a season, and the text of every mission that you have run |
-| Story puzzles and small games | A few in the codex | done |  |
-| Mission values such as chases escaped | In the summary | done |  |
-| Mission builder with shareable text files | Editor with checks | done |  |
-| Talk with the writers | None | not possible | An event with people |
-| Safety note about traffic | Once at the start, and no chases near crossings you mark | done |  |
-| Shared run of a season with others | Club challenge on a server | done |  |
-| Story in other languages | English first | planned | Needs new voices and translation |
-
 ## Voices and audio
 
 | Feature | Paceborne | State | Note |
 |---|---|---|---|
-| Actors for all people in the story | Own voices made with open models | partial | All missions and the radio have voices. Not human actors. Some of them, such as Nuala, Jem, Dilys, Idris, Lowrie, Bee and Doctor Pillai, sound American, and nobody has the Scottish, Irish, Welsh, Indian or Nigerian accent of the script |
+| Spoken coach | One voice made with an open model | done | Not a human speaker. Part of the app, works without a network |
+| Announcements between your own music | Lowers other audio, then gives it back | done | Used on a phone with another player: the music gets quiet for the voice and loud again after it |
 | Music from any player | Asks for quiet moments only | done | Works with every player that follows the system's rules for sound; lower it, pause it or mix, as you choose |
 | Playlist of own files | Player for files on the device | done | MP3, M4A, AAC, FLAC, OGG and WAV without copy protection |
 | Music control during a workout | Buttons on the live screen | done | Stop, go on and the next song, on the live screen |
-| Separate volume for story, cues and effects | Three sliders | done | Three sliders, measured in the sound of an Android device |
-| Pause on a call or when headphones are pulled | Audio stops, recording goes on | done | After a call the story goes on by itself; after pulled headphones it waits for a touch |
+| Separate volume for the coach and the music | Two sliders | done | Measured in the sound of an Android device |
+| Pause on a call or when headphones are pulled | Audio stops, recording goes on | done | After a call the sound goes on by itself; after pulled headphones it waits for a touch |
 | Pace music matched to steps | Generated beat at step rate | done | Follows the steps, or one fixed beat |
 | Effects and own background music | Generated by our own code | done | Made by our own code |
 | Voice choice for cues | Several voices | done |  |
@@ -640,7 +582,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Export FIT, TCX and GPX | Per activity and in bulk | done |  |
 | Import the account export of a tracker or health app | Knows several forms by their structure, tested with made-up files | done |  |
 | Import the account export of an activity service | Activities, photos, gear and routes | done | Activities, photos with their captions, gear and routes |
-| Import run logs of story running apps | Files the user can get | done | No documented full export found |
+| Import run logs of other running apps | Files the user can get | done | No documented full export found |
 | Health Connect read and write | All types that make sense | done | Android only. Reads 28 kinds, routes included; writes recordings with their route, and weight |
 | Apple Health read and write | All types that make sense | done | Activities, steps, heart, sleep and weight are read, recordings with their route and the weight are written. Used in the iPhone simulator, with the values of a second app |
 | Online connection to the service of a tracker maker | Optional, you enter the address, the scopes and your own client | done | Off by default. You enter the address, the scopes and your own client. Used with a made-up service on Linux: set up, fetch, sign-in that ran out, end. With a client in test mode a sign-in can be as short as a week |
@@ -675,13 +617,13 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 
 | Feature | Paceborne | State | Note |
 |---|---|---|---|
-| Home-screen widgets | Today, next session, week goal and mission | done | Used on Android; the four of the iPhone in a simulator |
+| Home-screen widgets | Today, next session, week goal and start | done | Used on Android; the four of the iPhone in a simulator |
 | Shortcut from a widget to log water or weight | One-tap log buttons | done | Used on Android |
 | Quick settings tile and shortcuts | Start last sport | done | Used on Android |
-| Wear OS app | Small app: start, pause, lap and finish, heart rate, chase alerts | done | Used on a system picture of Wear OS 5 with a pretended phone, and the phone with a pretended watch; not on a real watch |
+| Wear OS app | Small app: start, pause, lap and finish, heart rate, pace alerts | done | Used on a system picture of Wear OS 5 with a pretended phone, and the phone with a pretended watch; not on a real watch |
 | Apple Watch app | Same small app | partial | Built and seen in the simulator of the watch: start, pause, lap and finish with the phone. It cannot be signed for real watches without a paid account |
 | Watch tile and small values on the watch face | After the watch app | done | On Wear OS, seen on its emulator: the tile with the running or the last recording, and its time and distance on the watch face |
-| Wrist vibrations for pace and chases | Through our watch app | done | On Wear OS. Not on closed trackers |
+| Wrist vibrations for pace and turns | Through our watch app | done | On Wear OS. Not on closed trackers |
 | Live segments on the watch | After phone version | done | With our own watch app: seconds ahead or behind and the way left. Used with a pretended watch over Bluetooth |
 
 ## Platforms
@@ -697,8 +639,8 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Dark and light look | Both | done |  |
 | Screen reader and large text | Labels, 200 % text, contrast | done | Names on all buttons and charts, used with a screen reader on a computer; keyboard use; 200 % text on a phone |
 | Reduced motion | Follows the system | done |  |
-| Captions for all speech | Text view for missions and workouts | done | Words of missions, calm sessions and the coach |
-| Several languages | English, German, Spanish and French, as on the device or chosen in Settings | partial | Every page of the app, with the names of foods and dishes; the food search and described meals understand them too. Missions, the radio, the spoken coach and recorded voices, the report for a doctor, the help on the web and the licences stay English. Before Android 13 and on iPhones the widgets follow the language of the phone. Not yet read by native speakers |
+| Captions for all speech | Text view for workouts | done | Words of calm sessions and the coach |
+| Several languages | English, German, Spanish and French, as on the device or chosen in Settings | partial | Every page of the app, with the names of foods and dishes; the food search and described meals understand them too. The spoken coach, the report for a doctor, the help on the web and the licences stay English. Before Android 13 and on iPhones the widgets follow the language of the phone. Not yet read by native speakers |
 | Help pages | In the app, offline | done |  |
 | Choice of notices | Per kind, with quiet hours | done | A switch for each kind, quiet hours and at most so many a day; notices used on Android |
 | Test data to try the app | Sample mode with made-up people | done |  |

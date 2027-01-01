@@ -20,7 +20,7 @@ In Paceborne open **Settings**, then **Trackers and Health Connect**. The page s
 
 ### A watch with Wear OS 3 or newer
 
-The small watch app sends the heart rate of the watch to the phone during a recording. It shows the time, the distance and the pace, has the buttons to start, pause and finish, and vibrates in a chase. It works with the Android app and needs no account.
+The small watch app sends the heart rate of the watch to the phone during a recording. It shows the time, the distance and the pace, and has the buttons to start, pause and finish. It works with the Android app and needs no account.
 
 1. A watch cannot open a downloaded file, so a computer has to help. Install the [platform tools](https://developer.android.com/tools/releases/platform-tools) of Android on it.
 2. On the watch open **Settings**, **About watch**, **Versions**, and touch **Build number** seven times. Then under **Developer options** switch on **ADB debugging** and **Wireless debugging**, and choose **Pair new device**. The watch shows an address and a code. The names differ a little from watch to watch.

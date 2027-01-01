@@ -6,8 +6,7 @@ Thank you for looking in. You can help a lot without writing any code, and small
 
 - **Try a device.** Almost nothing in [docs/DEVICES.md](docs/DEVICES.md) has been tried with a real device yet. Tell us what you connected, on which phone or computer, and what you saw.
 - **Try an account export.** The archives in [docs/IMPORT.md](docs/IMPORT.md) were only tested with made-up files. Bring in your own on your own device and tell us which files or columns were left out: names only, no values.
-- **Listen to the missions.** Tell us which line sounds wrong: the mission, the person, the words, and what you heard.
-- **Write a mission.** It is a plain text file. [docs/MISSIONS.md](docs/MISSIONS.md) shows how.
+- **Listen to the coach.** Tell us which announcement sounds wrong: the words, and what you heard.
 - **Read it in German, Spanish or French.** Nobody who grew up with these languages has read the texts yet. Tell us which one sounds wrong and what you would say, or correct it in `crates/words/lists`: the English text, and below it, after a tab, the translation.
 - **Use the app with a screen reader** or with very large text, and tell us where you got stuck.
 
@@ -56,8 +55,8 @@ The last one needs `cargo install --locked cargo-deny`. The packages for each sy
 | Folder | What is in it |
 |---|---|
 | `crates/app` | the screens |
-| `crates/core`, `crates/session`, `crates/tracker` | recording; one run with its story and voice; what keeps it going in the background |
-| `crates/story`, `crates/audio`, `story` | how missions are read and played; the missions and the cast |
+| `crates/core`, `crates/session`, `crates/tracker` | recording; one run with its announcements; what keeps it going in the background |
+| `crates/audio` | the voice of the coach, effects and music |
 | `crates/route`, `crates/map` | routes, turns and segments; the map |
 | `crates/formats`, `crates/files` | reading and writing files; import, export and backup |
 | `crates/device`, `crates/desk` | values from Bluetooth sensors; sound and Bluetooth on computers |
@@ -72,7 +71,7 @@ The last one needs `cargo install --locked cargo-deny`. The packages for each sy
 - Source files begin with the line `SPDX-License-Identifier: Apache-2.0`, as a comment.
 - No pictures, sounds, fonts, archives or other binary files in git. `cargo xtask check` looks for these and for the licence line. Icons are drawn by code, and recorded voices live in the releases.
 - The user's data stays on the device. Nothing is sent anywhere unless the user asks for it.
-- The story, the names and the texts are our own. Do not copy words, pictures, sounds or designs from other apps.
+- The names and the texts are our own. Do not copy words, pictures, sounds or designs from other apps.
 - A health or training number needs a published method. The app names its source next to the number. These texts are in `crates/health/src/explain` and `crates/train/src/explain.rs`; [docs/HEALTH.md](docs/HEALTH.md) and [docs/TRAINING.md](docs/TRAINING.md) hold the same, and a test compares them.
 - Paceborne is not a medical device. Do not write as if it could find or treat an illness.
 - Write the text of a page in English, in the source. `cargo xtask words` then lists what German, Spanish and French lack, and a test fails until they have it. If you do not speak them, say so in the pull request and we add the translations.

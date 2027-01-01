@@ -32,10 +32,10 @@ of them reach, or in your own account on a server ([SERVER.md](SERVER.md)). A ph
 - Every device writes files of its own there, `sync-DEVICE-NUMBER.paceborne`, and takes in those of the others. They
   are built like a backup, with the password that you give each device once.
 - This happens every two minutes while the app is open and no recording is running.
-- Activities, health values, diary, photos, routes, story and settings are shared. What only makes sense on one device
+- Activities, health values, diary, photos, routes and settings are shared. What only makes sense on one device
   stays there: sign-ins, passwords, sensors, the lock of the app.
 - If two devices changed the same thing, the later change counts. A deletion is a change too.
-- A device that joins later gives its activities and values to the others and takes over their settings and story.
+- A device that joins later gives its activities and values to the others and takes over their settings.
 - *Leave the others* ends it for one device. All data stays on it.
 
 ## The backup file

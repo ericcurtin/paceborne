@@ -3,8 +3,8 @@ Copyright 2026 The Paceborne authors
 
 Licensed under the Apache License, Version 2.0.
 
-The voices are made by a computer with Qwen3-TTS (Alibaba Qwen team, Apache License 2.0) and Kokoro-82M (hexgrad, Apache
-License 2.0). NOTICE-voices.md has the exact models, and the ones that checked the clips. The app contains only the clips.
+The voice of the coach is made by a computer with Kokoro-82M (hexgrad, Apache License 2.0). NOTICE-voices.md has the exact
+model, and the one that checked the clips. The app contains only the clips.
 Music and effects are made by the program itself (crates/audio).
 
 The table of common foods (crates/food/data/common.txt) comes from U.S. Department of Agriculture, Agricultural Research
