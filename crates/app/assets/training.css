@@ -38,6 +38,8 @@
 .record-row { width: 100%; min-height: 2.75rem; display: grid; grid-template-columns: 1.5rem 1fr auto; align-items: center; color: var(--soft); font-size: .9375rem; }
 .record-row b { font-weight: 560; color: var(--ink); }
 .record-row.first b { font-size: 1.1875rem; font-weight: 640; }
+.late { display: contents; }
+@media (min-width: 52rem) { .late { display: flex; flex-direction: column; gap: 1.25rem; order: 1; } }
 @media (min-width: 64rem) {
   .rows.records { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); }
   .records > .record { border: 0; background: var(--card); }
