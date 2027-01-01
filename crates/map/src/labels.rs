@@ -42,6 +42,8 @@ pub struct Label {
     pub halo: String,
     /// The place of the sign that belongs to it, such as a drop for a tap.
     pub sign: Option<(f64, f64)>,
+    /// The height of a peak in metres, which is its last line.
+    pub height: Option<f64>,
 }
 
 /// About how wide a text is, in parts of its size. Good enough to keep texts apart in any font.
@@ -304,6 +306,7 @@ fn spots(paper: &mut Paper, camera: &Camera, wants: &[Want], theme: Theme) {
             color: css(ink),
             halo: css(p.halo),
             sign: sign.then_some((want.x, want.y)),
+            height: want.place.height.filter(|_| spot == Spot::Peak),
         });
     }
 }
@@ -437,6 +440,7 @@ fn lines(paper: &mut Paper, camera: &Camera, data: &[(Tile, &Features)], theme: 
                 color: css(ink),
                 halo: css(p.halo),
                 sign: None,
+                height: None,
             });
         }
     }
@@ -484,6 +488,7 @@ fn number(
             color: css(p.soft_ink),
             halo: css(p.halo),
             sign: None,
+            height: None,
         });
     }
 }

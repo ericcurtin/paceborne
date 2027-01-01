@@ -455,8 +455,13 @@ impl Maps {
         let mut missing = None;
         if view.names {
             taken.extend(&shapes.taken);
-            let (labels, why) = self.names(&view.camera, theme, &view.hide, view.around, &taken);
+            let (mut labels, why) = self.names(&view.camera, theme, &view.hide, view.around, &taken);
             missing = why;
+            for label in &mut labels {
+                if let (Some(height), Some(line)) = (label.height, label.lines.last_mut()) {
+                    *line = view.units.height(height);
+                }
+            }
             // Frames may lie over each other for a moment, so each has its own names for lines.
             static COUNT: AtomicU32 = AtomicU32::new(0);
             drawing += &svg(&labels, theme, &format!("p{}-", COUNT.fetch_add(1, Ordering::Relaxed)));
