@@ -71,6 +71,14 @@ pub fn gear_text(w: &Workout) -> String {
     }
 }
 
+/// The gear as a value of its own, with a capital letter.
+fn gear_title(w: &Workout) -> String {
+    match w.gear().first() {
+        Some(g) => g.name().to_string() + &gear_text(w)[g.name().len()..],
+        None => "None".into(),
+    }
+}
+
 fn line(w: &Workout) -> String {
     format!("{} min, {}", w.minutes(), gear_text(w))
 }
@@ -223,7 +231,7 @@ pub fn WorkoutPage(id: String) -> Element {
                     dl { class: "stats",
                         Stat { name: "Time", value: "{shown.minutes()}", unit: "min" }
             if let Some(k) = energy.value { Stat { name: "Energy, an estimate", value: "{k:.0}", unit: "kcal" } }
-                        Stat { name: "Gear", value: if shown.gear().is_empty() { "None".to_string() } else { gear_text(&shown) } }
+                        Stat { name: "Gear", value: gear_title(&shown) }
                     }
                     button { class: "button lamp full", onclick: move |_| { let mut ready = daily.ready; ready.set(Some(start.clone())); open(app, Page::Play(start.id.clone())); }, Glyph { icon: Icon::Go, size: 22 } "Start" }
                 }
