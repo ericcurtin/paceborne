@@ -191,6 +191,14 @@ pub struct Mark {
     pub heading: f64,
 }
 
+/// How far a point is from a piece of a line.
+fn to_line(p: (f64, f64), a: (f64, f64), b: (f64, f64)) -> f64 {
+    let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+    let long = dx * dx + dy * dy;
+    let part = if long > 0.0 { (((p.0 - a.0) * dx + (p.1 - a.1) * dy) / long).clamp(0.0, 1.0) } else { 0.0 };
+    (p.0 - a.0 - dx * part).hypot(p.1 - a.1 - dy * part)
+}
+
 /// Start, finish and distance marks for places with their distance in metres. Distance marks are
 /// left out until they are at least `room` pixels apart: 1, 2, 5, 10, 20 and so on.
 pub fn marks(camera: &Camera, way: &[(Pos, f64)], units: Units, room: f64) -> Vec<Mark> {
@@ -202,10 +210,19 @@ pub fn marks(camera: &Camera, way: &[(Pos, f64)], units: Units, room: f64) -> Ve
     let mut out = Vec::new();
     let mut taken = Vec::new();
     let mut i = 1;
+    // The way on the screen without steps too small to see, to find the places it passes again.
+    let mut seen: Vec<(f64, f64, f64)> = Vec::new();
+    for w in way {
+        let (x, y) = camera.screen(w.0);
+        if seen.last().is_none_or(|s| (s.0 - x).hypot(s.1 - y) >= 4.0) {
+            seen.push((x, y, w.1));
+        }
+    }
+    let near = (20.0 / camera.meters_per_px()).clamp(8.0, (room * 0.6).max(8.0));
+    let on = |x: f64, y: f64| x > -20.0 && y > -20.0 && x < camera.width + 20.0 && y < camera.height + 20.0;
     let mut put = |kind, pos: Pos, heading: f64, always: bool| {
         let (x, y) = camera.screen(pos);
-        let on = x > -20.0 && y > -20.0 && x < camera.width + 20.0 && y < camera.height + 20.0;
-        if on || always {
+        if always || on(x, y) {
             out.push(Mark { kind, x, y, heading });
         }
     };
@@ -220,9 +237,16 @@ pub fn marks(camera: &Camera, way: &[(Pos, f64)], units: Units, room: f64) -> Ve
         let pos = between(a.0, b.0, part);
         let (x, y) = camera.screen(pos);
         // On more laps or the way back, marks between those of the first lap would be a mess.
-        let free = taken.iter().all(|t: &(f64, f64)| (t.0 - x).hypot(t.1 - y) >= room * 0.6);
-        if last.1 - want > long * 0.08 && free {
-            taken.push((x, y));
+        let free = taken.iter().all(|t: &(f64, f64, f64)| (t.0 - x).hypot(t.1 - y) >= room * 0.6);
+        let again = || {
+            let gap = f64::from(step) * long;
+            seen.windows(2).take_while(|w| w[1].2 < want - gap / 2.0).any(|w| {
+                to_line((x, y), (w[0].0, w[0].1), (w[1].0, w[1].1)) < near
+                    && taken.iter().any(|t| t.2 > w[0].2 - gap && t.2 < w[1].2 + gap)
+            })
+        };
+        if last.1 - want > long * 0.08 && free && !(on(x, y) && again()) {
+            taken.push((x, y, want));
             put(MarkKind::Distance(n), pos, a.0.bearing(b.0), false);
         }
     }
@@ -344,6 +368,26 @@ mod tests {
             (0..=200_i32).map(|i| (way[(100 - (i - 100).abs()) as usize].0, f64::from(i) * 100.0)).collect();
         let there_and_back = marks(&c, &twice, Units::Metric, 60.0);
         assert_eq!(there_and_back.iter().filter(|m| matches!(m.kind, Distance(_))).count(), 5);
+        // Five laps of 7 km: only the first has marks, whatever falls between them later.
+        let side = |n: i32| match n % 4 {
+            0 => HOME,
+            1 => HOME.moved(0.0, 1750.0),
+            2 => HOME.moved(0.0, 1750.0).moved(90.0, 1750.0),
+            _ => HOME.moved(90.0, 1750.0),
+        };
+        let laps: Vec<(Pos, f64)> = (0..=20_i32).map(|n| (side(n), f64::from(n) * 1750.0)).collect();
+        let camera = Camera::fit(
+            paceborne_core::geo::Bounds::of(laps.iter().map(|w| w.0)).unwrap(),
+            400.0,
+            400.0,
+            crate::view::Margin::all(30.0),
+            17.0,
+        );
+        let numbers: Vec<u32> = marks(&camera, &laps, Units::Metric, 20.0)
+            .iter()
+            .filter_map(|m| if let Distance(n) = m.kind { Some(n) } else { None })
+            .collect();
+        assert_eq!(numbers, [1, 2, 3, 4, 5, 6]);
         assert!(arrows(&c, &way.iter().map(|w| w.0).collect::<Vec<_>>(), 60.0).matches('M').count() > 3);
     }
 }
