@@ -1,0 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+"NSBluetoothAlwaysUsageDescription" = "Um deinen Brustgurt, Laufsensor oder anderen Sensor während der Aufzeichnung zu lesen.";
+"NSHealthShareUsageDescription" = "Um deinen Puls an Paceborne auf deinem iPhone zu senden, während du aufzeichnest.";
+"NSHealthUpdateUsageDescription" = "Die Uhr misst nur während eines Workouts die ganze Zeit. Es wird am Ende verworfen, denn dein iPhone behält die Aufzeichnung.";

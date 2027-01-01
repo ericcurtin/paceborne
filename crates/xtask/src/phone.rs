@@ -2,10 +2,12 @@
 //! The parts of the iPhone app that only Swift can do: the recording on the lock screen and the
 //! widgets. Older systems than theirs do not load them.
 
-use crate::{package, root, watch::tool, write, Result, ID};
+use crate::{copy_all, package, root, watch::tool, write, Result, ID};
 use std::path::{Path, PathBuf};
 
 const OLDEST: &str = "16.2";
+/// The texts in other languages that the system shows.
+pub const WORDS: &str = "apple/phone/words";
 /// The app and its widgets share one file through it.
 pub const GROUP: &str = "<key>com.apple.security.application-groups</key><array><string>group.io.github.ericcurtin.paceborne</string></array>";
 
@@ -34,6 +36,7 @@ pub fn parts(app: &Path, simulator: bool) -> Result {
     let entries = system(simulator) + extension;
     let info = package::plist_of(&format!("{ID}.widgets"), "PaceborneWidgets", "XPC!", &entries);
     write(&widgets.join("Info.plist"), info.as_bytes())?;
+    copy_all(&root().join(WORDS), &widgets)?;
     package::sign(&widgets, (!simulator).then(|| package::rights("widgets", GROUP)).transpose()?)
 }
 

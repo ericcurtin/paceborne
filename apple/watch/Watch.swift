@@ -46,16 +46,16 @@ struct Page: View {
                     values(now)
                     buttons(now).disabled(away)
                 } else if now.phase == "ready" {
-                    over(phone.message.isEmpty ? "Ready" : phone.message)
+                    over(phone.message.isEmpty ? String(localized: "Ready") : phone.message)
                     Text(now.title).foregroundColor(ink)
                     heart
                     button("Start", first: true) { phone.wish(.start) }
                 } else if now.phase == "finished" {
-                    over("Finished")
+                    over(String(localized: "Finished"))
                     clock(now)
                     values(now)
                 } else {
-                    over("Open Start in Paceborne on your iPhone. The first time, add this watch there as a heart-rate sensor.")
+                    over(String(localized: "Open Start in Paceborne on your iPhone. The first time, add this watch there as a heart-rate sensor."))
                 }
             }
             .multilineTextAlignment(.center)
@@ -65,7 +65,8 @@ struct Page: View {
 
     private func line(_ now: Now, _ away: Bool) -> String {
         if !phone.message.isEmpty { return phone.message }
-        return away ? "iPhone out of reach" : now.phase == "paused" ? "Paused" : now.title
+        if away { return String(localized: "iPhone out of reach") }
+        return now.phase == "paused" ? String(localized: "Paused") : now.title
     }
 
     private func over(_ text: String) -> some View { Text(text).font(.footnote).foregroundColor(soft) }
@@ -98,7 +99,7 @@ struct Page: View {
         }
     }
 
-    private func button(_ name: String, first: Bool = false, _ action: @escaping () -> Void) -> some View {
+    private func button(_ name: LocalizedStringKey, first: Bool = false, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(name).font(.body.weight(.medium)).frame(maxWidth: .infinity).foregroundColor(first ? lampInk : ink)
         }

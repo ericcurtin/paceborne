@@ -1,0 +1,7 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+"NSBluetoothAlwaysUsageDescription" = "Um deinen Brustgurt, Laufsensor oder anderen Sensor während der Aufzeichnung zu lesen.";
+"NSLocationWhenInUseUsageDescription" = "Um während der Aufzeichnung Distanz und Pace zu messen und deine Route zu zeichnen. Sie verlässt das Handy nie.";
+"NSFaceIDUsageDescription" = "Um Paceborne zu entsperren, wenn du die Sperre eingeschaltet hast.";
+"NSMotionUsageDescription" = "Um während der Aufzeichnung Schritte zu zählen. Sie führen die Distanz durch Tunnel und auf dem Laufband weiter.";
+"NSHealthShareUsageDescription" = "Um deine Schritte, deinen Schlaf, deinen Puls und deine Workouts von deiner Uhr und aus anderen Apps zu zeigen. Sie verlassen das Handy nie.";
+"NSHealthUpdateUsageDescription" = "Um deine Aufzeichnungen und dein Gewicht an deine anderen Gesundheits-Apps zu geben, wenn du das eingeschaltet hast.";

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! The app for an Apple Watch. It lies inside the one for the iPhone.
 
-use crate::{copy, dist, fresh, icon::Shape, images, output, package, root, write, Result, ID};
+use crate::{copy, copy_all, dist, fresh, icon::Shape, images, output, package, root, write, Result, ID};
 use std::{
     path::{Path, PathBuf},
     process::Command,
@@ -43,6 +43,7 @@ pub fn app(simulator: bool) -> Result<PathBuf> {
         ),
     );
     write(&app.join("Info.plist"), info.as_bytes())?;
+    copy_all(&root().join("apple/watch/words"), &app)?;
     package::sign(&app, (!simulator).then(|| package::rights("watch", package::HEALTH)).transpose()?)?;
     Ok(app)
 }

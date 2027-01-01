@@ -71,8 +71,8 @@ struct Glance: Decodable {
     var locked: Bool
 
     static let example = Glance(
-        day: "", steps: "6,420", steps_part: 80, sleep: "7:25 h", readiness: "78", water: "1.2 l", week: "96 of 150 min",
-        week_part: 64, session: Next(title: "Easy run", text: "Today, 40 min", open: "start"), sport: "Run", locked: false
+        day: "", steps: "6,420", steps_part: 80, sleep: "7:25 h", readiness: "78", water: "1.2 l", week: String(localized: "96 of 150 min"),
+        week_part: 64, session: Next(title: String(localized: "Easy run"), text: String(localized: "Today, 40 min"), open: "start"), sport: "Run", locked: false
     )
 
     /// The numbers of another day are not shown as those of today.
@@ -118,10 +118,10 @@ private struct TodayView: View {
     @Environment(\.widgetFamily) private var family
     let glance: Glance?
 
-    private var next: Glance.Next { glance?.session ?? glance?.mission ?? .init(title: "Start a recording", text: glance?.sport ?? "Paceborne", open: "start") }
+    private var next: Glance.Next { glance?.session ?? glance?.mission ?? .init(title: String(localized: "Start a recording"), text: glance?.sport ?? "Paceborne", open: "start") }
     private var steps: String { glance?.steps ?? "–" }
     private var stepsPart: Double { Double(glance?.steps_part ?? 0) / 100 }
-    private var week: String { glance.map { "Week: \($0.week)" } ?? "No values yet" }
+    private var week: String { glance.map { String(localized: "Week: \($0.week)") } ?? String(localized: "No values yet") }
     private var weekPart: Double { Double(glance?.week_part ?? 0) / 100 }
 
     var body: some View {
@@ -183,7 +183,7 @@ private struct TodayView: View {
         }
     }
 
-    private func one(_ name: String, _ value: String?, large: Bool = false) -> some View {
+    private func one(_ name: LocalizedStringKey, _ value: String?, large: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(name).font(.caption).foregroundColor(soft)
             Text(value ?? "–").font(large ? .title.weight(.semibold) : .headline).monospacedDigit().foregroundColor(ink)
@@ -192,7 +192,7 @@ private struct TodayView: View {
         .minimumScaleFactor(0.7)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(name): \(value ?? "no value yet")")
+        .accessibilityLabel(Text(name) + Text(verbatim: ": " + (value ?? String(localized: "no value yet"))))
     }
 }
 
@@ -224,7 +224,7 @@ private struct StartView: View {
         }
     }
 
-    private func one(_ name: String, _ symbol: String, first: Bool = false) -> some View {
+    private func one(_ name: LocalizedStringKey, _ symbol: String, first: Bool = false) -> some View {
         VStack(spacing: 6) {
             Image(systemName: symbol).font(.title2)
             Text(name).font(.caption.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.7)
@@ -300,6 +300,6 @@ struct RunLive: Widget {
     }
 
     private func values(_ run: RunAttributes.ContentState, _ old: Bool) -> some View {
-        Text(old ? "Open Paceborne to go on" : run.text).font(.title3.weight(.medium)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+        Text(old ? String(localized: "Open Paceborne to go on") : run.text).font(.title3.weight(.medium)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
     }
 }

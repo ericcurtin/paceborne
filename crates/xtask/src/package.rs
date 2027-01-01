@@ -2,7 +2,7 @@
 //! Release packages for everything but Android. Nothing here needs a signing account.
 
 use crate::{
-    assets, copy, dist, fresh,
+    assets, copy, copy_all, dist, fresh,
     icon::{self, Shape},
     images, notices, output, phone, root, target_dir, version, watch, write, Result, ID,
 };
@@ -173,7 +173,7 @@ pub fn plist(id: &str, entries: &str) -> String {
 pub fn plist_of(id: &str, program: &str, kind: &str, entries: &str) -> String {
     let version = version();
     format!(
-        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\"><dict>\n<key>CFBundleName</key><string>Paceborne</string>\n<key>CFBundleDisplayName</key><string>Paceborne</string>\n<key>CFBundleExecutable</key><string>{program}</string>\n<key>CFBundleIdentifier</key><string>{id}</string>\n<key>CFBundlePackageType</key><string>{kind}</string>\n<key>CFBundleShortVersionString</key><string>{version}</string>\n<key>CFBundleVersion</key><string>{version}</string>\n<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>\n<key>ITSAppUsesNonExemptEncryption</key><false/>\n<key>NSBluetoothAlwaysUsageDescription</key><string>To read your heart-rate strap, foot pod or other sensor while you record.</string>\n{entries}</dict></plist>\n"
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\"><dict>\n<key>CFBundleDevelopmentRegion</key><string>en</string>\n<key>CFBundleName</key><string>Paceborne</string>\n<key>CFBundleDisplayName</key><string>Paceborne</string>\n<key>CFBundleExecutable</key><string>{program}</string>\n<key>CFBundleIdentifier</key><string>{id}</string>\n<key>CFBundlePackageType</key><string>{kind}</string>\n<key>CFBundleShortVersionString</key><string>{version}</string>\n<key>CFBundleVersion</key><string>{version}</string>\n<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>\n<key>ITSAppUsesNonExemptEncryption</key><false/>\n<key>NSBluetoothAlwaysUsageDescription</key><string>To read your heart-rate strap, foot pod or other sensor while you record.</string>\n{entries}</dict></plist>\n"
     )
 }
 
@@ -192,6 +192,7 @@ pub fn mac_app() -> Result<PathBuf> {
         "<key>CFBundleIconFile</key><string>paceborne</string>\n<key>LSMinimumSystemVersion</key><string>12.0</string>\n<key>LSApplicationCategoryType</key><string>public.app-category.healthcare-fitness</string>\n<key>NSHighResolutionCapable</key><true/>\n",
     );
     write(&app.join("Contents/Info.plist"), info.as_bytes())?;
+    copy_all(&root().join(phone::WORDS), &app.join("Contents/Resources"))?;
     crate::run(Command::new("codesign").args(["--force", "--deep", "--sign", "-"]).arg(&app))?;
     Ok(app)
 }
@@ -260,6 +261,7 @@ pub fn ios_app(simulator: bool) -> Result<PathBuf> {
         "<key>LSRequiresIPhoneOS</key><true/>\n<key>NSSupportsLiveActivities</key><true/>\n<key>CFBundleURLTypes</key><array><dict><key>CFBundleURLName</key><string>{ID}</string><key>CFBundleURLSchemes</key><array><string>paceborne</string></array></dict></array>\n<key>UIBackgroundModes</key><array><string>location</string><string>audio</string><string>bluetooth-central</string><string>workout-processing</string></array>\n<key>NSLocationWhenInUseUsageDescription</key><string>To measure distance and pace and to draw your route while you record. It never leaves the phone.</string>\n<key>NSFaceIDUsageDescription</key><string>To unlock Paceborne, when you have switched on its lock.</string>\n<key>NSMotionUsageDescription</key><string>To count steps while you record. They carry the distance through tunnels and on a treadmill.</string>\n<key>NSHealthShareUsageDescription</key><string>To show your steps, sleep, heart rate and workouts from your watch and other apps. They never leave the phone.</string>\n<key>NSHealthUpdateUsageDescription</key><string>To give your recordings and your weight to your other health apps, when you have switched that on.</string>\n<key>MinimumOSVersion</key><string>15.0</string>\n<key>CFBundleSupportedPlatforms</key><array><string>{platform}</string></array>\n<key>UIDeviceFamily</key><array><integer>1</integer><integer>2</integer></array>\n<key>UILaunchScreen</key><dict/>\n<key>UIRequiredDeviceCapabilities</key><array><string>arm64</string></array>\n<key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array>\n<key>CFBundleIcons</key><dict>{others}<key>CFBundlePrimaryIcon</key><dict><key>CFBundleIconFiles</key><array><string>Icon60</string></array></dict></dict>\n<key>CFBundleIcons~ipad</key><dict>{others}<key>CFBundlePrimaryIcon</key><dict><key>CFBundleIconFiles</key><array><string>Icon60</string><string>Icon76</string><string>Icon83.5</string></array></dict></dict>\n"
     ));
     write(&app.join("Info.plist"), info.as_bytes())?;
+    copy_all(&root().join(phone::WORDS), &app)?;
     phone::parts(&app, simulator)?;
     sign_ios(&app, simulator)?;
     Ok(app)
