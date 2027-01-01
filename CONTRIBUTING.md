@@ -4,7 +4,7 @@ Thank you for looking in. You can help a lot without writing any code, and small
 
 ## Without code
 
-- **Try a device.** Nothing in [docs/DEVICES.md](docs/DEVICES.md) has been tried with a real device yet. Tell us what you connected, on which phone or computer, and what you saw.
+- **Try a device.** Almost nothing in [docs/DEVICES.md](docs/DEVICES.md) has been tried with a real device yet. Tell us what you connected, on which phone or computer, and what you saw.
 - **Try an account export.** The archives in [docs/IMPORT.md](docs/IMPORT.md) were only tested with made-up files. Bring in your own on your own device and tell us which files or columns were left out: names only, no values.
 - **Listen to the missions.** Tell us which line sounds wrong: the mission, the person, the words, and what you heard.
 - **Write a mission.** It is a plain text file. [docs/MISSIONS.md](docs/MISSIONS.md) shows how.

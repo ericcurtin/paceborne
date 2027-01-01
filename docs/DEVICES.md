@@ -15,7 +15,7 @@ Each cell has exactly one of these states:
 
 A dash means that the route does not exist for this device, or that we know of none.
 
-Nothing has been tested with a real device yet.
+So far one real device was used: a wrist tracker with heart-rate broadcast, on an Android phone with version 0.1.29. Its live heart rate came over Bluetooth once a second during a recording, and its steps and distance came through Health Connect and were equal to those in the app of the maker. Everything else has not been tried with a real device.
 
 The simulator for Bluetooth is a second program that acts as the sensor, with the open service of its kind. Android connected to it over its own Bluetooth, once also with the screen off and the sensor out of reach for a while. On computers and the iPhone the same code reads the values, but the connection itself has not been tried there.
 
@@ -35,7 +35,7 @@ There is also an optional online connection, for a maker who offers one. It is d
 
 | Device family | Bluetooth | Health Connect | Apple Health | File | Watch app | Note |
 |---|---|---|---|---|---|---|
-| Wrist tracker with heart-rate broadcast, started on the tracker | tested with a simulator | should work by the standard | should work by the standard | should work by the standard | - | Reference device, see below |
+| Wrist tracker with heart-rate broadcast, started on the tracker | tested with the real device | tested with the real device | should work by the standard | should work by the standard | - | Reference device, see below. Through Health Connect only steps and distance were compared |
 | Wrist tracker with heart-rate broadcast, started in the maker's app or during a workout | tested with a simulator | should work by the standard | should work by the standard | should work by the standard | - | |
 | Wrist tracker without broadcast, whose app shares with Health Connect | - | should work by the standard | should work by the standard | should work by the standard | - | It does not send live heart rate |
 | Trackers for children | - | - | - | - | - | No open route known |
@@ -117,8 +117,8 @@ The battery level is read from every sensor that has the Battery service, 0x180F
 | Step counter | tested with a simulator | |
 | Barometer | should work by the standard | Many phones have none |
 | Movement for the sleep estimate and the alarm in light sleep | should work by the standard | Labelled as an estimate |
-| Movement for repeat counting | planned | Labelled as an estimate |
-| Camera for pulse and breathing rate | planned | Labelled as an estimate |
+| Movement for repeat counting | tested with a simulator | Labelled as an estimate |
+| Camera for pulse and breathing rate | tested with a simulator | Labelled as an estimate. Made-up pictures of a finger and a chest were used, no real ones |
 | Microphone for snoring and noise | should work by the standard | Off by default, sound is not stored |
 | Light sensor for the bedroom | should work by the standard | Sees nothing when the phone lies face down |
 
@@ -145,7 +145,8 @@ The app of the maker shares these with Health Connect when you allow it. Which o
 
 | Value | Through Health Connect | Note |
 |---|---|---|
-| Steps, distance, speed, step cadence | should work by the standard | |
+| Steps, distance | tested with the real device | |
+| Speed, step cadence | should work by the standard | |
 | Floors, height gained | should work by the standard | Not every tracker counts floors itself |
 | Exercises with route | should work by the standard | The route needs its own permission, and only opens while Paceborne is on the screen |
 | Total energy used | should work by the standard | |
