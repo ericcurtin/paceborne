@@ -44,7 +44,7 @@ body {
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: inherit; cursor: pointer; touch-action: manipulation; }
 input, textarea, select { font: inherit; color: inherit; user-select: text; -webkit-user-select: text; }
 /* Digits of one width also widen hyphens and commas, which looks wrong in running text. */
-h1, h2, h3, p, .chip, .button, .row-text { font-variant-numeric: normal; }
+h1, h2, h3, p, li, .chip, .button, .row-text { font-variant-numeric: normal; }
 .value, .big, .breath-left, output { font-variant-numeric: tabular-nums; }
 h1, h2, h3 { font-weight: 650; letter-spacing: -.012em; line-height: 1.2; text-wrap: balance; }
 h1 { font-size: 1.75rem; letter-spacing: -.022em; }
