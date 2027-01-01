@@ -161,7 +161,7 @@ fn known(lang: Lang, text: &str) -> Cow<'_, str> {
         return if lang == Lang::German { Cow::Borrowed(words) } else { Cow::Owned(small(words)) };
     }
     for (between, key) in [(" of ", "{1} of {2}"), (" to ", "{1} to {2}")] {
-        if let Some((a, b)) = text.split_once(between).filter(|(a, _)| is_figure(a)) {
+        if let Some((a, b)) = text.split_once(between).filter(|(a, _)| is_figure(a) || is_clock(a)) {
             if let Some(words) = find(lang, key).filter(|_| b.starts_with(|c: char| c.is_ascii_digit())) {
                 let mut out = String::new();
                 put(&mut out, lang, words, &[known(lang, a).into_owned(), known(lang, b).into_owned()]);
@@ -207,6 +207,12 @@ fn is_figure(figure: &str) -> bool {
     groups.next().is_some_and(|g| digits(g) && (g.len() < 4 || !whole.contains(',')))
         && groups.all(|g| g.len() == 3 && digits(g))
         && part.is_none_or(digits)
+}
+
+/// `7:05` and `14:30`.
+fn is_clock(text: &str) -> bool {
+    let digits = |s: &str| s.bytes().all(|c| c.is_ascii_digit());
+    text.split_once(':').is_some_and(|(h, m)| matches!(h.len(), 1 | 2) && m.len() == 2 && digits(h) && digits(m))
 }
 
 /// The same words with a capital at the start, if there is none yet: a name may stand within a sentence.
@@ -412,6 +418,7 @@ mod tests {
         assert_eq!([meant("Light (colours)"), meant("Light")], ["Light"; 2]);
 
         choose(Lang::German);
+        assert_eq!(value("14:30 to 15:00"), "14:30 bis 15:00");
         assert_eq!(day.said("%A, %-d %B"), "Montag, 2. März");
         assert_eq!(say!(" {km:.1} xx {} ", 2.5), " 5,2 xx 2,5 ");
         assert_eq!(value("12.5 xx"), "12,5 xx");
