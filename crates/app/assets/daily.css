@@ -283,6 +283,22 @@ textarea { resize: vertical; line-height: 1.45; }
 .last-set { width: 100%; text-align: left; border-top: 1px solid var(--line); }
 .last-set summary { justify-content: center; text-align: center; color: var(--soft); }
 .gym-play:not(.tv):has(.last-set[open]) { grid-template-rows: auto 1fr auto auto; } .gym-play:not(.tv):has(.last-set[open]) .play-figure { display: none; }
+/* A phone lying on its side: the figure on the left, what to do and the buttons beside it. */
+@media (max-height: 30rem) and (orientation: landscape) {
+  .page:has(.gym-play) { padding-top: calc(var(--top) + .5rem); } .page:has(.gym-play) .sample { display: none; }
+  .gym-play:not(.tv) { grid-template: auto 1fr auto auto / minmax(0, 3fr) minmax(0, 4fr); gap: .25rem 1.5rem; max-width: 52rem; }
+  .gym-play:not(.tv) > * { grid-column: 2; } .gym-play:not(.tv) > .play-head { grid-column: 1 / -1; }
+  .gym-play:not(.tv) > .play-figure { grid-area: 2 / 1 / -1; align-self: center; } .gym-play:not(.tv) .figure { height: min(16rem, 58dvh) !important; }
+  .gym-play:not(.tv) .play-figure svg { max-height: none; } .gym-play:not(.tv) > .play-now { align-content: center; }
+  .gym-play:not(.tv) .play-count { font-size: 3rem; } .gym-play:not(.tv) .play-now h1 { font-size: 1.375rem; }
+  .gym-play:not(.tv) .play-now { gap: .25rem; } .gym-play:not(.tv) .play-now:has(.last-set) > .fine { display: none; }
+  .gym-play:not(.tv) .play-foot .wide { min-height: 3.25rem; } .gym-play:not(.tv):has(.last-set[open]) > * { grid-column: 1 / -1; } .gym-play:not(.tv):has(.last-set[open]) > .play-foot { position: static; }
+  .gym-play.tv { grid-template: auto 1fr auto / minmax(0, 3fr) minmax(0, 4fr); gap: .25rem 1.5rem; } .gym-play.tv > .play-figure { grid-area: 2 / 1 / -1; }
+  .gym-play.tv > .play-now, .gym-play.tv > .play-foot { grid-column: 2; } .gym-play.tv .play-now { gap: .25rem; } .gym-play.tv .play-now .meter { height: .5rem; }
+  .gym-play.tv .over { font-size: 1rem; } .gym-play.tv .play-now h1 { font-size: 1.75rem; } .gym-play.tv .play-count { font-size: 5.5rem; }
+  .gym-play.tv > .play-more, .gym-play.tv .last-set, .gym-play.tv .play-now .fine, .gym-play.tv .play-now:has(.chip) .muted { display: none; }
+  .gym-play:not(.tv) > .play-more:has([open]) { grid-area: 2 / 1 / -1; overflow-y: auto; }
+}
 .build-step { display: grid; grid-template-columns: 4rem 1fr auto; align-items: center; gap: .25rem .75rem; border-top: 1px solid var(--line); padding-top: .75rem; }
 .build-order { display: flex; } .turned { transform: rotate(90deg); }
 .build-amount { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
