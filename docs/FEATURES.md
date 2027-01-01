@@ -15,8 +15,8 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 454 |
-| partial | 32 |
+| done | 455 |
+| partial | 31 |
 | planned | 25 |
 | needs a sensor | 4 |
 | needs other people | 10 |
@@ -55,7 +55,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Lock the live screen against touches | Hold to unlock | done |  |
 | Live values on the lock screen | Ongoing notification on Android, Live Activity on iPhone | planned | iPhone part needs a small Swift extension |
 | Phone as a second display for a watch workout | Heart rate live from our own watch app | done | The recording runs on the phone; the watch shows it, and starts, pauses and ends it. Used with a pretended watch over Bluetooth |
-| Reminder to end a workout after a long stop | Asks after some minutes without movement | partial | Not yet tried on a phone |
+| Reminder to end a workout after a long stop | Asks after some minutes without movement | done | After 10 minutes without movement the notice asks, buzzing; seen on an Android phone |
 | Detect walks, runs and rides without starting a recording | Suggestion from phone movement and from imported exercises | partial | Walks and runs from the steps of the day; rides only from imported exercises |
 | Confirm, change or refuse a detected activity | Review card with one tap | done |  |
 | Minimum time per sport for detection | Setting | done |  |
