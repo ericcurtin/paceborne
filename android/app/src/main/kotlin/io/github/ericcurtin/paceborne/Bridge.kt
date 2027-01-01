@@ -70,7 +70,10 @@ object Bridge {
             "battery" -> open(activity, batteryScreens(activity, ask.optString("which")))
             "app-settings" -> open(activity, listOf(details(activity)))
             "location-settings" -> open(activity, listOf(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)))
-            "navigate" -> ask.getString("place").let { open(activity, listOf(Intent(Intent.ACTION_VIEW, Uri.parse("geo:$it?q=$it")))) }
+            "navigate" -> ask.getString("place").let { place ->
+                val screens = listOf("geo:$place?q=$place", "https://www.openstreetmap.org/directions?to=$place")
+                open(activity, screens.map { Intent(Intent.ACTION_VIEW, Uri.parse(it)) })
+            }
             "browse" -> open(activity, listOf(Intent(Intent.ACTION_VIEW, Uri.parse(ask.getString("address")))))
             "secret" -> out.put("text", Secret.ask(activity, ask.getString("name"), ask.optString("text").takeIf { !ask.isNull("text") }))
             "bluetooth-settings" -> open(activity, listOf(Intent(Settings.ACTION_BLUETOOTH_SETTINGS)))

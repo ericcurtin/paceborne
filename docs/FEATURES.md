@@ -15,9 +15,9 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 491 |
+| done | 492 |
 | partial | 13 |
-| planned | 13 |
+| planned | 12 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
@@ -228,7 +228,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Off-route warning | Warning and way back | done |  |
 | Follow a route while recording | Line, distance left, climb left | done |  |
 | Maps and routes offline | Region packs and routes saved on the phone | done | Any area, or the map along a route; tried without a connection. No ready packs of whole countries |
-| Driving directions to the start | Opens the navigation app of the phone | planned |  |
+| Driving directions to the start | Opens the navigation app of the phone | done | The navigation app of the phone gets the place of a route's start; without one the browser opens on openstreetmap.org |
 | Personal heatmap with colour and filter | Drawn on the device | done |  |
 | Photos on the personal heatmap | Photo points on the map | done | Points for the photos with a place, on the map of where you have been |
 | Heatmap of all users | Shared heatmap of one server with a minimum number of people | needs other people |  |
