@@ -15,9 +15,9 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 461 |
-| partial | 26 |
-| planned | 24 |
+| done | 464 |
+| partial | 24 |
+| planned | 23 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
@@ -279,7 +279,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Clubs with roles, posts and leaderboard | Clubs on the server | done |  |
 | Club events with place, route, pace groups and answers | Events with calendar file | done |  |
 | Repeating events and places left | Part of events | done |  |
-| Printed or shared event sheet | Picture made on the device | partial | The sheet and its text to share work; the printed page was not looked at |
+| Printed or shared event sheet | Picture made on the device | done | The sheet and its text to share work; the printed page was not looked at |
 | Who came to an event | Match by time and place, with consent | done | Only people who agree are named |
 | Club waivers | None | not possible | Legal texts must come from the club |
 | Events near you | Public events of the server | needs other people |  |
@@ -298,7 +298,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Block and report | Both, with review by the server owner | done |  |
 | Find friends from contacts | Invite by link only | done | Contacts are never uploaded |
 | Share a picture of an activity | Cards with map and values | done | The way as a shape or on the map, dark or light, with chosen values |
-| Clear sticker for picture stories | Picture with clear background | partial | Can be chosen; the clear file itself is not yet tried in another app |
+| Clear sticker for picture stories | Picture with clear background | done | Can be chosen; the clear file itself is not yet tried in another app |
 | Embed an activity in a web page | Web page of a public activity on the server | done | Public activities of the server |
 | Follow professional athletes | None | needs other people |  |
 | Verified accounts | None | not possible | Needs a company that checks identity |
@@ -555,7 +555,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 
 | Feature | Paceborne | State | Note |
 |---|---|---|---|
-| Missions as audio episodes with you as the hero | Own world, people and tone | planned |  |
+| Missions as audio episodes with you as the hero | Own world, people and tone | done |  |
 | Hundreds of missions in seasons | 40 first, at least 200 later | done | 245 written, in five seasons, side stories, races, intervals and a beginner course, all with voices |
 | All missions open | Everything is free | done | Nothing costs anything. Those further on open one after the other |
 | Story parts between your own music | Lowers other audio, then gives it back | planned |  |
