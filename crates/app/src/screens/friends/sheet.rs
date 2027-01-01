@@ -26,7 +26,7 @@ const STYLE: &str = "@page{margin:14mm}body{margin:0 auto;max-width:45rem;paddin
 @media print{body{padding:0}}h1{font-size:2.6rem;line-height:1.1;margin:0 0 .5rem;overflow-wrap:anywhere}p{margin:0 0 1rem;white-space:pre-line;overflow-wrap:anywhere}\
 .when{font-size:1.5rem;font-weight:600;margin-bottom:.25rem}.map svg{display:block;width:100%;height:auto;border-radius:8px}ul{margin:0 0 1rem;padding-left:1.2rem}\
 h2{font-size:1.1rem;margin:1.25rem 0 .25rem}.small{font-size:.9rem;color:#4b5560;margin-top:1.5rem}\
-@media print{.map svg{width:auto;max-width:100%;max-height:13.5cm}}";
+@media print{body{max-width:none;font-size:15pt}h1{font-size:40pt}.when{font-size:24pt}.map{margin:8mm 0}.map svg{max-height:14cm}}";
 
 /// How often it comes again, in words, or nothing.
 fn again(e: &Event) -> Option<String> {
