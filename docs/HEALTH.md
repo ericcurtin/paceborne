@@ -507,6 +507,30 @@ Weight in relation to height.
 
 **Limits.** It cannot tell fat from muscle and says little about one person. It does not fit children, pregnancy, very muscular or old people. In people with roots in Asia, risks begin at lower values.
 
+### Fat for your height
+
+The fat mass index: how much fat you carry in relation to your height, whatever you weigh with muscle.
+
+**How.** The fat of your last weight with a body fat share, in kilograms, is divided by the height in metres twice. The usual band is 3 to 6 for men and 5 to 9 for women from 20 years. It was set so that at 25 years as many people fall outside of it as outside of the usual band of the body mass index.
+
+**Formula.** `fat index = weight * body fat / 100 / height^2`
+
+**Source.** Kelly and others 2009, PLoS ONE 4:e7038, table 4, from a survey of the people of the United States with X-ray scans.
+
+**Limits.** The bands come from X-ray scans of white people; those of the other groups in the survey were similar. Scales that measure body fat through the feet may be off by several per cent, so the word may be wrong near an edge. Not shown below 20 years or without your sex in the profile.
+
+### Waist for your height
+
+How much you carry around the middle. A tape is enough, and it says more about the heart than the weight alone.
+
+**How.** The last waist you wrote down is divided by your height. For adults, 0.4 to 0.49 is the healthy band. From 0.5 the risk for heart and sugar illness is raised, and from 0.6 it is raised further. The same bands count for women and men, and for people with much muscle.
+
+**Formula.** `ratio = waist / height`
+
+**Source.** National Institute for Health and Care Excellence 2025, guideline NG246, Overweight and obesity management, points 1.9.5 and 1.9.14.
+
+**Limits.** Measure midway between the lowest ribs and the top of the hips, after breathing out. Not shown below 20 years, in a pregnancy, or with a body mass index from 35, where the bands do not count. No diagnosis.
+
 ### Suggested amount to drink
 
 About how much to drink in a day.
