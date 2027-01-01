@@ -15,8 +15,8 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 493 |
-| partial | 12 |
+| done | 495 |
+| partial | 10 |
 | planned | 12 |
 | needs a sensor | 4 |
 | needs other people | 10 |
@@ -389,8 +389,8 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Blood oxygen | From an oximeter, an online connection or entry | done | From an oximeter, another app or by hand |
 | Skin temperature change at night | Difference from own normal | done |  |
 | Body temperature log | Entry, thermometer or import | done | By hand, from a thermometer or from other apps |
-| Notice when a value leaves the own range | Off by default | partial | Switch and plan; the notice itself is not yet tried on a phone |
-| High and low heart-rate notice | From data that arrives, with own limits | partial | The note on the heart-rate page was seen with sample data; the notice was not yet seen on a phone |
+| Notice when a value leaves the own range | Off by default | done | Off by default; notice used on an Android phone |
+| High and low heart-rate notice | From data that arrives, with own limits | done | Own limits, off by default; looks at values when they arrive, so it is no alarm; notice used on an Android phone |
 | Notice of irregular rhythm | Shows notices the maker made | done | From the health export of the watch's maker; shows what the watch found, we do not analyse rhythm |
 | Heart trace with a 30-second reading | Shows readings made on the tracker | done | From the health export of the watch's maker; taking one needs the watch |
 | Own analysis for irregular rhythm | None | not possible | A medical function that needs approval |
