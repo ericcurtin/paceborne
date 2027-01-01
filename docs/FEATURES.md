@@ -15,9 +15,9 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 504 |
-| partial | 7 |
-| planned | 9 |
+| done | 507 |
+| partial | 6 |
+| planned | 7 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
@@ -106,7 +106,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Blood-glucose meter | Standard glucose service | done | Used on Android with a pretended sensor; not yet with a real one |
 | Pulse oximeter | Standard oximeter service | done | Used on Android with a pretended sensor; not yet with a real one |
 | Thermometer | Standard thermometer service | done | Used on Android with a pretended sensor; not yet with a real one |
-| Phone as the step counter | Step sensor of the phone | partial | Built; the phones it was tried on so far have no step sensor |
+| Phone as the step counter | Step sensor of the phone | partial | Counts while recording, with the step sensor or, without one, from the movement sensor; tried with a pretended movement sensor, not yet with a step sensor. Through the day Android's own health store counts, and the app reads it |
 | Pulse from the finger on the camera | Measured on the device, labelled as an estimate | done | An estimate, no number when unsure. Tried with made-up pictures of a finger; on an Android device the page works, but no real finger was tried yet |
 | Breathing rate from the front camera | Chest movement, labelled as an estimate | done | An estimate, no number when unsure. Tried with made-up pictures of a chest; no real chest was tried yet |
 | Several devices with automatic choice | Order of sources per value, overlaps never counted twice | done | Joined by quarters of an hour; the order can be set for all values or for one kind |
@@ -318,10 +318,10 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 
 | Feature | Paceborne | State | Note |
 |---|---|---|---|
-| Steps per day and hour | Phone steps joined with imported ones | partial | Shown from other apps and trackers; the step counter of the phone itself is not read yet |
+| Steps per day and hour | Phone steps joined with imported ones | partial | Shown from the health store of the phone, other apps and trackers, each hour from one source; the app itself does not count outside a recording |
 | Distance per day | From steps, stride and GPS | done |  |
 | Own stride length | Entry or learned from GPS | done | By hand, or learned from positions and from corrected treadmill runs |
-| Floors climbed | Barometer of the phone or import | partial | From a tracker or another app, and while recording from the phone's own pressure sensor and steps; that was not yet tried on a phone |
+| Floors climbed | Barometer of the phone or import | done | From a tracker or another app, and while recording from the phone's own pressure sensor and steps; tried on Android with a pretended staircase |
 | Energy used per day | Resting and active parts, labelled estimate | done |  |
 | Active minutes | From intensity by public levels | done |  |
 | Zone minutes with double count when vigorous | Own weekly intensity minutes after public advice | done | Usually not shared by the app of a tracker, worked out from heart rate |
@@ -368,10 +368,10 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Bedtime and wake time targets | With a star for days kept | done |  |
 | Regularity of sleep | Spread of times over weeks | done |  |
 | Bedtime reminder | Before the target time | done | Notice shown at its time on Android; the lock screen shows no detail |
-| Alarm in light sleep | Phone alarm within a window | planned | Uses phone movement, no access to the tracker alarm |
+| Alarm in light sleep | Phone alarm within a window | done | Uses the movement of the phone beside you, with a screen of its own to stop it or sleep nine minutes more; no access to the alarm of a tracker |
 | Alarms on the tracker | None | not possible | Closed function of the tracker |
 | Snoring and noise | Sound level and snore times on the device | planned | Sound is never stored unless you ask |
-| Room light and noise during sleep | From phone sensors when beside the bed | planned |  |
+| Room light and noise during sleep | From phone sensors when beside the bed | done | From the light sensor and the microphone of a phone beside the bed; roughly measured. After Android has restarted the night by itself, light goes on but sound does not |
 | Monthly sleep type | Own monthly sleep pattern in plain words | done |  |
 | Oxygen through the night | Minute values as a chart, without a verdict | done | From the values that a watch or an oximeter gave; seen with sample data |
 | Rating of breathing in the night | None | not possible | Closed model, and a rating could be read as a medical finding |
@@ -677,7 +677,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Home-screen widgets | Today, next session, week goal and mission | done | Used on Android; the four of the iPhone in a simulator |
 | Shortcut from a widget to log water or weight | One-tap log buttons | done | Used on Android |
 | Quick settings tile and shortcuts | Start last sport | done | Used on Android |
-| Wear OS app | Small app: start, pause, lap and finish, heart rate, chase alerts | done | Tested on an emulator only until somebody has one |
+| Wear OS app | Small app: start, pause, lap and finish, heart rate, chase alerts | done | Used on a system picture of Wear OS 5 with a pretended phone, and the phone with a pretended watch; not on a real watch |
 | Apple Watch app | Same small app | partial | Built and seen in the simulator of the watch: start, pause, lap and finish with the phone. It cannot be signed for real watches without a paid account |
 | Watch tile and small values on the watch face | After the watch app | done | On Wear OS, seen on its emulator: the tile with the running or the last recording, and its time and distance on the watch face |
 | Wrist vibrations for pace and chases | Through our watch app | done | On Wear OS. Not on closed trackers |
