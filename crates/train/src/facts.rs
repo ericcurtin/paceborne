@@ -88,9 +88,13 @@ pub fn summary(this: &Insight, all: &[Insight], points: &[Point], units: Units) 
         let mean = before.iter().sum::<f64>() / before.len() as f64;
         let share = e.meters / mean;
         out.push(match () {
-            () if share > 1.15 => format!("That is longer than your usual {} of the four weeks before.", way(mean)),
-            () if share < 0.85 => format!("That is shorter than your usual {} of the four weeks before.", way(mean)),
-            () => "That is about your usual distance of the four weeks before.".into(),
+            () if share > 1.15 => {
+                format!("The distance is longer than your usual {} of the four weeks before.", way(mean))
+            }
+            () if share < 0.85 => {
+                format!("The distance is shorter than your usual {} of the four weeks before.", way(mean))
+            }
+            () => "The distance is about your usual one of the four weeks before.".into(),
         });
     }
     out
@@ -188,7 +192,7 @@ mod tests {
         let words = summary(&this, &all, &points, Units::Metric);
         assert!(words[0].contains("run of 8.0") && words[0].contains("44:2"), "{words:?}");
         assert_eq!(words[1], "Both halves were about equally fast.");
-        assert!(words[2].starts_with("That is longer than your usual 5.0"), "{words:?}");
+        assert!(words[2].starts_with("The distance is longer than your usual 5.0"), "{words:?}");
         let facts = top(&this, &all);
         assert!(facts[0].starts_with("Your fastest 5 km run up to then in 27:4"), "{facts:?}");
         assert!(facts.contains(&"Your longest run in 3 weeks.".to_string()), "{facts:?}");

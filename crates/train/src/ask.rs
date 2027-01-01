@@ -429,6 +429,14 @@ pub fn when(w: &[String], today: NaiveDate) -> Option<When> {
             });
         }
     }
+    // `more than last week` is about this week. A year needs some weeks before it can be compared.
+    let than =
+        w.windows(3).find(|t| matches!(t[0].as_str(), "than" | "as") && matches!(t[1].as_str(), "last" | "previous"));
+    if let Some(word) = than.map(|t| t[2].as_str()).filter(|t| matches!(*t, "week" | "month" | "year")) {
+        let young = word == "year" && today.ordinal() < 60;
+        let instead = if young { vec!["last", "12", "months"] } else { vec!["this", word] };
+        return when(&instead.into_iter().map(String::from).collect::<Vec<_>>(), today);
+    }
     let periods = [("week", Period::Week, 7), ("month", Period::Month, 31), ("year", Period::Year, 366)];
     for (word, period, _) in periods {
         let start = period.start(today, Weekday::Mon);
@@ -955,6 +963,10 @@ mod tests {
         assert_eq!((a.value.as_str(), a.activity.as_deref()), ("15 days ago", Some("f")));
         assert_eq!(ask("When was my last trail run").activity.as_deref(), Some("e"));
         assert!(ask("How fast could I run 10 km now?").lines[0].starts_with("An estimate"));
+        let a = ask("Did I run more than last week?");
+        assert_eq!(a.read, "Running, distance, this week");
+        assert!(a.lines.iter().any(|l| l.starts_with("Last week by the same day: ")), "{:?}", a.lines);
+        assert_eq!(ask("Did I run as far as last year?").read, "Running, distance, this year");
         assert_eq!(ask("How far do I run per week?").read, "Running, distance in an average week, the last 12 weeks");
     }
 
