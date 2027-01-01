@@ -36,9 +36,20 @@ pub fn TabHead(title: String, #[props(default)] sub: String) -> Element {
     }
 }
 
-/// A number with its name.
+/// `1,640 ft` in its number and its unit.
+fn apart(value: &str) -> Option<(&str, &str)> {
+    let (number, unit) = value.rsplit_once(' ')?;
+    let known = ["m", "ft", "km", "mi", "kg", "lb"].contains(&unit);
+    (known && number.ends_with(|c: char| c.is_ascii_digit())).then_some((number, unit))
+}
+
+/// A number with its name. A unit at the end of the value is shown as one.
 #[component]
 pub fn Stat(name: String, value: String, #[props(default)] unit: String) -> Element {
+    let (value, unit) = match apart(&value).filter(|_| unit.is_empty()) {
+        Some((number, unit)) => (number.to_string(), unit.to_string()),
+        None => (value, unit),
+    };
     rsx! {
         div { class: "stat",
             dt { "{name}" }
@@ -189,5 +200,18 @@ pub fn Ring(
             }
             div { class: "ring-text", {children} }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_unit_at_the_end_is_found() {
+        assert_eq!(apart("1,640 ft"), Some(("1,640", "ft")));
+        assert_eq!(apart("12.34 km"), Some(("12.34", "km")));
+        assert_eq!(apart("12:34"), None);
+        assert_eq!(apart("Held 5 kg or more"), None);
     }
 }
