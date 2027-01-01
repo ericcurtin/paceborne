@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 use crate::{
-    model::{local, midnight, App},
+    model::{day_name, local, midnight, App},
     ui::{
         icons::Icon,
-        parts::{Empty, Head, Row, Segments, Sheet, Switch},
+        parts::{Empty, Head, Row, Segments, Sheet, Stat, Switch},
     },
 };
 use dioxus::prelude::*;
-use paceborne_core::Sport;
+use paceborne_core::{units::duration, Sport};
 use paceborne_diary::gear::{unknown, Gear, Sort};
 
 fn icon(sort: Sort) -> Icon {
@@ -69,37 +69,41 @@ pub fn GearPage() -> Element {
     let list = list.read();
     let activities = app.activities.read();
     let units = app.profile.read().units;
-    let names = unknown(&list, &activities);
+    let new = unknown(&list, &activities);
     rsx! {
         Head { title: "Gear", sub: "Distance and wear" }
-        if list.is_empty() && names.is_empty() {
+        if list.is_empty() && new.is_empty() {
             Empty { icon: Icon::Run, title: "No gear yet", text: "Add your shoes or your bike. Paceborne counts the distance and reminds you when they are worn." }
         }
-        div { class: "rows",
-            for g in list.iter().cloned() {
-                Row {
-                    key: "{g.id}",
-                    icon: icon(g.sort),
-                    tone: if state(&g, &list, app).1 { "lamp" } else { "" },
-                    title: g.name.clone(),
-                    text: state(&g, &list, app).0,
-                    value: units.distance_named(g.meters(&activities, &list)),
-                    onclick: move |()| open.set(Some(g.clone())),
+        if !list.is_empty() {
+            div { class: "rows",
+                for g in list.iter().cloned() {
+                    Row {
+                        key: "{g.id}",
+                        icon: icon(g.sort),
+                        tone: if state(&g, &list, app).1 { "lamp" } else { "" },
+                        title: g.name.clone(),
+                        text: state(&g, &list, app).0,
+                        value: units.distance_named(g.meters(&activities, &list)),
+                        onclick: move |()| open.set(Some(g.clone())),
+                    }
                 }
             }
         }
-        if !names.is_empty() {
-            h2 { "From your files" }
+        if !new.is_empty() {
+            div { class: "section-head sub", h2 { "From your files" } }
             div { class: "rows",
-                for name in names {
+                for g in new {
                     Row {
-                        key: "{name}",
-                        icon: Icon::Plus,
-                        title: name.clone(),
-                        text: "Named in your activities. Touch to set a reminder.",
+                        key: "{g.name}",
+                        icon: icon(g.sort),
+                        title: g.name.clone(),
+                        text: "Touch to set a reminder",
+                        value: units.distance_named(g.meters(&activities, &[])),
                         onclick: move |()| {
                             let now = paceborne_tracker::link::now_ms();
-                            open.set(Some(Gear { id: paceborne_store::new_id(now), name: name.clone(), ..Gear::default() }));
+                            let limit_m = (g.sort == Sort::Shoes).then_some(700_000.0);
+                            open.set(Some(Gear { id: paceborne_store::new_id(now), limit_m, ..g.clone() }));
                         },
                     }
                 }
@@ -128,6 +132,17 @@ fn Form(gear: Gear, onclose: EventHandler<()>) -> Element {
     let bikes: Vec<Gear> = {
         let all: Vec<Gear> = app.store().borrow().kept().unwrap_or_default();
         all.into_iter().filter(|b| b.sort == Sort::Bike && b.id != gear.id).collect()
+    };
+    let use_so_far = {
+        let all: Vec<Gear> = app.store().borrow().kept().unwrap_or_default();
+        let activities = app.activities.read();
+        let (count, seconds, last) = gear
+            .used(&activities, &all)
+            .fold((0, 0.0, i64::MIN), |(n, t, last), a| (n + 1, t + a.summary.moving_s, last.max(a.start_ms)));
+        (count > 0).then(|| {
+            let day = day_name(local(last, crate::system::offset_min()).date());
+            (count, duration(seconds), day)
+        })
     };
     let first_bike = bikes.first().map(|b| b.id.clone());
     let long_name = app.profile.read().units.long_name();
@@ -161,6 +176,13 @@ fn Form(gear: Gear, onclose: EventHandler<()>) -> Element {
     };
     rsx! {
         Sheet { title: "Gear", onclose,
+            if let Some((count, time, last)) = use_so_far {
+                dl { class: "stats tight",
+                    Stat { name: "Activities", value: count.to_string() }
+                    Stat { name: "Time", value: time }
+                    Stat { name: "Last used", value: last }
+                }
+            }
             label { class: "field", span { "Name" }
                 input { initial_value: "{g.read().name}", maxlength: "60", placeholder: "Blue road shoes", oninput: move |e| g.write().name = e.value() }
             }
