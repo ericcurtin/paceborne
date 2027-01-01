@@ -255,11 +255,15 @@ mod tests {
             .unwrap()
         };
         store.save_batch(&steps(10)).unwrap();
+        let marks = store.reading_marks(&[Kind::Steps], 1000).unwrap();
         store.save_batch(&steps(25)).unwrap();
         let all = store.readings(0, 1000).unwrap();
         assert_eq!((all.len(), all[0].value), (1, 25.0));
         assert_eq!(store.origins().unwrap(), [("x".to_string(), 60_000)]);
         assert_eq!(store.deliveries().unwrap(), [("steps".to_string(), "x".to_string(), 60_000)]);
+        let changed = store.reading_marks(&[Kind::Steps], 1000).unwrap();
+        assert_eq!((marks[0].day, changed.len()), (0, 1));
+        assert_ne!(marks, changed);
         let gone = read(r#"{"kind":"steps","deleted":["a"]}"#).unwrap();
         store.save_batch(&gone).unwrap();
         assert!(store.readings(0, 1000).unwrap().is_empty());
