@@ -15,9 +15,9 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 451 |
+| done | 454 |
 | partial | 32 |
-| planned | 28 |
+| planned | 25 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
@@ -105,8 +105,8 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Pulse oximeter | Standard oximeter service | done | Used on Android with a pretended sensor; not yet with a real one |
 | Thermometer | Standard thermometer service | done | Used on Android with a pretended sensor; not yet with a real one |
 | Phone as the step counter | Step sensor of the phone | partial | Built; the phones it was tried on so far have no step sensor |
-| Pulse from the finger on the camera | Measured on the device, labelled as an estimate | planned |  |
-| Breathing rate from the front camera | Chest movement, labelled as an estimate | planned |  |
+| Pulse from the finger on the camera | Measured on the device, labelled as an estimate | done | An estimate, no number when unsure. Tried with made-up pictures of a finger; on an Android device the page works, but no real finger was tried yet |
+| Breathing rate from the front camera | Chest movement, labelled as an estimate | done | An estimate, no number when unsure. Tried with made-up pictures of a chest; no real chest was tried yet |
 | Several devices with automatic choice | Order of sources per value, overlaps never counted twice | done | Joined by quarters of an hour; the order can be set for all values or for one kind |
 | See which source a number came from | Source line on every value | done |  |
 | Last sync time per source | Status page for all sources | done | Health, Sources: the newest value of each source |
@@ -394,7 +394,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Loss of pulse alarm | None | not possible | Needs an approved watch function |
 | Low oxygen alarm | None | not possible | Needs an approved watch function |
 | Readiness score | Own open formula from sleep, variability and resting pulse | done | First value after seven nights |
-| Resting pulse by camera with trend | Measured on the device | planned |  |
+| Resting pulse by camera with trend | Measured on the device | done | Saved as a resting heart rate and shown over time |
 | Report of the heart values for a doctor visit | Printable report | done |  |
 
 ## Stress and mindfulness
