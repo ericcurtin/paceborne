@@ -2,7 +2,7 @@
 //! Fits a plan to what really happened. Every change says why, and nothing is ever made up by
 //! doing two sessions on one day.
 
-use super::{Kind, Plan, Session, State};
+use super::{Cause, Kind, Plan, Session, State};
 use crate::totals::Entry;
 use chrono::{Days, NaiveDate};
 use paceborne_core::Sport;
@@ -147,6 +147,12 @@ impl Work<'_> {
         s.changed = Some(text);
     }
 
+    /// Like `say`, for a cause that may not act on this session again.
+    fn say_once(&mut self, i: usize, cause: Cause, text: String) {
+        self.plan.sessions[i].causes.push(cause);
+        self.say(i, text);
+    }
+
     fn open_from(&self, day: NaiveDate) -> Vec<usize> {
         let open = |s: &Session| s.day >= day && s.is_open() && s.kind != Kind::Event;
         (0..self.plan.sessions.len()).filter(|i| open(&self.plan.sessions[*i])).collect()
@@ -266,7 +272,7 @@ impl Work<'_> {
         for i in self.open_from(self.status.today.max(trip.from)) {
             let s = &self.plan.sessions[i];
             let (day, kind) = (s.day, s.kind);
-            if day > trip.to || s.changed.as_ref().is_some_and(|c| c.contains("you are away")) {
+            if day > trip.to || s.causes.contains(&Cause::Trip) {
                 continue;
             }
             let name = kind.name().to_lowercase();
@@ -278,12 +284,13 @@ impl Work<'_> {
                         weekday(day),
                         weekday(to)
                     );
-                    self.say(i, text);
+                    self.say_once(i, Cause::Trip, text);
                     continue;
                 }
             }
             let how = if kind.is_hard() { "Easy instead of hard" } else { "Shorter" };
-            self.lighten(i, 0.7, &format!("{how}, because you are away."));
+            self.lighten(i, 0.7);
+            self.say_once(i, Cause::Trip, format!("{how}, because you are away."));
         }
     }
 
@@ -295,12 +302,13 @@ impl Work<'_> {
                 self.plan.sessions[i].state = State::Dropped;
                 self.say(i, "Rest, because you feel ill. Training does not help now. See a doctor if it is strong or does not pass.".into());
             } else if days < 10 && self.plan.sessions[i].changed.is_none() {
-                self.lighten(i, 0.7, "Shorter and easy, to come back slowly after being ill.");
+                self.lighten(i, 0.7);
+                self.say(i, "Shorter and easy, to come back slowly after being ill.".into());
             }
         }
     }
 
-    fn lighten(&mut self, i: usize, share: f64, why: &str) {
+    fn lighten(&mut self, i: usize, share: f64) {
         let targets = self.plan.setup.targets;
         let s = &self.plan.sessions[i];
         let mut lighter = s.clone();
@@ -315,7 +323,6 @@ impl Work<'_> {
             }
             _ => lighter.easier(&targets),
         };
-        self.say(i, why.into());
     }
 
     /// Low readiness or sore legs change today's session only.
@@ -325,8 +332,7 @@ impl Work<'_> {
         let sore = self.status.soreness >= 2;
         let Some(i) = self.at(today).filter(|i| self.plan.sessions[*i].is_open()) else { return };
         let s = &self.plan.sessions[i];
-        if !(low.is_some() || sore) || s.kind == Kind::Event || s.changed.as_ref().is_some_and(|c| c.contains("today"))
-        {
+        if !(low.is_some() || sore) || s.kind == Kind::Event || s.causes.contains(&Cause::Tired) {
             return;
         }
         let cause = match (low, sore) {
@@ -342,11 +348,16 @@ impl Work<'_> {
         if kind.is_key() {
             let from = today + Days::new(if self.status.soreness >= 3 { 2 } else { 1 });
             if let Some(day) = self.relocate(i, from, self.sunday(today)) {
-                return self.say(i, format!("The {name} session moves to {}, because {cause}.", weekday(day)));
+                return self.say_once(
+                    i,
+                    Cause::Tired,
+                    format!("The {name} session moves to {}, because {cause}.", weekday(day)),
+                );
             }
         }
         let how = if kind.is_hard() { "Easy instead of hard" } else { "Shorter" };
-        self.lighten(i, 0.7, &format!("{how}, because {cause}."));
+        self.lighten(i, 0.7);
+        self.say_once(i, Cause::Tired, format!("{how}, because {cause}."));
     }
 
     /// The last seven days had far more than the plan wanted.
@@ -361,13 +372,15 @@ impl Work<'_> {
         if wanted < 40.0 || done < wanted * 1.4 {
             return;
         }
-        let already = |s: &Session| s.changed.as_ref().is_some_and(|c| c.contains("more than planned"));
+        let already = |s: &Session| s.causes.contains(&Cause::TooMuch);
         if self.plan.sessions.iter().any(|s| already(s) && (s.day - today).num_days().abs() <= 7) {
             return;
         }
         let next = self.open_from(today).into_iter().find(|i| self.plan.sessions[*i].kind.is_hard());
         if let Some(i) = next.filter(|i| (self.plan.sessions[*i].day - today).num_days() <= 4) {
-            self.lighten(i, 1.0, "Easy instead of hard, because the last seven days had much more than planned.");
+            self.lighten(i, 1.0);
+            let text = "Easy instead of hard, because the last seven days had much more than planned.";
+            self.say_once(i, Cause::TooMuch, text.into());
         }
     }
 
@@ -381,7 +394,6 @@ impl Work<'_> {
         if away < 7 || missed < 2 {
             return false;
         }
-        let known = "days without training";
         let (first, second) = match away {
             7..=13 => (0.8, 1.0),
             14..=27 => (0.6, 0.8),
@@ -390,16 +402,16 @@ impl Work<'_> {
         for i in self.open_from(today) {
             let s = &self.plan.sessions[i];
             let ahead = (s.day - today).num_days();
-            if ahead >= 14 || s.changed.as_ref().is_some_and(|c| c.contains(known)) {
+            if ahead >= 14 || s.causes.contains(&Cause::Break) {
                 continue;
             }
             let share = if ahead < 7 { first } else { second };
             if share < 1.0 {
-                self.lighten(
-                    i,
-                    share,
-                    &format!("Easier and shorter after {away} {known}. It comes back sooner than it was built."),
+                self.lighten(i, share);
+                let text = format!(
+                    "Easier and shorter after {away} days without training. It comes back sooner than it was built."
                 );
+                self.say_once(i, Cause::Break, text);
             }
         }
         let has_event = self.event_day().is_some_and(|e| (e - today).num_days() < 42);
@@ -552,6 +564,21 @@ mod tests {
             check(&p);
             assert!(adapt(&mut p, &list, &on(today)).is_empty());
         }
+    }
+
+    #[test]
+    fn sore_after_a_break_is_shorter_only_once() {
+        let (mut p, i, list) = until(Kind::is_hard);
+        let today = p.sessions.iter().find(|s| s.week == 5 && s.kind == Kind::Easy).unwrap().day;
+        let status = Status { soreness: 2, ..on(today) };
+        assert_eq!(list.len(), i);
+        adapt(&mut p, &list, &status);
+        let first = p.clone();
+        assert!(p.on(today).any(|s| s.causes == [Cause::Break, Cause::Tired]), "{:?}", p.on(today).collect::<Vec<_>>());
+        for _ in 0..3 {
+            assert!(adapt(&mut p, &list, &status).is_empty());
+        }
+        assert_eq!(p, first);
     }
 
     #[test]

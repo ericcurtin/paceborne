@@ -257,6 +257,16 @@ pub enum State {
     Dropped,
 }
 
+/// What can make a session easier or move it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Cause {
+    Break,
+    Trip,
+    Tired,
+    TooMuch,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Session {
     pub id: u32,
@@ -276,6 +286,9 @@ pub struct Session {
     /// What was changed after the plan was made, and why.
     #[serde(default)]
     pub changed: Option<String>,
+    /// What changed it already. Each cause does so once, however often the plan is looked at.
+    #[serde(default)]
+    pub causes: Vec<Cause>,
     /// The activity that fulfilled it.
     #[serde(default)]
     pub activity: Option<String>,
@@ -451,6 +464,7 @@ mod tests {
             reason: String::new(),
             state: State::Planned,
             changed: None,
+            causes: vec![],
             activity: None,
         };
         assert_eq!(easy.workout.name, "46 min easy");

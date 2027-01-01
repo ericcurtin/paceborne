@@ -399,6 +399,7 @@ mod tests {
             reason: String::new(),
             state: Default::default(),
             changed: None,
+            causes: vec![],
             activity: None,
             by_hand: false,
         };
