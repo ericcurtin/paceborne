@@ -90,6 +90,7 @@ input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 1.5
   .map-page .map-tools { padding: 1rem; flex-direction: row; justify-content: flex-end; }
   .map-page .map-foot { text-align: right; }
   .map-page .map-credits, .map-page .map-scale { margin-left: auto; }
+  .map-page:has(.map-panel) .map-credits { max-width: calc(100% - 25.5rem); }
   .map-head { top: 1.25rem; left: 1.25rem; max-width: 23rem; }
 }
 /* On a phone the map needs the room. The button in its head leads back. */

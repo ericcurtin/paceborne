@@ -444,7 +444,11 @@ impl Maps {
         // Light words read best over a photo.
         let theme = if look.kind == Kind::Photo { Theme::Dark } else { look.theme };
         let shapes = shapes(&view.camera, &view.overlays, theme, view.units);
-        let credits = self.credits();
+        let mut credits = self.credits();
+        // No hills are drawn over a photo.
+        if let Some(heights) = self.settings().heights.filter(|_| look.kind == Kind::Photo) {
+            credits.retain(|c| !heights.credits.contains(c));
+        }
         let (corner, mut taken) = corner(view, theme, &credits);
         let mut drawing = String::new();
         write_shapes(&mut drawing, &shapes.below);
@@ -901,6 +905,7 @@ mod tests {
         maps.change(crate::Settings { kind: Kind::Photo, ..maps.settings() }).unwrap();
         let frame = maps.frame(&v);
         assert!(frame.credits.iter().any(|c| c.text.contains("EOX")));
+        assert!(frame.credits.iter().all(|c| !c.text.contains("Terrain")));
         // The source ends at 14, so these are four times as wide as those of the ways.
         assert!(frame.ground.iter().all(|t| t.placed.tile.z == 14) && frame.ground.len() < frame.tiles.len());
         let photo = maps.serve(&frame.ground[0].path).unwrap();

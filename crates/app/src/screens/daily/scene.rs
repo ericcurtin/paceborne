@@ -64,6 +64,15 @@ fn spread(i: usize, of: f64) -> f64 {
     (i as f64 * of).fract()
 }
 
+/// Places and sizes of one of three groups of stars. None stands where the words are.
+fn stars(group: usize) -> Vec<(f64, f64, f64)> {
+    let chance = |i: usize, salt: f64| (((i + group * 40) as f64 * 12.9898 + salt).sin() * 43_758.545).rem_euclid(1.0);
+    (0..34)
+        .map(|i| (chance(i, 0.0) * WIDE, chance(i, 78.233) * 185.0, 0.35 + 0.65 * chance(i, 37.719).powi(2)))
+        .filter(|(x, y, _)| (x - WIDE / 2.0).abs() > 80.0 || (y - 106.0).abs() > 22.0)
+        .collect()
+}
+
 /// Two views wide and the same in both halves, so that it can start again unseen.
 fn waves(top: f64, up: f64, long: f64) -> String {
     let half = long / 2.0;
@@ -135,8 +144,8 @@ pub fn Scene(view: View, runs: bool, #[props(default)] class: String, children: 
                     _ => rsx! {
                         for (n, name) in ["a", "b", "c"].into_iter().enumerate() {
                             svg { key: "{name}", class: "sky {name}", view_box: "0 0 {WIDE} {HIGH}", preserve_aspect_ratio: "xMidYMid slice",
-                                for i in 0..26 {
-                                    circle { key: "{i}", cx: "{spread(i + n * 26, 0.618_034) * WIDE:.0}", cy: "{spread(i + n * 26, 0.754_878) * 185.0:.0}", r: "{0.5 + spread(i, 0.569_84):.1}" }
+                                for (i, (x, y, r)) in stars(n).into_iter().enumerate() {
+                                    circle { key: "{i}", cx: "{x:.0}", cy: "{y:.0}", r: "{r:.2}" }
                                 }
                             }
                         }
@@ -162,6 +171,15 @@ mod tests {
         }
         let rain = drops(10, 9.0, 0);
         assert_eq!(rain.matches('M').count(), 20);
+    }
+
+    #[test]
+    fn stars_leave_the_words_alone() {
+        for group in 0..3 {
+            let all = stars(group);
+            assert!(all.len() > 24 && all.iter().all(|s| s.0 < WIDE && s.1 < 185.0 && s.2 <= 1.0));
+        }
+        assert_ne!(stars(0), stars(1));
     }
 
     #[test]

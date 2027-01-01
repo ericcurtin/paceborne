@@ -317,7 +317,11 @@ pub fn RoutePage(id: String) -> Element {
                     Row { icon: Icon::Download, title: "Save the map along it", text: "For places without a connection", onclick: move |()| { more.set(false); saves.set(true); } }
                     Row { icon: Icon::Book, title: "Print it", text: "The map and the turns on one page", onclick: { let id = change.id.clone(); move |()| { more.set(false); app.open(Screen::Map(Page::Paper(id.clone()))); } } }
                     if let Some(start) = way_there.clone().filter(|_| !system::IS_ANDROID) {
-                        a { class: "button second full", href: "https://www.openstreetmap.org/directions?to={start}", Glyph { icon: Icon::Here } "Find the way to its start on openstreetmap.org" }
+                        a { class: "row", href: "https://www.openstreetmap.org/directions?to={start}",
+                            span { class: "badge", Glyph { icon: Icon::Here, size: 22 } }
+                            span { class: "row-text", b { "Find the way to its start" } span { "On openstreetmap.org, in your browser" } }
+                            Glyph { icon: Icon::Next, size: 18 }
+                        }
                     }
                     if let Some(start) = way_there.clone().filter(|_| system::IS_ANDROID) {
                         Row { icon: Icon::Here, title: "Find the way to its start", text: "Your navigation app gets the place", onclick: move |()| { more.set(false); system::ask(serde_json::json!({ "do": "navigate", "place": start })); } }

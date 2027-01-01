@@ -84,12 +84,13 @@ small { font-size: .8125em; }
 .head h1 { font-size: min(1.25rem, 8vw); overflow-wrap: anywhere; hyphens: auto; }
 .head p { color: var(--soft); font-size: .875rem; }
 .head-actions { display: flex; }
+.card .head-actions { flex-wrap: wrap; }
 .tab-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding-top: .25rem; }
-.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-top: .5rem; }
-.section-head > .muted:last-child, .section-head > .text-button { flex: none; }
+.section-head { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; margin-top: .5rem; }
+.section-head > .muted:last-child, .section-head > .text-button { flex: none; max-width: 100%; }
 
 /* Buttons */
-.button { min-height: 3.25rem; padding: .75rem 1.5rem; border-radius: 16px; font-weight: 620; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; text-align: center; background: var(--act); color: var(--act-ink); }
+.button { min-height: 3.25rem; padding: .75rem min(1.5rem, 6vw); border-radius: 16px; font-weight: 620; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; text-align: center; background: var(--act); color: var(--act-ink); }
 .button.second { background: var(--sunk); color: var(--ink); }
 .button.lamp { background: var(--lamp); color: var(--lamp-ink); }
 .button.bad { background: var(--bad-wash); color: var(--bad); }
@@ -112,6 +113,7 @@ button.card, .tile { width: 100%; align-items: stretch; }
 .rows { background: var(--card); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; }
 .rows > * + * { border-top: 1px solid var(--line); }
 .row { width: 100%; min-height: 3.75rem; padding: .6875rem 1rem; display: flex; align-items: center; gap: .875rem; }
+a.row { color: inherit; text-decoration: none; }
 .row > .glyph:last-child { color: var(--hold); }
 .row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .0625rem; }
 .row-text b { font-weight: 580; overflow-wrap: anywhere; }
@@ -142,8 +144,9 @@ button.card, .tile { width: 100%; align-items: stretch; }
 .segments { display: flex; flex-wrap: wrap; background: var(--sunk); border-radius: 15px; padding: .25rem; gap: .125rem; }
 .segments button { flex: 1 1 3rem; min-width: min-content; min-height: 2.75rem; padding: .25rem .5rem; border-radius: 12px; font-weight: 570; font-size: .9375rem; text-align: center; color: var(--soft); }
 .segments [aria-checked="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / .12); }
-.stepper { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.stepper output { font-size: 1.625rem; font-weight: 640; letter-spacing: -.02em; text-align: center; }
+.stepper { display: flex; align-items: center; justify-content: space-between; gap: min(1rem, 4vw); }
+.stepper .round-button { width: min(3rem, 15vw); height: min(3rem, 15vw); }
+.stepper output { min-width: 0; font-size: min(1.625rem, 10vw); font-weight: 640; letter-spacing: -.02em; text-align: center; }
 .switch { width: 3.25rem; height: 2rem; border-radius: 1rem; background: var(--hold); padding: .1875rem; flex: none; transition: background .15s; }
 .switch i { display: block; width: 1.625rem; height: 1.625rem; border-radius: 50%; background: #fff; transition: transform .15s; }
 .switch.on { background: var(--move); }

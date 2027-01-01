@@ -8,7 +8,7 @@ use dioxus::{html::input_data::MouseButton, prelude::*};
 use paceborne_core::geo::{Bounds, Pos};
 use paceborne_map::{
     frame::Frame,
-    style::Kind,
+    style::{Kind, Theme},
     view::{Camera, Margin},
     Maps, Missing, Overlay, View,
 };
@@ -413,7 +413,7 @@ pub fn MapView(
     let class = format!(
         "map {class}{}{}{}",
         if still { " still" } else { "" },
-        if look.theme == paceborne_map::style::Theme::Dark { " dark" } else { "" },
+        if look.theme == Theme::Dark || look.kind == Kind::Photo { " dark" } else { "" },
         if *chart.glide.read() { " glide" } else { "" }
     );
     let spot = |p: dioxus::html::geometry::ElementPoint| (p.x, p.y);

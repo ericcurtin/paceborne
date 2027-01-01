@@ -63,6 +63,7 @@
 .trend-table :is(td, th):not(:first-child), table.plain :is(td, th):not(:first-child) { text-align: right; }
 table.plain :is(td, th):not(:first-child) { padding-left: .75rem; }
 table.plain td:not(:first-child) { white-space: nowrap; }
+:is(.trend-table, .plain-table, table.plain) :is(td, th) { overflow-wrap: anywhere; }
 
 .score-parts { list-style: none; padding: 0; margin: .25rem 0 0; display: grid; gap: 1rem; }
 .score-parts li > div:first-child { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: .3125rem; }
@@ -139,8 +140,8 @@ textarea { resize: vertical; line-height: 1.45; }
 .sheet > * { flex: none; }
 .month-head { display: flex; align-items: center; justify-content: space-between; }
 .month-head output { min-width: .5rem; }
-.month { display: grid; grid-template-columns: repeat(7, 1fr); gap: .1875rem; }
-.month > span { text-align: center; font-size: .75rem; color: var(--soft); padding-bottom: .125rem; }
+.month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .1875rem; font-size: min(1em, 4.6vw); }
+.month > span { text-align: center; font-size: min(.75rem, 3.6vw); color: var(--soft); padding-bottom: .125rem; }
 .month .day { min-height: 2.75rem; text-align: center; border-radius: 12px; font-variant-numeric: tabular-nums; border: 1.5px solid transparent; position: relative; }
 .month .day:disabled { color: var(--soft); opacity: 1; }
 .month .other { color: var(--faint); }
@@ -316,8 +317,9 @@ textarea { resize: vertical; line-height: 1.45; }
 /* Tools */
 .tool-time { font-size: 3rem; line-height: 1.1; font-weight: 650; font-variant-numeric: tabular-nums; text-align: center; margin-block: .75rem 1rem; }
 .tool-time small { font-size: .5em; color: var(--soft); font-weight: 550; }
-.two-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: .625rem; }
-.field-row { display: grid; grid-template-columns: 1fr auto; gap: .625rem; align-items: end; margin-top: .75rem; }
+.two-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .625rem; }
+.field-row { display: flex; flex-wrap: wrap; gap: .625rem; align-items: end; margin-top: .75rem; }
+.field-row > :first-child { flex: 1 1 8rem; min-width: 0; }
 .plain-table { width: 100%; border-collapse: collapse; margin-top: .75rem; font-variant-numeric: tabular-nums; }
 .plain-table th { text-align: left; font-size: .875rem; color: var(--soft); font-weight: 550; }
 .plain-table :is(th, td) { padding: .4375rem .25rem; border-bottom: 1px solid var(--line); }
