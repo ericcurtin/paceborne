@@ -143,7 +143,11 @@ impl Online {
                 if !on {
                     continue;
                 }
-                if data.is_working() || crate::run::is_on(&self.app.live.peek()) || crate::run::is_waiting(self.app) {
+                if !*self.app.awake.peek()
+                    || data.is_working()
+                    || crate::run::is_on(&self.app.live.peek())
+                    || crate::run::is_waiting(self.app)
+                {
                     pause = FIRST;
                     continue;
                 }
