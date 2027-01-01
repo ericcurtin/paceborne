@@ -504,14 +504,14 @@ mod tests {
             Step { kind: StepKind::WarmUp, length: Length::Open, goal: Some(Goal::Power(100, 150)), station: None };
         let parts = vec![Part::Once(warm), Part::Repeat { times: 5, steps: vec![hard, easy] }];
         let data = write_workout(
-            &Workout { name: "5 x 3 min".into(), about: String::new(), parts },
+            &Workout { name: "5 × 3 min".into(), about: String::new(), parts },
             Sport::Run,
             raw::tests::START,
         );
         let (list, problem) = messages(&data).unwrap();
         assert_eq!(problem, None);
         let head = list.iter().find(|m| m.number == 26).unwrap();
-        assert_eq!((head.whole(4), head.whole(6), head.text(8)), (Some(1), Some(4), Some("5 x 3 min")));
+        assert_eq!((head.whole(4), head.whole(6), head.text(8)), (Some(1), Some(4), Some("5 × 3 min")));
         let steps: Vec<_> = list.iter().filter(|m| m.number == 27).collect();
         assert_eq!((steps[1].whole(1), steps[1].whole(2), steps[1].whole(5)), (Some(0), Some(180_000), Some(3500)));
         assert_eq!((steps[2].whole(1), steps[2].whole(2), steps[2].whole(6)), (Some(1), Some(40_000), Some(240)));

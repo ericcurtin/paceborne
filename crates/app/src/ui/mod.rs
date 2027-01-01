@@ -20,6 +20,22 @@ pub fn counted(n: usize, one: &str, more: &str) -> String {
     format!("{n} {}", if n == 1 { one } else { more })
 }
 
+/// A formula with the signs of mathematics instead of those of a keyboard.
+pub fn formula(text: &str) -> String {
+    let signs = [
+        (" x ", " × "),
+        (" * ", " × "),
+        (" - ", " − "),
+        ("= -", "= −"),
+        ("; -", "; −"),
+        ("^2 ", "² "),
+        ("^2)", "²)"),
+        ("^2,", "²,"),
+        ("VO2", "VO₂"),
+    ];
+    signs.iter().fold(text.to_string(), |text, (from, to)| text.replace(from, to))
+}
+
 /// Writes into a text input. Its own value belongs to the person who types: drawing it again after
 /// every letter loses some of them on a busy device.
 pub fn put(id: &str, text: &str) {
@@ -30,6 +46,11 @@ pub fn put(id: &str, text: &str) {
 #[cfg(test)]
 mod tests {
     use std::collections::HashMap;
+
+    #[test]
+    fn a_formula_has_the_signs_of_mathematics() {
+        assert_eq!(super::formula("VO2 = -4.60 + 0.1 v^2, kg * 2 - 1"), "VO₂ = −4.60 + 0.1 v², kg × 2 − 1");
+    }
 
     /// All style sheets are one, so a name used twice changes a page that somebody else drew.
     #[test]

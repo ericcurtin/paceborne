@@ -30,7 +30,7 @@ pub fn ExplainPage(topic: String) -> Element {
             h2 { "How it is made" }
             p { "{t.method}" }
             h2 { "Formula" }
-            p { class: "formula", "{t.formula}" }
+            p { class: "formula", "{crate::ui::formula(t.formula)}" }
             h2 { "Published in" }
             p { "{t.source}" }
             h2 { "What it cannot tell" }

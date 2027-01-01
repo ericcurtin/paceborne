@@ -27,7 +27,7 @@ pub fn Explain(topic: Option<String>) -> Element {
             p { "{t.meaning}" }
             h3 { "How it is made" }
             p { "{t.method}" }
-            if !t.formula.is_empty() { p { class: "formula", "{t.formula}" } }
+            if !t.formula.is_empty() { p { class: "formula", "{crate::ui::formula(t.formula)}" } }
             h3 { "What it cannot tell" }
             p { "{t.limits}" }
             h3 { "Source" }

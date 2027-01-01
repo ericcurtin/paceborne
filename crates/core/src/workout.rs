@@ -387,7 +387,7 @@ mod tests {
 
     #[test]
     fn leads_through_intervals() {
-        let w = Workout::intervals("4 x 1 min", 300.0, 4, Length::Seconds(60.0), Length::Meters(200.0), 300.0);
+        let w = Workout::intervals("4 × 1 min", 300.0, 4, Length::Seconds(60.0), Length::Meters(200.0), 300.0);
         assert_eq!(w.steps().len(), 10);
         assert_eq!(w.steps()[3].label(), "Work 2 of 4");
         let mut guide = Guide::new(&w);

@@ -322,7 +322,7 @@ impl Session {
         };
         let Some((number, rest)) = name.split_once(' ') else { return name.clone() };
         let numbers = [
-            times(&self.workout).zip(times(&new.workout)).filter(|_| rest.starts_with("x ")),
+            times(&self.workout).zip(times(&new.workout)).filter(|_| rest.starts_with("× ") || rest.starts_with("x ")),
             rest.starts_with("min ").then_some((self.minutes.round() as u32, new.minutes.round() as u32)),
         ];
         match numbers.into_iter().flatten().find(|(old, _)| old.to_string() == number) {
@@ -463,7 +463,7 @@ mod tests {
             let workout = Workout { name: name.into(), parts: vec![part], ..Workout::default() };
             Session { workout, ..easy.clone() }.scaled(0.8).workout.name
         };
-        assert_eq!(name("10 x 1 min uphill", Part::Repeat { times: 10, steps: Vec::new() }), "8 x 1 min uphill");
+        assert_eq!(name("10 × 1 min uphill", Part::Repeat { times: 10, steps: Vec::new() }), "8 × 1 min uphill");
         assert_eq!(name("Race", Part::Repeat { times: 10, steps: Vec::new() }), "Race");
     }
 }

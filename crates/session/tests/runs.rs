@@ -264,7 +264,7 @@ fn a_run_that_was_killed_goes_on() {
 #[test]
 fn intervals_are_announced() {
     let workout = workout::Workout::intervals(
-        "3 x 1 min",
+        "3 × 1 min",
         120.0,
         3,
         workout::Length::Seconds(60.0),

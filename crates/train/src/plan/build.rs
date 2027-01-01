@@ -671,7 +671,7 @@ pub(crate) mod tests {
     #[test]
     fn beginners_walk_first() {
         let p = build(&Setup { level: Level::default(), days_per_week: 3, ..setup(Aim::FirstFive) });
-        assert_eq!(p.sessions[0].workout.name, "8 x 1 min jog");
+        assert_eq!(p.sessions[0].workout.name, "8 × 1 min jog");
         assert_eq!(p.sessions.iter().filter(|s| s.week == 1).count(), 3);
         assert!(p.sessions.iter().all(|s| !s.kind.is_hard()));
         assert_eq!(p.sessions.last().unwrap().kind, Kind::Event);

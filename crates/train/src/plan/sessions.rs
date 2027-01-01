@@ -178,7 +178,7 @@ pub fn long_with_pace(aim: Aim, minutes: f64, work: f64, targets: &Targets) -> (
         },
         Part::Once(step(StepKind::CoolDown, (rest * 0.25).round().max(5.0) * 60.0, easy)),
     ];
-    let name = format!("{} min long, {blocks} x {each} min at event pace", minutes.round());
+    let name = format!("{} min long, {blocks} × {each} min at event pace", minutes.round());
     let about = "Start easy. The blocks feel controlled, like the first half of the event.".into();
     (Workout { name, about, parts }, "Shows your body the pace of the event when it is already tired.".into())
 }
@@ -227,7 +227,7 @@ pub fn hard(aim: Aim, kind: Kind, work: f64, targets: &Targets) -> (Workout, Str
         Kind::EventPace => "event pace",
         _ => "hard",
     };
-    let name = if times > 1.0 { format!("{times} x {each} min {what}") } else { format!("{each} min {what}") };
+    let name = if times > 1.0 { format!("{times} × {each} min {what}") } else { format!("{each} min {what}") };
     let about = match kind {
         Kind::Hills if ride => "Stay seated in a big gear, about 60 turns a minute. Roll back down to recover.",
         Kind::Hills => "Strong but not sprinting, tall and with short steps. Walk back down.",
@@ -261,7 +261,7 @@ pub fn walk_run(part: f64) -> (Workout, String) {
         parts.push(Part::Once(step(StepKind::Work, piece * 60.0, None)));
     }
     parts.push(Part::Once(step(StepKind::CoolDown, 300.0, None)));
-    let name = if times > 1.0 { format!("{times} x {piece} min jog") } else { format!("{piece} min jog") };
+    let name = if times > 1.0 { format!("{times} × {piece} min jog") } else { format!("{piece} min jog") };
     let about = "Jog so slowly that you could talk. Walk whenever you need to.".into();
     (Workout { name, about, parts }, "Lets bones, tendons and lungs get used to running bit by bit.".into())
 }
@@ -362,7 +362,7 @@ mod tests {
             assert!(jog >= last * 0.8 && (7.0..=32.0).contains(&jog), "{i}: {} {jog}", w.name);
             last = last.max(jog);
         }
-        assert_eq!(walk_run(0.0).0.name, "8 x 1 min jog");
+        assert_eq!(walk_run(0.0).0.name, "8 × 1 min jog");
         assert_eq!(walk_run(1.0).0.name, "30 min jog");
     }
 
@@ -402,12 +402,12 @@ mod tests {
             activity: None,
             by_hand: false,
         };
-        assert_eq!(hills.workout.name, "6 x 1 min uphill");
+        assert_eq!(hills.workout.name, "6 × 1 min uphill");
         let goals = |s: &Session| s.workout.steps().iter().filter_map(|p| p.step.goal).collect::<Vec<_>>();
         let ride = hills.with_sport(Sport::IndoorRide, &t);
         assert_eq!(
             (ride.workout.name.as_str(), ride.kind, ride.minutes),
-            ("6 x 1 min hard", Kind::Intervals, hills.minutes)
+            ("6 × 1 min hard", Kind::Intervals, hills.minutes)
         );
         assert!(goals(&ride).contains(&Goal::Power(212, 236)), "{:?}", goals(&ride));
         assert_eq!(goals(&hills.with_sport(Sport::PoolSwim, &t)), []);

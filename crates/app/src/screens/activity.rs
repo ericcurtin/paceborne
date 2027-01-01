@@ -724,7 +724,7 @@ mod tests {
 
     #[test]
     fn laps_find_their_goals() {
-        let mut workout = Workout::intervals("2 x 1 min", 60.0, 2, Length::Seconds(60.0), Length::Seconds(60.0), 60.0);
+        let mut workout = Workout::intervals("2 × 1 min", 60.0, 2, Length::Seconds(60.0), Length::Seconds(60.0), 60.0);
         for part in &mut workout.parts {
             if let paceborne_core::workout::Part::Repeat { steps, .. } = part {
                 steps[0].goal = Some(Goal::Speed(3.0, 4.0));
