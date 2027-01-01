@@ -15,9 +15,9 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 398 |
-| partial | 39 |
-| planned | 74 |
+| done | 447 |
+| partial | 33 |
+| planned | 31 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
@@ -235,7 +235,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Print or embed a route | Picture and printable page | done | A page to print and one file for a website, which leaves out private places |
 | Name of the start place | Looked up from the offline map | done |  |
 | Maps on the tracker | None | not possible | Closed function of the watch |
-| Run to a chosen place as a mission | Mission lasts as long as the way there | partial | A mission can last as long as the chosen route; not yet heard to its end |
+| Run to a chosen place as a mission | Mission lasts as long as the way there | done | The parts are spread over the chosen route, and the story ends where you arrive |
 | Out-and-back and turn-round hint | Cue to turn for a wanted distance | partial | Sign on the live screen, voice and vibration at half of a wanted distance or time; the sign was seen, the voice was not yet heard on a phone |
 
 ## Segments
@@ -274,22 +274,22 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Cheers | One tap | done |  |
 | Comments and mentions | With delete and block | done |  |
 | Posts with text and pictures | Short posts | done |  |
-| Direct and group messages | Text and shared routes | partial | Text to one or several people. A route cannot be sent yet |
+| Direct and group messages | Text and shared routes | done | Text and routes to one or several people. Private places are left out of a route |
 | Weekly leaderboard of friends for steps and load | Steps, distance and effort by choice | done |  |
 | Clubs with roles, posts and leaderboard | Clubs on the server | done |  |
 | Club events with place, route, pace groups and answers | Events with calendar file | done |  |
 | Repeating events and places left | Part of events | done |  |
-| Printed or shared event sheet | Picture made on the device | planned |  |
-| Who came to an event | Match by time and place, with consent | planned |  |
+| Printed or shared event sheet | Picture made on the device | partial | The sheet and its text to share work; the printed page was not looked at |
+| Who came to an event | Match by time and place, with consent | done | Only people who agree are named |
 | Club waivers | None | not possible | Legal texts must come from the club |
 | Events near you | Public events of the server | needs other people |  |
 | Race calendar with registration | Own races by hand, public ones from a server | needs other people | There is no open list of all races |
-| Public monthly challenges | Built-in challenges that work alone | planned |  |
+| Public monthly challenges | Built-in challenges that work alone | done |  |
 | Group challenge: most, fastest, longest or shared goal | Made by any user of the server | done |  |
-| Outings of several people put together | Grouped by time and path, can be left | planned |  |
+| Outings of several people put together | Grouped by time and path, can be left | done |  |
 | Playback of several people on one map | For people who allow it | done |  |
-| Invite somebody who does not record | Copy of the activity for a friend | planned |  |
-| Live location for chosen contacts | Link that ends with the activity | planned | Needs a server and mobile data |
+| Invite somebody who does not record | Copy of the activity for a friend | done |  |
+| Live location for chosen contacts | Link that ends with the activity | done | A link that ends with the activity. Needs a server and mobile data |
 | Live location from a watch | From our own watch app | planned | After the watch app |
 | Privacy per activity: all, followers, only me | Only me is the default | done |  |
 | Hidden start and end and private places | Cut before anything is sent | done |  |
@@ -297,13 +297,13 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Mute an activity or a person | Both | done |  |
 | Block and report | Both, with review by the server owner | done |  |
 | Find friends from contacts | Invite by link only | done | Contacts are never uploaded |
-| Share a picture of an activity | Cards with map and values | partial | Shape of the way with chosen values, dark or light. No map under it yet |
+| Share a picture of an activity | Cards with map and values | done | The way as a shape or on the map, dark or light, with chosen values |
 | Clear sticker for picture stories | Picture with clear background | partial | Can be chosen; the clear file itself is not yet tried in another app |
-| Embed an activity in a web page | Web page of a public activity on the server | planned |  |
+| Embed an activity in a web page | Web page of a public activity on the server | done | Public activities of the server |
 | Follow professional athletes | None | needs other people |  |
 | Verified accounts | None | not possible | Needs a company that checks identity |
 | Family group with view of children | Profiles per person on one device | planned | No account for children |
-| Community forum | Issue pages of the project | planned |  |
+| Community forum | Issue pages of the project | done | Posts and answers in the clubs of your server |
 | Discounts and rewards from shops | None | not possible | No advertising and no shops |
 
 ## Daily health
@@ -485,19 +485,19 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 |---|---|---|---|
 | Badges for steps, floors, distance and firsts | Drawn by code, many levels | done |  |
 | Badges for finished challenges | Trophy page | done |  |
-| Trophies and finds from missions | In base and codex | planned |  |
+| Trophies and finds from missions | In base and codex | done |  |
 | Weekly streak of activities | With a rest week that does not break it | done |  |
 | Daily streaks for goals | With days off | done |  |
 | Goals per week, month and year | For all sports and values | done |  |
 | Power and segment goals | Target with date | done |  |
 | Suggested goals | From the last weeks | done |  |
-| Celebration when a goal is reached | Short and quiet, sound optional | planned |  |
+| Celebration when a goal is reached | Short and quiet, sound optional | done | A short line after the save; a sound can be switched on |
 | Challenges against yourself | Beat your own best of a distance | done |  |
 | Solo challenges on a journey map | Virtual walks with steps | done |  |
-| Group challenges for a day or weekend | With people of your server | planned |  |
+| Group challenges for a day or weekend | With people of your server | done |  |
 | Push-up, sit-up and squat programme for 30 days | Three levels | done |  |
 | Month in review | Made on the device | done |  |
-| Year in review | Made on the device, can be shared | partial | On the device, no picture to share yet |
+| Year in review | Made on the device, can be shared | done | With a picture to share |
 | Levels and experience points | One level across all parts | done |  |
 | Milestones such as the 100th run | Counted for all sports | done |  |
 | Reminders to train | At the times you usually train | done | Shown on an Android phone at its time; a tap opens the training page |
@@ -562,48 +562,48 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Mission by time or by distance | Any length, parts are spread over it | done |  |
 | Any pace, also walking and wheelchair | Uses your own usual pace | planned |  |
 | Chases that need a faster pace for a short time | Own rise in per cent, works at walking pace | done |  |
-| Choose how many chases and how hard | Off, few, normal, many, and the rise | partial | All can be chosen and are tested by calculation; few and many not yet run in the app |
-| Chase by heart rate | Rise in heart rate as an option | planned | Needs a heart-rate source |
-| Chase by steps indoors | Rise in step rate | planned |  |
-| Items lost when caught, story goes on | You drop some supplies and carry on | planned |  |
+| Choose how many chases and how hard | Off, few, normal, many, and the rise | done | Off, few, normal, many, and the rise |
+| Chase by heart rate | Rise in heart rate as an option | done | On or off in the settings |
+| Chase by steps indoors | Rise in step rate | done | On or off in the settings |
+| Items lost when caught, story goes on | You drop some supplies and carry on | done |  |
 | Supplies found on the way | Spoken finds by time or distance | done |  |
 | Base that grows with supplies | Own settlement to build | done |  |
 | Buildings, upgrades and add-ons | With clear effects | done | Raising a building works; a new building and its effect not yet tried |
-| Food, housing, morale and defence | Balanced values | planned |  |
-| More land for the base | Unlocked by supplies | planned |  |
+| Food, housing, morale and defence | Balanced values | done |  |
+| More land for the base | Unlocked by supplies | done | Seven pieces, paid with supplies |
 | Start the base again and get supplies back | Button | done |  |
-| Buildings open with the story | Tied to missions | planned |  |
+| Buildings open with the story | Tied to missions | done |  |
 | Supply missions without a fixed end | Calm missions of any length | planned |  |
-| Mission to a chosen place | Needs a route | planned |  |
+| Mission to a chosen place | Needs a route | done | With a saved route |
 | Interval missions | Any interval plan with story | done |  |
-| Race missions for 5 km, 10 km and longer | Half and full marathon too | planned |  |
-| Virtual race events with training missions | Always open, with letters and extras | planned |  |
+| Race missions for 5 km, 10 km and longer | Half and full marathon too | done | The story spreads over the distance, or over a route |
+| Virtual race events with training missions | Always open, with letters and extras | done | A series of five missions up to the race, with a letter after each |
 | Race leaderboard | On a server | needs other people |  |
-| Race certificate | Page to print | planned |  |
-| Beginner programme in story form | Eight weeks, three sessions a week | planned |  |
-| Drills such as heel lifts, knee lifts and squats in the programme | Shown by the drawn figure before the start | planned |  |
-| Radio show after a mission | Own presenters, plays until you stop | planned |  |
-| Radio show on its own | From the story page | partial | Chosen on the story page and played as a recording. It cannot be heard without one yet |
-| Radio that fits time of day and story progress | Clip rules | planned |  |
-| Several missions in a row | Queue | planned |  |
+| Race certificate | Page to print | done |  |
+| Beginner programme in story form | Eight weeks, three sessions a week | done |  |
+| Drills such as heel lifts, knee lifts and squats in the programme | Shown by the drawn figure before the start | done |  |
+| Radio show after a mission | Own presenters, plays until you stop | done | Up to six in a row |
+| Radio show on its own | From the story page | done | Plays as a run or by itself; one heard to the end counts |
+| Radio that fits time of day and story progress | Clip rules | done |  |
+| Several missions in a row | Queue | done | Up to four |
 | Repeat a mission | At any time | done |  |
 | Codex of finds, people and places | Fills as you go | done |  |
-| Letters and messages from people in the story | Opened after missions | planned |  |
-| Listen again to found recordings | In the codex | planned |  |
+| Letters and messages from people in the story | Opened after missions | done |  |
+| Listen again to found recordings | In the codex | done | In the codex, with the moment where a page was found |
 | Side missions and holiday specials | Side stories | planned |  |
-| Other story worlds such as space, history and fantasy | Own short series after the main story | planned |  |
+| Other story worlds such as space, history and fantasy | Own short series after the main story | done | Four short series of their own |
 | Choices that change the story | By voice, headset button or pace | partial | With a button on the screen; by pace and headset not yet tried |
 | Story summary before the next mission | Short recap | done |  |
 | Mission list with a short description | With length, and warnings for hard themes | done |  |
 | Mission download for offline use | Packs, checked after download | done | Settings, Voices. All missions and the radio. Without a pack, the phone's own voice reads the lines |
 | Text of all episodes | Reading view and captions | done |  |
 | Epilogue, scripts and other extras | Notes in the codex | planned |  |
-| Story puzzles and small games | A few in the codex | planned |  |
+| Story puzzles and small games | A few in the codex | done |  |
 | Mission values such as chases escaped | In the summary | done |  |
 | Mission builder with shareable text files | Editor with checks | done |  |
 | Talk with the writers | None | not possible | An event with people |
-| Safety note about traffic | Once at the start, and no chases near crossings you mark | planned |  |
-| Shared run of a season with others | Club challenge on a server | planned |  |
+| Safety note about traffic | Once at the start, and no chases near crossings you mark | done |  |
+| Shared run of a season with others | Club challenge on a server | done |  |
 | Story in other languages | English first | planned | Needs new voices and translation |
 
 ## Voices and audio
@@ -612,13 +612,13 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 |---|---|---|---|
 | Actors for all people in the story | Own voices made with open models | partial | All missions and the radio have voices. Not human actors. Nuala, Jem, Dilys, Idris, Lowrie, Bee and Doctor Pillai sound American, and nobody has the Scottish, Irish, Welsh, Indian or Nigerian accent of the script |
 | Music from any player | Asks for quiet moments only | planned |  |
-| Playlist of own files | Player for files on the device | planned |  |
-| Music control during a workout | Buttons on the live screen | planned |  |
+| Playlist of own files | Player for files on the device | done | MP3, M4A, AAC, FLAC, OGG and WAV without copy protection |
+| Music control during a workout | Buttons on the live screen | done | Stop, go on and the next song, on the live screen |
 | Separate volume for story, cues and effects | Three sliders | partial | Three sliders, tested by calculation; not yet heard on a phone |
 | Pause on a call or when headphones are pulled | Audio stops, recording goes on | planned |  |
-| Pace music matched to steps | Generated beat at step rate | planned |  |
-| Effects and own background music | Generated by our own code | planned |  |
-| Voice choice for cues | Several voices | planned |  |
+| Pace music matched to steps | Generated beat at step rate | done | Follows the steps, or one fixed beat |
+| Effects and own background music | Generated by our own code | done | Made by our own code |
+| Voice choice for cues | Several voices | done |  |
 | Music service built in | None | not possible | Needs contracts, any player works beside the app |
 | Headset button control | Configurable | done | Music, lap or pause; one press pauses, two end the lap, also with the screen off |
 
@@ -628,9 +628,9 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 |---|---|---|---|
 | Import FIT, TCX and GPX | One or many files | done |  |
 | Export FIT, TCX and GPX | Per activity and in bulk | done |  |
-| Import the account export of a tracker or health app | Knows several forms by their structure, tested with made-up files | planned |  |
-| Import the account export of an activity service | Activities, photos, gear and routes | planned |  |
-| Import run logs of story running apps | Files the user can get | planned | No documented full export found |
+| Import the account export of a tracker or health app | Knows several forms by their structure, tested with made-up files | done |  |
+| Import the account export of an activity service | Activities, photos, gear and routes | done | Activities, photos with their captions, gear and routes |
+| Import run logs of story running apps | Files the user can get | done | No documented full export found |
 | Health Connect read and write | All types that make sense | planned | Android only |
 | Apple Health read and write | All types that make sense | planned | iPhone only |
 | Online connection to the service of a tracker maker | Optional, you enter the address, the scopes and your own client | planned | With a client in test mode a sign-in can be as short as a week |
@@ -639,9 +639,9 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Copy to other services by their own interface | Files and health stores instead | planned | Direct links need contracts with each service |
 | Full export in open formats | One archive with readable files | done |  |
 | Encrypted backup | To a file or folder you choose | done |  |
-| Sync between own devices | Over a folder or your own server | planned |  |
-| Web page with your data | Desktop app and own server page | planned |  |
-| Delete by type and time | In settings | partial | By type. Not by time yet |
+| Sync between own devices | Over a folder or your own server | done | Over a folder or your own server, encrypted |
+| Web page with your data | Desktop app and own server page | done | One file that works without a network |
+| Delete by type and time | In settings | done | Activities, photos, values and the diary by time |
 | Units for distance, weight, temperature and glucose | Per value | partial | Kilometres and miles seen working, the others not yet tried |
 
 ## Privacy
@@ -658,7 +658,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Hidden places around home | Zones applied to every share and export | done |  |
 | Start time and other details hidden | Per share | done |  |
 | Delete all | One button with backup offer | done |  |
-| Rules for young people | Social parts off for child profiles | planned |  |
+| Rules for young people | Social parts off for child profiles | done | Under sixteen, by the year of birth: no friends, clubs or messages |
 | Signed-in devices and log-in codes | For the own server | done |  |
 
 ## Widgets and watches
