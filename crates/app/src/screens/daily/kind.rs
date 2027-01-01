@@ -2,7 +2,7 @@
 //! One kind of value over time, against the person's own usual range.
 
 use super::{
-    data::Daily,
+    data::{aside, Daily},
     parts::{dots, Dot, Trend, Wait, Why},
     scores::has_topic,
 };
@@ -34,17 +34,7 @@ async fn year(app: App, order: Vec<String>, kind: Kind) -> Numbers {
             .collect();
         store.history(kind, &spans, &order).map(|h| h.numbers()).unwrap_or_default()
     };
-    if *app.sample.peek() {
-        return read(&app.store().borrow());
-    }
-    let dir = app.dir();
-    let (send, answer) = tokio::sync::oneshot::channel();
-    let _ = std::thread::Builder::new().name("year".into()).spawn(move || {
-        if let Ok(store) = Store::open(&dir) {
-            let _ = send.send(read(&store));
-        }
-    });
-    answer.await.unwrap_or_default()
+    aside(app, read).await.unwrap_or_default()
 }
 
 /// One dot for each week.

@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Who sent what, when it last did, and whom to trust first for each kind of value.
 
-use super::{data::Daily, parts::Why};
+use super::{
+    data::{aside, Daily},
+    parts::{Wait, Why},
+};
 use crate::{
     model::{ago, App, Screen},
     system::origin_name,
@@ -42,13 +45,15 @@ pub fn SourcesPage() -> Element {
     let app = use_context::<App>();
     let daily = use_context::<Daily>();
     // Read again whenever new values came in.
-    let sent = use_memo(move || {
+    let sent = use_resource(move || {
         let _ = app.origins.read();
-        app.store().borrow().deliveries().unwrap_or_default()
+        aside(app, |store| store.deliveries().unwrap_or_default())
     });
+    let sent = sent.read();
+    let Some(Some(sent)) = sent.as_ref() else { return rsx! { Head { title: "Sources" } Wait {} } };
     let mut kinds: BTreeMap<String, Vec<(String, i64)>> = BTreeMap::new();
     let mut origins: BTreeMap<String, (i64, Vec<&'static str>)> = BTreeMap::new();
-    for (kind, origin, ms) in sent.read().iter() {
+    for (kind, origin, ms) in sent {
         kinds.entry(kind.clone()).or_default().push((origin.clone(), *ms));
         let o = origins.entry(origin.clone()).or_default();
         o.0 = o.0.max(*ms);

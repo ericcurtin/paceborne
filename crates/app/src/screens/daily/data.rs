@@ -323,3 +323,18 @@ pub fn clock_of(e: &Entry) -> String {
 pub fn number(text: &str) -> Option<f64> {
     text.trim().replace(',', ".").parse::<f64>().ok().filter(|v| v.is_finite())
 }
+
+/// Reads much from the store without holding up the screen. The sample is only in memory and is read in place.
+pub async fn aside<T: Send + 'static>(app: App, read: impl FnOnce(&Store) -> T + Send + 'static) -> Option<T> {
+    if *app.sample.peek() {
+        return Some(read(&app.store().borrow()));
+    }
+    let dir = app.dir();
+    let (send, answer) = tokio::sync::oneshot::channel();
+    let _ = std::thread::Builder::new().name("aside".into()).spawn(move || {
+        if let Ok(store) = Store::open(&dir) {
+            let _ = send.send(read(&store));
+        }
+    });
+    answer.await.ok()
+}
