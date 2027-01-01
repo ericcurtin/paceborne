@@ -117,9 +117,14 @@ fn measure(part: &str, scales: Scales) -> Option<Item> {
 
 fn vital(part: &str) -> Option<Item> {
     let heart = has(part, &["pulse", "heart"]);
+    // A pulse alone is the one at rest. With other words, or that high, it can be anything.
+    let calm = numbers(part).first().is_some_and(|n| *n < 100.0)
+        && part.split(|c: char| !c.is_alphabetic()).all(|w| {
+            ["", "my", "pulse", "heart", "rate", "is", "was", "of", "bpm", "today", "this", "morning"].contains(&w)
+        });
     let kind = if has(part, &["temperature", "fever"]) && !has(part, &["water", "room", "oven", "skin"]) {
         Kind::BodyTemperature
-    } else if heart && has(part, &["resting", "rest"]) && !has(part, &["variability"]) {
+    } else if heart && !has(part, &["variability"]) && (has(part, &["resting", "rest"]) || calm) {
         Kind::RestingHeart
     } else if has(part, &["oxygen", "spo2", "saturation"]) {
         Kind::Oxygen
@@ -138,6 +143,9 @@ fn vital(part: &str) -> Option<Item> {
     Some(Item::Vital(Vital { vital: kind, value }))
 }
 
+/// Short words that can follow the name of a medicine.
+const SMALL: [&str; 9] = ["and", "at", "for", "in", "now", "on", "or", "too", "the"];
+
 /// A medicine of the person, by the first word of its name. More words decide between two vitamins.
 fn dose(part: &str, medicines: &[Medicine]) -> Option<Item> {
     let taken = has(part, &["took", "taken", "take", "had", "used"]);
@@ -145,15 +153,22 @@ fn dose(part: &str, medicines: &[Medicine]) -> Option<Item> {
     if !taken && !left_out {
         return None;
     }
+    let told: Vec<&str> = part.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
     let said = |m: &&Medicine| {
         let name = m.name.to_lowercase();
         let mut words = name.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty());
-        let first = words.next().is_some_and(|w| has(part, &[w]));
-        if first {
-            1 + words.filter(|w| has(part, &[w])).count()
-        } else {
-            0
+        let Some(at) = words.next().and_then(|w| told.iter().position(|t| *t == w)) else { return 0 };
+        // Vitamin C is not Vitamin D.
+        let letter = |w: &&str| w.len() < 4 && w.starts_with(char::is_alphabetic) && !SMALL.contains(w);
+        if let (Some(mine), Some(theirs)) =
+            (words.clone().next().filter(letter), told.get(at + 1).filter(|w| letter(w)))
+        {
+            let plain = |w: &str| w.trim_end_matches(|c: char| c.is_ascii_digit()).to_string();
+            if mine != *theirs && mine != plain(theirs) && plain(mine) != *theirs {
+                return 0;
+            }
         }
+        1 + words.filter(|w| told.contains(w)).count()
     };
     // The first one of those with the same number.
     let m = medicines.iter().rev().max_by_key(said).filter(|m| said(m) > 0)?;
@@ -457,6 +472,8 @@ mod tests {
         assert_eq!(vital("temperature 37.8"), (Kind::BodyTemperature, 37.8));
         assert_eq!(vital("a fever of 100.4 F"), (Kind::BodyTemperature, 38.0));
         assert_eq!(vital("resting heart rate 52"), (Kind::RestingHeart, 52.0));
+        assert_eq!(vital("pulse 58 this morning"), (Kind::RestingHeart, 58.0));
+        assert!(items("pulse 140").is_empty() && items("pulse 90 after the stairs").is_empty());
         assert_eq!(vital("SpO2 97"), (Kind::Oxygen, 97.0));
         assert!(matches!(&items("a mild fever")[..], [Item::Symptom(s)] if s.name == "Fever"));
         assert!(items("150 g chicken thigh").is_empty());
@@ -488,6 +505,8 @@ mod tests {
             _ => String::new(),
         };
         assert_eq!((of("used vitamin d"), of("took my vitamin")), ("d".into(), "c".into()));
+        assert_eq!((of("took vitamin d3"), of("took vitamin b12")), ("d".into(), String::new()));
+        assert_eq!(of("took my vitamin at noon"), "c");
         assert!(matches!(&said("took a banana")[..], [Said::Food(_)]));
     }
 

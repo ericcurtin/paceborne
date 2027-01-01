@@ -121,7 +121,8 @@ pub fn CyclePage() -> Element {
                 Calendar { flows: flows.clone(), ahead: ahead.ok() }
             }
             div {
-                SignsForm { key: "{daily.day}", mode }
+                // A key only counts at the root of a template.
+                {rsx! { SignsForm { key: "{daily.day}", mode } }}
                 if mode == Mode::Natural && !lengths.is_empty() {
                     crate::screens::daily::pairs::OverCycle { days: cycle::progress(&periods) }
                 }

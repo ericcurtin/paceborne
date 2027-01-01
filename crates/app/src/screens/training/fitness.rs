@@ -119,9 +119,10 @@ pub fn Fitness() -> Element {
         }
         section { class: "card",
             Segments { label: "Time", options: vec!["6 weeks".into(), "3 months".into(), "1 year".into()], chosen: *span.read(), onchange: move |i| span.set(i) }
-            Curves { key: "lines-{span}", label: "Fitness and fatigue by day", series: lines, names: names.clone(), marks: marks.clone(), grid, ahead: (to > now).then_some(at), start: at }
+            // A key only counts at the root of a template.
+            {rsx! { Curves { key: "lines-{span}", label: "Fitness and fatigue by day", series: lines, names: names.clone(), marks: marks.clone(), grid, ahead: (to > now).then_some(at), start: at } }}
             h2 { "Form" }
-            Curves { key: "form-{span}", label: "Form by day", series: form, names, marks, grid: form_grid, ahead: (to > now).then_some(at), start: at, height: 110 }
+            {rsx! { Curves { key: "form-{span}", label: "Form by day", series: form, names, marks, grid: form_grid, ahead: (to > now).then_some(at), start: at, height: 110 } }}
             if to > now { p { class: "fine", "Dashed: what your plan would bring." } }
             Why { topic: "fitness" }
         }

@@ -93,7 +93,7 @@ pub fn Looks(weights: Numbers) -> Element {
                         for (i, id) in sides.iter().enumerate() {
                             if let Some(p) = list.iter().find(|p| p.id == *id) {
                                 figure { key: "{i}",
-                                    Side { key: "{p.id}", id: p.id.clone(), text: label(p) }
+                                    Side { id: p.id.clone(), text: label(p) }
                                     figcaption {
                                         select { "aria-label": if i == 0 { "Photo on the left" } else { "Photo on the right" },
                                             onchange: { let sides = sides.clone(); move |e: Event<FormData>| {
@@ -138,7 +138,9 @@ pub fn Looks(weights: Numbers) -> Element {
 #[component]
 fn Side(id: String, text: String) -> Element {
     let app = use_context::<App>();
-    let data = use_hook(|| STANDARD.encode(app.store().borrow().photo(&id).ok().flatten().unwrap_or_default()));
+    let data = use_memo(use_reactive!(
+        |id| STANDARD.encode(app.store().borrow().photo(&id).ok().flatten().unwrap_or_default())
+    ));
     rsx! { img { src: "data:image/jpeg;base64,{data}", alt: "{text}" } }
 }
 

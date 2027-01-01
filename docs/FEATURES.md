@@ -319,7 +319,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Steps per day and hour | Phone steps joined with imported ones | partial | Shown from other apps and trackers; the step counter of the phone itself is not read yet |
 | Distance per day | From steps, stride and GPS | done |  |
 | Own stride length | Entry or learned from GPS | done | By hand, or learned from positions and from corrected treadmill runs |
-| Floors climbed | Barometer of the phone or import | partial | From a tracker or another app, not from the barometer of the phone |
+| Floors climbed | Barometer of the phone or import | partial | From a tracker or another app, and while recording from the phone's own pressure sensor and steps; that was not yet tried on a phone |
 | Energy used per day | Resting and active parts, labelled estimate | done |  |
 | Active minutes | From intensity by public levels | done |  |
 | Zone minutes with double count when vigorous | Own weekly intensity minutes after public advice | done | Usually not shared by the app of a tracker, worked out from heart rate |

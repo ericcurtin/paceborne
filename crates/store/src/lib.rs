@@ -253,7 +253,11 @@ mod tests {
         store.save_recording(&recording("b", 2000), 6).unwrap();
         store.save_recording(&recording("b", 2000), 6).unwrap();
         let floors = store.readings_of(paceborne_health::Kind::Floors, 0, 2 * QUARTER).unwrap();
-        assert_eq!(floors.iter().map(|r| r.value).collect::<Vec<_>>(), [2.0, 2.0, 1.0, 1.0], "once, though saved twice");
+        assert_eq!(
+            floors.iter().map(|r| r.value).collect::<Vec<_>>(),
+            [2.0, 2.0, 1.0, 1.0],
+            "once, though saved twice"
+        );
         drop(store);
         let mut store = Store::open(&dir).unwrap();
         let all = store.activities().unwrap();
