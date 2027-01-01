@@ -83,7 +83,7 @@
                 style="@style/Small"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Readiness" />
+                android:text="Ready" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/water_box"
