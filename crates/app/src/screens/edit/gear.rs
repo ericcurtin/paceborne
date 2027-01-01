@@ -216,7 +216,7 @@ fn Form(gear: Gear, onclose: EventHandler<()>) -> Element {
                 }
             }
             if g.read().sort != Sort::Part { div { class: "field", span { "Use it by itself for" }
-                div { class: "chips",
+                div { class: if g.read().sort == Sort::Other { "chips" } else { "chips wrap" },
                     for s in sports(g.read().sort) {
                         button { key: "{s.key()}", class: "chip", style: "padding-left:1rem", "aria-pressed": "{g.read().sports.contains(&s)}",
                             onclick: move |_| {
@@ -226,7 +226,7 @@ fn Form(gear: Gear, onclose: EventHandler<()>) -> Element {
                     }
                 }
             } }
-            Switch { title: "No longer in use", on: g.read().retired, onchange: move |on| g.write().retired = on }
+            if known { Switch { title: "No longer in use", on: g.read().retired, onchange: move |on| g.write().retired = on } }
             button { class: "button full", onclick: save, "Save" }
             if known {
                 button { class: "button bad full", onclick: move |_| { let _ = app.store().borrow().unkeep::<Gear>(&id); onclose.call(()); }, "Delete" }
