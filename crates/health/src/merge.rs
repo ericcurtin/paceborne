@@ -27,7 +27,8 @@ pub fn rank(order: &[String], origin: &str) -> (usize, bool) {
 }
 
 /// The slots between two times. `order` names origins from the best to the last; others follow, the
-/// one that saw most of the time first.
+/// one that saw most of the time first. The app keeps what earlier months came to, so a change here
+/// needs a higher `VERSION` in its `daily/past.rs`.
 pub fn slots(readings: &[Reading], kind: Kind, from_ms: i64, to_ms: i64, order: &[String]) -> Vec<Slot> {
     let mut all: BTreeMap<i64, BTreeMap<&str, f64>> = BTreeMap::new();
     let mut whole: BTreeMap<&str, f64> = BTreeMap::new();
