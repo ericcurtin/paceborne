@@ -128,6 +128,7 @@ button.card, .tile { width: 100%; align-items: stretch; }
 .card.flat { box-shadow: none; background: var(--sunk); }
 .rows { background: var(--card); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; }
 .rows > * + * { border-top: 1px solid var(--line); }
+.row.locked { color: var(--soft); }
 .row { width: 100%; min-height: 3.75rem; padding: .6875rem 1rem; display: flex; align-items: center; gap: .875rem; }
 a.row { color: inherit; text-decoration: none; }
 .row > .glyph:last-child { color: var(--hold); }
@@ -356,6 +357,9 @@ table.plain th small { display: block; font-weight: 400; }
 .live-cell .name { color: var(--soft); font-size: .875rem; }
 .live-cell.heart .value { color: var(--heart); }
 .live-part { background: var(--card); border-radius: 20px; padding: 1rem; display: flex; flex-direction: column; gap: .625rem; }
+.live-part header { display: flex; align-items: center; min-height: 2.75rem; gap: .75rem; font-size: .875rem; color: var(--soft); }
+.live-part header b { color: var(--ink); font-weight: 600; }
+.live-part header :last-child { margin-left: auto; }
 /* Over the top line, so that nothing moves. */
 .heard { position: fixed; z-index: 4; top: calc(var(--top) + .5rem); left: 1rem; right: 1rem; max-width: 34rem; margin: 0 auto; padding: .75rem 1.125rem; border-radius: 16px; background: var(--ink); color: var(--page); font-size: 1.0625rem; font-weight: 560; line-height: 1.35; box-shadow: 0 8px 30px rgb(0 0 0 / .25); pointer-events: none; animation: up .2s ease-out; }
 .music-strip { background: var(--card); border-radius: 20px; padding: .5rem .75rem .5rem 1rem; display: flex; align-items: center; gap: .625rem; }
