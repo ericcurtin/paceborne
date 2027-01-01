@@ -13,9 +13,10 @@ use dioxus::prelude::*;
 use paceborne_core::units::Scales;
 use paceborne_diary::{
     body::{
-        check_goal, fat_index, fat_index_word, lean_kg, mass_index, mass_index_word, trend, way, Goal, Measure,
-        Weighing,
+        check_goal, fat_index, fat_index_word, lean_kg, mass_index, mass_index_word, trend, waist_ratio,
+        waist_ratio_word, way, Goal, Measure, Weighing,
     },
+    cycle::Mode,
     Item,
 };
 use paceborne_food::say::PLACES;
@@ -48,10 +49,21 @@ pub fn WeightPage() -> Element {
         _ => None,
     });
     let index = mass_index(now.map_or(0.0, |n| n.1), who.height_cm);
-    let adult = who.male.filter(|_| who.age.is_some_and(|a| a >= 20.0)).map(|m| m > 0.5);
-    let fat_part = last.zip(adult).and_then(|(w, male)| {
+    let pregnant = matches!(daily.settings.read().cycle, Mode::Pregnant { .. });
+    let adult = !pregnant && who.age.is_some_and(|a| a >= 20.0);
+    let fat_part = last.zip(who.male.filter(|_| adult)).and_then(|(w, male)| {
+        let male = male > 0.5;
         let figure = fat_index(&w, who.height_cm)?;
         Some((figure.value?, male, figure))
+    });
+    let waist = daily.diary.read().entries.iter().rev().find_map(|e| match &e.item {
+        Item::Measure(m) if m.place == "Waist" => Some(m.cm),
+        _ => None,
+    });
+    let large = now.is_some() && index.value.is_some_and(|v| v >= 35.0);
+    let waist_part = waist.filter(|_| adult && !large).and_then(|cm| {
+        let figure = waist_ratio(cm, who.height_cm)?;
+        Some((figure.value?, figure))
     });
     let save = move |()| {
         let (mut weight, mut fat) = (weight, fat);
@@ -95,9 +107,14 @@ pub fn WeightPage() -> Element {
             }
             div {
                 GoalCard { now: now.map(|n| n.1), way_text: on_way.map(|w| way_text(&w, scales)) }
-                if now.is_some() {
+                if now.is_some() || waist_part.is_some() {
                     div { class: "tiles",
-                        FigureTile { name: "Body mass index", text: format!("{:.1}", index.value.unwrap_or(0.0)), note: index.value.map(mass_index_word).unwrap_or("").to_string(), figure: index }
+                        if now.is_some() {
+                            FigureTile { name: "Body mass index", text: format!("{:.1}", index.value.unwrap_or(0.0)), note: index.value.map(mass_index_word).unwrap_or("").to_string(), figure: index }
+                        }
+                        if let Some((value, figure)) = waist_part {
+                            FigureTile { name: "Waist for your height", text: format!("{value:.2}"), note: waist_ratio_word(value), figure }
+                        }
                         if let Some((w, lean)) = last.and_then(|w| { let lean = lean_kg(&w)?; Some((w, lean)) }) {
                             div { class: "tile", span { class: "tile-name", "Without fat" } b { "{show(lean)}" } span { "At {show(w.kg)} and {w.fat.unwrap_or(0.0):.1}\u{a0}% body fat" } }
                         }
@@ -237,7 +254,7 @@ fn Measures() -> Element {
             }
             if *shown.read() {
                 Choice { label: "Place", options: PLACES.map(String::from).to_vec(), chosen: Some(*place.read()), onchange: move |i| place.set(i) }
-                Field { label: "Around it", unit, number: true, value: cm }
+                Field { label: "Around it", unit, number: true, value: cm, hint: if PLACES[*place.read()] == "Waist" { "Midway between the lowest ribs and the top of the hips, after breathing out." } else { "" } }
                 SaveButton { disabled: cm.read().trim().is_empty(), onclick: save }
             } else {
                 button { class: "button small second", onclick: move |_| shown.set(true), "Write down a measure" }

@@ -440,7 +440,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Water log with goal and quick sizes | Quick buttons and widget | done | Quick buttons, and one tap on the Android widget |
 | Water reminder | Optional | done | Notice shown at its time on Android |
 | Weight with trend line | Smoothed trend | done |  |
-| Body fat, lean mass and body mass index | With the limits of each number | done | Also the fat for the height, with a published band |
+| Body fat, lean mass and body mass index | With the limits of each number | done | Also the fat and the waist for the height, with published bands |
 | Weight goal and pace | With safe limits | done |  |
 | Several people on one scale | Ask who it was | done | Asks when a weight is far from your last ones; tried with a made-up scale |
 | Body measures and photos | Private on the device | done | Photos stay on this device and are covered until you ask for them |

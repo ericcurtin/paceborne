@@ -80,6 +80,22 @@ pub fn fat_index_word(value: f64, male: bool) -> &'static str {
     }
 }
 
+/// The waist over the height, both in centimetres.
+pub fn waist_ratio(cm: f64, height_cm: Option<f64>) -> Option<Figure> {
+    let height = height_cm.filter(|h| (100.0..=250.0).contains(h))?;
+    Some(Figure::new("waist-height", (cm / height * 100.0).round() / 100.0, ""))
+}
+
+/// The bands for adults of NICE guideline NG246, point 1.9.14.
+pub fn waist_ratio_word(value: f64) -> &'static str {
+    match value {
+        v if v < 0.4 => "Below the usual band",
+        v if v < 0.5 => "In the healthy band",
+        v if v < 0.6 => "Above the healthy band",
+        _ => "Well above the healthy band",
+    }
+}
+
 /// Everything but fat, in kilograms.
 pub fn lean_kg(w: &Weighing) -> Option<f64> {
     w.fat.map(|f| w.kg * (1.0 - f / 100.0))
@@ -203,6 +219,10 @@ mod tests {
             ("In the usual band", "Above the usual band")
         );
         assert_eq!(fat_index(&Weighing { kg: 80.0, fat: None }, Some(200.0)), None);
+        let ratio = |cm| waist_ratio(cm, Some(170.0)).unwrap().value.unwrap();
+        assert_eq!((ratio(96.5), waist_ratio_word(ratio(96.5))), (0.57, "Above the healthy band"));
+        assert_eq!(waist_ratio_word(ratio(80.0)), "In the healthy band");
+        assert_eq!(waist_ratio(80.0, None), None);
         assert_eq!(lean_kg(&Weighing { kg: 80.0, fat: Some(25.0) }), Some(60.0));
     }
 }
