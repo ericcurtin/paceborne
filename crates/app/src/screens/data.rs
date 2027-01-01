@@ -79,7 +79,7 @@ enum News {
 pub type Tell<'a> = &'a dyn Fn(Doing) -> bool;
 
 pub fn provide(app: App, atlas: Atlas) -> Data {
-    let (daily, training) = (use_context::<Daily>(), use_context::<Training>());
+    let (daily, training, turn) = (use_context::<Daily>(), use_context::<Training>(), use_context());
     use_context_provider(|| Data {
         app,
         doing: Signal::new(Doing::Nothing),
@@ -89,7 +89,7 @@ pub fn provide(app: App, atlas: Atlas) -> Data {
         atlas,
         daily,
         training,
-        turn: use_context(),
+        turn,
     })
 }
 
