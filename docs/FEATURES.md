@@ -15,9 +15,9 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 469 |
-| partial | 21 |
-| planned | 21 |
+| done | 473 |
+| partial | 18 |
+| planned | 20 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
@@ -95,7 +95,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Running and cycling speed and cadence sensors | Standard speed and cadence services | done | Used on Android with a pretended sensor; not yet with a real one |
 | Cycling power meter | Standard power service | done | Used on Android with a pretended sensor; not yet with a real one |
 | Smart trainer and gym machine | Standard fitness machine service with trainer control | done | Used on Android with a pretended sensor; not yet with a real one |
-| Heart rate from earphones | Through Apple Health on iPhone | planned | Only earphones that measure it |
+| Heart rate from earphones | Through Apple Health on iPhone | partial | On iPhone with iOS 26, while recording; not tried with real earphones |
 | Several sensors at the same time | One list with signal and battery | done | Six at once on Android |
 | Reconnect during a workout | By itself, with a visible state | done | Shows "Searching", comes back by itself and sets the trainer again |
 | Send heart rate to gym machines | Phone passes on the measured heart rate | done | Used on Android with a pretended treadmill. Off until you switch it on |
@@ -216,9 +216,9 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Usual time for a route | From your own pace on such ground | done |  |
 | Best time of day and season of a trail | None without many users | needs other people |  |
 | Trail network pages | Trails near you from open data | done | Named trails of the map near you, each with length, ground and climb, and kept as a route |
-| Way points with name and note | On route, spoken when reached | partial | With a vibration when reached; the phone's own speech says the name and the note, not yet heard on a phone |
+| Way points with name and note | On route, spoken when reached | done | With a vibration when reached; the phone's own speech says the name and the note |
 | Copy, edit, name and star routes | Route library | done |  |
-| Turn cues by voice | Spoken and vibrating turn cues | partial | The sign on the screen works; the spoken cues were not heard yet |
+| Turn cues by voice | Spoken and vibrating turn cues | done | The sign on the screen, a vibration and the spoken turn, before it and at it |
 | Off-route warning | Warning and way back | done |  |
 | Follow a route while recording | Line, distance left, climb left | done |  |
 | Maps and routes offline | Region packs and routes saved on the phone | done | Any area, or the map along a route; tried without a connection. No ready packs of whole countries |
@@ -236,7 +236,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Name of the start place | Looked up from the offline map | done |  |
 | Maps on the tracker | None | not possible | Closed function of the watch |
 | Run to a chosen place as a mission | Mission lasts as long as the way there | done | The parts are spread over the chosen route, and the story ends where you arrive |
-| Out-and-back and turn-round hint | Cue to turn for a wanted distance | partial | Sign on the live screen, voice and vibration at half of a wanted distance or time; the sign was seen, the voice was not yet heard on a phone |
+| Out-and-back and turn-round hint | Cue to turn for a wanted distance | done | Sign on the live screen, voice and vibration at half of a wanted distance or time |
 
 ## Segments
 
@@ -252,7 +252,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Best of all time on a segment | Course record of one server | done |  |
 | Most visits in 90 days | Regular of the segment | done | From two visits on, shown on the page of a shared segment |
 | Live segment with time ahead or behind | Against own best, last time or a chosen person | done | Against the own best, the last time or a person with a time you enter |
-| Chime or voice at start, half and end of a segment | Part of the audio cues | partial | Not yet tried on a phone |
+| Chime or voice at start, half and end of a segment | Part of the audio cues | done | Heard on Android: start, half-way with the time behind, and the time at the end |
 | Two efforts compared on map and chart | Own efforts or shared ones | done |  |
 | Segment goal | Target time | done |  |
 | Why a segment did not match | Shows the part that is off | done | In words, and drawn with a ring where the way leaves the segment |
@@ -665,7 +665,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 
 | Feature | Paceborne | State | Note |
 |---|---|---|---|
-| Home-screen widgets | Today, next session, week goal and mission | done | Used on Android. The iPhone has its own ones, not yet tried |
+| Home-screen widgets | Today, next session, week goal and mission | done | Used on Android; the four of the iPhone in a simulator |
 | Shortcut from a widget to log water or weight | One-tap log buttons | done | Used on Android |
 | Quick settings tile and shortcuts | Start last sport | done | Used on Android |
 | Wear OS app | Small app: start, pause, lap and finish, heart rate, chase alerts | done | Tested on an emulator only until somebody has one |
