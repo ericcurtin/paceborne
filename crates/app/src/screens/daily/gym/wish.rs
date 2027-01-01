@@ -65,7 +65,7 @@ pub fn WishPage() -> Element {
                                         div { key: "{b}{i}{e.key}", class: "row gym",
                                             button { class: "gym-open", onclick: move |_| open(app, Page::Exercise(e.key.into())),
                                                 Figure { exercise: e.key, still: true, height: 52 }
-                                                span { class: "row-text", b { "{e.name}" } span { "{step.text()}" if block.rounds > 1 { ", {block.rounds} rounds" } } }
+                                                span { class: "row-text", b { "{e.name}" } span { "{step.text(super::weights(app))}" if block.rounds > 1 { ", {block.rounds} rounds" } } }
                                             }
                                         }
                                     }

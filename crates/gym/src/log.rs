@@ -5,6 +5,7 @@ use crate::moves::{self, Gear, Group};
 use crate::timer::{Kind, Stage};
 use crate::workout::{burnt, Amount, Step, Workout};
 use chrono::NaiveDate;
+use paceborne_core::units::{Units, POUND};
 use paceborne_diary::Keep;
 use paceborne_health::{Figure, Missing};
 use serde::{Deserialize, Serialize};
@@ -235,7 +236,7 @@ pub struct Next {
 /// at most a tenth, as the position stand of the American College of Sports Medicine advises
 /// (2009, Med Sci Sports Exerc 41:687-708). It looks at the last time this exercise was done.
 /// Only strength grows like this: warming up, stretching and yoga keep their numbers.
-pub fn next(logs: &[Log], exercise: &str, planned: Amount) -> Option<Next> {
+pub fn next(logs: &[Log], exercise: &str, planned: Amount, weights: Units) -> Option<Next> {
     let e = moves::find(exercise).filter(|e| matches!(e.group, Group::Legs | Group::Upper | Group::Core))?;
     let last = logs.iter().filter(|l| l.sets.iter().any(|s| s.exercise == exercise)).max_by_key(|l| l.start_ms)?;
     let sets: Vec<&Set> = last.sets.iter().filter(|s| s.exercise == exercise).collect();
@@ -265,9 +266,11 @@ pub fn next(logs: &[Log], exercise: &str, planned: Amount) -> Option<Next> {
         return Some(Next { amount: make(least), kg, why });
     }
     if let (Some(kg), true) = (kg, e.gear == Some(Gear::Dumbbells) && least >= 12) {
-        let more = (kg * 1.1 * 2.0).floor() / 2.0;
-        let more = if more > kg { more } else { kg + 0.5 };
-        let why = format!("All sets had {least} or more. Take {more} kg now, with fewer repetitions.");
+        // In the half kilograms or the pounds that dumbbells have.
+        let (one, grid) = if weights == Units::Metric { (1.0, 0.5) } else { (POUND, 1.0) };
+        let more = (kg / one * 1.1 / grid + 1e-6).floor() * grid * one;
+        let more = if more > kg + 0.01 { more } else { kg + grid * one };
+        let why = format!("All sets had {least} or more. Take {} now, with fewer repetitions.", weights.load(more));
         return Some(Next { amount: make(8), kg: Some(more), why });
     }
     if least >= top {
@@ -291,10 +294,10 @@ pub fn growing(w: &Workout) -> impl Iterator<Item = &Step> {
 }
 
 /// A workout with the numbers for today.
-pub fn adapt(w: &Workout, logs: &[Log]) -> Workout {
+pub fn adapt(w: &Workout, logs: &[Log], weights: Units) -> Workout {
     let mut out = w.clone();
     for s in out.blocks.iter_mut().filter(|b| b.rounds > 1).flat_map(|b| &mut b.steps) {
-        if let Some(n) = next(logs, &s.exercise, s.amount) {
+        if let Some(n) = next(logs, &s.exercise, s.amount, weights) {
             (s.amount, s.kg) = (n.amount, n.kg.or(s.kg));
         }
     }
@@ -368,20 +371,23 @@ mod tests {
     #[test]
     fn next_time() {
         let plan = Amount::Reps(10);
-        let ask = |l: Log| next(&[l], "curl", plan).unwrap();
+        let ask = |l: Log| next(&[l], "curl", plan, Units::Metric).unwrap();
         assert_eq!(ask(log(1, "curl", &[10, 8], Some(10.0), None)).amount, plan);
         assert_eq!(ask(log(1, "curl", &[10, 10], Some(10.0), None)).amount, Amount::Reps(11));
         assert_eq!(ask(log(1, "curl", &[10, 10], Some(10.0), Some(0))).amount, Amount::Reps(10));
         let heavier = ask(log(1, "curl", &[12, 12], Some(10.0), Some(2)));
         assert_eq!((heavier.amount, heavier.kg), (Amount::Reps(8), Some(11.0)));
-        let harder = next(&[log(1, "squat", &[15, 16], None, None)], "squat", plan).unwrap();
+        let pounds =
+            next(&[log(1, "curl", &[12, 12], Some(20.0 * POUND), None)], "curl", plan, Units::Imperial).unwrap();
+        assert!(pounds.why.contains("Take 22 lb now"), "{}", pounds.why);
+        let harder = next(&[log(1, "squat", &[15, 16], None, None)], "squat", plan, Units::Metric).unwrap();
         assert!(harder.why.contains("next step") || harder.why.contains("slower"), "{}", harder.why);
-        assert!(next(&[], "curl", plan).is_none());
-        let grown = next(&[log(1, "curl", &[11, 11], None, None)], "curl", Amount::Reps(12)).unwrap();
+        assert!(next(&[], "curl", plan, Units::Metric).is_none());
+        let grown = next(&[log(1, "curl", &[11, 11], None, None)], "curl", Amount::Reps(12), Units::Metric).unwrap();
         assert!(grown.amount == Amount::Reps(12) && grown.why.contains("A little more"), "{}", grown.why);
         let walked = Set { exercise: "march".into(), amount: Amount::Seconds(60), kg: None, left: None };
         let warm = Log { sets: vec![walked], ..log(1, "curl", &[], None, None) };
-        assert!(next(&[warm], "march", Amount::Seconds(60)).is_none(), "a warm-up does not grow");
+        assert!(next(&[warm], "march", Amount::Seconds(60), Units::Metric).is_none(), "a warm-up does not grow");
     }
 
     #[test]
@@ -389,9 +395,12 @@ mod tests {
         let w = &crate::ready::all()[0];
         let sets: Vec<_> = crate::timer::stages(w).iter().filter_map(Set::of).collect();
         assert!(!sets.is_empty() && sets.iter().all(|s| moves::find(&s.exercise).is_some()));
-        assert_eq!(adapt(w, &[]), *w);
+        assert_eq!(adapt(w, &[], Units::Metric), *w);
         let squats = [log(1, "squat", &[12, 12], None, None)];
         let run = crate::ready::find("before-run").unwrap();
-        assert!(adapt(&run, &squats) == run && growing(&run).next().is_none(), "a warm-up stays as it is");
+        assert!(
+            adapt(&run, &squats, Units::Metric) == run && growing(&run).next().is_none(),
+            "a warm-up stays as it is"
+        );
     }
 }

@@ -18,7 +18,7 @@ use crate::{
 use chrono::{NaiveDate, Weekday};
 use dioxus::prelude::*;
 use figure::Figure;
-use paceborne_core::units::count;
+use paceborne_core::units::{count, Units};
 use paceborne_gym::{
     log::{self, Log},
     moves::{instead_of, Filter},
@@ -37,6 +37,11 @@ pub fn weight(app: App) -> Option<f64> {
     app.profile.read().weight_kg.map(f64::from)
 }
 
+/// The unit of what is lifted.
+pub fn weights(app: App) -> Units {
+    app.profile.read().scales(false).weight
+}
+
 pub fn filter(daily: Daily) -> Filter {
     let mut gear: Vec<Gear> = daily.settings.read().gear.iter().copied().collect();
     if !gear.contains(&Gear::Chair) {
@@ -46,7 +51,7 @@ pub fn filter(daily: Daily) -> Filter {
 }
 
 /// A workout by its id, or `day:DATE` for a day of the programme that runs.
-pub fn find(daily: Daily, id: &str) -> Option<Workout> {
+pub fn find(app: App, daily: Daily, id: &str) -> Option<Workout> {
     let diary = daily.diary.read();
     if let Some(date) = id.strip_prefix("day:") {
         let date: NaiveDate = date.parse().ok()?;
@@ -54,7 +59,7 @@ pub fn find(daily: Daily, id: &str) -> Option<Workout> {
         return days.into_iter().find(|d| d.date == date).map(|d| d.workout);
     }
     let w = diary.workouts.iter().find(|w| w.id == id).cloned().or_else(|| ready::find(id))?;
-    Some(log::adapt(&w, &diary.logs))
+    Some(log::adapt(&w, &diary.logs, weights(app)))
 }
 
 pub fn gear_text(w: &Workout) -> String {
@@ -101,8 +106,8 @@ pub fn WorkoutsPage() -> Element {
             && group.read().is_none_or(|g| w.groups().contains(&g))
     };
     // As they are on their own pages: with what fits after the last times.
-    let all: Vec<Workout> = ready::all().iter().map(|w| log::adapt(w, &diary.logs)).collect();
-    let own: Vec<Workout> = diary.workouts.iter().map(|w| log::adapt(w, &diary.logs)).collect();
+    let all: Vec<Workout> = ready::all().iter().map(|w| log::adapt(w, &diary.logs, weights(app))).collect();
+    let own: Vec<Workout> = diary.workouts.iter().map(|w| log::adapt(w, &diary.logs, weights(app))).collect();
     let shown: Vec<&Workout> = all.iter().filter(|w| fits(w)).collect();
     let hidden = all.iter().filter(|w| !w.gear().iter().all(|g| *g == Gear::Chair || have.contains(g))).count();
     let running = diary.taken.last().map(|t| (t.programme.name.clone(), t.days(&diary.workouts, &diary.logs)));
@@ -188,7 +193,7 @@ fn WorkoutRow(workout: Workout) -> Element {
 pub fn WorkoutPage(id: String) -> Element {
     let app = use_context::<App>();
     let daily = use_context::<Daily>();
-    let given = find(daily, &id);
+    let given = find(app, daily, &id);
     let mut w = use_signal(|| given.clone());
     let mut swapping = use_signal(|| None::<&'static str>);
     let own = daily.diary.read().workouts.iter().any(|x| x.id == id);
@@ -199,7 +204,9 @@ pub fn WorkoutPage(id: String) -> Element {
     let groups: Vec<&str> = shown.aims().iter().map(|g| g.name()).collect();
     let diary = daily.diary.read();
     let hints: Vec<(String, String)> = log::growing(&shown)
-        .filter_map(|s| Some((s.find()?.name.to_string(), log::next(&diary.logs, &s.exercise, s.amount)?.why)))
+        .filter_map(|s| {
+            Some((s.find()?.name.to_string(), log::next(&diary.logs, &s.exercise, s.amount, weights(app))?.why))
+        })
         .take(3)
         .collect();
     let edit = id.clone();
@@ -216,7 +223,7 @@ pub fn WorkoutPage(id: String) -> Element {
                     dl { class: "stats",
                         Stat { name: "Time", value: "{shown.minutes()}", unit: "min" }
             if let Some(k) = energy.value { Stat { name: "Energy, an estimate", value: "{k:.0}", unit: "kcal" } }
-                        Stat { name: "Gear", value: gear_text(&shown) }
+                        Stat { name: "Gear", value: if shown.gear().is_empty() { "None".to_string() } else { gear_text(&shown) } }
                     }
                     button { class: "button lamp full", onclick: move |_| { let mut ready = daily.ready; ready.set(Some(start.clone())); open(app, Page::Play(start.id.clone())); }, Glyph { icon: Icon::Go, size: 22 } "Start" }
                 }
@@ -237,7 +244,7 @@ pub fn WorkoutPage(id: String) -> Element {
                                     div { key: "{n}{s.exercise}", class: "row gym",
                                         button { class: "gym-open", onclick: move |_| open(app, Page::Exercise(e.key.into())),
                                             Figure { exercise: e.key, still: true, height: 52 }
-                                            span { class: "row-text", b { "{e.name}" } span { "{s.text()}" } }
+                                            span { class: "row-text", b { "{e.name}" } span { "{s.text(weights(app))}" } }
                                         }
                                         button { class: "icon-button", "aria-label": "Something else for {e.name}", onclick: move |_| swapping.set(Some(e.key)), Glyph { icon: Icon::Swap, size: 20 } }
                                     }
@@ -356,6 +363,7 @@ pub fn LogPage() -> Element {
 #[component]
 pub fn Summary(log: Log) -> Element {
     let app = use_context::<App>();
+    let scales = app.profile.read().scales(false);
     let mut lines: Vec<(&'static str, Vec<String>)> = Vec::new();
     for s in &log.sets {
         let Some(e) = paceborne_gym::find(&s.exercise) else { continue };
@@ -363,7 +371,7 @@ pub fn Summary(log: Log) -> Element {
             paceborne_gym::Amount::Reps(n) => format!("{n}"),
             paceborne_gym::Amount::Seconds(n) => format!("{n} s"),
         };
-        let text = s.kg.map_or(amount.clone(), |k| format!("{amount} × {k} kg"));
+        let text = s.kg.map_or(amount.clone(), |k| format!("{amount} × {}", weights(app).load(k)));
         match lines.iter_mut().find(|l| l.0 == e.name) {
             Some(l) => l.1.push(text),
             None => lines.push((e.name, vec![text])),
@@ -376,7 +384,7 @@ pub fn Summary(log: Log) -> Element {
         dl { class: "stats",
             Stat { name: "Time", value: "{log.minutes():.0}", unit: "min" }
             Stat { name: "Sets", value: "{log.sets.len()}" }
-            if log.volume() > 0.0 { Stat { name: "Lifted in all", value: count(log.volume().round() as i64), unit: "kg" } }
+            if log.volume() > 0.0 { Stat { name: "Lifted in all", value: count((log.volume() / scales.weight_factor()).round() as i64), unit: scales.weight_unit() } }
             if let Some(h) = log.heart { Stat { name: "Heart rate, average", value: "{h.average}", unit: "bpm" } Stat { name: "Highest heart rate", value: "{h.highest}", unit: "bpm" } }
             if let Some(k) = energy.value { Stat { name: "Energy, an estimate", value: "{k:.0}", unit: "kcal" } }
         }

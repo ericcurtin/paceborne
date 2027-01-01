@@ -3,6 +3,7 @@
 //! Fixed rules, on the device. What no rule knows is looked for among the foods.
 
 use crate::text::{self, Found};
+use paceborne_core::units::Units;
 use paceborne_diary::{
     body::{Weighing, POUND},
     food::Food,
@@ -58,7 +59,7 @@ fn pressure(part: &str) -> Option<Item> {
     (named || pair).then_some(Item::Pressure(Pressure { upper, lower, pulse }))
 }
 
-fn weight(part: &str) -> Option<Item> {
+fn weight(part: &str, usual: Units) -> Option<Item> {
     let named = has(part, &["weight", "weigh", "weighed", "scale"]);
     // Food is weighed in grams, a person is not.
     if !named || has(part, &["g", "gram", "grams"]) {
@@ -68,7 +69,9 @@ fn weight(part: &str) -> Option<Item> {
     let first = *n.first()?;
     let kg = if has(part, &["st", "stone"]) {
         (first * 14.0 + n.get(1).unwrap_or(&0.0)) * POUND
-    } else if has(part, &["lb", "lbs", "pounds"]) {
+    } else if has(part, &["lb", "lbs", "pounds"])
+        || (usual == Units::Imperial && !has(part, &["kg", "kilos", "kilograms"]))
+    {
         first * POUND
     } else {
         first
@@ -208,6 +211,8 @@ fn drink(part: &str) -> Option<Item> {
         10.0
     } else if has(part, &["l", "liter", "litre", "liters", "litres"]) {
         1000.0
+    } else if has(part, &["oz", "ounce", "ounces"]) {
+        29.57
     } else if has(part, &["bottle", "bottles"]) {
         500.0
     } else if has(part, &["cup", "cups", "mug", "mugs"]) || matches!(what, What::Tea | What::Coffee) {
@@ -238,14 +243,14 @@ fn parts(text: &str) -> Vec<String> {
         .collect()
 }
 
-/// Every part of the sentence as an entry or a food.
-pub fn understand(text: &str, own: &[Food]) -> Vec<Said> {
+/// Every part of the sentence as an entry or a food. A weight without a unit is in the unit that the person uses.
+pub fn understand(text: &str, own: &[Food], weights: Units) -> Vec<Said> {
     let mut out = Vec::new();
     let mut foods: Vec<String> = Vec::new();
     for part in parts(&text::glued(text)) {
         let low = spaced(&part.to_lowercase());
         let item = pressure(&low)
-            .or_else(|| weight(&low))
+            .or_else(|| weight(&low, weights))
             .or_else(|| glucose(&low))
             .or_else(|| mood(&low))
             .or_else(|| symptom(&low))
@@ -272,14 +277,14 @@ mod tests {
     use super::*;
 
     fn items(text: &str) -> Vec<Item> {
-        understand(text, &[])
+        understand(text, &[], Units::Metric)
             .into_iter()
             .filter_map(|s| if let Said::Entry(item, _) = s { Some(item) } else { None })
             .collect()
     }
 
     fn foods(text: &str) -> Vec<(String, f64)> {
-        understand(text, &[])
+        understand(text, &[], Units::Metric)
             .into_iter()
             .filter_map(|s| {
                 if let Said::Food(f) = s {
@@ -314,6 +319,10 @@ mod tests {
         assert!(matches!(&items("I feel very good")[..], [Item::Mood(m)] if m.mood == 5));
         assert!(matches!(&items("feeling low")[..], [Item::Mood(m)] if m.mood == 2));
         assert!(matches!(&items("weighed 160 lb")[..], [Item::Weight(w)] if (w.kg - 72.57).abs() < 0.01));
+        let pounds = |text: &str| understand(text, &[], Units::Imperial);
+        assert!(matches!(&pounds("weight 160")[..], [Said::Entry(Item::Weight(w), _)] if (w.kg - 72.57).abs() < 0.01));
+        assert!(matches!(&pounds("weight 72 kg")[..], [Said::Entry(Item::Weight(w), _)] if w.kg == 72.0));
+        assert!(matches!(&items("drank 16 oz")[..], [Item::Water(d)] if (d.ml - 473.0).abs() < 1.0));
         assert!(matches!(&items("not feeling great")[..], [Item::Mood(m)] if m.mood == 2));
         assert!(matches!(&items("weight 11 st 6")[..], [Item::Weight(w)] if (w.kg - 72.57).abs() < 0.01));
         assert!(matches!(&items("fasting glucose 5.4")[..], [Item::Glucose(g)] if g.moment == Moment::Fasting));
@@ -327,6 +336,6 @@ mod tests {
         assert!(all[0].0.contains("gg") && all[1].0.starts_with("Banana"), "{all:?}");
         assert!(items("two eggs and a banana").is_empty());
         assert!(items("coffee cake").is_empty() && items("weighed 200 g chicken").is_empty());
-        assert!(understand("  ", &[]).is_empty());
+        assert!(understand("  ", &[], Units::Metric).is_empty());
     }
 }

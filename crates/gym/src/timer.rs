@@ -4,6 +4,7 @@
 
 use crate::moves::Exercise;
 use crate::workout::{Amount, Step, Workout, TURN};
+use paceborne_core::units::Units;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
@@ -82,11 +83,13 @@ pub struct Timer {
     /// The last whole second that was spoken about.
     told: Option<i64>,
     seen: Vec<String>,
+    /// The unit of the weights it speaks about.
+    weights: Units,
 }
 
 impl Timer {
-    pub fn new(w: &Workout, now_s: f64) -> Timer {
-        Timer { stages: stages(w), now: 0, since: now_s, paused: None, told: None, seen: Vec::new() }
+    pub fn new(w: &Workout, now_s: f64, weights: Units) -> Timer {
+        Timer { stages: stages(w), now: 0, since: now_s, paused: None, told: None, seen: Vec::new(), weights }
     }
 
     pub fn stage(&self) -> Option<&Stage> {
@@ -207,7 +210,7 @@ impl Timer {
             Kind::Turn => vec![Cue::Say("Now the other side.".into())],
             Kind::Ready | Kind::Rest => {
                 let word = if stage.kind == Kind::Ready { "First" } else { "Rest. Next" };
-                let mut out = vec![Cue::Say(format!("{word}: {}, {}.", e.name, stage.step.text()))];
+                let mut out = vec![Cue::Say(format!("{word}: {}, {}.", e.name, stage.step.text(self.weights)))];
                 // How it goes is only told once.
                 if !self.seen.iter().any(|k| k == e.key) {
                     self.seen.push(e.key.into());
@@ -226,7 +229,7 @@ mod tests {
 
     fn timer() -> Timer {
         let steps = vec![Step::new("squat", Amount::Reps(10)), Step::new("side-plank", Amount::Seconds(30))];
-        Timer::new(&Workout::new("a", "Test", "", vec![Block::new("Main", 2, 15, 60, steps)]), 100.0)
+        Timer::new(&Workout::new("a", "Test", "", vec![Block::new("Main", 2, 15, 60, steps)]), 100.0, Units::Metric)
     }
 
     #[test]

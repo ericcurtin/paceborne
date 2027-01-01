@@ -10,7 +10,7 @@ use crate::{
 use dioxus::prelude::*;
 use paceborne_core::{
     units::duration,
-    workout::{Goal, Length, Part, Station, Step, Workout},
+    workout::{Goal, Length, Part, Step, Workout},
     Activity, Sport, Units,
 };
 use paceborne_train::plan::{Session, State};
@@ -39,9 +39,9 @@ pub fn goal_text(goal: Goal, sport: Sport, units: Units) -> String {
 }
 
 /// The steps of a workout in words, one in a line.
-pub fn steps_text(workout: &Workout, sport: Sport, units: Units) -> Vec<String> {
+pub fn steps_text(workout: &Workout, sport: Sport, units: Units, weights: Units) -> Vec<String> {
     let line = |s: &Step| {
-        let what = s.station.as_ref().map_or_else(|| length_text(s.length, units), Station::load);
+        let what = s.station.as_ref().map_or_else(|| length_text(s.length, units), |s| s.load(weights));
         let goal = s.goal.map_or(String::new(), |g| format!(", {}", goal_text(g, sport, units)));
         format!("{}: {what}{goal}", s.name())
     };
@@ -58,11 +58,12 @@ pub fn steps_text(workout: &Workout, sport: Sport, units: Units) -> Vec<String> 
 
 #[component]
 fn StepRow(step: Step, sport: Sport) -> Element {
-    let units = use_context::<App>().profile.read().units;
+    let app = use_context::<App>();
+    let (units, weights) = (app.profile.read().units, app.profile.read().scales(false).weight);
     rsx! {
         div { class: "workout-step",
             span { "{step.name()}" }
-            b { {step.station.as_ref().map_or_else(|| length_text(step.length, units), Station::load)} }
+            b { {step.station.as_ref().map_or_else(|| length_text(step.length, units), |s| s.load(weights))} }
             if let Some(goal) = step.goal { span { class: "fine", "{goal_text(goal, sport, units)}" } }
         }
     }

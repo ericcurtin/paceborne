@@ -21,7 +21,7 @@
 .care .glyph { margin-top: .125rem; }
 
 .scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.25rem), 1fr)); gap: .75rem; }
-.tile.score b { font-size: 1.75rem; }
+.tile.score b { font-size: 1.75rem; margin-top: .25rem; }
 .tile.score b.long { font-size: 1.375rem; line-height: 2.125rem; white-space: nowrap; }
 .tile.score b.none { color: var(--faint); }
 .tile .meter { width: 100%; margin: .1875rem 0 .125rem; height: .375rem; display: block; }

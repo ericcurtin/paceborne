@@ -232,8 +232,8 @@ fn Running() -> Element {
     let show = opened.read().unwrap_or(if current == u32::MAX { plan.weeks.len() as u32 } else { current });
     let over = now > plan.end();
     let give = move |()| {
-        let units = app.profile.read().units;
-        let steps = |s: &Session| steps_text(&s.workout, s.sport, units);
+        let (units, weights) = (app.profile.read().units, app.profile.read().scales(false).weight);
+        let steps = |s: &Session| steps_text(&s.workout, s.sport, units, weights);
         let course = training.course.read();
         let Some(plan) = &course.plan else { return };
         share_file(app, "training-plan.ics", "text/calendar", calendar(plan, today(), chrono::Utc::now(), steps));

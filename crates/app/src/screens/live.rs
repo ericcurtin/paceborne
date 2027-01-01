@@ -36,6 +36,7 @@ pub fn Live() -> Element {
     let state = &status.state;
     let live = &state.live;
     let units = state.units;
+    let weights = app.profile.read().scales(false).weight;
     let ended = live.phase == Phase::Finished;
     let distance = live.sport.rate() != Rate::None;
     let mut fields = app.profile.read().fields.clone();
@@ -90,7 +91,7 @@ pub fn Live() -> Element {
                         match w.left {
                             Some(Length::Seconds(s)) => clock(s),
                             Some(Length::Meters(m)) => format!("{} m", m.round()),
-                            _ => match w.station.as_ref().map(|s| s.load().replace(" kg", "\u{a0}kg")).filter(|l| !l.is_empty()) {
+                            _ => match w.station.as_ref().map(|s| s.load(weights).replace(" kg", "\u{a0}kg").replace(" lb", "\u{a0}lb")).filter(|l| !l.is_empty()) {
                                 Some(load) => load,
                                 None => "As long as you like".into(),
                             },
@@ -98,7 +99,7 @@ pub fn Live() -> Element {
                     }
                     if w.left.is_some() || w.done > 0.0 { div { class: "meter", i { style: "width:{w.done * 100.0:.0}%" } } }
                     if w.station.is_some() { p { "{clock(w.seconds)} so far" } }
-                    if let Some(next) = &w.next { p { class: "muted", "Then: {next}" } }
+                    if let Some(next) = &w.next { p { class: "muted", "Then: {next.full(weights)}" } }
                 }
             }
             if let (Some(speed), false) = (live.pace, locked()) { Machine { speed, units, outdoor: live.sport.is_outdoor() } }

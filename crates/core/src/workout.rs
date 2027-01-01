@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Workouts made of steps, such as intervals, and the guide that leads through them.
 
+use crate::units::Units;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -77,11 +78,11 @@ pub struct Station {
 
 impl Station {
     /// Such as "50 m, 100 kg".
-    pub fn load(&self) -> String {
+    pub fn load(&self, weights: Units) -> String {
         let parts = [
             self.meters.map(|m| format!("{m} m")),
             self.times.map(|n| format!("{n} times")),
-            self.kg.map(|kg| format!("{kg} kg")),
+            self.kg.map(|kg| weights.load(f64::from(kg))),
         ];
         parts.into_iter().flatten().collect::<Vec<_>>().join(", ")
     }
@@ -139,8 +140,8 @@ impl Placed {
     }
 
     /// The name with what is to do at a station.
-    pub fn full(&self) -> String {
-        let load = self.step.station.as_ref().map(Station::load).filter(|l| !l.is_empty());
+    pub fn full(&self, weights: Units) -> String {
+        let load = self.step.station.as_ref().map(|s| s.load(weights)).filter(|l| !l.is_empty());
         load.map_or_else(|| self.label(), |load| format!("{}, {load}", self.label()))
     }
 }
@@ -227,7 +228,7 @@ pub struct Position {
     pub goal: Option<Goal>,
     #[serde(default)]
     pub station: Option<Station>,
-    pub next: Option<String>,
+    pub next: Option<Placed>,
 }
 
 impl Guide {
@@ -323,7 +324,7 @@ impl Guide {
             seconds: self.now.0 - self.from.0,
             goal: placed.step.goal,
             station: placed.step.station.clone(),
-            next: self.steps.get(self.at + 1).map(Placed::full),
+            next: self.steps.get(self.at + 1).cloned(),
         })
     }
 }
@@ -443,7 +444,10 @@ mod tests {
         let mut guide = Guide::new(&Workout { parts, ..Workout::default() });
         guide.tick(900.0, 2000.0, None, None, None);
         let at = guide.position().unwrap();
-        assert_eq!((at.label.as_str(), at.next.as_deref()), ("Run", Some("Sled push, 50 m, 102.5 kg")));
+        assert_eq!(
+            (at.label.as_str(), at.next.map(|n| n.full(Units::Metric))),
+            ("Run", Some("Sled push, 50 m, 102.5 kg".into()))
+        );
         assert_eq!((at.seconds, at.done), (900.0, 1.0));
         guide.skip();
         assert_eq!(guide.position().unwrap().station.unwrap().meters, Some(50));

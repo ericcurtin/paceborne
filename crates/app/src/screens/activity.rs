@@ -512,8 +512,8 @@ fn steps(a: &Activity) -> Vec<Option<Step>> {
 }
 
 /// The load of a station, and the pace of a run over a known distance.
-fn station_text(s: &Station, seconds: f64, units: Units) -> String {
-    let load = s.load();
+fn station_text(s: &Station, seconds: f64, units: Units, weights: Units) -> String {
+    let load = s.load(weights);
     match s.meters {
         // Pressed too early when it would be faster than anybody runs.
         Some(m) if s.is_run() && f64::from(m) < seconds * 9.0 => {
@@ -528,6 +528,7 @@ fn station_text(s: &Station, seconds: f64, units: Units) -> String {
 #[component]
 fn Laps(activity: Activity, units: Units) -> Element {
     let (laps, sport) = (&activity.laps, activity.sport);
+    let weights = use_context::<App>().profile.read().scales(false).weight;
     let steps = steps(&activity);
     let station = |i: usize| steps.get(i)?.as_ref()?.station.as_ref();
     let at_stations = (0..laps.len()).any(|i| station(i).is_some());
@@ -585,7 +586,7 @@ fn Laps(activity: Activity, units: Units) -> Element {
                                     if let Some(v) = speed(l).filter(|_| rated) {
                                         span { class: "meter lap", i { style: "width:{(v / fastest * 100.0):.0}%" } }
                                     }
-                                    if let Some(s) = station(i) { small { "{station_text(s, whole(l), units)}" } }
+                                    if let Some(s) = station(i) { small { "{station_text(s, whole(l), units, weights)}" } }
                                     if let Some(goal) = goals.get(i).copied().flatten() {
                                         small { "{goal_text(goal, sport, units)}: {verdict(l, goal)}" }
                                     }

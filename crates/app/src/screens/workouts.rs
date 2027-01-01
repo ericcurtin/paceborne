@@ -16,7 +16,7 @@ use crate::{
 use dioxus::prelude::*;
 use paceborne_core::{
     sport::Rate,
-    units::duration,
+    units::{duration, POUND},
     workout::{Goal, Length, Part, Station, Step, StepKind, Workout},
     Sport, Units,
 };
@@ -544,11 +544,12 @@ fn Editor(first: Own) -> Element {
 
 #[component]
 fn StepButton(step: Step, sport: Sport, onclick: EventHandler<()>) -> Element {
-    let units = use_context::<App>().profile.read().units;
+    let app = use_context::<App>();
+    let (units, weights) = (app.profile.read().units, app.profile.read().scales(false).weight);
     rsx! {
         button { class: "workout-step own-step", onclick: move |_| onclick.call(()),
             span { "{step.name()}" }
-            b { {step.station.as_ref().map_or_else(|| length_text(step.length, units), Station::load)} }
+            b { {step.station.as_ref().map_or_else(|| length_text(step.length, units), |s| s.load(weights))} }
             if let Some(goal) = step.goal { span { class: "fine", "{goal_text(goal, sport, units)}" } }
         }
     }
@@ -578,6 +579,7 @@ fn more(now: Option<u32>, by: i32, sizes: [(u32, u32); 2]) -> Option<u32> {
 #[component]
 fn StationFields(station: Station, onchange: EventHandler<Station>) -> Element {
     let now = use_memo(use_reactive!(|station| station));
+    let weights = use_context::<App>().profile.read().scales(false).weight;
     rsx! {
         label { class: "field",
             span { "Exercise" }
@@ -587,9 +589,11 @@ fn StationFields(station: Station, onchange: EventHandler<Station>) -> Element {
             onstep: move |d: i32| onchange.call(Station { times: more(now().times, d, [(30, 1), (100, 5)]), ..now() }) }
         Stepper { label: "Distance", text: now().meters.map_or_else(|| "No distance".into(), |m| format!("{m} m")),
             onstep: move |d: i32| onchange.call(Station { meters: more(now().meters, d, [(100, 10), (500, 50)]), ..now() }) }
-        Stepper { label: "Weight", text: now().kg.map_or_else(|| "No weight".into(), |kg| format!("{kg} kg")),
+        Stepper { label: "Weight", text: now().kg.map_or_else(|| "No weight".into(), |kg| weights.load(f64::from(kg))),
             onstep: move |d: i32| {
-                let kg = (now().kg.unwrap_or(0.0) + d as f32 * 2.5).clamp(0.0, 400.0);
+                // Plates come in 2.5 kg or 5 lb.
+                let by = if weights == Units::Metric { 2.5 } else { (5.0 * POUND) as f32 };
+                let kg = ((now().kg.unwrap_or(0.0) / by).round() * by + d as f32 * by).clamp(0.0, 400.0);
                 onchange.call(Station { kg: Some(kg).filter(|k| *k > 0.0), ..now() });
             } }
         p { class: "muted", "The step lasts until you press the lap button." }

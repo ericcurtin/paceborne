@@ -7,7 +7,8 @@ use paceborne_core::{
     geo::Pos,
     sport::Sport,
     track::{Lap, Summary},
-    workout::{Goal, Length, Part, Station, Step, StepKind, Workout},
+    units::Units,
+    workout::{Goal, Length, Part, Step, StepKind, Workout},
 };
 
 /// A field: its number and what stands in it. `None` is written as "nothing".
@@ -408,7 +409,7 @@ fn step(s: &Step) -> Vec<(u8, Cell)> {
         StepKind::WarmUp => 2,
         StepKind::CoolDown => 3,
     };
-    let load = s.station.as_ref().map(Station::load).filter(|l| !l.is_empty());
+    let load = s.station.as_ref().map(|s| s.load(Units::Metric)).filter(|l| !l.is_empty());
     let name = load.map_or_else(|| s.name().to_string(), |load| format!("{}, {load}", s.name()));
     vec![
         (0, Cell::Text(name)),

@@ -88,6 +88,25 @@ impl Scales {
 }
 
 impl Units {
+    /// A weight to lift, such as `12.5 kg` or `27.5 lb`.
+    pub fn load(self, kg: f64) -> String {
+        match self {
+            Units::Metric => format!("{} kg", (kg * 100.0).round() / 100.0),
+            Units::Imperial => format!("{} lb", (kg / POUND * 2.0).round() / 2.0),
+        }
+    }
+
+    /// The next weight that dumbbells usually have, in kilograms.
+    pub fn heavier(self, kg: f64, step: i32) -> f64 {
+        let (one, sizes, widest) = match self {
+            Units::Metric => (1.0, [(5.0, 0.5), (20.0, 1.0)], 2.5),
+            Units::Imperial => (POUND, [(10.0, 1.0), (50.0, 2.5)], 5.0),
+        };
+        let now = (kg / one * 2.0).round() / 2.0;
+        let by = sizes.iter().find(|s| now < s.0 || (now == s.0 && step < 0)).map_or(widest, |s| s.1);
+        ((now + by * f64::from(step)) * one).clamp(0.0, 300.0)
+    }
+
     /// A kilometre or a mile in metres.
     pub fn long(self) -> f64 {
         match self {
@@ -201,6 +220,24 @@ pub fn count(n: i64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn weights_go_up_and_down_the_same_way() {
+        for units in [Units::Metric, Units::Imperial] {
+            let mut kg = 0.0;
+            let mut up = vec![units.load(kg)];
+            for _ in 0..30 {
+                kg = units.heavier(kg, 1);
+                up.push(units.load(kg));
+            }
+            for want in up.iter().rev().skip(1) {
+                kg = units.heavier(kg, -1);
+                assert_eq!(units.load(kg), *want);
+            }
+            assert_eq!(units.heavier(0.0, -1), 0.0);
+        }
+        assert_eq!((Units::Metric.load(12.5), Units::Imperial.load(12.5)), ("12.5 kg".into(), "27.5 lb".into()));
+    }
 
     #[test]
     fn each_value_has_its_own_unit() {

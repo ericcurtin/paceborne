@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! A workout of somebody's own.
 
-use super::{exercises::Library, figure::Figure, play::heavier};
+use super::{exercises::Library, figure::Figure, weights};
 use crate::{
     model::App,
     screens::daily::{
@@ -93,7 +93,7 @@ pub fn BuilderPage(id: String) -> Element {
                                     onstep: move |d: i32| { let a = &mut w.write().blocks[b].steps[i].amount; *a = match *a { Amount::Reps(n) => Amount::Reps(step(n, d, 1, 200)), Amount::Seconds(n) => Amount::Seconds(step(n, d * 5, 5, 3600)) }; } }
                                 button { class: "text-button", onclick: move |_| { let a = &mut w.write().blocks[b].steps[i].amount; *a = match *a { Amount::Reps(_) => Amount::Seconds(30), Amount::Seconds(_) => Amount::Reps(10) }; }, if matches!(s.amount, Amount::Reps(_)) { "By time" } else { "By number" } }
                                 if e.gear == Some(Gear::Dumbbells) {
-                                    Stepper { label: "Weight for {e.name}", text: s.kg.map_or("No weight".to_string(), |k| format!("{k} kg")), onstep: move |d| { let s = &mut w.write().blocks[b].steps[i]; s.kg = Some(heavier(s.kg.unwrap_or(0.0), d)).filter(|k| *k > 0.0); } }
+                                    Stepper { label: "Weight for {e.name}", text: s.kg.map_or("No weight".to_string(), |k| weights(app).load(k)), onstep: move |d| { let s = &mut w.write().blocks[b].steps[i]; s.kg = Some(weights(app).heavier(s.kg.unwrap_or(0.0), d)).filter(|k| *k > 0.0); } }
                                 }
                             }
                         }

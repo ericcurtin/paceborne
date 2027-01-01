@@ -2,6 +2,7 @@
 //! A workout is a few blocks, and a block repeats its steps for some rounds.
 
 use crate::moves::{self, Count, Exercise, Gear, Group};
+use paceborne_core::units::Units;
 use paceborne_diary::Keep;
 use paceborne_health::{energy, Figure, Missing};
 use serde::{Deserialize, Serialize};
@@ -89,9 +90,9 @@ impl Step {
     }
 
     /// `12 times` or `30 s each side`.
-    pub fn text(&self) -> String {
+    pub fn text(&self, weights: Units) -> String {
         let sides = if self.find().is_some_and(|e| e.sides) { " each side" } else { "" };
-        let weight = self.kg.map(|k| format!(" with {k} kg")).unwrap_or_default();
+        let weight = self.kg.map(|k| format!(" with {}", weights.load(k))).unwrap_or_default();
         match self.amount {
             Amount::Reps(1) => format!("once{sides}{weight}"),
             Amount::Reps(n) => format!("{n} times{sides}{weight}"),
@@ -233,7 +234,7 @@ mod tests {
         assert!((w.blocks[0].seconds() - (3.0 * (31.0 + 15.0 + 45.0) + 120.0)).abs() < 0.1);
         assert_eq!(w.minutes(), 7);
         assert!(w.gear().is_empty() && !w.has_jumps() && w.problems().is_empty());
-        assert_eq!(w.blocks[0].steps[1].text(), "20 s each side");
+        assert_eq!(w.blocks[0].steps[1].text(Units::Metric), "20 s each side");
     }
 
     #[test]

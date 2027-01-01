@@ -88,6 +88,7 @@ pub fn ExercisesPage() -> Element {
 pub fn ExercisePage(kind: String) -> Element {
     let app = use_context::<App>();
     let daily = use_context::<Daily>();
+    let scales = app.profile.read().scales(false);
     let Some(e) = moves::find(&kind) else {
         return rsx! { Head { title: "Exercise" } section { class: "card", Empty { icon: Icon::Gym, title: "Not in the library", text: "" } } };
     };
@@ -113,8 +114,8 @@ pub fn ExercisePage(kind: String) -> Element {
                         dl { class: "stats",
                             if let Some((d, n)) = b.reps { Stat { name: "In one set, {day_inside(d)}", value: "{n}", unit: "times" } }
                             if let Some((d, n)) = b.seconds { Stat { name: "Held, {day_inside(d)}", value: "{n}", unit: "s" } }
-                            if let Some((d, n)) = b.kg { Stat { name: "Weight, {day_inside(d)}", value: "{n}", unit: "kg" } }
-                            if let Some((_, n)) = b.one_rep { Stat { name: "Once at most, an estimate", value: "{n:.0}", unit: "kg" } }
+                            if let Some((d, n)) = b.kg { Stat { name: "Weight, {day_inside(d)}", value: "{(n / scales.weight_factor() * 2.0).round() / 2.0}", unit: scales.weight_unit() } }
+                            if let Some((_, n)) = b.one_rep { Stat { name: "Once at most, an estimate", value: "{n / scales.weight_factor():.0}", unit: scales.weight_unit() } }
                         }
                         if b.one_rep.is_some() { Why { topic: "best-lift" } }
                     }

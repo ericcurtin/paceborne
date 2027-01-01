@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! A workout while it runs: the figure, the clock, the voice and the list of sets.
 
-use super::{exercises::level_name, figure::Figure, repeats::Repeats, Summary};
+use super::{exercises::level_name, figure::Figure, repeats::Repeats, weights, Summary};
 use crate::{
     model::{today, App},
     screens::{
@@ -152,9 +152,10 @@ impl Run {
 
 #[component]
 pub fn PlayPage(id: String) -> Element {
+    let app = use_context::<App>();
     let daily = use_context::<Daily>();
     // The workout as it was shown before, with the exercises that were changed for this day.
-    let w = use_hook(|| daily.ready.peek().clone().filter(|w| w.id == id).or_else(|| super::find(daily, &id)));
+    let w = use_hook(|| daily.ready.peek().clone().filter(|w| w.id == id).or_else(|| super::find(app, daily, &id)));
     match w {
         Some(w) => rsx! { Playing { workout: w } },
         None => {
@@ -169,7 +170,7 @@ fn Playing(workout: Workout) -> Element {
     let daily = use_context::<Daily>();
     let w = workout;
     let run = Run {
-        timer: use_hook(|| CopyValue::new(Timer::new(&w, seconds()))),
+        timer: use_hook(|| CopyValue::new(Timer::new(&w, seconds(), weights(app)))),
         sets: use_signal(Vec::new),
         kg: use_signal(|| w.steps().filter_map(|s| Some((s.exercise.clone(), s.kg?))).collect()),
         beat: use_signal(|| (0, 10)),
@@ -325,7 +326,7 @@ fn Stand(run: Run, workout: Workout) -> Element {
                 }
                 if stage.seconds.is_some() { div { class: "meter", "aria-hidden": "true", i { style: "width:{part:.1}%" } } }
                 p { class: "muted",
-                    if rests || work { "{shown.text()}" }
+                    if rests || work { "{shown.text(weights(app))}" }
                     if stage.second_side && work { ", now the second side" }
                 }
                 if rests { if let Some(h) = e.how.first() { p { class: "fine", "{h}" } } }
@@ -342,7 +343,7 @@ fn Stand(run: Run, workout: Workout) -> Element {
             }
             div { class: "play-more",
                 if stage.kind == Kind::Rest || stage.kind == Kind::Ready { button { class: "text-button", onclick: move |_| { let mut run = run; run.timer.write().more_rest(20); run.look(); }, "20 seconds more" } }
-                else if let Some(s) = after { p { class: "fine", "Then: {s.step.find().map_or(\"\", |e| e.name)}, {s.step.text()}" } }
+                else if let Some(s) = after { p { class: "fine", "Then: {s.step.find().map_or(\"\", |e| e.name)}, {s.step.text(weights(app))}" } }
                 else { p { class: "fine", "This is the last one." } }
             }
         }
@@ -379,6 +380,7 @@ fn Hints(stage: Stage) -> Element {
 /// The set before the rest, to put right what was different.
 #[component]
 fn Last(run: Run) -> Element {
+    let weights = weights(use_context::<App>());
     let mut run = run;
     let Some((_, set)) = run.sets.read().last().cloned() else { return rsx! {} };
     let Some(e) = paceborne_gym::find(&set.exercise) else { return rsx! {} };
@@ -397,14 +399,14 @@ fn Last(run: Run) -> Element {
     };
     rsx! {
         details { class: "more last-set",
-            summary { "Before: {e.name}, " match set.amount { Amount::Reps(n) => crate::ui::counted(n as usize, "time", "times"), Amount::Seconds(n) => format!("{n} s") } if kg > 0.0 { " with {kg} kg" } }
+            summary { "Before: {e.name}, " match set.amount { Amount::Reps(n) => crate::ui::counted(n as usize, "time", "times"), Amount::Seconds(n) => format!("{n} s") } if kg > 0.0 { " with {weights.load(kg)}" } }
             div { class: "form",
                 if let Amount::Reps(n) = set.amount {
                     Stepper { label: "How often", text: crate::ui::counted(n as usize, "time", "times"), onstep: move |d: i32| change(&|s| s.amount = Amount::Reps((n as i32 + d).clamp(0, 200) as u32)) }
                 }
                 if e.gear == Some(Gear::Dumbbells) {
-                    Stepper { label: "Weight", text: if kg > 0.0 { "{kg} kg" } else { "No weight" }, onstep: move |d: i32| {
-                        let new = heavier(kg, d);
+                    Stepper { label: "Weight", text: if kg > 0.0 { weights.load(kg) } else { "No weight".into() }, onstep: move |d: i32| {
+                        let new = weights.heavier(kg, d);
                         run.kg.write().insert(key.clone(), new);
                         change(&|s| s.kg = Some(new).filter(|k| *k > 0.0));
                     } }
@@ -415,18 +417,6 @@ fn Last(run: Run) -> Element {
             }
         }
     }
-}
-
-/// The next weight that a set of dumbbells usually has.
-pub fn heavier(kg: f64, step: i32) -> f64 {
-    let by = if kg < 5.0 || (kg == 5.0 && step < 0) {
-        0.5
-    } else if kg < 20.0 || (kg == 20.0 && step < 0) {
-        1.0
-    } else {
-        2.5
-    };
-    (kg + by * f64::from(step)).clamp(0.0, 300.0)
 }
 
 fn clock(seconds: f64) -> String {
@@ -476,21 +466,6 @@ fn Finished(log: Log) -> Element {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn weights_go_up_and_down_the_same_way() {
-        let mut kg = 0.0;
-        let mut up = vec![kg];
-        for _ in 0..30 {
-            kg = heavier(kg, 1);
-            up.push(kg);
-        }
-        for want in up.iter().rev().skip(1) {
-            kg = heavier(kg, -1);
-            assert_eq!(kg, *want);
-        }
-        assert_eq!(heavier(0.0, -1), 0.0);
-    }
 
     #[test]
     fn the_made_up_heart_rate_settles() {

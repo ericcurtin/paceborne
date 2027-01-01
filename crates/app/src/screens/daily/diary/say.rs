@@ -12,6 +12,7 @@ use crate::{
     ui::icons::{Glyph, Icon},
 };
 use dioxus::prelude::*;
+use paceborne_core::units::Units;
 use paceborne_diary::{food::Meal, Entry, Item};
 use paceborne_food::say::{understand, Said};
 
@@ -23,8 +24,8 @@ struct Part {
     guessed: bool,
 }
 
-fn read(text: &str, foods: &[paceborne_diary::food::Food], meal: Meal) -> Vec<Part> {
-    understand(text, foods)
+fn read(text: &str, foods: &[paceborne_diary::food::Food], meal: Meal, weights: Units) -> Vec<Part> {
+    understand(text, foods, weights)
         .into_iter()
         .map(|s| match s {
             Said::Entry(item, from) => Part { from, item: Some(item), guessed: false },
@@ -46,7 +47,7 @@ pub fn Sentence() -> Element {
     let mut left_out = use_signal(Vec::<String>::new);
     let scales = app.profile.read().scales(daily.settings.read().mg);
     let meal = Meal::at(minute_of(&now_text()).unwrap_or(720));
-    let parts = read(&settled.read(), &own(daily), meal);
+    let parts = read(&settled.read(), &own(daily), meal, scales.weight);
     let entry = |item: Item| Entry { id: String::new(), at_ms: 0, offset_min: 0, note: String::new(), item };
     let lines: Vec<(Part, Option<Line>, Option<String>)> = parts
         .into_iter()
@@ -73,11 +74,12 @@ pub fn Sentence() -> Element {
         left_out.write().clear();
         app.say(if count == 1 { "Saved" } else { "All saved" });
     };
+    let example = if scales.weight == Units::Metric { "72.4" } else { "160" };
     rsx! {
         section { class: "card form",
             Area { label: "Say it in a sentence", value: text }
             if lines.is_empty() {
-                p { class: "fine", "For example: weight 72.4, drank 500 ml, two eggs and a mild headache. It is understood on this device." }
+                p { class: "fine", "For example: weight {example}, drank 500 ml, two eggs and a mild headache. It is understood on this device." }
             } else {
                 div { class: "rows entries inside", role: "status",
                     for (i, (part, shown, wrong)) in lines.into_iter().enumerate() {
@@ -129,7 +131,7 @@ mod tests {
 
     #[test]
     fn what_is_not_known_is_shown_too() {
-        let all = read("weight 72.4, a banana, qwxyz", &[], Meal::Lunch);
+        let all = read("weight 72.4, a banana, qwxyz", &[], Meal::Lunch, Units::Metric);
         assert_eq!(all.len(), 3);
         assert_eq!(all.iter().filter(|p| p.item.is_some()).count(), 2);
         assert!(matches!(&all[1].item, Some(Item::Meal(m)) if m.meal == Meal::Lunch));
