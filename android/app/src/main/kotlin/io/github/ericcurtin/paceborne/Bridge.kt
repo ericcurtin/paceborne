@@ -102,7 +102,7 @@ object Bridge {
             }
             "photo" -> activity.runOnUiThread { activity.photo() }
             "barcode" -> activity.startActivity(Intent(activity, ScanActivity::class.java))
-            "pick" -> activity.runOnUiThread { activity.pick(arrayOf("*/*")) }
+            "pick" -> activity.runOnUiThread { activity.pick(arrayOf(ask.optString("type", "*/*"))) }
             "meters" -> meters(activity, ask.getJSONArray("devices"))
             "tell" -> {
                 val bytes = ask.getJSONArray("bytes")

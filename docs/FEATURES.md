@@ -15,8 +15,8 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 492 |
-| partial | 13 |
+| done | 493 |
+| partial | 12 |
 | planned | 12 |
 | needs a sensor | 4 |
 | needs other people | 10 |
@@ -75,7 +75,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Undo an edit or restore a deleted activity | Trash kept for 30 days | done |  |
 | Correct distance or height from map data | Recalculate button, original kept | done |  |
 | Photos and short videos on an activity | Kept on the device, placed on the map | done |  |
-| Photo and video with values drawn on it | Picture export with chosen values | partial | On photos and videos; videos not yet tried on a phone, and on Linux without their sound |
+| Photo and video with values drawn on it | Picture export with chosen values | done | On photos and videos, used on a phone system; on Linux videos come out without their sound |
 | Tags such as race, long run, commute, workout, recovery, with pet, with child, for a cause | Tags with colours, own tags allowed | done |  |
 | Perceived effort from 1 to 10 | Asked at the end, can be skipped | done |  |
 | Gear with distance and wear reminder | Shoes and bikes, default per sport, reminder at a set distance | done |  |

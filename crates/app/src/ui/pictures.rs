@@ -9,6 +9,7 @@ use dioxus::desktop as shell;
 use dioxus::mobile as shell;
 use dioxus::prelude::*;
 use serde::de::DeserializeOwned;
+use serde_json::{json, Value};
 use std::{
     fs::File,
     io::{Read, Seek, SeekFrom},
@@ -79,20 +80,25 @@ fn piece(path: &Path, from: u64) -> Option<Vec<u8>> {
 /// Lets the user choose, or take one with the camera where that can be asked for. What cannot be
 /// read is `None`; nothing chosen is an empty list.
 pub async fn choose(camera: bool) -> Vec<Option<Picture>> {
-    let act = if camera && system::IS_ANDROID { "photo" } else { "pick" };
-    ask(act).await.into_iter().map(|path| read(Path::new(&path?))).collect()
+    let what = if camera && system::IS_ANDROID {
+        json!({ "do": "photo" })
+    } else {
+        json!({ "do": "pick", "type": "image/*" })
+    };
+    ask(what).await.into_iter().map(|path| read(Path::new(&path?))).collect()
 }
 
-async fn ask(act: &str) -> Files {
+/// Android shows only files of the `type`, where one is given.
+async fn ask(what: Value) -> Files {
     let (send, files) = channel();
     *lock(&WAITS) = Some(send);
-    system::act(act);
+    system::ask(what);
     files.await.unwrap_or_default()
 }
 
 /// Files of any kind. On a phone they are copies, which the caller removes.
 pub async fn files() -> Vec<PathBuf> {
-    ask("pick").await.into_iter().flatten().map(PathBuf::from).collect()
+    ask(json!({ "do": "pick" })).await.into_iter().flatten().map(PathBuf::from).collect()
 }
 
 /// Looks for a barcode with the camera. `None` when it was closed without one.
@@ -111,7 +117,7 @@ pub fn scanned(code: String) {
 
 /// Lets the user choose a video. The page then gets it at `/film/…`. `None` when nothing was chosen.
 pub async fn choose_film() -> Option<PathBuf> {
-    let path = files().await.into_iter().next()?;
+    let path = PathBuf::from(ask(json!({ "do": "pick", "type": "video/*" })).await.into_iter().next()??);
     *lock(&FILM) = Some(path.clone());
     Some(path)
 }
