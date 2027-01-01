@@ -54,10 +54,9 @@ fn is_up(readings: &[Reading], sleeps: &[Sleep], (from_ms, to_ms): (i64, i64)) -
     if sleeps.iter().any(|s| s.start_ms < noon && s.end_ms > from_ms) {
         return from_ms;
     }
-    let early = from_ms + 4 * HOUR;
+    let early = from_ms + 4 * HOUR..from_ms + 8 * HOUR;
     let steps = readings.iter().filter(|r| r.kind == Kind::Steps && r.value >= 10.0);
-    let first = steps.map(|r| r.start_ms).filter(|ms| (early..to_ms).contains(ms)).min();
-    first.unwrap_or(from_ms + 6 * HOUR)
+    steps.map(|r| r.start_ms).filter(|ms| early.contains(ms)).min().unwrap_or(early.end)
 }
 
 /// The own quiet heart rate by day.
