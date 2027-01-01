@@ -25,6 +25,7 @@ use paceborne_drive::{
 };
 use paceborne_report::card::{Card, Ground, Shape, Value};
 use paceborne_train::totals::Period;
+use paceborne_words::{rsx, say, Dated};
 
 const PERIODS: [Period; 3] = [Period::Week, Period::Month, Period::Year];
 const DAYS: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -66,7 +67,7 @@ pub fn RecapPage() -> Element {
             }
             if picture() {
                 PictureSheet {
-                    title: match period { Period::Year => format!("My year {}", r.title), Period::Month => format!("My {}", r.title), Period::Week => r.title.clone() },
+                    title: match period { Period::Year => say!("My year {}", r.title), Period::Month => say!("My {}", r.title), Period::Week => r.title.clone() },
                     values: figures(&r, units),
                     bars: bars(&k.facts, &r, period),
                     onclose: move |()| picture.set(false),
@@ -78,7 +79,7 @@ pub fn RecapPage() -> Element {
                     ul { class: "plain-list",
                         for l in r.lines.iter() {
                             li { key: "{l.what.name()}", b { "{l.what.name()}" } p { "{l.text}" }
-                                if let Some((d, v)) = l.best.filter(|b| r.lines.len() > 1 && !(l.what.is_counted() && b.1 <= 1.0)) { p { class: "fine", "Best: {l.what.text(v, units)}, {d.format(\"%A, %-d %B\")}" } }
+                                if let Some((d, v)) = l.best.filter(|b| r.lines.len() > 1 && !(l.what.is_counted() && b.1 <= 1.0)) { p { class: "fine", "Best: {l.what.text(v, units)}, {d.said(\"%A, %-d %B\")}" } }
                             }
                         }
                     }

@@ -17,6 +17,7 @@ use paceborne_train::{
     plan::Targets,
     suggest::{self, Facts, Focus, Idea, Level},
 };
+use paceborne_words::rsx;
 
 /// The readiness of the day goes to the plan, which makes a hard session easier when it is low.
 pub fn follow_readiness(training: Training, daily: Daily) {

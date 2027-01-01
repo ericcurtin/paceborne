@@ -20,6 +20,7 @@ use paceborne_diary::{
     mood::{self, Mood, Symptom, STRESS, SYMPTOMS, TAGS, WORDS},
     Item,
 };
+use paceborne_words::rsx;
 
 #[component]
 pub fn MoodPage() -> Element {

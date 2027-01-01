@@ -19,6 +19,7 @@ use paceborne_train::{
     insight,
     race::{self, rough, Prediction},
 };
+use paceborne_words::{rsx, Dated};
 
 pub const DISTANCES: [(f64, &str); 5] = [
     (5000.0, "5 km"),
@@ -109,7 +110,7 @@ fn Trend() -> Element {
         texts: values.iter().map(|v| v.map_or_else(String::new, rough)).collect(),
         values: values.clone(),
     };
-    let marks = [0, WEEKS / 2, WEEKS - 1].map(|i| (i, weeks[i].0.format("%-d %b").to_string())).to_vec();
+    let marks = [0, WEEKS / 2, WEEKS - 1].map(|i| (i, weeks[i].0.said("%-d %b"))).to_vec();
     rsx! {
         section { class: "card",
             h2 { "Over half a year" }

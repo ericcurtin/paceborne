@@ -10,6 +10,7 @@ use crate::{
 };
 use dioxus::prelude::*;
 use paceborne_files::code;
+use paceborne_words::rsx;
 use serde_json::json;
 use std::time::{Duration, Instant};
 

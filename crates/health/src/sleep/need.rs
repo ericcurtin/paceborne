@@ -4,6 +4,7 @@
 use super::Night;
 use crate::{Figure, Missing, Sleep};
 use chrono::{Days, NaiveDate};
+use paceborne_words::say;
 use serde::{Deserialize, Serialize};
 
 /// Hours of sleep advised for an age (Hirshkowitz and others 2015).
@@ -46,7 +47,7 @@ pub fn debt(nights: &[Night], naps: &[Sleep], need: Need, today: NaiveDate) -> F
     let from = today - Days::new(DEBT_DAYS - 1);
     let mine: Vec<&Night> = nights.iter().filter(|n| (from..=today).contains(&n.day)).collect();
     if mine.len() < LEAST {
-        let why = format!("{} of the last {DEBT_DAYS} nights are known, {LEAST} are needed.", mine.len());
+        let why = say!("{} of the last {DEBT_DAYS} nights are known, {LEAST} are needed.", mine.len());
         return Figure::none("sleep-debt", "min", vec![Missing::new("Sleep debt", why)]);
     }
     let mut open: f64 = 0.0;
@@ -56,7 +57,7 @@ pub fn debt(nights: &[Night], naps: &[Sleep], need: Need, today: NaiveDate) -> F
         open = (open + (need.minutes - slept).max(-MOST_BACK)).max(0.0);
     }
     let unknown = DEBT_DAYS as usize - mine.len();
-    let gap = Missing::new("Nights", format!("{unknown} of {DEBT_DAYS} are not known and are left out."));
+    let gap = Missing::new("Nights", say!("{unknown} of {DEBT_DAYS} are not known and are left out."));
     Figure::new("sleep-debt", open.round(), "min")
         .estimate()
         .from(mine.iter().map(|n| n.sleep.origin.clone()))

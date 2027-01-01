@@ -25,6 +25,7 @@ use paceborne_diary::{
     lab,
     record::{due, Record, What},
 };
+use paceborne_words::{rsx, say, Dated};
 use serde::Serialize;
 use serde_json::json;
 
@@ -45,7 +46,7 @@ fn index(what: &What) -> usize {
 }
 
 fn written(d: NaiveDate) -> String {
-    d.format("%-d %B %Y").to_string()
+    d.said("%-d %B %Y")
 }
 
 #[component]
@@ -224,7 +225,7 @@ fn card(app: App, daily: Daily) -> Card {
         .collect();
     Card {
         name: if profile.name.is_empty() { "Name not given".into() } else { profile.name.clone() },
-        born: profile.birth_year.map(|y| format!("Born in {y}")),
+        born: profile.birth_year.map(|y| say!("Born in {y}")),
         parts: vec![
             ("Allergies", part(&[1])),
             ("Conditions", part(&[2, 3])),

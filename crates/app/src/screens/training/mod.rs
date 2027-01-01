@@ -24,6 +24,7 @@ mod zones;
 
 use dioxus::prelude::*;
 use paceborne_train::plan::Aim;
+use paceborne_words::rsx;
 pub use {
     ask::Drawn,
     plan::begin_earlier,

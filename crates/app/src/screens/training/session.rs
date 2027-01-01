@@ -14,15 +14,16 @@ use paceborne_core::{
     Activity, Sport, Units,
 };
 use paceborne_train::plan::{Session, State};
+use paceborne_words::{rsx, say};
 
 pub fn length_text(length: Length, units: Units) -> String {
     match length {
-        Length::Seconds(s) if s < 60.0 => format!("{s:.0} s"),
+        Length::Seconds(s) if s < 60.0 => say!("{s:.0} s"),
         Length::Seconds(s) if s % 60.0 >= 1.0 && s < 600.0 => {
             format!("{}:{:02} min", s as u32 / 60, s as u32 % 60)
         }
-        Length::Seconds(s) => format!("{:.0} min", s / 60.0),
-        Length::Meters(m) if m < 1000.0 => format!("{m:.0} m"),
+        Length::Seconds(s) => say!("{:.0} min", s / 60.0),
+        Length::Meters(m) if m < 1000.0 => say!("{m:.0} m"),
         Length::Meters(m) => units.distance_named(m),
         Length::Open => "Until you press lap".into(),
     }
@@ -31,10 +32,10 @@ pub fn length_text(length: Length, units: Units) -> String {
 pub fn goal_text(goal: Goal, sport: Sport, units: Units) -> String {
     match goal {
         Goal::Speed(slow, fast) => {
-            format!("{} to {} {}", units.rate(sport, Some(slow)), units.rate(sport, Some(fast)), units.rate_name(sport))
+            say!("{} to {} {}", units.rate(sport, Some(slow)), units.rate(sport, Some(fast)), units.rate_name(sport))
         }
-        Goal::Heart(low, high) => format!("{low} to {high} bpm"),
-        Goal::Power(low, high) => format!("{low} to {high} W"),
+        Goal::Heart(low, high) => say!("{low} to {high} bpm"),
+        Goal::Power(low, high) => say!("{low} to {high} W"),
     }
 }
 
@@ -48,7 +49,7 @@ pub fn steps_text(workout: &Workout, sport: Sport, units: Units, weights: Units)
     let part = |p: &Part| match p {
         Part::Once(s) => vec![line(s)],
         Part::Repeat { times, steps } => {
-            let mut out = vec![format!("{times} times:")];
+            let mut out = vec![say!("{times} times:")];
             out.extend(steps.iter().map(|s| format!("- {}", line(s))));
             out
         }
@@ -63,7 +64,7 @@ fn StepRow(step: Step, sport: Sport) -> Element {
     rsx! {
         div { class: "workout-step",
             span { "{step.name()}" }
-            b { {step.station.as_ref().map_or_else(|| length_text(step.length, units), |s| s.load(weights))} }
+            b { "{step.station.as_ref().map_or_else(|| length_text(step.length, units), |s| s.load(weights))}" }
             if let Some(goal) = step.goal { span { class: "fine", "{goal_text(goal, sport, units)}" } }
         }
     }
@@ -112,7 +113,7 @@ pub fn SessionPage(id: u32) -> Element {
     let longer = (longer.minutes > session.minutes + 1.0 && longer.minutes <= 300.0).then_some(longer);
     let shorter = (shorter.minutes < session.minutes - 1.0).then_some(shorter);
     let scaled = move |new: Session, word: &str| {
-        let note = format!("Made {word} by you.");
+        let note = say!("Made {word} by you.");
         training.change(move |c| {
             if let Some(s) = c.plan.as_mut().and_then(|p| p.sessions.iter_mut().find(|s| s.id == id)) {
                 *s = new;
@@ -129,7 +130,7 @@ pub fn SessionPage(id: u32) -> Element {
         let note = if sport == of_plan {
             "Back to the sport of the plan.".to_string()
         } else {
-            format!("{} instead, chosen by you. The time stays the same.", sport.name())
+            say!("{} instead, chosen by you. The time stays the same.", sport.name())
         };
         training.change(move |c| {
             if let Some(s) = c.plan.as_mut().and_then(|p| p.sessions.iter_mut().find(|s| s.id == id)) {

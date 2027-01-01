@@ -9,6 +9,7 @@ use paceborne_health::Day;
 use paceborne_store::{profile::Theme, Profile, Store, StoryProgress};
 use paceborne_tracker::link::now_ms;
 use paceborne_tracker::{link::Link, Status};
+use paceborne_words::{say, Dated};
 use std::{
     any::Any,
     cell::RefCell,
@@ -300,9 +301,9 @@ pub fn day_name(date: NaiveDate) -> String {
     match (now - date).num_days() {
         0 => "Today".into(),
         1 => "Yesterday".into(),
-        2..=6 => date.format("%A").to_string(),
-        -60..=300 => date.format("%-d %B").to_string(),
-        _ => date.format("%-d %B %Y").to_string(),
+        2..=6 => date.said("%A"),
+        -60..=300 => date.said("%-d %B"),
+        _ => date.said("%-d %B %Y"),
     }
 }
 
@@ -316,10 +317,10 @@ pub fn ago(ms: i64) -> String {
     let minutes = (paceborne_tracker::link::now_ms() - ms) / 60_000;
     match minutes {
         ..=1 => "just now".into(),
-        2..=59 => format!("{minutes} min ago"),
-        60..=1439 => format!("{} h ago", minutes / 60),
+        2..=59 => say!("{minutes} min ago"),
+        60..=1439 => say!("{} h ago", minutes / 60),
         1440..=2879 => "yesterday".into(),
-        _ => format!("{} days ago", minutes / 1440),
+        _ => say!("{} days ago", minutes / 1440),
     }
 }
 
@@ -348,6 +349,7 @@ static FIRST: std::sync::Mutex<Option<Reading>> = std::sync::Mutex::new(None);
 impl First {
     fn read(dir: PathBuf, options: &Options, look: impl FnOnce(Look)) -> Result<First, String> {
         let store = if options.sample {
+            system::speak(options.language.as_deref().unwrap_or_default());
             let mut store = Store::in_memory().map_err(|e| e.to_string())?;
             crate::sim::fill(&mut store).map_err(|e| e.to_string())?;
             store
@@ -359,6 +361,10 @@ impl First {
         if let Some(theme) = options.theme {
             profile.theme = theme;
         }
+        if let Some(language) = &options.language {
+            profile.language.clone_from(language);
+        }
+        system::speak(&profile.language);
         look(Look { theme: profile.theme, open: !options.sample && profile.welcomed && !profile.lock });
         let now = today();
         Ok(First {

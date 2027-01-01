@@ -20,6 +20,7 @@ use paceborne_core::{
     track::{summarize, Activity, Point},
     workout::StepKind,
 };
+use paceborne_words::say;
 use world::Route;
 
 pub const NAME: &str = "Robin Vale";
@@ -322,7 +323,7 @@ fn planned(a: &mut Activity, points: &mut Vec<Point>, s: &Session, index: f64, r
         let whole = matches!(s.kind, Kind::Easy | Kind::Long) && (route.meters() / meters - 1.0).abs() < 0.13;
         *points = mover.run(route, &plain, whole);
         a.name = match s.kind {
-            Kind::Long => format!("Long run, {}", route.name),
+            Kind::Long => say!("Long run, {}", route.name),
             Kind::Easy | Kind::Strides if whole => route.name.into(),
             Kind::Easy => String::new(),
             _ => s.workout.name.clone(),

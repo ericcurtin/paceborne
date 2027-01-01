@@ -6,6 +6,7 @@ use chrono::{Datelike as _, Days};
 use paceborne_core::{units::duration, Sport};
 use paceborne_drive::facts::What;
 use paceborne_train::fitness::balance;
+use paceborne_words::say;
 
 type Rule = fn(&Known) -> Option<Advice>;
 
@@ -49,8 +50,8 @@ fn low_ready(k: &Known) -> Option<Advice> {
     (value < 45.0).then(|| Advice {
         key: "low-ready",
         title: "Move the hard one",
-        text: format!("Your plan has {hard} today. An easy half hour now and the hard one in a day or two brings you more."),
-        because: std::iter::once(format!("Readiness {value:.0} of 100"))
+        text: say!("Your plan has {hard} today. An easy half hour now and the hard one in a day or two brings you more."),
+        because: std::iter::once(say!("Readiness {value:.0} of 100"))
             .chain(score.parts.iter().filter(|p| p.points < p.of * 0.5).map(|p| format!("{}: {}", p.name, p.text)))
             .collect(),
         rule: "Hard days on low readiness are moved. Training led by heart-rate variability did as well as or better than a \
@@ -71,8 +72,8 @@ fn good_day(k: &Known) -> Option<Advice> {
 run a little faster."
             .into(),
         because: vec![
-            format!("Readiness {value:.0} of 100"),
-            format!("Effort of 7 days {:.0}, usual are {:.0}", b.week, b.usual),
+            say!("Readiness {value:.0} of 100"),
+            say!("Effort of 7 days {:.0}, usual are {:.0}", b.week, b.usual),
         ],
         rule: "High readiness together with less effort than in a usual week. A habit among coaches, no law.",
         action: Action::EasyRun,
@@ -88,7 +89,7 @@ fn jump(k: &Known) -> Option<Advice> {
         title: "A lot at once",
         text: "Your last seven days were much harder than your usual week. Give your body two or three easy days to catch up."
             .into(),
-        because: vec![format!("Effort of 7 days {:.0}, usual are {:.0}", b.week, b.usual)],
+        because: vec![say!("Effort of 7 days {:.0}, usual are {:.0}", b.week, b.usual)],
         rule: "More than one and a half times the mean week of the last four. How well this foretells injuries is disputed \
 (Impellizzeri and others 2020, Int J Sports Physiol Perform 15:907-913), so take it as a hint.",
         action: Action::ChangePlan,
@@ -109,7 +110,7 @@ fn longest(k: &Known) -> Option<Advice> {
         text: "It was more than a tenth longer than anything in the month before. Well done, and now let the next runs be \
 shorter. Bones and tendons need longer to adapt than heart and lungs."
             .into(),
-        because: vec![format!("{:.1} km, the longest before was {:.1} km", last.meters / 1000.0, most / 1000.0)],
+        because: vec![say!("{:.1} km, the longest before was {:.1} km", last.meters / 1000.0, most / 1000.0)],
         rule: "A run more than 10 percent longer than the longest of the 30 days before went along with more injuries in a \
 large group of runners (Schuster Brandt Frandsen and others 2025, Br J Sports Med 59:1203-1210).",
         action: Action::ChangePlan,
@@ -125,7 +126,7 @@ fn no_rest(k: &Known) -> Option<Advice> {
         title: "When was your last day off?",
         text: "Training makes you tired, and the rest after it makes you strong. Take today or tomorrow off, or just walk."
             .into(),
-        because: vec![format!("{days} days with training in a row")],
+        because: vec![say!("{days} days with training in a row")],
         rule: "Seven or more days in a row with 20 minutes or more of sport. A habit among coaches.",
         action: Action::ChangePlan,
         weight: 3,
@@ -141,7 +142,7 @@ fn sleep_debt(k: &Known) -> Option<Advice> {
             "You slept less than you need for a while. Half an hour earlier for a few nights helps more than one long \
 morning at the weekend."
                 .into(),
-        because: vec![format!("About {} of sleep are open after 14 nights", duration(open * 60.0))],
+        because: vec![say!("About {} of sleep are open after 14 nights", duration(open * 60.0))],
         rule: "Three hours or more below your sleep need. Adults need 7 hours or more (Watson and others 2015, Sleep \
 38:843-844).",
         action: Action::Bedtime,
@@ -157,7 +158,7 @@ fn bed_times(k: &Known) -> Option<Advice> {
         text: "Your nights begin at very different times. Pick a time that works on most days, and keep the time to get up \
 at the weekend too."
             .into(),
-        because: vec![format!("Your bedtimes differ by about {spread:.0} minutes")],
+        because: vec![say!("Your bedtimes differ by about {spread:.0} minutes")],
         rule: "Regular times went along with better health in a large review (Chaput and others 2020, Appl Physiol Nutr Metab \
 45:S232-S247).",
         action: Action::Bedtime,
@@ -175,7 +176,7 @@ fn comeback(k: &Known) -> Option<Advice> {
         text: "Begin with half of what was normal before the break, at a pace at which you can talk. After two weeks you will \
 feel the old legs again."
             .into(),
-        because: vec![format!("The last training was {days} days ago")],
+        because: vec![say!("The last training was {days} days ago")],
         rule: "Ten days or more without training. Endurance falls within two to four weeks without it (Mujika and Padilla \
 2000, Sports Med 30:79-87).",
         action: Action::EasyRun,
@@ -194,7 +195,7 @@ fn strength(k: &Known) -> Option<Advice> {
         text:
             "You run often, but without any strength training. Ten minutes for legs and core, twice a week, are enough to begin with."
                 .into(),
-        because: vec![format!("{runs} runs and no strength in 14 days")],
+        because: vec![say!("{runs} runs and no strength in 14 days")],
         rule: "The World Health Organization advises exercises for all big muscles on two or more days a week (2020 \
 guidelines on physical activity).",
         action: Action::Strength,
@@ -211,8 +212,8 @@ fn active_week(k: &Known) -> Option<Advice> {
         Advice {
             key: "active-week",
             title: "A brisk walk counts",
-            text: format!("{more:.0} more minutes a day bring you to what is advised. A walk at which you breathe faster is enough."),
-            because: vec![format!("{sum:.0} active minutes in 7 days, 150 are advised")],
+            text: say!("{more:.0} more minutes a day bring you to what is advised. A walk at which you breathe faster is enough."),
+            because: vec![say!("{sum:.0} active minutes in 7 days, 150 are advised")],
             rule: "The World Health Organization advises 150 to 300 minutes of moderate movement a week, vigorous minutes \
 count twice (2020 guidelines on physical activity).",
             action: Action::Walk,
@@ -230,7 +231,7 @@ fn tense(k: &Known) -> Option<Advice> {
         text: "Your heart was fast for a long time today without sport. Coffee, heat, a full stomach or worries can do that. \
 Slow breathing helps many people."
             .into(),
-        because: vec![format!("{} with a high heart rate at rest", duration(high * 60.0))],
+        because: vec![say!("{} with a high heart rate at rest", duration(high * 60.0))],
         rule: "Two hours or more in the highest of four levels, from heart rate at rest. An estimate, and it cannot tell \
 excitement from worry.",
         action: Action::Breathe,
@@ -263,11 +264,7 @@ fn water(k: &Known) -> Option<Advice> {
         key: "water",
         title: "Have a glass of water",
         text: "By your own notes you drank less than usual for this time of the day.".into(),
-        because: vec![format!(
-            "{:.0} percent of your goal for the day, on {}",
-            drunk / goal * 100.0,
-            k.today.weekday()
-        )],
+        because: vec![say!("{:.0} percent of your goal for the day, on {}", drunk / goal * 100.0, k.today.weekday())],
         rule: "Less than 60 percent of your goal for this hour. Thirst is a good guide too.",
         action: Action::Drink,
         weight: 1,

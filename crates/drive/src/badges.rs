@@ -5,6 +5,7 @@
 use crate::{Facts, What};
 use chrono::NaiveDate;
 use paceborne_core::Units;
+use paceborne_words::say;
 use serde::Serialize;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -175,8 +176,8 @@ impl Badge {
     pub fn text(&self, units: Units) -> String {
         let amount = self.what.text(self.needs, units);
         match self.scope {
-            Scope::Day => format!("{amount} in one day"),
-            Scope::Ever => format!("{amount} in total"),
+            Scope::Day => say!("{amount} in one day"),
+            Scope::Ever => say!("{amount} in total"),
         }
     }
 

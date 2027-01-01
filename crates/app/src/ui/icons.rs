@@ -2,6 +2,7 @@
 //! The icon set: 24 by 24, lines of one width with round ends.
 
 use dioxus::prelude::*;
+use paceborne_words::rsx;
 
 macro_rules! icons {
     ($($id:ident $path:literal;)*) => {

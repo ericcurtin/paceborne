@@ -11,6 +11,7 @@ use crate::{
 };
 use dioxus::prelude::*;
 use paceborne_social::*;
+use paceborne_words::{rsx, say};
 
 pub fn leads(club: &Club) -> bool {
     matches!(club.role, Some(Role::Helper | Role::Owner))
@@ -24,7 +25,7 @@ fn people(n: u32) -> String {
     if n == 1 {
         "1 person".into()
     } else {
-        format!("{n} people")
+        say!("{n} people")
     }
 }
 

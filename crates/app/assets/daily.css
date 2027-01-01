@@ -496,3 +496,10 @@ textarea { resize: vertical; line-height: 1.45; }
 .ecg-line { stroke: var(--heart); stroke-width: 1.5; stroke-linejoin: round; }
 .ecg-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 @media (min-width: 64rem) { .ecg { grid-template-columns: 1fr 1fr; } }
+
+/* Other languages have longer words than English: the buttons of a row go below its text when there is no room. */
+html:not(:lang(en)) .rows .row:has(> button) { flex-wrap: wrap; }
+html:not(:lang(en)) .rows .row:has(> button) > .row-text { flex-basis: 8rem; }
+html:not(:lang(en)) :is(h2, h3, dt, .row-text, .tile, table.plain th) { hyphens: auto; hyphenate-limit-chars: 10 4 4; }
+html:not(:lang(en)) table.plain th { min-width: 4rem; overflow-wrap: anywhere; }
+@media (max-width: 24rem) { html:not(:lang(en)) .rows .row:has(> button + button) > .row-text { flex-basis: calc(100% - 5rem); } }

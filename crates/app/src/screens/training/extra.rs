@@ -34,6 +34,7 @@ use paceborne_train::{
     ride,
     zones::Zones,
 };
+use paceborne_words::{rsx, say};
 
 /// The outing in a few sentences, and the best three things about it.
 #[component]
@@ -226,7 +227,7 @@ fn Heart(id: String, drift: Drift) -> Element {
     let units = app.profile.read().units;
     let all = training.all.read();
     let sport = all.iter().find(|i| i.id == id).map_or(Sport::Run, |i| i.entry.sport);
-    let each = |d: Drift| if sport.is_ride() { format!("{:.0} J", d.mean() * 1000.0) } else { units.step(d.mean()) };
+    let each = |d: Drift| if sport.is_ride() { say!("{:.0} J", d.mean() * 1000.0) } else { units.step(d.mean()) };
     let percent = |d: Drift| signed(d.percent());
     let before = insight::before(&all, &id, |i| i.drift);
     rsx! {

@@ -16,6 +16,7 @@ use crate::{
 use chrono::Days;
 use dioxus::prelude::*;
 use paceborne_report::{html, Input, Section};
+use paceborne_words::{rsx, say};
 use serde_json::json;
 use std::collections::BTreeSet;
 
@@ -32,7 +33,7 @@ pub fn ReportPage() -> Element {
     let person = use_signal(|| {
         let p = app.profile.peek();
         match p.birth_year {
-            Some(y) if !p.name.is_empty() => format!("{}, born {y}", p.name),
+            Some(y) if !p.name.is_empty() => say!("{}, born {y}", p.name),
             _ => p.name.clone(),
         }
     });
@@ -79,7 +80,7 @@ pub fn ReportPage() -> Element {
         if system::IS_PHONE {
             system::ask(json!({ "do": "share", "name": name(), "type": "text/html" }));
         } else {
-            app.say(format!("Saved as {}", system::share_dir().join(name()).display()));
+            app.say(say!("Saved as {}", system::share_dir().join(name()).display()));
         }
     };
     let Some(text) = page.read().clone() else {

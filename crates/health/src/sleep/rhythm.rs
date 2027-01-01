@@ -7,6 +7,7 @@ use crate::{
     Figure, Missing,
 };
 use chrono::{Datelike as _, Days, NaiveDate, Weekday};
+use paceborne_words::say;
 
 /// When the body would like to sleep, from free days (Roenneberg and others 2003 and 2004).
 #[derive(Clone, Debug, PartialEq)]
@@ -32,7 +33,7 @@ pub fn chronotype(nights: &[Night], work: &[Weekday], today: NaiveDate) -> Chron
     let need_work = if work.is_empty() { 0 } else { WORK };
     let found = (free.len() >= FREE && at_work.len() >= need_work).then(|| middle(&free).zip(length(&free))).flatten();
     let Some((free_middle, free_length)) = found else {
-        let why = format!(
+        let why = say!(
             "{} free and {} working nights of the last eight weeks are known. {FREE} and {need_work} are needed.",
             free.len(),
             at_work.len()
@@ -84,13 +85,13 @@ pub fn bedtime(nights: &[Night], need: Need, debt: Option<f64>, wake: f64, today
         Some(u) if clock_gap(ideal, u) < -STEP => ((u - STEP).rem_euclid(1440.0), true),
         _ => (ideal, false),
     };
-    let mut reason = format!(
+    let mut reason = say!(
         "{} of sleep, {} min to fall asleep and for waking in between",
         paceborne_core::units::duration(need.minutes * 60.0),
         extra.round()
     );
     if more >= 1.0 {
-        reason.push_str(&format!(", {} min more to catch up", more.round()));
+        reason.push_str(&say!(", {} min more to catch up", more.round()));
     }
     reason.push('.');
     if held {

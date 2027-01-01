@@ -2,6 +2,7 @@
 //! A recorded activity: its points, laps and totals.
 
 use crate::{geo::Pos, sport::Sport};
+use paceborne_words::{chosen, say, Lang};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -151,19 +152,19 @@ impl Activity {
             return self.name.clone();
         }
         let hour = (self.start_ms / 60_000 + i64::from(self.offset_min)).rem_euclid(1440) / 60;
-        let part = match hour {
-            4..=11 => "Morning",
-            12..=13 => "Midday",
-            14..=17 => "Afternoon",
-            18..=21 => "Evening",
-            _ => "Night",
-        };
         let what = match self.sport {
             Sport::Wheelchair => "wheelchair outing".to_string(),
+            sport if chosen() != Lang::English => sport.name().to_string(),
             Sport::Handcycle | Sport::Velomobile => format!("{} ride", self.sport.name().to_lowercase()),
             sport => sport.name().to_lowercase(),
         };
-        format!("{part} {what}")
+        match hour {
+            4..=11 => say!("Morning {what}"),
+            12..=13 => say!("Midday {what}"),
+            14..=17 => say!("Afternoon {what}"),
+            18..=21 => say!("Evening {what}"),
+            _ => say!("Night {what}"),
+        }
     }
 }
 

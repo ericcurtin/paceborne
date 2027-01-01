@@ -24,6 +24,7 @@ use paceborne_health::sleep::{
     session::{Record, Room, DARK, QUIET, QUIET_PEAK},
     snore,
 };
+use paceborne_words::{rsx, say, Dated};
 use std::time::Duration;
 
 pub const NAME: &str = "Phone beside the bed";
@@ -91,7 +92,7 @@ pub fn BedsidePage() -> Element {
             Some(Bar {
                 value: minutes,
                 label: end.format("%-d").to_string(),
-                text: format!("{}: {}", end.format("%-d %B"), hours_text(minutes)),
+                text: format!("{}: {}", end.said("%-d %B"), hours_text(minutes)),
                 strong: end.date_naive() == day,
             })
         })
@@ -176,7 +177,7 @@ fn Evening(changed: EventHandler<()>) -> Element {
     };
     let wake = b.alarm.or(s.wake).unwrap_or(7 * 60);
     let chosen = WINDOWS.iter().position(|w| *w == b.window_min).unwrap_or(0);
-    let names = WINDOWS.map(|w| if w == 0 { "On time".to_string() } else { format!("{w} min") }).to_vec();
+    let names = WINDOWS.map(|w| if w == 0 { "On time".to_string() } else { say!("{w} min") }).to_vec();
     rsx! {
         section { class: "card form",
             div { class: "rows",

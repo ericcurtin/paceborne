@@ -21,6 +21,7 @@ use chrono::Days;
 use dioxus::prelude::*;
 use paceborne_core::units::count;
 use paceborne_diary::{mood::WORDS, Item};
+use paceborne_words::{rsx, say};
 
 /// Something with a beginning and an end, in percent of the day.
 #[derive(Debug, Clone, PartialEq)]
@@ -105,7 +106,7 @@ pub fn DayLinePage() -> Element {
             });
         }
         if (from_ms..to_ms).contains(&s.end_ms) {
-            let text = format!("{} asleep", hours_text(s.asleep()));
+            let text = say!("{} asleep", hours_text(s.asleep()));
             events.push(Event {
                 at_ms: s.end_ms,
                 icon: Icon::Moon,
@@ -163,7 +164,7 @@ pub fn DayLinePage() -> Element {
     let has_heart = heart.lowest.is_some();
     let none = events.is_empty() && steps.is_empty() && !has_heart;
     let range = match (heart.lowest, heart.highest) {
-        (Some(l), Some(h)) => format!("{:.0} to {:.0} bpm", l.1, h.1),
+        (Some(l), Some(h)) => say!("{:.0} to {:.0} bpm", l.1, h.1),
         _ => String::new(),
     };
     let mood_text = moods.iter().map(|(_, m)| WORDS[usize::from(*m) - 1]).collect::<Vec<_>>().join(", ");

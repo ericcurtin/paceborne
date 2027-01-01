@@ -9,6 +9,7 @@ use super::{
 use crate::{net, screens::data::zone, secret};
 use paceborne_files::take::{take, Report};
 use paceborne_store::Store;
+use paceborne_words::say;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{collections::BTreeMap, io::Cursor, path::Path, time::Duration};
@@ -223,7 +224,7 @@ fn bring(store: &mut Store, name: &str, data: Vec<u8>, sum: &mut Report) -> Resu
             sum.add(r);
             Ok(())
         }
-        Err(paceborne_files::Error::Store(e)) => Err(Ended::Over(format!("It could not be saved: {e}."))),
+        Err(paceborne_files::Error::Store(e)) => Err(Ended::Over(say!("It could not be saved: {e}."))),
         Err(e) => {
             sum.problems.push(format!("{name}: {e}"));
             Ok(())
@@ -267,7 +268,7 @@ fn fetch_at(
             let what = t.name.trim_start_matches("daily-").replace('-', " ");
             let mut go = || tell(&what, part);
             let Some(points) = line.points(t, from, to, &mut go)? else {
-                sum.problems.push(format!("The service does not give this to you: {what}."));
+                sum.problems.push(say!("The service does not give this to you: {what}."));
                 break;
             };
             let ways: Vec<String> = points

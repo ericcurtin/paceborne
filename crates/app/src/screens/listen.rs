@@ -18,6 +18,7 @@ use paceborne_story::{
     format::{Kind, Mission},
     listen::listen,
 };
+use paceborne_words::{rsx, say};
 use std::sync::{
     atomic::{AtomicU64, Ordering},
     Mutex, MutexGuard, PoisonError,
@@ -151,7 +152,7 @@ pub fn Listen(mission: Mission, #[props(default)] only: Option<usize>) -> Elemen
     if let Some(n) = only {
         scenes = scenes.into_iter().skip(n).take(1).collect();
     }
-    let titles: Vec<String> = (1..=scenes.len()).map(|n| format!("Part {n}")).collect();
+    let titles: Vec<String> = (1..=scenes.len()).map(|n| say!("Part {n}")).collect();
     let mute = {
         let voices = paceborne_tracker::voices(&app.dir());
         let dumb = |s: &&Sound| matches!(s, Sound::Voice { clip, .. } if !voices.can_say(clip));
@@ -169,7 +170,7 @@ pub fn Listen(mission: Mission, #[props(default)] only: Option<usize>) -> Elemen
                 let count = scenes.len();
                 let says = |n: usize, on| {
                     let more = only.is_none() && n + 1 < count;
-                    tell(app, &mission.title, &format!("Part {} of {count}", n + 1), on, more);
+                    tell(app, &mission.title, &say!("Part {} of {count}", n + 1), on, more);
                 };
                 let mut broken = move || {
                     system::silent();
@@ -214,9 +215,9 @@ pub fn Listen(mission: Mission, #[props(default)] only: Option<usize>) -> Elemen
         section { class: "card",
             h2 { if only.is_some() { "{mission.title}" } else { "Listen" } }
             p { class: "muted",
-                {if let Some(n) = only { format!("Part {} of {}, where you found it.", n + 1, mission.scenes.len()) } else if mission.kind == Kind::Radio { "Without a run, wherever you are.".into() } else { "Hear it again without a run. Every chase is won, and your choices stay as they were.".into() }}
+                {if let Some(n) = only { say!("Part {} of {}, where you found it.", n + 1, mission.scenes.len()) } else if mission.kind == Kind::Radio { "Without a run, wherever you are.".into() } else { "Hear it again without a run. Every chase is won, and your choices stay as they were.".into() }}
             }
-            if mute > 0 { p { class: "muted", {if mute == 1 { "One line has no voice on this device and stays silent.".to_string() } else { format!("{mute} lines have no voice on this device and stay silent.") }} } }
+            if mute > 0 { p { class: "muted", {if mute == 1 { "One line has no voice on this device and stays silent.".to_string() } else { say!("{mute} lines have no voice on this device and stay silent.") }} } }
             audio { id: "listen", controls: true, hidden: !matches!(state, Now::Playing(_)), style: "width:100%", "aria-label": mission.title.clone() }
             div { role: "status",
                 match state {

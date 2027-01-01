@@ -20,6 +20,7 @@ use paceborne_core::{
 use paceborne_formats::course::Course;
 use paceborne_map::Overlay;
 use paceborne_route::privacy::{cut, cut_line, Zone};
+use paceborne_words::{rsx, say};
 
 pub const KEY: &str = "hidden-places";
 
@@ -207,9 +208,9 @@ pub fn Private() -> Element {
 
 fn around(units: Units, meters: f64) -> String {
     if units == Units::Metric {
-        format!("{meters:.0} m")
+        say!("{meters:.0} m")
     } else {
-        format!("{:.0} yd", meters / 0.9144)
+        say!("{:.0} yd", meters / 0.9144)
     }
 }
 

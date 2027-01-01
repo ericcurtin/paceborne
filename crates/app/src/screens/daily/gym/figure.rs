@@ -6,6 +6,7 @@ use paceborne_gym::{
     figure::{Joints, Point, Prop, HEAD_RADIUS},
     Exercise,
 };
+use paceborne_words::rsx;
 use std::fmt::Write as _;
 
 /// Points of the picture for one body height.

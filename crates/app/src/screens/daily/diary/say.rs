@@ -15,6 +15,7 @@ use dioxus::prelude::*;
 use paceborne_core::units::Units;
 use paceborne_diary::{food::Meal, Entry, Item};
 use paceborne_food::say::{understand, Known, Said};
+use paceborne_words::{rsx, say};
 
 /// One line of what was understood. Without an item it was not.
 #[derive(Clone, PartialEq)]
@@ -65,9 +66,8 @@ pub fn Sentence() -> Element {
             let wrong = entry.as_ref().and_then(|e| e.check().err());
             let mut shown = entry.map(|e| line(&e, scales, &names));
             if let (Some(l), Some(Item::Dose(d))) = (&mut shown, &p.item) {
-                let which = d
-                    .due
-                    .map_or("outside of the plan".into(), |d| format!("planned for {}", clock(f64::from(d.minute))));
+                let which =
+                    d.due.map_or("outside of the plan".into(), |d| say!("planned for {}", clock(f64::from(d.minute))));
                 l.text = format!("{}, {which}", l.text);
             }
             (p, shown, wrong)
@@ -93,12 +93,13 @@ pub fn Sentence() -> Element {
         left_out.write().clear();
         app.say(if count == 1 { "Saved" } else { "All saved" });
     };
-    let (weight, drunk) = if scales.weight == Units::Metric { ("72.4", "500 ml") } else { ("160", "16 oz") };
+    let (weight, drunk) =
+        if scales.weight == Units::Metric { ("weight 72.4", "500 ml") } else { ("weight 160", "16 oz") };
     rsx! {
         section { class: "card form",
             Area { label: "Say it in a sentence", value: text }
             if lines.is_empty() {
-                p { class: "fine", "For example: weight {weight}, drank {drunk}, two eggs and a mild headache. It is understood on this device." }
+                p { class: "fine", "For example: {weight}, drank {drunk}, two eggs and a mild headache. It is understood on this device." }
             } else {
                 div { class: "rows entries inside", role: "status",
                     for (i, (part, shown, wrong)) in lines.into_iter().enumerate() {

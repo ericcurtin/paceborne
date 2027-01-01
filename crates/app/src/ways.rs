@@ -17,6 +17,7 @@ use paceborne_route::{
     search::{Mix, NoWay},
     Mode, Pace, Profile,
 };
+use paceborne_words::say;
 use serde::{Deserialize, Serialize};
 use std::{path::Path, sync::Arc};
 
@@ -78,7 +79,7 @@ impl Saved {
     pub fn copy(&self) -> Saved {
         let mut other = Saved { made_ms: paceborne_tracker::link::now_ms(), starred: false, ..self.clone() };
         other.id = format!("route-{}", other.made_ms);
-        other.course.name = format!("{}, copy", self.course.name);
+        other.course.name = say!("{}, copy", self.course.name);
         other
     }
 
@@ -377,8 +378,8 @@ pub fn trouble(e: &PlanError) -> String {
         }
         PlanError::NoMap(_) => "The map of this area is not on this device, and it could not be loaded.".into(),
         PlanError::NoWay(NoWay::Far(0)) => "There is no street or path near the start.".into(),
-        PlanError::NoWay(NoWay::Far(i)) => format!("There is no street or path near place {}.", i + 1),
-        PlanError::NoWay(NoWay::Apart(i)) => format!("No street or path leads to place {}.", i + 1),
+        PlanError::NoWay(NoWay::Far(i)) => say!("There is no street or path near place {}.", i + 1),
+        PlanError::NoWay(NoWay::Apart(i)) => say!("No street or path leads to place {}.", i + 1),
         PlanError::NoWay(NoWay::Few) => "No round trip was found here. Try another start or distance.".into(),
     }
 }

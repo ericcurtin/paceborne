@@ -18,6 +18,7 @@ name = "paceborne"
 path = "src/main.rs"
 
 [dependencies]
+paceborne-words.workspace = true
 paceborne-audio.workspace = true
 paceborne-coach.workspace = true
 paceborne-core.workspace = true

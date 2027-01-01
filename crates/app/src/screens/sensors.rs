@@ -9,6 +9,7 @@ use crate::{
 };
 use dioxus::prelude::*;
 use paceborne_store::profile::Sensor;
+use paceborne_words::rsx;
 use serde_json::json;
 
 pub fn services(all: &[u16]) -> String {

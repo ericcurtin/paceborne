@@ -12,6 +12,7 @@ Usage: paceborne [options]
   --code CODE        The code of an empty server, from its log.
   --screen NAME      Open on one screen, such as today, train, story, health, live or settings.
   --theme NAME       Use light or dark for this run.
+  --language CODE    Use this language for this run, such as en.
   --size WxH         Window size, such as 1440x900, or full.
   --data-dir PATH    Keep data in this folder.
   --version          Print the version.
@@ -25,6 +26,7 @@ pub struct Options {
     pub code: Option<String>,
     pub screen: Option<String>,
     pub theme: Option<Theme>,
+    pub language: Option<String>,
     pub size: Option<(f64, f64)>,
     pub full: bool,
     pub data_dir: Option<PathBuf>,
@@ -64,6 +66,7 @@ impl Options {
                 "--server" => options.server = args.next(),
                 "--code" => options.code = args.next(),
                 "--screen" => options.screen = args.next(),
+                "--language" => options.language = args.next(),
                 "--theme" => {
                     options.theme = match args.next().as_deref() {
                         Some("dark") => Some(Theme::Dark),

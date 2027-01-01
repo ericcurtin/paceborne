@@ -23,6 +23,7 @@ use paceborne_map::{
     trails::{self, Net, Reach, Trail},
     Maps, Missing, Overlay, Tone,
 };
+use paceborne_words::{rsx, say};
 use std::sync::Arc;
 
 /// Metres to each side. A wider look would load many megabytes of map.
@@ -90,9 +91,9 @@ fn away(meters: f64, units: Units) -> String {
     if meters < 100.0 {
         "right here".into()
     } else if units == Units::Metric && meters < 995.0 {
-        format!("{:.0} m away", (meters / 10.0).round() * 10.0)
+        say!("{:.0} m away", (meters / 10.0).round() * 10.0)
     } else {
-        format!("{} away", units.distance_named(meters))
+        say!("{} away", units.distance_named(meters))
     }
 }
 

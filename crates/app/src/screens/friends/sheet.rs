@@ -20,6 +20,7 @@ use dioxus::prelude::*;
 use paceborne_core::{units::duration, Units};
 use paceborne_report::card::{Card, Ground, Shape, Value};
 use paceborne_social::{Event, Events, Seen};
+use paceborne_words::{chosen, rsx, say, t, value, Dated};
 use std::fmt::Write as _;
 
 const STYLE: &str = "@page{margin:14mm}body{margin:0 auto;max-width:45rem;padding:1rem;font:17px/1.5 system-ui,sans-serif;color:#171c23;background:#fff}\
@@ -33,14 +34,14 @@ fn again(e: &Event) -> Option<String> {
     Some(match e.every_days? {
         1 => "Every day".into(),
         7 => "Every week".into(),
-        d => format!("Every {d} days"),
+        d => say!("Every {d} days"),
     })
 }
 
 fn card(e: &Event, units: Units, ground: Ground, shape: Shape) -> Card {
     let at = local(e.at_ms, e.offset_min);
     let mut values = vec![
-        Value { name: at.format("%A").to_string(), text: at.format("%-d %b").to_string(), ..Value::default() },
+        Value { name: at.said("%A"), text: at.said("%-d %b"), ..Value::default() },
         Value { name: "Begins at".into(), text: at.format("%H:%M").to_string(), ..Value::default() },
     ];
     if let Some(m) = e.meters {
@@ -55,14 +56,15 @@ fn card(e: &Event, units: Units, ground: Ground, shape: Shape) -> Card {
 fn page(e: &Event, map: Option<&str>, link: Option<&str>, units: Units) -> String {
     let title = escape(&e.title);
     let mut out = format!(
-        "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">\
+        "<!doctype html><html lang=\"{}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">\
          <title>{title}</title><style>{STYLE}</style></head><body><h1>{title}</h1><p class=\"when\">{}</p><p>",
-        local(e.at_ms, e.offset_min).format("%A, %-d %B %Y, %H:%M")
+        chosen().code(),
+        local(e.at_ms, e.offset_min).said("%A, %-d %B %Y, %H:%M")
     );
-    let mut facts: Vec<String> = vec![e.sport.name().into()];
+    let mut facts: Vec<String> = vec![value(e.sport.name()).into()];
     facts.extend(e.meters.map(|m| units.distance_named(m)));
-    facts.push(format!("about {}", duration(f64::from(e.minutes) * 60.0)));
-    facts.extend(again(e).map(|a| a.to_lowercase()));
+    facts.push(say!("about {}", duration(f64::from(e.minutes) * 60.0)));
+    facts.extend(again(e).map(|a| value(&a).to_lowercase()));
     if !e.place.is_empty() {
         let _ = writeln!(out, "<b>{}</b>", escape(&e.place));
     }
@@ -71,18 +73,18 @@ fn page(e: &Event, map: Option<&str>, link: Option<&str>, units: Units) -> Strin
         let _ = write!(out, "<div class=\"map\">{map}</div>");
     }
     if e.groups.len() > 1 {
-        out += "<h2>Groups</h2><ul>";
+        let _ = write!(out, "<h2>{}</h2><ul>", t("Groups"));
         for group in &e.groups {
             let _ = write!(out, "<li>{}</li>", escape(group));
         }
         out += "</ul>";
     }
     if !e.text.is_empty() {
-        let _ = write!(out, "<h2>More about it</h2><p>{}</p>", escape(&e.text));
+        let _ = write!(out, "<h2>{}</h2><p>{}</p>", t("More about it"), escape(&e.text));
     }
-    let _ = write!(out, "<p class=\"small\">From {}", escape(&e.by.shown));
+    let _ = write!(out, "<p class=\"small\">{}", escape(&say!("From {}", e.by.shown)));
     if let Some(link) = link {
-        let _ = write!(out, "\nSay that you come, or put it in your calendar: {}", escape(link));
+        let _ = write!(out, "\n{}", escape(&say!("Say that you come, or put it in your calendar: {link}")));
     }
     out + "</p></body></html>"
 }

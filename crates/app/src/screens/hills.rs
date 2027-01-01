@@ -14,6 +14,7 @@ use crate::{
 use dioxus::prelude::*;
 use paceborne_core::geo::{Bounds, Pos};
 use paceborne_map::fly::{Slant, DOWN, TALLER};
+use paceborne_words::rsx;
 use std::time::Duration;
 
 /// As for a flight.

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 //! A value beside a published table of other people of the same age.
 
+use paceborne_words::say;
+
 /// Beats a minute under which 5, 25, 50, 75 and 95 of 100 people lay.
 pub type Fifths = [f64; 5];
 
@@ -35,8 +37,8 @@ pub fn pulse(age: u32, male: Option<bool>) -> Option<Peers> {
         None => (all, "People"),
     };
     let who = match PULSE.get(at + 1) {
-        Some(next) => format!("{name} aged {from} to {}", next.0 - 1),
-        None => format!("{name} aged {from} and over"),
+        Some(next) => say!("{name} aged {from} to {}", next.0 - 1),
+        None => say!("{name} aged {from} and over"),
     };
     Some(Peers { who, values })
 }

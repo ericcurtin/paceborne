@@ -4,6 +4,7 @@
 //! time for bed, which often lies in them.
 
 use chrono::{Datelike, NaiveDate, Weekday};
+use paceborne_words::say;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
@@ -176,7 +177,7 @@ pub fn plan(settings: &Settings, day: &Day, date: NaiveDate) -> Vec<Reminder> {
         }
     };
     for (minute, name) in &day.medicines {
-        add(*minute, Kind::Medicine, if settings.neutral { NEUTRAL.into() } else { format!("Time for {name}.") });
+        add(*minute, Kind::Medicine, if settings.neutral { NEUTRAL.into() } else { say!("Time for {name}.") });
     }
     if let Some(bed) = day.bed {
         // Half an hour to wind down.
@@ -187,7 +188,7 @@ pub fn plan(settings: &Settings, day: &Day, date: NaiveDate) -> Vec<Reminder> {
     }
     if let Some((goal, days)) = &day.streak {
         let goal = if settings.neutral { "A goal" } else { goal };
-        let text = format!("{goal}: {days} days in a row. There is still time today, and a day off is fine too.");
+        let text = say!("{goal}: {days} days in a row. There is still time today, and a day off is fine too.");
         add(18 * 60 + 30, Kind::Streak, text);
     }
     for hour in &day.sat {
@@ -216,7 +217,7 @@ pub fn plan(settings: &Settings, day: &Day, date: NaiveDate) -> Vec<Reminder> {
     }
     if !day.outside.is_empty() {
         let what = if settings.neutral { "A value".into() } else { day.outside.join(", ") };
-        let text = format!("{what}: outside your usual range for two days or more. Often that means little.");
+        let text = say!("{what}: outside your usual range for two days or more. Often that means little.");
         add(RANGE_AT, Kind::Range, text);
     }
     if let Some((at, high, minutes)) = day.pulse {
@@ -224,7 +225,7 @@ pub fn plan(settings: &Settings, day: &Day, date: NaiveDate) -> Vec<Reminder> {
         let text = if settings.neutral {
             "A value went over a limit that you set.".into()
         } else {
-            format!("At rest your heart rate was {side} {limit} for {minutes} minutes. If you feel unwell, get medical help.")
+            say!("At rest your heart rate was {side} {limit} for {minutes} minutes. If you feel unwell, get medical help.")
         };
         add(at, Kind::Pulse, text);
     }

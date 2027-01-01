@@ -26,6 +26,7 @@ use paceborne_diary::{
 };
 use paceborne_health::{energy, Kind, Missing, Numbers};
 use paceborne_store::Profile;
+use paceborne_words::{rsx, say, Dated};
 
 /// The aims of a day. They come from the energy of the last four weeks.
 pub struct Plan {
@@ -50,8 +51,8 @@ impl Work {
     /// Two names at most, a number of them above that.
     fn short(&self) -> String {
         match self.names.len() {
-            0..=2 => self.names.join(" and "),
-            n => format!("{n} trainings"),
+            0..=2 => self.names.join(&say!(" and ")),
+            n => say!("{n} trainings"),
         }
     }
 }
@@ -138,8 +139,8 @@ pub fn amount(v: f64) -> String {
 pub fn amount_or_app(m: &Eaten) -> String {
     match m.app() {
         Some("") => "From another app".into(),
-        Some(app) => format!("From {app}"),
-        None => format!("{:.0} g", m.grams),
+        Some(app) => say!("From {app}"),
+        None => say!("{:.0} g", m.grams),
     }
 }
 
@@ -174,8 +175,8 @@ pub fn FoodPage() -> Element {
             .filter(|e| list.contains(&e.id))
             .filter_map(|e| match &e.item {
                 Item::Meal(m) => {
-                    let kcal = m.nutrients().kcal.map(|k| format!("{k:.0} kcal")).unwrap_or("not known".into());
-                    let from = format!("{} at {}", amount_or_app(m), clock_of(e));
+                    let kcal = m.nutrients().kcal.map(|k| say!("{k:.0} kcal")).unwrap_or("not known".into());
+                    let from = say!("{} at {}", amount_or_app(m), clock_of(e));
                     Some((e.id.clone(), m.name.clone(), from, kcal))
                 }
                 _ => None,
@@ -221,20 +222,20 @@ pub fn FoodPage() -> Element {
                 }
                 section { class: "card",
                     h2 { "The last 30 days" }
-                    Trend { name: "Energy", dots: dots(&numbers, 30, |v| format!("{} kcal", count(v.round() as i64))), bars: true, tone: "lamp", goal: usual.or(aim) }
+                    Trend { name: "Energy", dots: dots(&numbers, 30, |v| say!("{} kcal", count(v.round() as i64))), bars: true, tone: "lamp", goal: usual.or(aim) }
                     if let Some(u) = usual { p { class: "fine", "The line is the goal of a usual day, {count(u as i64)} kcal." } }
                 }
                 Ahead {}
                 section { class: "card",
                     h2 { "Energy goal" }
-                    Stepper { label: "Energy for a day", text: format!("{} kcal", count(aim.unwrap_or(2000.0) as i64)),
+                    Stepper { label: "Energy for a day", text: say!("{} kcal", count(aim.unwrap_or(2000.0) as i64)),
                         onstep: move |d: i32| { let now = aim.unwrap_or(2000.0); daily.set(|s| s.kcal = Some(((now / 50.0).round() * 50.0 + f64::from(d) * 50.0).clamp(1200.0, 6000.0))) } }
                     if own { button { class: "text-button why", onclick: move |_| daily.set(|s| s.kcal = None), "Use the estimate again" } }
                     Switch { title: "More on training days", text: "Food goes with the training of a day. Over a week it stays the same.", on: by_training, onchange: move |on| daily.set(|s| s.food_by_training = on) }
                     p { class: "fine", "The page does not go under 1,200 kcal. If food is on your mind all the time, talk to somebody you trust or to a doctor." }
                 }
                 div { class: "rows",
-                    Row { icon: Icon::Food, title: "Own foods and recipes", text: format!("{}, {}", counted(diary.foods.len(), "food", "foods"), counted(diary.recipes.len(), "recipe", "recipes")), onclick: move |()| open(app, Page::OwnFoods) }
+                    Row { icon: Icon::Food, title: "Own foods and recipes", text: say!("{}, {}", counted(diary.foods.len(), "food", "foods"), counted(diary.recipes.len(), "recipe", "recipes")), onclick: move |()| open(app, Page::OwnFoods) }
                 }
             }
         }
@@ -257,7 +258,7 @@ fn Ahead() -> Element {
         .filter_map(|day| {
             let plan = plan(k, &profile, daily, &activities, day);
             let goals = plan.goals?;
-            let name = if day == k.today { "Today".into() } else { day.format("%A").to_string() };
+            let name = if day == k.today { "Today".into() } else { day.said("%A") };
             let work = plan.work.filter(|w| !w.names.is_empty()).map_or("Rest".into(), |w| w.short());
             Some((name, work, count(goals.kcal? as i64), goals.carbs?))
         })
@@ -309,18 +310,18 @@ pub fn Nutrition(total: [Option<f64>; 8], unknown: [usize; 8], #[props(default)]
     let aim = |i: usize| -> (Option<f64>, String) {
         let Some(g) = &aims else { return (None, String::new()) };
         let between =
-            |r: Option<(f64, f64)>| r.map_or((None, String::new()), |(a, b)| (Some(b), format!("{a:.0} to {b:.0} g")));
-        let most = |v: Option<f64>| v.map_or((None, String::new()), |v| (Some(v), format!("at most {v:.0} g")));
+            |r: Option<(f64, f64)>| r.map_or((None, String::new()), |(a, b)| (Some(b), say!("{a:.0} to {b:.0} g")));
+        let most = |v: Option<f64>| v.map_or((None, String::new()), |v| (Some(v), say!("at most {v:.0} g")));
         match i {
             0 => g.kcal.map_or((None, String::new()), |v| {
-                (Some(v), format!("about {} kcal", paceborne_core::units::count(v.round() as i64)))
+                (Some(v), say!("about {} kcal", paceborne_core::units::count(v.round() as i64)))
             }),
             1 => between(g.protein),
             2 => between(g.fat),
             3 => most(g.saturated),
             4 => between(g.carbs),
             5 => most(g.sugar),
-            6 => g.fibre.map_or((None, String::new()), |v| (Some(v), format!("at least {v:.0} g"))),
+            6 => g.fibre.map_or((None, String::new()), |v| (Some(v), say!("at least {v:.0} g"))),
             _ => most(g.salt),
         }
     };

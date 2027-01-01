@@ -26,6 +26,7 @@ use paceborne_drive::{
     levels::{self, level},
     thirty, What,
 };
+use paceborne_words::{rsx, say};
 
 pub mod badges;
 pub mod beat;
@@ -70,13 +71,13 @@ fn unit(what: What, units: Units) -> (&'static str, f64) {
 
 /// `12 days in a row`
 pub fn row_text(n: u32, every: Every) -> String {
-    let one = match every {
-        Every::Day => "day",
-        Every::Week => "week",
-        Every::Month => "month",
-        Every::Year => "year",
+    let (one, more) = match every {
+        Every::Day => ("day", "days"),
+        Every::Week => ("week", "weeks"),
+        Every::Month => ("month", "months"),
+        Every::Year => ("year", "years"),
     };
-    format!("{n} {one}{} in a row", if n == 1 { "" } else { "s" })
+    say!("{n} {} in a row", if n == 1 { one } else { more })
 }
 
 /// Says when a goal is reached or a badge is earned, once.
@@ -102,7 +103,7 @@ pub fn celebrate(app: App, settings: &super::settings::Settings, old: &Known, ne
         .into_iter()
         .find(|b| b.earned == Some(new.today) && !had.iter().any(|h| h.key == b.key && h.level == b.level));
     if let Some(b) = fresh {
-        cheer(format!("A new badge: {}", b.name));
+        cheer(say!("A new badge: {}", b.name));
     }
 }
 
@@ -209,7 +210,7 @@ pub fn Strip() -> Element {
         div { class: "section-head", h2 { "Goals" } button { class: "text-button", onclick: move |_| open(app, Page::Aims), "Level {l}" } }
         div { class: "rows",
             for (i, g) in goals.into_iter().take(3).enumerate() { GoalRow { key: "{i}", goal: g, onclick: move |()| open(app, Page::Aims) } }
-            Row { icon: Icon::Flame, tone: "lamp", title: "Goals and badges", text: if left > 0 { format!("{left} more goals, challenges and the look back") } else { "Challenges, journeys and the look back".into() }, onclick: move |()| open(app, Page::Aims) }
+            Row { icon: Icon::Flame, tone: "lamp", title: "Goals and badges", text: if left > 0 { say!("{left} more goals, challenges and the look back") } else { "Challenges, journeys and the look back".into() }, onclick: move |()| open(app, Page::Aims) }
         }
     }
 }

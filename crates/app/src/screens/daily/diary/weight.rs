@@ -21,6 +21,7 @@ use paceborne_diary::{
 };
 use paceborne_food::say::PLACES;
 use paceborne_health::{Kind, Numbers};
+use paceborne_words::{rsx, say, Dated};
 
 const SPANS: [(&str, u64); 2] = [("Month", 30), ("Quarter", 91)];
 
@@ -85,7 +86,7 @@ pub fn WeightPage() -> Element {
             div {
                 section { class: "card",
                     if let Some((day, kg)) = now {
-                        div { p { class: "big mid", "{show(kg)}" } p { class: "muted", "Your trend" if day != today() { " on {day.format(\"%-d %B\")}" } ", without the ups and downs of single days" } }
+                        div { p { class: "big mid", "{show(kg)}" } p { class: "muted", "Your trend" if day != today() { " on {day.said(\"%-d %B\")}" } ", without the ups and downs of single days" } }
                         Segments { label: "Time", options: SPANS.iter().map(|s| s.0.to_string()).collect::<Vec<_>>(), chosen: *span.read(), onchange: move |i| span.set(i) }
                         Trend { name: "Weight trend", dots: dots(&line, days, show), behind: dots(&numbers, days, show), tone: "ink", goal: goal.as_ref().map(|g| g.kg), height: 170 }
                         p { class: "fine", "The line is the trend, the dots are what the scale said." }
@@ -131,26 +132,29 @@ pub fn WeightPage() -> Element {
 }
 
 fn way_text(w: &paceborne_diary::body::Way, scales: Scales) -> Vec<String> {
-    let date = |d: chrono::NaiveDate| d.format("%-d %B %Y").to_string();
+    let date = |d: chrono::NaiveDate| d.said("%-d %B %Y");
     if w.left.abs() < 0.3 {
         return vec!["You are there. Now it is about keeping it.".into()];
     }
-    let mut out =
-        vec![format!("{} to {}.", weight_text(w.left.abs(), scales), if w.left < 0.0 { "lose" } else { "gain" })];
+    let left = weight_text(w.left.abs(), scales);
+    let mut out = vec![if w.left < 0.0 { say!("{left} to lose.") } else { say!("{left} to gain.") }];
     match &w.change {
-        Ok(c) if c.sure => out.push(format!(
-            "In the last four weeks you {} {} a week.",
-            if c.per_week < 0.0 { "lost" } else { "gained" },
-            weight_text(c.per_week.abs(), scales)
-        )),
+        Ok(c) if c.sure => {
+            let week = weight_text(c.per_week.abs(), scales);
+            out.push(if c.per_week < 0.0 {
+                say!("In the last four weeks you lost {week} a week.")
+            } else {
+                say!("In the last four weeks you gained {week} a week.")
+            });
+        }
         Ok(_) => out.push("In the last four weeks your weight stayed about the same.".into()),
         Err(m) => out.push(m.text()),
     }
     if let Some(d) = w.heading {
-        out.push(format!("If it goes on like this, you are there around {}. That is an estimate.", date(d)));
+        out.push(say!("If it goes on like this, you are there around {}. That is an estimate.", date(d)));
     }
     if let Some(d) = w.planned {
-        out.push(format!("At the pace you chose it would be around {}.", date(d)));
+        out.push(say!("At the pace you chose it would be around {}.", date(d)));
     }
     out
 }
@@ -187,7 +191,7 @@ fn GoalCard(now: Option<f64>, way_text: Option<Vec<String>>) -> Element {
                 Field { label: "Weight to reach", unit: scales.weight_unit(), number: true, value: wish }
                 div { class: "field",
                     span { "Pace" }
-                    Choice { label: "Pace", options: PACES.iter().map(|p| format!("{}, {} a week", p.0, if factor == 1.0 { format!("{} kg", p.1) } else { weight_text(p.1, scales) })).collect::<Vec<_>>(), chosen: Some(*pace.read()), onchange: move |i| pace.set(i) }
+                    Choice { label: "Pace", options: PACES.iter().map(|p| say!("{}, {} a week", p.0, if factor == 1.0 { say!("{} kg", p.1) } else { weight_text(p.1, scales) })).collect::<Vec<_>>(), chosen: Some(*pace.read()), onchange: move |i| pace.set(i) }
                 }
                 div { class: "actions",
                     button { class: "button small second", onclick: move |_| edit.set(false), "Cancel" }

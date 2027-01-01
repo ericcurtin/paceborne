@@ -14,6 +14,7 @@ use paceborne_files::{
     Error,
 };
 use paceborne_store::Store;
+use paceborne_words::{rsx, say};
 use std::{path::PathBuf, time::Duration};
 
 const PAUSE: Duration = Duration::from_secs(20);
@@ -91,8 +92,8 @@ fn said(r: &Report) -> String {
     let count = crate::ui::counted;
     match (r.activities, r.fuller, r.problems.len()) {
         (0, 0, 0) => "The new files in your folder hold nothing new.".into(),
-        (0, 0, n) => format!("{} in your folder could not be read.", count(n, "file", "files")),
-        (a, f, _) => format!("From your folder: {}.", count(a + f, "activity", "activities")),
+        (0, 0, n) => say!("{} in your folder could not be read.", count(n, "file", "files")),
+        (a, f, _) => say!("From your folder: {}.", count(a + f, "activity", "activities")),
     }
 }
 

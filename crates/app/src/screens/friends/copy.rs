@@ -15,6 +15,7 @@ use paceborne_core::{
     track::{summarize, Activity, Point, Summary},
 };
 use paceborne_social::{GetTrack, Item, Shared, Spot};
+use paceborne_words::{rsx, say};
 
 /// Slower than this between two points is standing still, in metres per second.
 const STILL: f64 = 0.3;
@@ -50,7 +51,7 @@ fn copy(from: &Shared, by: &str, spots: &[Spot]) -> (Activity, Vec<Point>) {
         start_ms: from.start_ms,
         offset_min: from.offset_min,
         source: "friend".into(),
-        origin: format!("{by}, a copy"),
+        origin: say!("{by}, a copy"),
         race: from.race,
         summary,
         ..Activity::default()

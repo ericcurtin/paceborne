@@ -23,6 +23,7 @@ use paceborne_health::{
     usual::{self, Place, Usual},
     Kind, Numbers,
 };
+use paceborne_words::{rsx, say};
 
 pub fn hours_text(minutes: f64) -> String {
     duration(minutes * 60.0)
@@ -74,7 +75,7 @@ pub fn ReadinessPage() -> Element {
             div {
                 section { class: "card",
                     h2 { "Last 30 days" }
-                    Trend { name: "Readiness", dots: dots(&over, 30, |v| format!("{v:.0} of 100")), low: 0.0, high: 100.0 }
+                    Trend { name: "Readiness", dots: dots(&over, 30, |v| say!("{v:.0} of 100")), low: 0.0, high: 100.0 }
                 }
                 section {
                     div { class: "section-head sub", h2 { "Your values in the night" } }
@@ -109,7 +110,7 @@ pub fn KindRow(kind: Kind, day: NaiveDate, value: Option<f64>, usual: Option<(f6
         format!("{value} {unit}").trim().to_string()
     };
     let text = match usual {
-        Some((low, high)) => format!("Usually {} to {}", shown(kind, low, None, scales).0, write(high)),
+        Some((low, high)) => say!("Usually {} to {}", shown(kind, low, None, scales).0, write(high)),
         None => "Your usual range needs a week of values".into(),
     };
     rsx! {
@@ -160,7 +161,7 @@ pub fn StressPage() -> Element {
             div {
                 section { class: "card",
                     h2 { "Last 28 days" }
-                    Trend { name: "Stress", dots: dots(&over, 28, |v| format!("{v:.0} of 100")), low: 0.0, high: 100.0, tone: "heart" }
+                    Trend { name: "Stress", dots: dots(&over, 28, |v| say!("{v:.0} of 100")), low: 0.0, high: 100.0, tone: "heart" }
                 }
                 p { class: "fine", "Coffee, heat, a cold, a meal and joy raise the pulse too. If stress weighs on you for weeks, talk to a doctor or somebody you trust." }
             }
@@ -245,7 +246,7 @@ pub fn ActivePage() -> Element {
             div {
                 section { class: "card",
                     h2 { "Last 30 days" }
-                    Trend { name: "Active minutes", dots: dots(&over, 30, |v| format!("{v:.0} min")), bars: true, tone: "move" }
+                    Trend { name: "Active minutes", dots: dots(&over, 30, |v| say!("{v:.0} min")), bars: true, tone: "move" }
                 }
                 StepGoal { streak: streak.now, best: streak.longest }
                 Energy {}
@@ -274,7 +275,7 @@ fn Hourly(day: NaiveDate) -> Element {
                     }
                 }
             }
-            p { {still_text(h.still(running))} }
+            p { "{still_text(h.still(running))}" }
             p { class: "fine", "An hour counts with {active::HOUR_STEPS} steps, about two and a half minutes on foot. The day runs from {FIRST_HOUR}:00 to 21:00." }
             Why { topic: "hourly", text: "Why sitting less helps" }
         }
@@ -286,8 +287,8 @@ fn still_text((all, longest): (u32, u32)) -> String {
     match (all, longest) {
         (0, _) => "No hour without movement so far.".into(),
         (1, _) => "1 hour without movement.".into(),
-        (_, 1) => format!("{} without movement, never two in a row.", hours(all)),
-        _ => format!("{} without movement, at most {longest} in a row.", hours(all)),
+        (_, 1) => say!("{} without movement, never two in a row.", hours(all)),
+        _ => say!("{} without movement, at most {longest} in a row.", hours(all)),
     }
 }
 

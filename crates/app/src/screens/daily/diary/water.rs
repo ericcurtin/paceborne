@@ -16,6 +16,7 @@ use paceborne_diary::{
     Item,
 };
 use paceborne_health::{Day, Kind, Numbers};
+use paceborne_words::rsx;
 
 /// How many days the chart shows.
 const DAYS: u64 = 30;

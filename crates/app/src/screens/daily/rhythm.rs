@@ -12,6 +12,7 @@ use crate::{
 use chrono::Timelike as _;
 use dioxus::prelude::*;
 use paceborne_diary::rhythm::{Notice, Title, Trace, BOX, CARE};
+use paceborne_words::rsx;
 
 pub const NAME: &str = "Heart traces and notices";
 

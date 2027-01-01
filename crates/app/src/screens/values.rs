@@ -10,6 +10,7 @@ use crate::{
 };
 use dioxus::prelude::*;
 use paceborne_core::field::{Field, MOST, USUAL};
+use paceborne_words::rsx;
 
 #[component]
 pub fn Values() -> Element {

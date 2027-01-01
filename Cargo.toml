@@ -38,6 +38,7 @@ paceborne-store = { path = "crates/store" }
 paceborne-story = { path = "crates/story" }
 paceborne-tracker = { path = "crates/tracker" }
 paceborne-train = { path = "crates/train" }
+paceborne-words = { path = "crates/words" }
 chrono = { version = "0.4", default-features = false, features = ["std", "clock", "serde"] }
 csv = "1.4"
 flate2 = { version = "1.2", default-features = false, features = ["rust_backend"] }

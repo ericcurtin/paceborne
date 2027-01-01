@@ -9,6 +9,7 @@ use crate::{
 use dioxus::prelude::*;
 use paceborne_core::{units::duration, Sport};
 use paceborne_diary::gear::{unknown, Gear, Sort};
+use paceborne_words::{rsx, say};
 
 fn icon(sort: Sort) -> Icon {
     match sort {
@@ -37,15 +38,15 @@ fn state(gear: &Gear, all: &[Gear], app: App) -> (String, bool) {
     let (text, worn) = match (gear.retired, used, gear.limit_m) {
         (true, ..) => ("No longer in use".into(), false),
         (_, Some(u), Some(limit)) if u >= 1.0 => {
-            (format!("Past the {} you set. Time for a new one?", units.distance_named(limit)), true)
+            (say!("Past the {} you set. Time for a new one?", units.distance_named(limit)), true)
         }
         (_, Some(u), Some(limit)) => {
-            (format!("{:.0}\u{a0}% of {}", (u * 100.0).floor(), units.distance_named(limit)), u >= 0.9)
+            (say!("{:.0}\u{a0}% of {}", (u * 100.0).floor(), units.distance_named(limit)), u >= 0.9)
         }
         _ => ("No reminder set".into(), false),
     };
     let bike = gear.on.as_ref().filter(|_| gear.sort == Sort::Part).and_then(|id| all.iter().find(|g| g.id == *id));
-    (bike.map_or(text.clone(), |b| format!("On {} \u{b7} {text}", b.name)), worn)
+    (bike.map_or(text.clone(), |b| say!("On {} \u{b7} {text}", b.name)), worn)
 }
 
 /// Gear that has reached its limit, for the main screens.

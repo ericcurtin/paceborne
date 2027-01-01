@@ -12,6 +12,7 @@ use crate::{
 use dioxus::prelude::*;
 use paceborne_core::units::{count, duration, Units};
 use paceborne_social::*;
+use paceborne_words::rsx;
 
 #[component]
 pub fn FindPeople() -> Element {

@@ -11,6 +11,7 @@ use crate::{
 };
 use dioxus::prelude::*;
 use paceborne_health::explain::{topic, AREAS};
+use paceborne_words::rsx;
 
 #[component]
 pub fn ExplainPage(topic: String) -> Element {

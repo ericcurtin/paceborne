@@ -13,6 +13,7 @@ use crate::{
 use dioxus::prelude::*;
 use paceborne_core::{geo::Pos, units::clock};
 use paceborne_map::Overlay;
+use paceborne_words::{rsx, say};
 use std::fmt::Write as _;
 
 /// A line with the seconds of two passes at each of its places.
@@ -78,7 +79,7 @@ fn Behind(pair: Pair) -> Element {
             write!(line, "{}{:.1} {:.1}", if i == 0 { 'M' } else { 'L' }, far / pair.long().max(1.0) * 600.0, y(*v));
     }
     let end = all.last().copied().unwrap_or(0.0);
-    let text = format!("At the end B is {:.0} seconds {}", end.abs(), if end < 0.0 { "ahead" } else { "behind" });
+    let text = say!("At the end B is {:.0} seconds {}", end.abs(), if end < 0.0 { "ahead" } else { "behind" });
     rsx! {
         svg { class: "line-chart water", view_box: "0 0 600 100", preserve_aspect_ratio: "none", height: "64", role: "img", "aria-label": "{text}",
             path { class: "area", d: "{line}L600 {level:.1}L0 {level:.1}Z" }
@@ -161,15 +162,15 @@ fn told(p: &Pair, seconds: f64, units: paceborne_core::units::Units) -> String {
         return if gap.abs() < 0.5 {
             "Both took the same time.".into()
         } else {
-            format!("B was {:.0} s {how}.", gap.abs())
+            say!("B was {:.0} s {how}.", gap.abs())
         };
     }
     let lead = p.at(&p.b, seconds).0 - p.at(&p.a, seconds).0;
     let how = if lead < 0.0 { "behind" } else { "ahead" };
     if lead.abs() < 1.0 {
-        return format!("After {} both are level.", clock(seconds));
+        return say!("After {} both are level.", clock(seconds));
     }
-    format!("After {} B is {} {how}.", clock(seconds), units.height(lead.abs()))
+    say!("After {} B is {} {how}.", clock(seconds), units.height(lead.abs()))
 }
 
 #[cfg(test)]

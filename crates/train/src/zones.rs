@@ -3,6 +3,7 @@
 
 use crate::{athlete::Athlete, step_s};
 use paceborne_core::{sport::Sport, track::Point};
+use paceborne_words::say;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -90,7 +91,7 @@ impl Zones {
         if limits.is_empty() || limits.len() > 10 || !limits.windows(2).all(|w| w[0] < w[1]) {
             return None;
         }
-        let names: Vec<String> = (1..=limits.len()).map(|i| format!("Zone {i}")).collect();
+        let names: Vec<String> = (1..=limits.len()).map(|i| say!("Zone {i}")).collect();
         let names: Vec<&str> = names.iter().map(String::as_str).collect();
         Some(Zones::new(System::Own, &names, limits.iter().copied()))
     }

@@ -10,6 +10,7 @@ use crate::{
 };
 use dioxus::prelude::*;
 use paceborne_core::Sport;
+use paceborne_words::{rsx, say};
 use serde_json::json;
 use std::time::{Duration, Instant};
 
@@ -141,8 +142,8 @@ pub fn use_place(app: App) {
 fn position(meters: Option<f64>) -> (&'static str, String) {
     match meters {
         None => ("", "Looking for your position".into()),
-        Some(m) if m <= 12.0 => ("good", format!("Position found, to about {} m", m.ceil().max(1.0))),
-        Some(m) => ("", format!("Position still rough, to about {} m", m.ceil())),
+        Some(m) if m <= 12.0 => ("good", say!("Position found, to about {} m", m.ceil().max(1.0))),
+        Some(m) => ("", say!("Position still rough, to about {} m", m.ceil())),
     }
 }
 

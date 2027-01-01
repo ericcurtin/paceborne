@@ -7,6 +7,7 @@ use crate::{
 };
 use dioxus::prelude::*;
 use paceborne_core::Activity;
+use paceborne_words::rsx;
 
 const KEY: &str = "tags";
 const READY: [&str; 6] = ["Long run", "Workout", "Recovery", "With a dog", "With a child", "For a good cause"];

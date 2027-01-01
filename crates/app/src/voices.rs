@@ -5,6 +5,7 @@ use crate::{model::App, run};
 use dioxus::prelude::*;
 use paceborne_audio::shelf::{KeepError, Offer};
 use paceborne_tracker::Host;
+use paceborne_words::say;
 use std::{
     collections::VecDeque,
     path::Path,
@@ -177,7 +178,7 @@ pub fn get(app: App, mut fetching: Fetching, offer: Offer) {
                     get(app, fetching, next);
                 }
             }
-            Ok(()) => app.say(format!("{what} is on this device.")),
+            Ok(()) => app.say(say!("{what} is on this device.")),
             Err(Trouble::Keep(KeepError::Stopped)) => app.say("Stopped."),
             Err(Trouble::Network) => app.warn("The voices could not be loaded. Try again later."),
             Err(Trouble::Keep(KeepError::Damaged)) => app.warn("The download was damaged. Try it again."),

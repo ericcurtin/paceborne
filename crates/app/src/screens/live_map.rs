@@ -22,6 +22,7 @@ use paceborne_formats::course::{Course, Turn};
 use paceborne_map::{Overlay, Tone};
 use paceborne_session::WayState;
 use paceborne_tracker::{link::Ask, Way};
+use paceborne_words::rsx;
 use std::sync::Arc;
 
 /// The way so far, fetched in parts.

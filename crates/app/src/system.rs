@@ -3,6 +3,7 @@
 //! answers come from Kotlin; both sides speak JSON.
 
 use paceborne_food::barcode;
+use paceborne_words::Lang;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::{
@@ -229,6 +230,46 @@ pub fn ask(what: Value) -> Value {
         .and_then(|(_, call)| call(&what.to_string()))
         .and_then(|text| serde_json::from_str(&text).ok())
         .unwrap_or(Value::Null)
+}
+
+/// The languages that somebody set on the device, the most wanted first, like `de-AT`.
+pub fn languages() -> Vec<String> {
+    #[cfg(any(target_os = "android", target_os = "ios"))]
+    return serde_json::from_value(ask(json!({ "do": "languages" }))["all"].take()).unwrap_or_default();
+    #[cfg(target_os = "macos")]
+    return std::process::Command::new("/usr/bin/defaults")
+        .args(["read", "-g", "AppleLanguages"])
+        .output()
+        .map(|out| String::from_utf8_lossy(&out.stdout).split('"').skip(1).step_by(2).map(String::from).collect())
+        .unwrap_or_default();
+    #[cfg(windows)]
+    {
+        #[link(name = "kernel32")]
+        extern "system" {
+            fn GetUserDefaultUILanguage() -> u16;
+        }
+        // SAFETY: takes nothing and returns a number, whose lower ten bits are the language.
+        let code = match unsafe { GetUserDefaultUILanguage() } & 0x3FF {
+            0x07 => "de",
+            0x0A => "es",
+            0x0C => "fr",
+            _ => "en",
+        };
+        return vec![code.into()];
+    }
+    #[cfg(not(any(target_os = "android", target_os = "ios", target_os = "macos", windows)))]
+    ["LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"]
+        .iter()
+        .filter_map(|name| std::env::var(name).ok())
+        .find(|all| !all.is_empty())
+        .map(|all| all.split(':').map(String::from).collect())
+        .unwrap_or_default()
+}
+
+/// Speaks the chosen language from now on, or that of the device.
+pub fn speak(chosen: &str) {
+    let all = if chosen.is_empty() && Lang::READY.len() > 1 { languages() } else { Vec::new() };
+    paceborne_words::choose(Lang::of(std::iter::once(chosen).chain(all.iter().map(String::as_str))));
 }
 
 /// Keeps the screen on while something runs.

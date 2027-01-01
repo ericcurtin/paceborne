@@ -11,6 +11,7 @@ use crate::{
 use dioxus::prelude::*;
 use paceborne_health::sharing::{only_the_phone, sharing, Sharing};
 use paceborne_tracker::link::now_ms;
+use paceborne_words::{rsx, say};
 use serde_json::json;
 use std::{
     sync::atomic::{AtomicBool, Ordering},
@@ -158,7 +159,7 @@ fn advice(s: &Sharing, now_ms: i64) -> Option<String> {
     } else if silent.is_empty() {
         None
     } else {
-        Some(format!(
+        Some(say!(
             "Other values still come. If you wore the tracker, open the app of the maker and allow it to share {} too.",
             listed(&silent)
         ))
@@ -168,7 +169,7 @@ fn advice(s: &Sharing, now_ms: i64) -> Option<String> {
 /// `steps, heart rate and sleep`
 fn listed(names: &[String]) -> String {
     match names {
-        [first @ .., last] if !first.is_empty() => format!("{} and {last}", first.join(", ")),
+        [first @ .., last] if !first.is_empty() => say!("{} and {last}", first.join(", ")),
         _ => names.concat(),
     }
 }

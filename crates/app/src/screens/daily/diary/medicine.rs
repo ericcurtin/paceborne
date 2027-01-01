@@ -22,6 +22,7 @@ use paceborne_diary::{
     medicine::{self, Dose, Due, Medicine, Rhythm, State, MISSED},
     Entry, Item,
 };
+use paceborne_words::{rsx, say};
 
 pub fn due_now() -> Due {
     let t = chrono::Local::now();
@@ -80,11 +81,11 @@ pub fn rhythm_text(m: &Medicine) -> String {
         Rhythm::Daily => "Every day".to_string(),
         Rhythm::Weekdays(days) => days.iter().map(|d| d.to_string()).collect::<Vec<_>>().join(", "),
         Rhythm::Every(1) => "Every day".into(),
-        Rhythm::Every(n) => format!("Every {n} days"),
-        Rhythm::Cycle { on, off } => format!("{on} days with it, {off} days without"),
-        Rhythm::AsNeeded => return "When needed".into(),
+        Rhythm::Every(n) => say!("Every {n} days"),
+        Rhythm::Cycle { on, off } => say!("{on} days with it, {off} days without"),
+        Rhythm::AsNeeded => return say!("When needed"),
     };
-    format!("{when} at {}", times.join(" and "))
+    say!("{when} at {}", times.join(&say!(" and ")))
 }
 
 #[component]
@@ -155,7 +156,7 @@ pub fn MedicinesPage() -> Element {
                     div { class: "section-head sub", h2 { "All medicines" } }
                     div { class: "rows",
                         for m in diary.medicines.iter() {
-                            Row { key: "{m.id}", title: m.name.clone(), text: format!("{}. {}", m.dose, rhythm_text(m)), onclick: { let id = m.id.clone(); move |()| open(app, Page::Medicine(id.clone())) } }
+                            Row { key: "{m.id}", title: m.name.clone(), text: say!("{}. {}", m.dose, rhythm_text(m)), onclick: { let id = m.id.clone(); move |()| open(app, Page::Medicine(id.clone())) } }
                         }
                     }
                     p { class: "fine after", "This list does not check whether medicines go together. Ask your pharmacist." }

@@ -10,6 +10,7 @@ use crate::{
 use dioxus::prelude::*;
 use paceborne_core::geo::{Bounds, Pos};
 use paceborne_map::Overlay;
+use paceborne_words::rsx;
 
 const KEY: &str = "crossings";
 /// The size of the circle on the map, in metres.

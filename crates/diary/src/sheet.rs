@@ -8,6 +8,7 @@ use crate::{
     record::{Record, What},
 };
 use chrono::NaiveDate;
+use paceborne_words::say;
 
 const NOTE: &str = "From a laboratory sheet.";
 
@@ -295,7 +296,7 @@ fn read_line(line: &str, style: Style) -> Line {
     };
     match (result, value.map(|i| &rest[i])) {
         (Some((_, sign, n)), _) => {
-            Line::Value(record(What::Other, format!("Result: {sign} {n} {unit}").trim_end().to_string() + ". " + NOTE))
+            Line::Value(record(What::Other, say!("Result: {sign} {n} {unit}").trim_end().to_string() + ". " + NOTE))
         }
         (None, Some(Piece::Number(value))) => {
             Line::Value(record(What::Lab { value: *value, unit, low, high }, NOTE.into()))

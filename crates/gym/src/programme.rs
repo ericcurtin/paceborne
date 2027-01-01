@@ -6,6 +6,7 @@ use crate::ready;
 use crate::workout::{Amount, Workout};
 use chrono::{Datelike as _, Duration, NaiveDate, Weekday};
 use paceborne_diary::Keep;
+use paceborne_words::say;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -131,7 +132,7 @@ impl Taken {
         weekdays.sort_by_key(|d| d.num_days_from_monday());
         weekdays.dedup();
         match (weekdays.len(), programme.days.len()) {
-            (a, b) if a != b => Err(format!("This programme needs {b} days a week, and {a} are chosen.")),
+            (a, b) if a != b => Err(say!("This programme needs {b} days a week, and {a} are chosen.")),
             _ => Ok(Taken { programme, start, weekdays }),
         }
     }
@@ -163,8 +164,8 @@ pub fn next(days: &[Day], today: NaiveDate) -> Option<(&Day, String)> {
     let word = match (missed, (day.date - today).num_days()) {
         (0 | 1, 0) => "Today is a training day.".to_string(),
         (0 | 1, 1) => "Tomorrow you train again. Rest is part of it.".into(),
-        (0 | 1, n) => format!("The next training is in {n} days."),
-        (n, _) => format!("{n} days were missed in two weeks. Leave them, and go on with this one a bit easier."),
+        (0 | 1, n) => say!("The next training is in {n} days."),
+        (n, _) => say!("{n} days were missed in two weeks. Leave them, and go on with this one a bit easier."),
     };
     Some((day, word))
 }

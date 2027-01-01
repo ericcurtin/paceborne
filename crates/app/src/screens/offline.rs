@@ -18,6 +18,7 @@ use paceborne_map::{
     offline::{haunts, Area, Estimate, KeepError, Progress, Shape, Wish},
     Maps, Missing, Overlay, Tone,
 };
+use paceborne_words::{rsx, say};
 use std::sync::{
     atomic::{AtomicBool, Ordering},
     Arc,
@@ -83,9 +84,9 @@ fn load(app: App, atlas: Atlas, name: String, order: Order) {
         loading.set(None);
         atlas.again();
         match done {
-            Ok(Ok(area)) if area.is_complete() => app.say(format!("{name} is saved.")),
+            Ok(Ok(area)) if area.is_complete() => app.say(say!("{name} is saved.")),
             Ok(Ok(_)) if stop.load(Ordering::Relaxed) => app.say("Stopped. What was loaded is kept."),
-            Ok(Ok(_)) => app.say(format!("One part of {name} is saved. Go on for the next one.")),
+            Ok(Ok(_)) => app.say(say!("One part of {name} is saved. Go on for the next one.")),
             Ok(Err(e)) => app.warn(trouble(&e)),
             Err(_) => app.warn("The area could not be saved."),
         }
@@ -94,7 +95,7 @@ fn load(app: App, atlas: Atlas, name: String, order: Order) {
 
 fn trouble(e: &KeepError) -> String {
     match e {
-        KeepError::NotAllowed(name) => format!("{name} does not allow to save areas. Choose another map."),
+        KeepError::NotAllowed(name) => say!("{name} does not allow to save areas. Choose another map."),
         KeepError::TooLarge => "This area is too large. Come closer.".into(),
         KeepError::Missing(Missing::Off) => "Loading maps from the network is switched off.".into(),
         KeepError::Missing(Missing::NoNetwork) => "The connection was lost. What was loaded is kept.".into(),
@@ -138,7 +139,7 @@ pub fn Offline() -> Element {
                 div { class: "rows",
                     for a in all {
                         Row { key: "{a.id}", icon: if matches!(a.wish.shape, Shape::Route { .. }) { Icon::Route } else { Icon::Map }, title: a.wish.name.clone(),
-                            text: if a.is_complete() { bytes(a.bytes) } else { format!("{}  \u{b7}  {} % of it", bytes(a.bytes), a.have * 100 / a.tiles.max(1)) },
+                            text: if a.is_complete() { bytes(a.bytes) } else { say!("{}  \u{b7}  {} % of it", bytes(a.bytes), a.have * 100 / a.tiles.max(1)) },
                             onclick: move |()| open.set(Some(a.id)) }
                     }
                 }
@@ -150,7 +151,7 @@ pub fn Offline() -> Element {
                 Small { area: a.clone() }
                 dl { class: "stats",
                     Stat { name: "On this device", value: bytes(a.bytes) }
-                    Stat { name: "Parts of the map", value: if a.is_complete() { a.tiles.to_string() } else { format!("{} of {}", a.have, a.tiles) } }
+                    Stat { name: "Parts of the map", value: if a.is_complete() { a.tiles.to_string() } else { say!("{} of {}", a.have, a.tiles) } }
                 }
                 div { class: "actions",
                     button { class: "button second", onclick: move |_| {
@@ -216,9 +217,8 @@ fn Ready() -> Element {
                 let new = haunts(&outings).into_iter().filter(|(b, _)| !has(*b)).take(4);
                 new.enumerate()
                     .map(|(i, (area, times))| {
-                        let name = m
-                            .whereabouts(area.center())
-                            .map_or(format!("Your area {}", i + 1), |n| format!("Around {n}"));
+                        let name =
+                            m.whereabouts(area.center()).map_or(say!("Your area {}", i + 1), |n| say!("Around {n}"));
                         Haunt { name, area, times }
                     })
                     .collect::<Vec<_>>()

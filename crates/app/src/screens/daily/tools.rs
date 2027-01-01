@@ -18,6 +18,7 @@ use crate::{
 use chrono::{Days, Timelike as _};
 use dioxus::prelude::*;
 use paceborne_diary::{pressure, Item};
+use paceborne_words::{rsx, say};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, collections::BTreeSet, time::Duration};
 
@@ -260,19 +261,20 @@ fn ideas(daily: Daily) -> Vec<String> {
     let mut felt: Vec<_> = felt.into_iter().filter(|(_, days)| days.len() >= 2).collect();
     felt.sort_by_key(|(_, days)| std::cmp::Reverse(days.len()));
     out.extend(felt.iter().take(3).map(|(name, days)| {
-        format!("I wrote down “{name}” on {} of the last 30 days. What can be the reason?", days.len())
+        say!("I wrote down “{name}” on {} of the last 30 days. What can be the reason?", days.len())
     }));
     if let Some(w) = pressure::week(&diary.entries, today()) {
-        out.push(format!(
+        out.push(say!(
             "My blood pressure of the last week was {:.0}/{:.0} mmHg on average. Is that fine for me?",
-            w.upper, w.lower
+            w.upper,
+            w.lower
         ));
     }
     if skipped >= 3 {
-        out.push(format!("I skipped {skipped} of {doses} doses of my medicines in the last 30 days. What should I do when I miss one?"));
+        out.push(say!("I skipped {skipped} of {doses} doses of my medicines in the last 30 days. What should I do when I miss one?"));
     }
     if diary.medicines.len() >= 2 {
-        out.push(format!("I take {} medicines. Do they still fit together?", diary.medicines.len()));
+        out.push(say!("I take {} medicines. Do they still fit together?", diary.medicines.len()));
     }
     out
 }

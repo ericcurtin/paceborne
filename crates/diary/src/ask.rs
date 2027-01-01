@@ -10,6 +10,7 @@ use crate::{
 use chrono::{Days, NaiveDate};
 use paceborne_health::{Kind, Numbers};
 use paceborne_train::ask::{names_sport, when, words, Answer, Column, When};
+use paceborne_words::{say, Dated};
 
 pub const EXAMPLES: [&str; 6] = [
     "How did I sleep last week?",
@@ -124,7 +125,7 @@ const COMMON: [&str; 16] = [
 const YEARS: u64 = 5 * 365;
 
 fn day(d: NaiveDate) -> String {
-    d.format("%-d %B %Y").to_string()
+    d.said("%-d %B %Y")
 }
 
 fn plain(value: String, lines: Vec<String>, read: String) -> Answer {
@@ -214,7 +215,7 @@ fn measured(value: Value, w: &[String], when: Option<When>, known: &Known, today
     if is_change(w) && !value.has_columns() && plain_zero {
         let (from, to, name) =
             when.map_or((end - Days::new(365), end, "the last 12 months".into()), |t| (t.from, t.to.min(end), t.name));
-        let read = format!("{}, first and last value, {name}", value.name());
+        let read = say!("{}, first and last value, {name}", value.name());
         let list = inside(from, to);
         let [first, .., last] = list.as_slice() else {
             return plain("Not enough values in this time".into(), vec![], read);
@@ -223,21 +224,21 @@ fn measured(value: Value, w: &[String], when: Option<When>, known: &Known, today
         let told = say(by.abs());
         let text = match () {
             _ if told == say(0.0) => "No change".into(),
-            _ if by > 0.0 => format!("{told} more"),
-            _ => format!("{told} less"),
+            _ if by > 0.0 => say!("{told} more"),
+            _ => say!("{told} less"),
         };
-        let line = |d: &(NaiveDate, f64)| format!("{} on {}", say(d.1), day(d.0));
-        return plain(text, vec![format!("From {} to {}.", line(first), line(last))], read);
+        let line = |d: &(NaiveDate, f64)| say!("{} on {}", say(d.1), day(d.0));
+        return plain(text, vec![say!("From {} to {}.", line(first), line(last))], read);
     }
     if when.is_none() && !high && !low && !value.has_columns() {
-        let read = format!("{}, the latest value", value.name());
+        let read = say!("{}, the latest value", value.name());
         let Some((d, v)) = all.range(..end).next_back() else {
             return plain("No value yet".into(), vec![], read);
         };
         let month = inside(end - Days::new(30), end);
-        let mut lines = vec![format!("On {}.", day(*d))];
+        let mut lines = vec![say!("On {}.", day(*d))];
         if month.len() > 1 {
-            lines.push(format!("The average of the last 30 days is {}.", both(average(&month), &month)));
+            lines.push(say!("The average of the last 30 days is {}.", both(average(&month), &month)));
         }
         return plain(both(*v, &[(*d, *v)]), lines, read);
     }
@@ -250,7 +251,7 @@ fn measured(value: Value, w: &[String], when: Option<When>, known: &Known, today
     };
     let list = inside(from, to);
     if high || low {
-        let read = format!("{}, the {} of a day, {name}", value.name(), if high { "highest" } else { "lowest" });
+        let read = say!("{}, the {} of a day, {name}", value.name(), if high { "highest" } else { "lowest" });
         let best = if high {
             list.iter().max_by(|a, b| a.1.total_cmp(&b.1))
         } else {
@@ -260,15 +261,12 @@ fn measured(value: Value, w: &[String], when: Option<When>, known: &Known, today
             None => plain("No value in this time".into(), vec![], read),
             Some((d, v)) => plain(
                 both(*v, &[(*d, *v)]),
-                vec![
-                    format!("On {}.", day(*d)),
-                    format!("The average of these days is {}.", both(average(&list), &list)),
-                ],
+                vec![say!("On {}.", day(*d)), say!("The average of these days is {}.", both(average(&list), &list))],
                 read,
             ),
         };
     }
-    let days = |n: usize| if n == 1 { "1 day".to_string() } else { format!("{n} days") };
+    let days = |n: usize| if n == 1 { "1 day".to_string() } else { say!("{n} days") };
     let one_day = to - Days::new(1) == from;
     let read = |what: &str| {
         if one_day {
@@ -284,10 +282,10 @@ fn measured(value: Value, w: &[String], when: Option<When>, known: &Known, today
     let total = value.is_sum() && any(&["many", "much", "total", "altogether"]) && when.is_some() && list.len() > 1;
     let mut lines = Vec::new();
     if total {
-        lines.push(format!("{} a day on average, from {}.", say(mean), days(list.len())));
+        lines.push(say!("{} a day on average, from {}.", say(mean), days(list.len())));
     } else if list.len() > 1 {
         let (least, most) = list.iter().fold((f64::MAX, f64::MIN), |(a, b), v| (a.min(v.1), b.max(v.1)));
-        lines.push(format!("Between {} and {}, from {}.", say(least), say(most), days(list.len())));
+        lines.push(say!("Between {} and {}, from {}.", say(least), say(most), days(list.len())));
     }
     if let Some((from, to, name)) = when.and_then(|t| t.before) {
         let old = inside(from, to);
@@ -323,7 +321,7 @@ fn columns(list: &[(NaiveDate, f64)], from: NaiveDate, to: NaiveDate, say: impl 
         let part: Vec<f64> = list.iter().filter(|v| v.0 >= first && v.0 < last).map(|v| v.1).collect();
         let v = part.iter().sum::<f64>() / part.len().max(1) as f64;
         Column {
-            label: if back % apart == 0 { first.format(form).to_string() } else { String::new() },
+            label: if back % apart == 0 { first.said(form) } else { String::new() },
             value: v,
             text: say(v),
             strong: false,
@@ -360,7 +358,7 @@ fn written(w: &[String], when: Option<When>, known: &Known, today: NaiveDate) ->
             (What::Lab { value, unit, .. }, _) if one => format!("{value} {unit}").trim().to_string(),
             (_, Some(d)) if one => day(d),
             _ if one => first.title.clone(),
-            _ => format!("{} records", found.len()),
+            _ => say!("{} records", found.len()),
         };
         return Some(plain(value, found.iter().map(|r| name(r)).collect(), about("your records with this name")));
     }
@@ -371,8 +369,8 @@ fn written(w: &[String], when: Option<When>, known: &Known, today: NaiveDate) ->
     if let Some(m) = own.first() {
         let mut lines: Vec<String> = own.iter().map(|m| medicine(m)).collect();
         lines.push(match m.to {
-            Some(to) => format!("From {} to {}.", day(m.from), day(to)),
-            None => format!("Since {}.", day(m.from)),
+            Some(to) => say!("From {} to {}.", day(m.from), day(to)),
+            None => say!("Since {}.", day(m.from)),
         });
         return Some(plain(m.name.clone(), lines, "your medicines with this name".into()));
     }
@@ -389,9 +387,8 @@ fn written(w: &[String], when: Option<When>, known: &Known, today: NaiveDate) ->
     let shot = starts(&["vaccin", "jab", "immuni"]) || is(&["shot", "shots"]);
     if shot && is(&["due", "next", "need"]) {
         let list = due(known.records, today, 366);
-        let lines = list
-            .iter()
-            .map(|(r, d)| format!("{} {} due on {}.", r.title, if *d < today { "was" } else { "is" }, day(*d)));
+        let lines =
+            list.iter().map(|(r, d)| say!("{} {} due on {}.", r.title, if *d < today { "was" } else { "is" }, day(*d)));
         let value = match list.first() {
             None => "None in the next year".to_string(),
             Some((r, _)) => r.title.clone(),
@@ -414,7 +411,7 @@ fn written(w: &[String], when: Option<When>, known: &Known, today: NaiveDate) ->
     let Some((_, group, one, many)) = groups.into_iter().find(|g| g.0) else {
         // A value that is known, but not of this person.
         let lab = lab::named(w)?;
-        return Some(plain(format!("No {lab} here"), vec![], about("your laboratory values")));
+        return Some(plain(say!("No {lab} here"), vec![], about("your laboratory values")));
     };
     let mut list: Vec<&Record> = known.records.iter().filter(|r| r.group() == group).filter(inside).collect();
     list.sort_by_key(|r| std::cmp::Reverse(r.day));
@@ -435,12 +432,12 @@ fn written(w: &[String], when: Option<When>, known: &Known, today: NaiveDate) ->
             }
         });
     }
-    Some(counted(list.iter().map(|r| name(r)).collect(), one, many, about(&format!("your {many}"))))
+    Some(counted(list.iter().map(|r| name(r)).collect(), one, many, about(&say!("your {many}"))))
 }
 
 fn counted(lines: Vec<String>, one: &str, many: &str, read: String) -> Answer {
     let value = match lines.len() {
-        0 => format!("No {many} here"),
+        0 => say!("No {many} here"),
         1 => format!("1 {one}"),
         n => format!("{n} {many}"),
     };

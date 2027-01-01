@@ -24,6 +24,7 @@ use paceborne_drive::{
     journeys::{self, Journey, JOURNEYS},
     thirty::Move,
 };
+use paceborne_words::{rsx, say};
 
 #[derive(Clone, Copy)]
 pub struct Running {
@@ -47,10 +48,10 @@ impl Running {
         let s = &self.state;
         let done = self.task.progress_text(s, units);
         match s.reached {
-            Some(day) => format!("Done, {}", day_inside(day)),
-            None if s.lost => format!("Not this time: {done}"),
-            None if s.days_left == 1 => format!("{done}, today is the last day"),
-            None => format!("{done}, {} days left", s.days_left),
+            Some(day) => say!("Done, {}", day_inside(day)),
+            None if s.lost => say!("Not this time: {done}"),
+            None if s.days_left == 1 => say!("{done}, today is the last day"),
+            None => say!("{done}, {} days left", s.days_left),
         }
     }
 
@@ -74,9 +75,9 @@ pub fn journey_line(j: &Journey, from: NaiveDate, k: &Known, units: Units) -> St
     let at = j.stops[s.at].name;
     match s.next {
         Some(n) => {
-            format!("{at}. {} to {}", units.distance_named((j.stops[n].km - s.km).max(0.0) * 1000.0), j.stops[n].name)
+            say!("{at}. {} to {}", units.distance_named((j.stops[n].km - s.km).max(0.0) * 1000.0), j.stops[n].name)
         }
-        None => format!("You arrived: {at}"),
+        None => say!("You arrived: {at}"),
     }
 }
 

@@ -26,6 +26,7 @@ use paceborne_train::{
     best::{self, Kind},
     insight::Insight,
 };
+use paceborne_words::{rsx, say};
 
 /// The lengths of time that a power goal can have, in seconds.
 const POWERS: [u32; 5] = [5, 60, 300, 1200, 3600];
@@ -60,7 +61,7 @@ impl What {
 
     fn text(&self, value: f64) -> String {
         if self.is_power() {
-            format!("{value:.0} W")
+            say!("{value:.0} W")
         } else {
             clock(value)
         }
@@ -152,14 +153,14 @@ fn choices(all: &[Insight], segments: &[Mine]) -> Vec<(String, Vec<(What, String
 
 fn line(what: &What, t: &Target, way: &Way, best: Option<f64>) -> String {
     if let Some(day) = way.reached {
-        return format!("Reached, {}", day_inside(day));
+        return say!("Reached, {}", day_inside(day));
     }
-    let so_far = best.map_or("No result yet".to_string(), |b| format!("Your best is {}", what.text(b)));
+    let so_far = best.map_or("No result yet".to_string(), |b| say!("Your best is {}", what.text(b)));
     match way.days_left {
-        0 if t.by < today() => format!("{so_far}. The day is over."),
-        0 => format!("{so_far}. Today is the last day."),
-        1 => format!("{so_far}. 1 day left."),
-        n => format!("{so_far}. {n} days left."),
+        0 if t.by < today() => say!("{so_far}. The day is over."),
+        0 => say!("{so_far}. Today is the last day."),
+        1 => say!("{so_far}. 1 day left."),
+        n => say!("{so_far}. {n} days left."),
     }
 }
 
@@ -181,7 +182,7 @@ pub fn Targets() -> Element {
             let best = since.fold(t.from, if t.smaller { f64::min } else { f64::max });
             let known = !results.is_empty();
             let text = line(&what, t, &way, known.then_some(best));
-            Some((t.id.clone(), format!("{} in {}", t.name, what.text(t.value)), text, way, what.is_power()))
+            Some((t.id.clone(), say!("{} in {}", t.name, what.text(t.value)), text, way, what.is_power()))
         })
         .collect();
     rsx! {
@@ -249,18 +250,14 @@ fn TargetSheet(id: Option<String>, onclose: EventHandler<()>) -> Element {
         move |_| {
             let Some(v) = what.read(&value.peek()) else {
                 let how = if what.is_power() { "a power in watts" } else { "a time such as 24:30 or 1:45:00" };
-                return app.warn(format!("Enter {how}."));
+                return app.warn(say!("Enter {how}."));
             };
             let Some(by) = by.peek().parse::<NaiveDate>().ok().filter(|d| *d >= today()) else {
                 return app.warn("Choose a day from today on.");
             };
             let better = |b: f64| if what.is_power() { b >= v } else { b <= v };
             if let Some((day, b)) = best.filter(|(_, b)| better(*b)) {
-                return app.warn(format!(
-                    "You did {} already, {}. Aim a little higher.",
-                    what.text(b),
-                    day_inside(day)
-                ));
+                return app.warn(say!("You did {} already, {}. Aim a little higher.", what.text(b), day_inside(day)));
             }
             let name = match &what {
                 What::Effort(kind) => kind.name(),

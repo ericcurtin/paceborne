@@ -7,6 +7,7 @@ use crate::{
 };
 use chrono::{Days, NaiveDate};
 use paceborne_train::totals::Period;
+use paceborne_words::say;
 use serde::Serialize;
 
 /// The days before the day in question that say what is usual.
@@ -72,7 +73,7 @@ impl Usual {
         if values.len() < LEAST {
             return Err(Missing::new(
                 kind.name(),
-                format!("{} of {LEAST} days are there to say what is usual for you.", values.len()),
+                say!("{} of {LEAST} days are there to say what is usual for you.", values.len()),
             ));
         }
         let middle = median(&values).unwrap_or_default();
@@ -134,9 +135,9 @@ impl Notice {
             Place::Above => "Above",
             Place::Below => "Below",
         };
-        let mut text = format!("{side} your usual range of {low} to {high}.");
+        let mut text = say!("{side} your usual range of {low} to {high}.");
         if self.in_a_row > 1 {
-            text.push_str(&format!(" That is so for {} days.", self.in_a_row));
+            text.push_str(&say!(" That is so for {} days.", self.in_a_row));
         }
         if self.usual.new {
             text.push_str(" The range is new and will still move.");

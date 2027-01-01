@@ -17,6 +17,7 @@ use paceborne_story::{
     library::{library, Page, Puzzle, SEASONS},
     time_of_day,
 };
+use paceborne_words::{rsx, say, Dated};
 use std::collections::BTreeSet;
 
 /// The mission to go on with: one that was left, or the first of the story that was not heard.
@@ -38,11 +39,9 @@ fn is_open(mission: &Mission, story: &StoryProgress) -> bool {
 
 /// The days of the year that a special is made for, such as `30 December to 6 January`.
 fn said_days(mission: &Mission) -> Option<String> {
-    let said = |(month, day): (u32, u32)| {
-        Some(chrono::NaiveDate::from_ymd_opt(2024, month, day)?.format("%-d %B").to_string())
-    };
+    let said = |(month, day): (u32, u32)| Some(chrono::NaiveDate::from_ymd_opt(2024, month, day)?.said("%-d %B"));
     let [from, to] = mission.days?;
-    Some(format!("{} to {}", said(from)?, said(to)?))
+    Some(say!("{} to {}", said(from)?, said(to)?))
 }
 
 /// The headland with its light, drawn for the head of the story.
@@ -185,7 +184,7 @@ pub fn Story() -> Element {
                                 let count = all.in_series(&s.page.id).count();
                                 let done = all.in_series(&s.page.id).filter(|m| story.is_done(&m.id)).count();
                                 let id = s.page.id.clone();
-                                rsx! { Row { key: "{id}", icon: Icon::Book, title: s.page.title.clone(), text: s.short.clone(), value: format!("{done} of {count}"), onclick: move |()| app.open(Screen::Series(id.clone())) } }
+                                rsx! { Row { key: "{id}", icon: Icon::Book, title: s.page.title.clone(), text: s.short.clone(), value: say!("{done} of {count}"), onclick: move |()| app.open(Screen::Series(id.clone())) } }
                             }
                         }
                     }
@@ -319,19 +318,19 @@ pub fn MissionPage(id: String) -> Element {
     let start = id.clone();
     let series = mission.series.as_ref().and_then(|id| library().series.iter().find(|s| s.page.id == *id));
     let place = match series {
-        Some(s) => format!("{}, mission {}", s.page.title, mission.number),
+        Some(s) => say!("{}, mission {}", s.page.title, mission.number),
         None => match mission.kind {
             Kind::Story if mission.number == 0 => "Your own mission".into(),
-            Kind::Story => format!("Season {}, mission {}", mission.season, mission.number),
+            Kind::Story => say!("Season {}, mission {}", mission.season, mission.number),
             Kind::Side => match said_days(&mission) {
-                Some(days) => format!("A special, {days}"),
+                Some(days) => say!("A special, {days}"),
                 None => "A side mission".into(),
             },
             Kind::Supply => "A supply run".into(),
             Kind::Home => "At home, without a run".into(),
             Kind::Interval => "With intervals".into(),
             Kind::Race => "Race day".into(),
-            Kind::Beginner => format!("Eight weeks to half an hour, run {}", mission.number),
+            Kind::Beginner => say!("Eight weeks to half an hour, run {}", mission.number),
             Kind::Radio => "Slack Water, the radio show".into(),
         },
     };
@@ -427,12 +426,12 @@ fn days_out(app: App) -> u32 {
 
 /// What a level of a building gives, in words.
 fn gives(list: &[(Need, u32)]) -> String {
-    let mut words: Vec<String> = list.iter().map(|(n, by)| format!("{} for {by}", n.name().to_lowercase())).collect();
+    let mut words: Vec<String> = list.iter().map(|(n, by)| say!("{} for {by}", n.name().to_lowercase())).collect();
     let last = words.pop().unwrap_or_default();
     if words.is_empty() {
         last
     } else {
-        format!("{} and {last}", words.join(", "))
+        say!("{} and {last}", words.join(", "))
     }
 }
 
@@ -461,14 +460,14 @@ fn Needs() -> Element {
     let text = match base.short_of(runs) {
         Some(need) => {
             let away = wish - base.people(runs);
-            let who = if away == 1 { "One more person".to_string() } else { format!("{away} more people") };
+            let who = if away == 1 { "One more person".to_string() } else { say!("{away} more people") };
             let why = match need {
                 Need::Food => "there is not enough to eat",
                 Need::Beds => "there are not enough beds",
                 Need::Spirits => "it is a gloomy place just now",
                 Need::Safety => "it does not feel safe yet",
             };
-            format!("{who} would come, but {why}.")
+            say!("{who} would come, but {why}.")
         }
         None => "Everybody who wants to live here can.".to_string(),
     };
@@ -505,7 +504,7 @@ fn Ground() -> Element {
     let free = match base.room() {
         0 => "Every piece of ground is taken.".to_string(),
         1 => "Room for one more building.".to_string(),
-        n => format!("Room for {n} more buildings."),
+        n => say!("Room for {n} more buildings."),
     };
     rsx! {
         section { class: "card",
@@ -517,7 +516,7 @@ fn Ground() -> Element {
                 button { class: "button small full", disabled: !enough,
                     onclick: move |_| {
                         app.set_story(|s| { s.base.clear_land(); });
-                        app.say(format!("{} is clear", land.name));
+                        app.say(say!("{} is clear", land.name));
                     },
                     "Clear it"
                 }
@@ -540,7 +539,7 @@ fn BaseCard() -> Element {
             }
             div { class: "meter", i { style: "width:{(story.base.progress() * 100.0).max(2.0):.0}%" } }
             p { class: "muted",
-                {if ready == 1 { "You have enough for one piece of work.".to_string() } else if ready > 1 { format!("You have enough for {ready} pieces of work.") } else { "Bring things home from your runs to build it up.".to_string() }}
+                {if ready == 1 { "You have enough for one piece of work.".to_string() } else if ready > 1 { say!("You have enough for {ready} pieces of work.") } else { "Bring things home from your runs to build it up.".to_string() }}
             }
         }
     }
@@ -553,7 +552,7 @@ pub fn BasePage() -> Element {
     let story = app.story.read();
     let base = &story.base;
     rsx! {
-        Head { title: "Harrow Light", sub: format!("{} people live here", base.people(days_out(app))) }
+        Head { title: "Harrow Light", sub: say!("{} people live here", base.people(days_out(app))) }
         div { class: "columns", Needs {} Ground {} }
         section { class: "card",
             h2 { "In the store" }
@@ -588,7 +587,7 @@ pub fn BasePage() -> Element {
                             button { class: "button small full", disabled: other.is_err(),
                                 onclick: move |_| {
                                     app.set_story(|s| { let done: BTreeSet<String> = s.missions.keys().filter(|m| s.is_done(m)).cloned().collect(); let _ = s.base.build(b.id, |m| done.contains(m)); });
-                                    app.say(format!("{}: work done", b.name));
+                                    app.say(say!("{}: work done", b.name));
                                 },
                                 if base.level(b.id) == 0 { "Build" } else { "Improve" }
                             }
@@ -631,7 +630,7 @@ pub fn CodexPage() -> Element {
     // The page whose recording is wanted. There is one player.
     let hear = use_signal(|| None::<String>);
     rsx! {
-        Head { title: "Codex", sub: format!("{known} of {} pages", all.len()) }
+        Head { title: "Codex", sub: say!("{known} of {} pages", all.len()) }
         if known == 0 {
             p { class: "muted", "Pages open while you run the missions." }
         }

@@ -26,11 +26,12 @@ use paceborne_diary::{
 };
 use paceborne_health::Kind;
 use paceborne_store::profile::Sensor;
+use paceborne_words::{rsx, say};
 use serde_json::json;
 
 /// `Today 08:15`.
 fn moment(at: NaiveDateTime) -> String {
-    format!("{} {}", day_name(at.date()), at.format("%H:%M"))
+    say!("{} {}", day_name(at.date()), at.format("%H:%M"))
 }
 
 /// Something came from a device.
@@ -170,7 +171,7 @@ pub fn MetersPage() -> Element {
         .collect();
     let save = move |list: &[(String, Item, i64)]| {
         for (device, item, ms) in list {
-            if !daily.add(item.clone(), *ms, &format!("From {device}")) {
+            if !daily.add(item.clone(), *ms, &say!("From {device}")) {
                 return;
             }
         }
@@ -206,7 +207,7 @@ pub fn MetersPage() -> Element {
                     for (i, (r, item, ms, saved)) in rows.into_iter().enumerate() {
                         div { key: "{i}-{ms}", class: "row",
                             span { class: "row-text",
-                                b { {text(r.value, scales)} }
+                                b { "{text(r.value, scales)}" }
                                 span {
                                     if r.live { "Now, from {r.device}" }
                                     else if r.on_arrival { "{moment(r.at)}, when it arrived: the clock of {r.device} is not set" }
@@ -264,16 +265,16 @@ pub fn MetersPage() -> Element {
 
 fn text(value: Measure, scales: paceborne_core::units::Scales) -> String {
     let with = |name: &str, pulse: Option<f64>| match pulse {
-        Some(p) => format!("{name}, pulse {p:.0}"),
+        Some(p) => say!("{name}, pulse {p:.0}"),
         None => name.to_string(),
     };
     match value {
-        Measure::Weight { kg, fat: Some(fat) } => format!("{}, {fat:.1} % body fat", weight_text(kg, scales)),
+        Measure::Weight { kg, fat: Some(fat) } => say!("{}, {fat:.1} % body fat", weight_text(kg, scales)),
         Measure::Weight { kg, fat: None } => weight_text(kg, scales),
-        Measure::Fat(fat) => format!("{fat:.1} % body fat"),
+        Measure::Fat(fat) => say!("{fat:.1} % body fat"),
         Measure::Pressure { upper, lower, pulse } => with(&format!("{upper:.0}/{lower:.0} mmHg"), pulse),
         Measure::Glucose(mmol) => glucose_text(mmol, scales.mg),
-        Measure::Oxygen { share, pulse } => with(&format!("{share:.0} % oxygen"), pulse),
+        Measure::Oxygen { share, pulse } => with(&say!("{share:.0} % oxygen"), pulse),
         Measure::Temperature(c) => format!("{:.1} {}", scales.warmth(c), scales.warmth_unit()),
     }
 }

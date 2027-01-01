@@ -4,6 +4,7 @@
 use crate::Keep;
 use chrono::NaiveDate;
 use paceborne_health::Kind;
+use paceborne_words::{say, Dated};
 use serde::{Deserialize, Serialize};
 
 /// A page of the journal. The text is in the note of the entry.
@@ -133,10 +134,10 @@ impl Record {
 
     /// The day and what is written with it, in a line.
     pub fn detail(&self) -> String {
-        let written = |d: NaiveDate| d.format("%-d %B %Y").to_string();
+        let written = |d: NaiveDate| d.said("%-d %B %Y");
         let own = match &self.what {
             What::Vaccination { dose, product, again, .. } => {
-                let again = again.map(|d| format!("next {}", written(d))).unwrap_or_default();
+                let again = again.map(|d| say!("next {}", written(d))).unwrap_or_default();
                 [dose.clone(), product.clone(), again]
                     .into_iter()
                     .filter(|p| !p.is_empty())
@@ -144,7 +145,7 @@ impl Record {
                     .join(", ")
             }
             What::Allergy { reaction } => reaction.clone(),
-            What::Condition { until: Some(d) } => format!("until {}", written(*d)),
+            What::Condition { until: Some(d) } => say!("until {}", written(*d)),
             What::Visit { with, .. } => with.clone(),
             What::Lab { .. } => self.lab_text().unwrap_or_default(),
             What::Contact { phone } => phone.clone(),
@@ -160,10 +161,10 @@ impl Record {
         let place = match (low, high) {
             (Some(l), _) if value < l => "below the range of the laboratory",
             (_, Some(h)) if value > h => "above the range of the laboratory",
-            (None, None) => return Some(format!("{value} {unit}")),
+            (None, None) => return Some(say!("{value} {unit}")),
             _ => "in the range of the laboratory",
         };
-        Some(format!("{value} {unit}, {place}"))
+        Some(say!("{value} {unit}, {place}"))
     }
 }
 

@@ -20,6 +20,7 @@ use paceborne_gym::{
     moves::{self, instead_of, Filter},
     Exercise, Group, Level,
 };
+use paceborne_words::rsx;
 
 pub fn level_name(l: Level) -> &'static str {
     match l {

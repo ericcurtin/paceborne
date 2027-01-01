@@ -25,6 +25,7 @@ use paceborne_drive::{
     targets::{subjects, Measure, Subject},
 };
 use paceborne_formats::time::clock as read_clock;
+use paceborne_words::{rsx, Dated};
 
 const TIMES: [(&str, u64); 4] = [("2 weeks", 14), ("1 month", 30), ("2 months", 61), ("3 months", 91)];
 /// The powers and distances that people talk about. The rest is there on demand.
@@ -188,7 +189,7 @@ fn BeatSheet(id: String, subject: Option<Subject>, onclose: EventHandler<()>) ->
         Some(t) if !moved() => t.by,
         _ => today() + Days::new(TIMES[time()].1),
     };
-    let day = by.format("%-d %B %Y").to_string();
+    let day = by.said("%-d %B %Y");
     let title = subject.as_ref().map(|s| s.name.clone()).or(old.as_ref().map(|t| t.name.clone())).unwrap_or_default();
     let remove = {
         let id = id.clone();

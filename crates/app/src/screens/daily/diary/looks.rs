@@ -19,6 +19,7 @@ use chrono::{Days, Local, NaiveDate};
 use dioxus::prelude::*;
 use paceborne_health::Numbers;
 use paceborne_store::{Photo, BODY};
+use paceborne_words::{rsx, say, Dated};
 
 fn day_of(photo: &Photo) -> Option<NaiveDate> {
     photo.taken_ms.map(|t| local(t, offset_min()).date_naive())
@@ -62,13 +63,13 @@ pub fn Looks(weights: Numbers) -> Element {
             match failed {
                 0 => open.set(true),
                 1 => app.warn("One picture could not be read."),
-                n => app.warn(format!("{n} pictures could not be read.")),
+                n => app.warn(say!("{n} pictures could not be read.")),
             }
         });
     };
     let list = photos.read();
     let label = |p: &Photo| {
-        let day = day_of(p).map_or("No date".into(), |d| d.format("%-d %B %Y").to_string());
+        let day = day_of(p).map_or("No date".into(), |d| d.said("%-d %B %Y"));
         if p.text.is_empty() {
             day
         } else {
@@ -115,7 +116,7 @@ pub fn Looks(weights: Numbers) -> Element {
                     for p in list.iter() {
                         button { key: "{p.id}", "aria-label": "Photo of {label(p)}", onclick: { let p = p.clone(); move |_| large.set(Some(p.clone())) },
                             img { src: "data:image/jpeg;base64,{STANDARD.encode(&p.small)}", alt: "" }
-                            if let Some(d) = day_of(p) { span { {d.format("%-d %b %y").to_string()} } }
+                            if let Some(d) = day_of(p) { span { {d.said("%-d %b %y")} } }
                         }
                     }
                 }

@@ -5,6 +5,7 @@ use crate::moves::{self, Count, Exercise, Gear, Group};
 use paceborne_core::units::Units;
 use paceborne_diary::Keep;
 use paceborne_health::{energy, Figure, Missing};
+use paceborne_words::say;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
@@ -92,11 +93,11 @@ impl Step {
     /// `12 times` or `30 s each side`.
     pub fn text(&self, weights: Units) -> String {
         let sides = if self.find().is_some_and(|e| e.sides) { " each side" } else { "" };
-        let weight = self.kg.map(|k| format!(" with {}", weights.load(k))).unwrap_or_default();
+        let weight = self.kg.map(|k| say!(" with {}", weights.load(k))).unwrap_or_default();
         match self.amount {
-            Amount::Reps(1) => format!("once{sides}{weight}"),
-            Amount::Reps(n) => format!("{n} times{sides}{weight}"),
-            Amount::Seconds(s) => format!("{s} s{sides}{weight}"),
+            Amount::Reps(1) => say!("once{sides}{weight}"),
+            Amount::Reps(n) => say!("{n} times{sides}{weight}"),
+            Amount::Seconds(s) => say!("{s} s{sides}{weight}"),
         }
     }
 }
@@ -132,11 +133,11 @@ impl Workout {
             out.push("Add at least one exercise.".into());
         }
         for b in self.blocks.iter().filter(|b| !(1..=50).contains(&b.rounds)) {
-            out.push(format!("{}: choose 1 to 50 rounds.", b.name));
+            out.push(say!("{}: choose 1 to 50 rounds.", b.name));
         }
         for s in self.steps() {
             let Some(e) = s.find() else {
-                out.push(format!("{} is not in the library.", s.exercise));
+                out.push(say!("{} is not in the library.", s.exercise));
                 continue;
             };
             let fine = match s.amount {
@@ -144,10 +145,10 @@ impl Workout {
                 Amount::Seconds(n) => (5..=3600).contains(&n),
             };
             if !fine {
-                out.push(format!("{}: choose 1 to 200 times, or 5 seconds to an hour.", e.name));
+                out.push(say!("{}: choose 1 to 200 times, or 5 seconds to an hour.", e.name));
             }
             if s.kg.is_some_and(|k| !(0.0..=300.0).contains(&k)) {
-                out.push(format!("{}: choose a weight up to 300 kg.", e.name));
+                out.push(say!("{}: choose a weight up to 300 kg.", e.name));
             }
         }
         out

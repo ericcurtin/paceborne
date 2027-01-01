@@ -12,6 +12,7 @@ use paceborne_store::{
     profile::{Headset, OtherSound, Sensor},
     Store, StoreError,
 };
+use paceborne_words::t;
 use serde::{Deserialize, Serialize};
 use std::{
     io,
@@ -682,13 +683,13 @@ impl Host {
         let live = inner.session.recorder().live();
         let units = inner.session.plan().units;
         let title = match live.phase {
-            Phase::Ready => "Ready".into(),
+            Phase::Ready => t("Ready").into(),
             Phase::Paused | Phase::Resting | Phase::Running if inner.session.stopped_min().is_some_and(|m| m >= 10) => {
-                "Still recording. Finished?".into()
+                t("Still recording. Finished?").into()
             }
-            Phase::Paused => "Paused".into(),
-            Phase::Resting => "Resting".into(),
-            Phase::Finished => "Saving".into(),
+            Phase::Paused => t("Paused").into(),
+            Phase::Resting => t("Resting").into(),
+            Phase::Finished => t("Saving").into(),
             Phase::Running => inner.session.title(),
         };
         let mut text = units.distance_named(live.meters);

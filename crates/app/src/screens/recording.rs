@@ -14,6 +14,7 @@ use dioxus::prelude::*;
 use paceborne_core::{units::Units, Sport};
 use paceborne_session::cues::Every;
 use paceborne_store::profile::Headset;
+use paceborne_words::rsx;
 
 const LONG: [f64; 7] = [0.2, 0.4, 0.5, 1.0, 2.0, 5.0, 10.0];
 const MINUTES: [f64; 7] = [1.0, 2.0, 3.0, 5.0, 10.0, 15.0, 30.0];

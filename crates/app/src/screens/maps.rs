@@ -26,6 +26,7 @@ use paceborne_map::{
     style::{css, Kind, FACING, STEEP},
     Maps, Overlay, Source, Tone,
 };
+use paceborne_words::{rsx, say, Dated};
 use std::{sync::Arc, time::Duration};
 
 /// The screens about maps and routes.
@@ -225,7 +226,7 @@ fn KindSheet(area: Option<Bounds>, onclose: EventHandler<()>) -> Element {
                 .iter()
                 .zip(next)
                 .map(|(s, next)| {
-                    (css(s.1), next.map_or(format!("{}\u{b0} +", s.0), |n| format!("{}\u{2013}{n}\u{b0}", s.0)))
+                    (css(s.1), next.map_or(format!("{}\u{b0} +", s.0), |n| say!("{}\u{2013}{n}\u{b0}", s.0)))
                 })
                 .collect()
         }
@@ -335,7 +336,7 @@ pub fn TraceCard(id: String, points: ReadSignal<Vec<Point>>, pins: ReadSignal<Ve
         }
     });
     let from_to = match &*names.read() {
-        Some(Some((a, Some(b)))) if a != b => Some(format!("From {a} to {b}")),
+        Some(Some((a, Some(b)))) if a != b => Some(say!("From {a} to {b}")),
         Some(Some((a, _))) => Some(a.clone()),
         _ => None,
     };
@@ -439,7 +440,7 @@ fn TracePage(id: String) -> Element {
             }
         }
     };
-    let when = local(a.start_ms, a.offset_min).format("%-d %B %Y").to_string();
+    let when = local(a.start_ms, a.offset_min).said("%-d %B %Y");
     let title = a.title();
     let flies = id.clone();
     let seconds = here.as_ref().map_or(0.0, |p| f64::from(p.t) / 1000.0);
@@ -562,9 +563,9 @@ fn Key(activity: Activity, points: ReadSignal<Vec<Point>>, tint: Tint, dark: pac
 /// Bytes for people.
 pub fn bytes(n: u64) -> String {
     match n {
-        0..=999_999 => format!("{} kB", n / 1000),
-        1_000_000..=9_999_999 => format!("{:.1} MB", n as f64 / 1e6),
-        _ => format!("{} MB", n / 1_000_000),
+        0..=999_999 => say!("{} kB", n / 1000),
+        1_000_000..=9_999_999 => say!("{:.1} MB", n as f64 / 1e6),
+        _ => say!("{} MB", n / 1_000_000),
     }
 }
 

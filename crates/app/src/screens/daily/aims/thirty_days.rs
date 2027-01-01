@@ -23,6 +23,7 @@ use paceborne_gym::{
     log::{Log, Set},
     Amount,
 };
+use paceborne_words::{rsx, say};
 
 /// The key holds how many somebody could do on the first day.
 fn key(m: Move, most: u32) -> String {
@@ -50,9 +51,9 @@ pub fn line(t: &Taken) -> String {
     }
     let sets = day(m.level(most), most, n);
     if sets.is_empty() {
-        format!("Day {n}, a rest day")
+        say!("Day {n}, a rest day")
     } else {
-        format!("Day {n}: {}", words(&sets))
+        say!("Day {n}: {}", words(&sets))
     }
 }
 
@@ -107,7 +108,7 @@ pub fn ThirtyPage(kind: String) -> Element {
             daily.keep(&Log {
                 id: paceborne_store::new_id(at),
                 workout: workout.clone(),
-                name: format!("Thirty days of {}", m.name().to_lowercase()),
+                name: say!("Thirty days of {}", m.name().to_lowercase()),
                 day: today(),
                 start_ms: at - took as i64,
                 end_ms: at,

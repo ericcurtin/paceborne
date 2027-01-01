@@ -16,6 +16,7 @@ use crate::{
 };
 use dioxus::prelude::*;
 use paceborne_health::{merge, Kind};
+use paceborne_words::{rsx, say};
 use std::collections::BTreeMap;
 
 /// The name under which the order of the nights is kept.
@@ -129,7 +130,7 @@ fn list(kinds: &[&str]) -> String {
     kinds.dedup();
     match kinds.len() {
         0..=4 => kinds.join(", "),
-        n => format!("{} and {} more", kinds[..3].join(", "), n - 3),
+        n => say!("{} and {} more", kinds[..3].join(", "), n - 3),
     }
 }
 

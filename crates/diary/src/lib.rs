@@ -23,6 +23,7 @@ pub mod water;
 use chrono::NaiveDate;
 pub use paceborne_health::Kind;
 use paceborne_health::Reading;
+use paceborne_words::say;
 use serde::{Deserialize, Serialize};
 
 /// `Reading::source` and `Reading::origin` of values entered by hand.
@@ -106,7 +107,7 @@ fn within(kind: Kind, value: f64) -> Result<(), String> {
         return Ok(());
     }
     let unit = kind.unit();
-    Err(format!("{} must be between {low} and {high} {unit}.", kind.name()).replace(" .", "."))
+    Err(say!("{} must be between {low} and {high} {unit}.", kind.name()).replace(" .", "."))
 }
 
 impl Entry {

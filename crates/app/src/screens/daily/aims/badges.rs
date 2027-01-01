@@ -14,6 +14,7 @@ use paceborne_drive::{
     badges::{self, Badge, Scope},
     challenges,
 };
+use paceborne_words::{rsx, say, Dated};
 
 fn points(p: &[[f32; 2]]) -> String {
     p.iter().map(|[x, y]| format!("{x:.3},{y:.3}")).collect::<Vec<_>>().join(" ")
@@ -62,7 +63,7 @@ pub fn Medal(badge: Badge, units: Units) -> Element {
             Sheet { title: b.name, onclose: move |()| more.set(false),
                 div { class: "medal-big", Art { badge: badge.clone(), size: 168 } }
                 p { "{b.text(units)}." }
-                p { class: "muted", if let Some(day) = b.earned { "Earned: {day_name(day)}, {day.format(\"%-d %B %Y\")}" } else { "You have {b.what.text(b.has, units)}." } }
+                p { class: "muted", if let Some(day) = b.earned { "Earned: {day_name(day)}, {day.said(\"%-d %B %Y\")}" } else { "You have {b.what.text(b.has, units)}." } }
                 button { class: "button second full", onclick: move |_| more.set(false), "Close" }
             }
         }
@@ -86,7 +87,7 @@ pub fn BadgesPage() -> Element {
     for l in badges::LADDERS {
         // `Distance of the day` is one kind of value, but here it is added up.
         let what = l.what.name().trim_end_matches(" of the day");
-        let name = format!("{what} {}", if l.scope == Scope::Day { "in one day" } else { "in all" });
+        let name = say!("{what} {}", if l.scope == Scope::Day { "in one day" } else { "in all" });
         groups.push((name, all.iter().filter(|b| b.key == l.key).cloned().collect()));
     }
     rsx! {

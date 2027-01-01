@@ -22,6 +22,7 @@ use paceborne_diary::{
     Entry, Item,
 };
 use paceborne_health::Kind;
+use paceborne_words::{rsx, Dated};
 
 const MUCUS: [Mucus; 5] = [Mucus::Dry, Mucus::Sticky, Mucus::Creamy, Mucus::Watery, Mucus::EggWhite];
 
@@ -36,7 +37,7 @@ pub fn mucus_name(m: Mucus) -> &'static str {
 }
 
 fn long(d: NaiveDate) -> String {
-    d.format("%-d %B").to_string()
+    d.said("%-d %B")
 }
 
 const HORMONAL: &str = "Counted from your past bleedings alone. With hormones it follows the pack, ring or coil, \
@@ -134,8 +135,8 @@ pub fn CyclePage() -> Element {
                             tbody {
                                 for (i, p) in periods.iter().enumerate().rev().take(12) {
                                     tr { key: "{p.start}",
-                                        td { "{p.start.format(\"%-d %b %Y\")}" }
-                                        td { {crate::ui::counted(p.days() as usize, "day", "days")} }
+                                        td { "{p.start.said(\"%-d %b %Y\")}" }
+                                        td { "{crate::ui::counted(p.days() as usize, \"day\", \"days\")}" }
                                         td { if let Some(next) = periods.get(i + 1) { "{(next.start - p.start).num_days()} days" } else { "now" } }
                                     }
                                 }
@@ -194,7 +195,7 @@ fn Pregnancy(since: NaiveDate) -> Element {
                 p { class: "over", "Pregnancy" }
                 p { class: "big mid", "{weeks} " small { "weeks" } if days > 0 { " {days} " small { if days == 1 { "day" } else { "days" } } } }
                 div { class: "meter", "aria-hidden": "true", i { style: "width:{(weeks * 7 + days) as f64 / 2.8:.0}%" } }
-                p { "The calculated date of birth is {birth.format(\"%-d %B %Y\")}. Few children are born on that day; two weeks before or after are usual." }
+                p { "The calculated date of birth is {birth.said(\"%-d %B %Y\")}. Few children are born on that day; two weeks before or after are usual." }
                 p { class: "fine", "Counted from the first day of the last period. Your midwife or doctor may move the date after an ultrasound." }
                 p { class: "note", "Call your midwife, doctor or hospital at once with bleeding, strong pain, a bad headache with trouble seeing, or when the child moves less than usual." }
             }
@@ -314,7 +315,7 @@ fn Calendar(flows: std::collections::BTreeMap<NaiveDate, Flow>, ahead: Option<Ou
         c
     };
     let says = |d: NaiveDate| {
-        let mut text = d.format("%A %-d %B").to_string();
+        let mut text = d.said("%A %-d %B");
         if let Some(f) = flows.get(&d) {
             text = format!("{text}, {}", f.name());
         } else if class(d).contains(" next") {
@@ -326,7 +327,7 @@ fn Calendar(flows: std::collections::BTreeMap<NaiveDate, Flow>, ahead: Option<Ou
     rsx! {
         section { class: "card",
             div { class: "month-head",
-                h2 { "{first.format(\"%B %Y\")}" }
+                h2 { "{first.said(\"%B %Y\")}" }
                 div {
                     button { class: "icon-button", "aria-label": "Month before", disabled: first <= this - Months::new(60), onclick: move |_| shown.set(first - Months::new(1)), Glyph { icon: Icon::Back, size: 20 } }
                     button { class: "icon-button", "aria-label": "Month after", disabled: first >= this + Months::new(3), onclick: move |_| shown.set(first + Months::new(1)), Glyph { icon: Icon::Next, size: 20 } }

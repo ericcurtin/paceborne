@@ -76,6 +76,8 @@ pub struct Profile {
     pub weight_units: Option<Units>,
     pub warmth_units: Option<Units>,
     pub theme: Theme,
+    /// `de` and so on. Empty: as the phone.
+    pub language: String,
     pub auto_pause: bool,
     /// Sports that never pause by themselves, although others do.
     pub no_auto_pause: BTreeSet<Sport>,
@@ -196,6 +198,7 @@ impl Default for Profile {
             units: Units::Metric,
             weight_units: None,
             warmth_units: None,
+            language: String::new(),
             theme: Theme::System,
             auto_pause: true,
             no_auto_pause: BTreeSet::new(),

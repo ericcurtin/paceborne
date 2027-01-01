@@ -9,6 +9,7 @@ use crate::{
 };
 use chrono::{Days, NaiveDate};
 use paceborne_train::fitness::{self, Loads};
+use paceborne_words::say;
 
 /// The values of the nights by the day of waking, and what else plays a part.
 #[derive(Clone, Copy, Debug)]
@@ -35,7 +36,7 @@ fn share(steps: f64) -> f64 {
 fn against(kind: Kind, days: &Numbers, day: NaiveDate) -> Result<(f64, String), Missing> {
     let today = *days.get(&day).ok_or_else(|| Missing::new(kind.name(), "there is no value for last night."))?;
     let usual = Usual::of(kind, days, day)?;
-    Ok((usual.steps(today), format!("{}, usual are {}", write(kind, today), write(kind, usual.middle))))
+    Ok((usual.steps(today), say!("{}, usual are {}", write(kind, today), write(kind, usual.middle))))
 }
 
 pub fn readiness(inputs: &Inputs, day: NaiveDate) -> Score {
@@ -62,9 +63,9 @@ pub fn readiness(inputs: &Inputs, day: NaiveDate) -> Score {
             let debt = inputs.sleep_debt.unwrap_or(0.0);
             let text = match inputs.sleep_debt {
                 Some(d) if d >= 60.0 => {
-                    format!("Score {score:.0}, {} open", paceborne_core::units::duration(d * 60.0))
+                    say!("Score {score:.0}, {} open", paceborne_core::units::duration(d * 60.0))
                 }
-                _ => format!("Score {score:.0}"),
+                _ => say!("Score {score:.0}"),
             };
             let good = along(&[(30.0, 0.0), (85.0, 1.0)], score) * along(&[(120.0, 1.0), (600.0, 0.6)], debt);
             parts.push(Part::new("sleep", "Sleep", good, 25.0, text));
@@ -94,9 +95,7 @@ pub fn readiness(inputs: &Inputs, day: NaiveDate) -> Score {
         let why = if heart {
             "sleep or training is needed beside the heart values.".to_string()
         } else {
-            format!(
-                "{LEAST} nights with heart-rate variability or resting heart rate are needed first, and last night."
-            )
+            say!("{LEAST} nights with heart-rate variability or resting heart rate are needed first, and last night.")
         };
         missing.insert(0, Missing::new("Readiness", why));
         return Score { figure: Figure::none("readiness", "of 100", missing), word: "", parts };

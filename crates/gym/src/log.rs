@@ -8,6 +8,7 @@ use chrono::NaiveDate;
 use paceborne_core::units::{Units, POUND};
 use paceborne_diary::Keep;
 use paceborne_health::{Figure, Missing};
+use paceborne_words::say;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -176,13 +177,13 @@ pub fn recovery(logs: &[Log], today: NaiveDate) -> Option<String> {
     days.dedup();
     let mut text = match days.len() {
         1 => "Done on one day of the last four weeks.".to_string(),
-        n => format!("Done on {n} days of the last four weeks."),
+        n => say!("Done on {n} days of the last four weeks."),
     };
     let pain: Vec<u8> = list.iter().filter_map(|l| l.pain).collect();
     match pain[..] {
         [] => {}
-        [one] => text += &format!(" Pain afterwards: {one} of 10."),
-        [first, .., last] => text += &format!(" Pain afterwards: first {first}, last {last} of 10."),
+        [one] => text += &say!(" Pain afterwards: {one} of 10."),
+        [first, .., last] => text += &say!(" Pain afterwards: first {first}, last {last} of 10."),
     }
     Some(text)
 }
@@ -258,7 +259,7 @@ pub fn next(logs: &[Log], exercise: &str, planned: Amount, weights: Units) -> Op
     let (step, top) = if matches!(planned, Amount::Reps(_)) { (1, 15) } else { (5, 60) };
     // One step below the goal is where the last time led to, also when the plan has grown since.
     if least < goal && (tired || least + step < goal) {
-        let why = format!("Last time one set had {least} and not {goal}. Do {goal} in all sets first.");
+        let why = say!("Last time one set had {least} and not {goal}. Do {goal} in all sets first.");
         return Some(Next { amount: planned, kg, why });
     }
     if tired {
@@ -270,7 +271,7 @@ pub fn next(logs: &[Log], exercise: &str, planned: Amount, weights: Units) -> Op
         let (one, grid) = if weights == Units::Metric { (1.0, 0.5) } else { (POUND, 1.0) };
         let more = (kg / one * 1.1 / grid + 1e-6).floor() * grid * one;
         let more = if more > kg + 0.01 { more } else { kg + grid * one };
-        let why = format!("All sets had {least} or more. Take {} now, with fewer repetitions.", weights.load(more));
+        let why = say!("All sets had {least} or more. Take {} now, with fewer repetitions.", weights.load(more));
         return Some(Next { amount: make(8), kg: Some(more), why });
     }
     if least >= top {
@@ -279,12 +280,12 @@ pub fn next(logs: &[Log], exercise: &str, planned: Amount, weights: Units) -> Op
             .into_iter()
             .find(|o| o.level > e.level && o.works.contains(main) && o.gear.is_none_or(|g| Some(g) == e.gear));
         let why = match harder {
-            Some(h) => format!("You did {least} in all sets. {} would be the next step.", h.name),
-            None => format!("You did {least} in all sets. Go slower, or keep it as it is."),
+            Some(h) => say!("You did {least} in all sets. {} would be the next step.", h.name),
+            None => say!("You did {least} in all sets. Go slower, or keep it as it is."),
         };
         return Some(Next { amount: make(least), kg, why });
     }
-    let why = format!("All sets had {least} or more. A little more this time.");
+    let why = say!("All sets had {least} or more. A little more this time.");
     Some(Next { amount: make(least + step), kg, why })
 }
 

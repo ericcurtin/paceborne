@@ -7,6 +7,7 @@ use paceborne_core::{
     sport::Sport,
     workout::{Goal, Length, Part, Step, StepKind, Workout},
 };
+use paceborne_words::say;
 use serde::{Deserialize, Serialize};
 
 /// What the steps can aim at. Everything is optional; without it the words say how it should feel.
@@ -126,11 +127,11 @@ pub fn steady(kind: Kind, sport: Sport, minutes: f64, targets: &Targets) -> (Wor
         let parts = vec![Part::Once(step(StepKind::Walk, seconds, None))];
         let about = "Brisk enough to breathe deeper, easy enough to talk.".into();
         let purpose = "Adds time on your feet without the impact of running.".into();
-        return (Workout { name: format!("{minutes} min brisk walk"), about, parts }, purpose);
+        return (Workout { name: say!("{minutes} min brisk walk"), about, parts }, purpose);
     }
     let goal = targets.goal(sport, Load::Easy);
     let long = kind.is_long();
-    let name = format!("{minutes} min {}", if long { "long and easy" } else { "easy" });
+    let name = say!("{minutes} min {}", if long { "long and easy" } else { "easy" });
     let parts = vec![Part::Once(step(StepKind::Work, seconds, goal))];
     let purpose = match (long, sport.is_ride()) {
         _ if !sport.is_ride() && !on_foot(sport) => "Builds endurance and spares your legs the impact of running.",
@@ -140,7 +141,7 @@ pub fn steady(kind: Kind, sport: Sport, minutes: f64, targets: &Targets) -> (Wor
         (false, false) => "Builds endurance while you recover from the harder runs.",
     };
     let about = if long && minutes >= 90.0 {
-        format!("{} Take water, and something to eat every half hour.", talk(sport))
+        say!("{} Take water, and something to eat every half hour.", talk(sport))
     } else {
         talk(sport).into()
     };
@@ -156,7 +157,7 @@ pub fn strides(sport: Sport, minutes: f64, targets: &Targets) -> (Workout, Strin
         Part::Repeat { times: 6, steps: vec![step(StepKind::Work, 20.0, None), step(StepKind::Recover, 60.0, None)] },
     ];
     let about = "Easy, then six times 20 seconds quick and relaxed, never a sprint.".to_string();
-    let name = format!("{} min easy with strides", ((easy + quick) / 60.0).round());
+    let name = say!("{} min easy with strides", ((easy + quick) / 60.0).round());
     (Workout { name, about, parts }, "Keeps your legs quick without making you tired.".into())
 }
 
@@ -178,7 +179,7 @@ pub fn long_with_pace(aim: Aim, minutes: f64, work: f64, targets: &Targets) -> (
         },
         Part::Once(step(StepKind::CoolDown, (rest * 0.25).round().max(5.0) * 60.0, easy)),
     ];
-    let name = format!("{} min long, {blocks} × {each} min at event pace", minutes.round());
+    let name = say!("{} min long, {blocks} × {each} min at event pace", minutes.round());
     let about = "Start easy. The blocks feel controlled, like the first half of the event.".into();
     (Workout { name, about, parts }, "Shows your body the pace of the event when it is already tired.".into())
 }
@@ -227,7 +228,7 @@ pub fn hard(aim: Aim, kind: Kind, work: f64, targets: &Targets) -> (Workout, Str
         Kind::EventPace => "event pace",
         _ => "hard",
     };
-    let name = if times > 1.0 { format!("{times} × {each} min {what}") } else { format!("{each} min {what}") };
+    let name = if times > 1.0 { say!("{times} × {each} min {what}") } else { say!("{each} min {what}") };
     let about = match kind {
         Kind::Hills if ride => "Stay seated in a big gear, about 60 turns a minute. Roll back down to recover.",
         Kind::Hills => "Strong but not sprinting, tall and with short steps. Walk back down.",
@@ -261,7 +262,7 @@ pub fn walk_run(part: f64) -> (Workout, String) {
         parts.push(Part::Once(step(StepKind::Work, piece * 60.0, None)));
     }
     parts.push(Part::Once(step(StepKind::CoolDown, 300.0, None)));
-    let name = if times > 1.0 { format!("{times} × {piece} min jog") } else { format!("{piece} min jog") };
+    let name = if times > 1.0 { say!("{times} × {piece} min jog") } else { say!("{piece} min jog") };
     let about = "Jog so slowly that you could talk. Walk whenever you need to.".into();
     (Workout { name, about, parts }, "Lets bones, tendons and lungs get used to running bit by bit.".into())
 }

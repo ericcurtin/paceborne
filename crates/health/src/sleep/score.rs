@@ -7,6 +7,7 @@ use crate::{
     stats::along,
     Missing, StageKind,
 };
+use paceborne_words::say;
 
 fn hours(minutes: f64) -> String {
     paceborne_core::units::duration(minutes * 60.0)
@@ -23,7 +24,7 @@ pub fn score(night: &Night, nights: &[Night], need: Need) -> Score {
         "Duration",
         along(&[(0.5, 0.0), (0.75, 0.5), (0.9, 0.85), (1.0, 1.0)], slept / need.minutes),
         45.0,
-        format!("{} of {}", hours(slept), hours(need.minutes)),
+        say!("{} of {}", hours(slept), hours(need.minutes)),
     ));
     match regular::off_usual(nights, night) {
         Some(off) => parts.push(Part::new(
@@ -31,7 +32,7 @@ pub fn score(night: &Night, nights: &[Night], need: Need) -> Score {
             "Usual times",
             along(&[(20.0, 1.0), (60.0, 0.7), (150.0, 0.0)], off),
             20.0,
-            format!("{} from your usual times", hours(off)),
+            say!("{} from your usual times", hours(off)),
         )),
         None => missing.push(Missing::new("Usual times", "five nights in the two weeks before are needed.")),
     }
@@ -46,13 +47,13 @@ pub fn score(night: &Night, nights: &[Night], need: Need) -> Score {
             ));
             let calm = along(&[(20.0, 1.0), (41.0, 0.6), (90.0, 0.0)], awake);
             let often = along(&[(1.0, 1.0), (4.0, 0.4), (7.0, 0.0)], f64::from(times));
-            let count = if times == 1 { "once".to_string() } else { format!("{times} times") };
+            let count = if times == 1 { "once".to_string() } else { say!("{times} times") };
             parts.push(Part::new(
                 "continuity",
                 "Waking in between",
                 (calm + often) / 2.0,
                 15.0,
-                format!("{} awake, {count} for five minutes or more", hours(awake)),
+                say!("{} awake, {count} for five minutes or more", hours(awake)),
             ));
         }
         _ => missing.push(Missing::new("Waking", "the source tells only when the night began and ended.")),
@@ -65,7 +66,7 @@ pub fn score(night: &Night, nights: &[Night], need: Need) -> Score {
                 "Deep and REM sleep",
                 (good(deep, 0.13) + good(rem, 0.18)) / 2.0,
                 5.0,
-                format!("{:.0}% deep, {:.0}% REM, as guessed by the device", deep * 100.0, rem * 100.0),
+                say!("{:.0}% deep, {:.0}% REM, as guessed by the device", deep * 100.0, rem * 100.0),
             ));
         }
         _ => missing.push(Missing::new("Sleep stages", "the source does not tell them.")),

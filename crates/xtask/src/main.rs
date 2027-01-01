@@ -12,6 +12,7 @@ mod package;
 mod phone;
 mod speed;
 mod watch;
+mod words;
 
 use std::{
     env,
@@ -35,6 +36,9 @@ const HELP: &str = "Usage: cargo xtask <command>
                             android, ios-sim, linux, windows, macos
   speed [APK]             Measure the installed app on a connected Android device: start, frames, memory.
                           With a package, install it first and measure its first start too
+  words                   List the text that the other languages lack
+  words all               List every text, with its place
+  words sort              Sort the lists, and drop what nobody uses any more
 
 The version of a package comes from PACEBORNE_VERSION, or from Cargo.toml.";
 
@@ -53,6 +57,7 @@ fn main() -> ExitCode {
         }
         (Some("demo"), Some(platform)) => demo::run(platform),
         (Some("speed"), package) => speed::run(package),
+        (Some("words"), what) => words::run(what),
         _ => {
             println!("{HELP}");
             Ok(())

@@ -7,6 +7,7 @@ use crate::{
 };
 use chrono::{Days, NaiveDate};
 use paceborne_core::units::counted;
+use paceborne_words::say;
 use serde::Serialize;
 
 /// A steady change, with the range that holds the true one in about 95 of 100 cases.
@@ -37,7 +38,7 @@ pub fn change(days: &Numbers, from: NaiveDate, to: NaiveDate) -> Result<Change, 
     if points.len() < LEAST || span < 13.0 {
         return Err(Missing::new(
             "Change over time",
-            format!(
+            say!(
                 "{} a value. {LEAST} days over two weeks or more are needed.",
                 counted(points.len(), "day has", "days have")
             ),

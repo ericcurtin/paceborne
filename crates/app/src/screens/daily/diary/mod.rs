@@ -19,6 +19,7 @@ use chrono::Timelike as _;
 use dioxus::prelude::*;
 use paceborne_core::units::Scales;
 use paceborne_diary::{glucose::MG, mood, record, Entry, Item};
+use paceborne_words::{rsx, say};
 
 pub mod clinic;
 pub mod cycle;
@@ -65,9 +66,9 @@ pub fn weight_text(kg: f64, scales: Scales) -> String {
 
 pub fn glucose_text(mmol: f64, mg: bool) -> String {
     if mg {
-        format!("{:.0} mg/dL", mmol * MG)
+        say!("{:.0} mg/dL", mmol * MG)
     } else {
-        format!("{mmol:.1} mmol/L")
+        say!("{mmol:.1} mmol/L")
     }
 }
 
@@ -77,11 +78,11 @@ pub fn line(e: &Entry, scales: Scales, names: &dyn Fn(&str) -> Option<String>) -
         Item::Water(d) => (Icon::Water, "water", d.what.name().to_string(), scales.drink(d.ml)),
         Item::Meal(m) => {
             let from = food::amount_or_app(m);
-            let kcal = m.nutrients().kcal.map(|k| format!("{k:.0} kcal")).unwrap_or("energy not known".into());
+            let kcal = m.nutrients().kcal.map(|k| say!("{k:.0} kcal")).unwrap_or("energy not known".into());
             (Icon::Food, "lamp", m.name.clone(), format!("{}, {from}, {kcal}", m.meal.name()))
         }
         Item::Weight(w) => {
-            let fat = w.fat.map(|f| format!("{f:.1} % body fat")).unwrap_or_default();
+            let fat = w.fat.map(|f| say!("{f:.1} % body fat")).unwrap_or_default();
             (Icon::Scale, "", weight_text(w.kg, scales), if fat.is_empty() { "Weight".into() } else { fat })
         }
         Item::Measure(m) => {
@@ -93,14 +94,14 @@ pub fn line(e: &Entry, scales: Scales, names: &dyn Fn(&str) -> Option<String>) -
             let text = joined(vec![mucus, test.unwrap_or("").into(), s.symptoms.join(", ")]);
             let flow = match s.flow {
                 paceborne_diary::cycle::Flow::None => "No bleeding".to_string(),
-                f => format!("Period, {}", f.name().to_lowercase()),
+                f => say!("Period, {}", f.name().to_lowercase()),
             };
             (Icon::Moon, "heart", flow, text)
         }
         Item::Glucose(g) => (Icon::Water, "heart", glucose_text(g.mmol, scales.mg), g.moment.name().to_string()),
         Item::Pressure(p) => {
-            let pulse = p.pulse.map(|p| format!(", pulse {p}")).unwrap_or_default();
-            (Icon::Heart, "heart", format!("{:.0}/{:.0} mmHg", p.upper, p.lower), format!("Blood pressure{pulse}"))
+            let pulse = p.pulse.map(|p| say!(", pulse {p}")).unwrap_or_default();
+            (Icon::Heart, "heart", format!("{:.0}/{:.0} mmHg", p.upper, p.lower), say!("Blood pressure{pulse}"))
         }
         Item::Dose(d) => {
             let name = names(&d.medicine).unwrap_or("A medicine that was deleted".into());
@@ -123,7 +124,7 @@ pub fn line(e: &Entry, scales: Scales, names: &dyn Fn(&str) -> Option<String>) -
             let (value, unit) = crate::screens::health::shown(v.vital, v.value, None, scales);
             (crate::screens::health::kind_icon(v.vital).0, "heart", format!("{value} {unit}"), v.vital.name().into())
         }
-        Item::Calm(c) => (Icon::Lungs, "water", c.what.clone(), format!("{:.0} min", c.minutes)),
+        Item::Calm(c) => (Icon::Lungs, "water", c.what.clone(), say!("{:.0} min", c.minutes)),
     };
     let text = if e.note.is_empty() { text } else { joined(vec![text, e.note.clone()]) };
     Line { icon, tone, title, text }
@@ -233,7 +234,7 @@ pub fn DiaryPage() -> Element {
                     Row { icon: Icon::Water, tone: "heart", title: "Blood glucose", onclick: go(Page::Glucose) }
                     Row { icon: Icon::Pulse, tone: "heart", title: "Heart traces and notices", text: "What your watch recorded and found", onclick: go(Page::Rhythm) }
                     Row { icon: Icon::Pulse, tone: "heart", title: "Other values", text: "Resting heart rate, oxygen, temperature and more", onclick: go(Page::Vitals) }
-                    Row { icon: Icon::Book, title: "Health records", text: if due > 0 { format!("{due} due soon") } else { "Vaccinations, allergies, visits, emergency card".to_string() }, onclick: go(Page::Records) }
+                    Row { icon: Icon::Book, title: "Health records", text: if due > 0 { say!("{due} due soon") } else { "Vaccinations, allergies, visits, emergency card".to_string() }, onclick: go(Page::Records) }
                 }
             }
         }

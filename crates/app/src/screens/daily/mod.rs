@@ -6,6 +6,7 @@ use crate::model::{App, Screen};
 use dioxus::prelude::*;
 use paceborne_diary::food::Meal;
 use paceborne_health::Kind;
+use paceborne_words::rsx;
 
 pub mod aims;
 mod bedside;

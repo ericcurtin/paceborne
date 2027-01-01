@@ -24,6 +24,7 @@ use paceborne_device::Load;
 use paceborne_session::{MissionState, Notice, State, Target};
 use paceborne_story::{base::item_name, library::library};
 use paceborne_tracker::{link::Ask, DeviceState, Status};
+use paceborne_words::{rsx, say};
 
 #[component]
 pub fn Live() -> Element {
@@ -90,7 +91,7 @@ pub fn Live() -> Element {
                     p { class: "big",
                         match w.left {
                             Some(Length::Seconds(s)) => clock(s),
-                            Some(Length::Meters(m)) => format!("{} m", m.round()),
+                            Some(Length::Meters(m)) => say!("{} m", m.round()),
                             _ => match w.station.as_ref().map(|s| s.load(weights).replace(" kg", "\u{a0}kg").replace(" lb", "\u{a0}lb")).filter(|l| !l.is_empty()) {
                                 Some(load) => load,
                                 None => "As long as you like".into(),
@@ -121,10 +122,10 @@ pub fn Live() -> Element {
 #[component]
 fn Towards(target: Target, done: f64, seconds: f64, units: Units) -> Element {
     let (all, text) = match target {
-        Target::Seconds(s) => (s, format!("{} of {}", clock(done), clock(s))),
-        Target::Meters(m) => (m, format!("{} of {}", units.distance(done), units.distance_named(m))),
-        Target::Kcal(kcal) => (kcal, format!("{done:.0} of {kcal:.0} kcal")),
-        Target::Minutes(minutes, _) => (minutes, format!("{done:.0} of {minutes:.0} intensity minutes")),
+        Target::Seconds(s) => (s, say!("{} of {}", clock(done), clock(s))),
+        Target::Meters(m) => (m, say!("{} of {}", units.distance(done), units.distance_named(m))),
+        Target::Kcal(kcal) => (kcal, say!("{done:.0} of {kcal:.0} kcal")),
+        Target::Minutes(minutes, _) => (minutes, say!("{done:.0} of {minutes:.0} intensity minutes")),
     };
     let share = (done / all.max(1.0) * 100.0).min(100.0);
     // The first few hundred metres say nothing about the rest.
@@ -153,12 +154,12 @@ fn Cell(name: String, value: String, #[props(default)] tone: String) -> Element 
 fn Keeping(goal: Goal, side: i8, sport: paceborne_core::Sport, units: Units) -> Element {
     let (range, low, high) = match goal {
         Goal::Speed(low, high) => (
-            format!("{} to {} {}", units.rate(sport, Some(low)), units.rate(sport, Some(high)), units.rate_name(sport)),
+            say!("{} to {} {}", units.rate(sport, Some(low)), units.rate(sport, Some(high)), units.rate_name(sport)),
             "Faster",
             "Slower",
         ),
-        Goal::Heart(low, high) => (format!("{low} to {high} beats a minute"), "A little harder", "Easier"),
-        Goal::Power(low, high) => (format!("{low} to {high} watts"), "A little harder", "Easier"),
+        Goal::Heart(low, high) => (say!("{low} to {high} beats a minute"), "A little harder", "Easier"),
+        Goal::Power(low, high) => (say!("{low} to {high} watts"), "A little harder", "Easier"),
     };
     rsx! {
         div { class: if side == 0 { "keeping" } else { "keeping off" },
@@ -350,17 +351,17 @@ fn notice(n: &Notice, units: Units) -> Option<String> {
     Some(match n {
         Notice::Found(item, 1) => format!("+ {}", item_name(item)),
         Notice::Found(item, n) => format!("+ {n} {}", item_name(item)),
-        Notice::Lost(item) => format!("Lost: {}", item_name(item)),
+        Notice::Lost(item) => say!("Lost: {}", item_name(item)),
         Notice::Escaped => "You got away".into(),
         Notice::Caught => "They caught up".into(),
         Notice::Unseen => "Nobody saw how fast you were".into(),
         Notice::CalledOff => "They turned back. Mind the road.".into(),
         Notice::Codex(page) => {
-            format!("New page: {}", library().codex.iter().find(|p| p.id == *page).map_or(page.as_str(), |p| &p.title))
+            say!("New page: {}", library().codex.iter().find(|p| p.id == *page).map_or(page.as_str(), |p| &p.title))
         }
         Notice::TurnRound => "Turn round here".into(),
         Notice::Drink => "Time to drink".into(),
-        Notice::Lap(n, meters, seconds) => format!("Lap {n}: {} in {}", units.distance_named(*meters), clock(*seconds)),
+        Notice::Lap(n, meters, seconds) => say!("Lap {n}: {} in {}", units.distance_named(*meters), clock(*seconds)),
     })
 }
 

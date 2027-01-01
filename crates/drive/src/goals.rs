@@ -6,6 +6,7 @@ use chrono::{Days, NaiveDate, Weekday};
 use paceborne_core::Units;
 use paceborne_health::stats::quantile;
 use paceborne_train::totals::{day_streak, Period, Streak};
+use paceborne_words::say;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -110,7 +111,7 @@ impl Goal {
     /// A short line for the moment when it is reached. Nothing before and nothing twice.
     pub fn celebrate(&self, before: f64, after: f64, units: Units) -> Option<String> {
         let now = before < self.target && after >= self.target;
-        now.then(|| format!("Goal reached: {} {}.", self.what.text(self.target, units), self.every.name()))
+        now.then(|| say!("Goal reached: {} {}.", self.what.text(self.target, units), self.every.name()))
     }
 
     /// Nothing has ever arrived that could count for it.
@@ -121,15 +122,15 @@ impl Goal {
     /// What is left, in words.
     pub fn text(&self, p: &Progress, units: Units) -> String {
         if p.is_reached() {
-            return format!("Reached with {}.", self.what.text(p.done, units));
+            return say!("Reached with {}.", self.what.text(p.done, units));
         }
         let left = self.what.text(p.target - p.done, units);
         match (self.every, p.days_left) {
-            (Every::Day, _) => format!("{left} to go today."),
-            (_, 1) => format!("{left} to go, and today is the last day."),
+            (Every::Day, _) => say!("{left} to go today."),
+            (_, 1) => say!("{left} to go, and today is the last day."),
             // Half an activity a day says nothing.
-            (_, n) if self.what.is_counted() && p.per_day < 1.0 => format!("{left} to go in {n} days."),
-            (_, n) => format!("{left} to go in {n} days, {} each day.", self.what.text(p.per_day, units)),
+            (_, n) if self.what.is_counted() && p.per_day < 1.0 => say!("{left} to go in {n} days."),
+            (_, n) => say!("{left} to go in {n} days, {} each day.", self.what.text(p.per_day, units)),
         }
     }
 }

@@ -21,13 +21,14 @@ use paceborne_train::{
     best::{self, Kind, Mark},
     critical, insight, strengths,
 };
+use paceborne_words::{rsx, say};
 
 pub fn text_of(mark: &Mark, units: Units) -> String {
     match mark.kind {
         Kind::RunTime(_) | Kind::RideTime(_) | Kind::SportTime(..) => clock(mark.value),
         Kind::LongestRun | Kind::LongestRide | Kind::LongestWalk | Kind::Longest(_) => units.distance_named(mark.value),
         Kind::BiggestClimb | Kind::MostClimbing => units.height(mark.value),
-        Kind::Power(_) => format!("{:.0} W", mark.value),
+        Kind::Power(_) => say!("{:.0} W", mark.value),
     }
 }
 
@@ -46,9 +47,9 @@ fn group(kind: &Kind) -> usize {
 
 fn time_name(seconds: u32) -> String {
     match seconds {
-        s if s < 60 => format!("{s} s"),
-        s if s < 3600 => format!("{} min", s / 60),
-        s => format!("{} h", f64::from(s) / 3600.0),
+        s if s < 60 => say!("{s} s"),
+        s if s < 3600 => say!("{} min", s / 60),
+        s => say!("{} h", f64::from(s) / 3600.0),
     }
 }
 
@@ -134,7 +135,7 @@ fn Power(curve: Vec<(u32, f64)>, fresh: Vec<(u32, f64)>, name: String) -> Elemen
             name: name.into(),
             tone,
             values: curve.iter().map(|(t, _)| at(*t)).collect(),
-            texts: curve.iter().map(|(t, _)| at(*t).map_or_else(String::new, |w| format!("{w:.0} W"))).collect(),
+            texts: curve.iter().map(|(t, _)| at(*t).map_or_else(String::new, |w| say!("{w:.0} W"))).collect(),
         }
     };
     let mut series = vec![of(&curve, &name, "one")];
@@ -145,7 +146,7 @@ fn Power(curve: Vec<(u32, f64)>, fresh: Vec<(u32, f64)>, name: String) -> Elemen
     let names: Vec<String> = curve.iter().map(|(t, _)| time_name(*t)).collect();
     let each = curve.len().div_ceil(5).max(1);
     let marks: Vec<_> = names.iter().cloned().enumerate().step_by(each).collect();
-    let grid = ticks(0.0, high).into_iter().map(|v| (v, format!("{v:.0} W"))).collect::<Vec<_>>();
+    let grid = ticks(0.0, high).into_iter().map(|v| (v, say!("{v:.0} W"))).collect::<Vec<_>>();
     let start = curve.iter().position(|(t, _)| *t == 1200);
     let model = critical::critical_power(if fresh.len() > 2 { &fresh } else { &curve });
     let threshold = training.who.read().threshold_power;

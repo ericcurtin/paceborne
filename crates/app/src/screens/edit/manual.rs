@@ -6,6 +6,7 @@ use crate::{
 use chrono::{Local, NaiveDate, NaiveTime, Offset as _, TimeZone as _, Timelike as _};
 use dioxus::prelude::*;
 use paceborne_core::{splits::calories, sport::Rate, Activity, Sport, Summary};
+use paceborne_words::{rsx, say};
 
 /// `45` are minutes, `1:05` hours and minutes, `42:10` minutes and seconds, `1:02:30` all three.
 pub fn seconds(text: &str) -> Option<f64> {
@@ -64,7 +65,7 @@ pub fn Manual() -> Element {
         };
         let speed = (meters > 0.0).then_some(meters / moving_s);
         if speed.is_some_and(|v| v > f64::from(sport.top_speed())) {
-            return Err(format!(
+            return Err(say!(
                 "That is too fast for {}. Look at the time and the distance.",
                 sport.name().to_lowercase()
             ));

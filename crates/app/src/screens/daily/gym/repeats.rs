@@ -7,6 +7,7 @@ use crate::{
 };
 use dioxus::prelude::*;
 use paceborne_gym::repeats::{made_up, place, Counter};
+use paceborne_words::{rsx, say};
 use std::time::Duration;
 
 /// Sends the acceleration with its time every tenth of a second, also when there is none. One
@@ -106,7 +107,7 @@ pub fn Repeats(name: String, all: u32, counter: CopyValue<Option<Counter>>, onfu
         p { class: "play-count", role: "timer", "{n}" small { " of {all}" } }
         p { class: "fine", "aria-live": "polite",
             match *state.read() {
-                State::Waits => format!("{how} Then be still for a second."),
+                State::Waits => say!("{how} Then be still for a second."),
                 State::Counts => "Go. Each repetition is counted.".into(),
                 State::Deaf => "This device does not tell how it moves, so count yourself.".into(),
             }

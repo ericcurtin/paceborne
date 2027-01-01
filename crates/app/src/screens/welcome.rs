@@ -2,6 +2,7 @@
 use super::settings::BodyFields;
 use crate::{app::Mark, model::App};
 use dioxus::prelude::*;
+use paceborne_words::rsx;
 
 #[component]
 pub fn Welcome() -> Element {

@@ -26,6 +26,7 @@ use paceborne_diary::{
     Item,
 };
 use paceborne_health::{Kind, Numbers};
+use paceborne_words::{rsx, say};
 
 #[component]
 pub fn PressurePage() -> Element {
@@ -81,9 +82,9 @@ pub fn PressurePage() -> Element {
                     section { class: "card",
                         h2 { "The last 30 days" }
                         h3 { "Upper value" }
-                        Trend { name: "Upper value", dots: dots(&up, 30, |v| format!("{v:.0} mmHg")), tone: "heart", height: 110 }
+                        Trend { name: "Upper value", dots: dots(&up, 30, |v| say!("{v:.0} mmHg")), tone: "heart", height: 110 }
                         h3 { "Lower value" }
-                        Trend { name: "Lower value", dots: dots(&low, 30, |v| format!("{v:.0} mmHg")), tone: "heart", height: 110 }
+                        Trend { name: "Lower value", dots: dots(&low, 30, |v| say!("{v:.0} mmHg")), tone: "heart", height: 110 }
                     }
                 }
             }
@@ -92,7 +93,7 @@ pub fn PressurePage() -> Element {
                     h2 { "Average of the last seven days" }
                     if let Some(w) = week {
                         p { class: "big mid", "{w.upper:.0}/{w.lower:.0} " small { "mmHg" } }
-                        p { class: "muted", {format!("{} on {}", crate::ui::counted(w.readings, "reading", "readings"), crate::ui::counted(w.days, "day", "days"))} }
+                        p { class: "muted", {say!("{} on {}", crate::ui::counted(w.readings, "reading", "readings"), crate::ui::counted(w.days, "day", "days"))} }
                         match w.class {
                             Some(c) => rsx! { h3 { "{c.name()}" } p { class: if c == Class::High { "care" }, "{c.text()}" } },
                             None => rsx! { p { class: "muted", "Too few readings to say more. Two or more on at least three days are needed." } },

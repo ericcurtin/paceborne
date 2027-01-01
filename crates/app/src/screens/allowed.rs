@@ -13,6 +13,7 @@ use crate::{
 };
 use dioxus::prelude::*;
 use paceborne_food::lookup;
+use paceborne_words::{rsx, say};
 
 struct Permission {
     icon: Icon,
@@ -133,7 +134,7 @@ pub fn Allowed() -> Element {
                     weather::Setting {}
                     weather::DaySetting {}
                     Switch { title: "Look up barcodes", text: lookup::WHAT_IS_SENT, on: lookup_on, onchange: move |on| daily.set(|s| s.lookup.on = on) }
-                    Row { icon: Icon::Speech, title: "Ask a language model", text: if chat.is_empty() { "At an address that you enter. You see what is sent.".to_string() } else { format!("At {chat}") }, value: if chat.is_empty() { "Off" } else { "On" }, onclick: move |()| app.open(Screen::Daily(daily::Page::Chat)) }
+                    Row { icon: Icon::Speech, title: "Ask a language model", text: if chat.is_empty() { "At an address that you enter. You see what is sent.".to_string() } else { say!("At {chat}") }, value: if chat.is_empty() { "Off" } else { "On" }, onclick: move |()| app.open(Screen::Daily(daily::Page::Chat)) }
                     Row { icon: Icon::Link, title: "Other assistants", text: "A program on this device can ask for values that you tick.", value: if open { "Open" } else { "Closed" }, onclick: move |()| app.open(Screen::Daily(daily::Page::Open)) }
                     Row { icon: Icon::People, title: "Friends and clubs", text: "A server that you choose gets only what you share.", value: if friends.is_in() { "On" } else { "Off" }, onclick: move |()| app.open(Screen::Friends(friends::Page::Home)) }
                     Row { icon: Icon::Voice, title: "Voices", text: "Loaded once when you ask for them. Nothing about you is sent.", onclick: move |()| app.open(Screen::Voices) }

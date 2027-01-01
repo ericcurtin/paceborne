@@ -15,6 +15,7 @@ use crate::{
 use dioxus::prelude::*;
 use paceborne_core::{units::duration, Activity};
 use paceborne_store::{people, Store};
+use paceborne_words::{rsx, say};
 
 #[derive(Clone, PartialEq)]
 struct Person {
@@ -46,7 +47,7 @@ fn week(app: App, all: &[Activity]) -> String {
         return "Nothing yet this week".into();
     }
     let meters: f64 = these.iter().map(|a| a.summary.meters).sum();
-    let mut text = format!("This week: {}", counted(these.len(), "activity", "activities"));
+    let mut text = say!("This week: {}", counted(these.len(), "activity", "activities"));
     if meters >= 100.0 {
         text = format!("{text}, {}", app.profile.peek().units.distance_named(meters));
     }
@@ -84,7 +85,7 @@ pub fn PeoplePage() -> Element {
         adds.set(false);
         match people::add(&app.dir(), name.peek().trim()) {
             Ok(number) => turn.to(app, number),
-            Err(e) => app.warn(format!("This did not work: {e}.")),
+            Err(e) => app.warn(say!("This did not work: {e}.")),
         }
     };
     let list = match &*all.read() {
@@ -134,12 +135,12 @@ pub fn PeoplePage() -> Element {
             }
         }
         if let Some((number, name)) = asked() {
-            Sheet { title: if name.is_empty() { "Take out the person without a name".into() } else { format!("Take out: {name}") }, onclose: move |()| asked.set(None),
+            Sheet { title: if name.is_empty() { "Take out the person without a name".into() } else { say!("Take out: {name}") }, onclose: move |()| asked.set(None),
                 div { class: "form",
                     p { "Everything of this person goes: activities, health values, the diary and the story. A backup made before, under Your data, could bring it back." }
                     button { class: "button bad", onclick: move |_| {
                         asked.set(None);
-                        if let Err(e) = people::remove(&app.dir(), number) { app.warn(format!("This did not work: {e}.")); }
+                        if let Err(e) = people::remove(&app.dir(), number) { app.warn(say!("This did not work: {e}.")); }
                         all.set(look(app));
                     }, "Yes, delete for good" }
                     button { class: "button second", onclick: move |_| asked.set(None), "Keep it" }

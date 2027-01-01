@@ -5,6 +5,7 @@ use chrono::NaiveDate;
 use paceborne_core::{units, Units};
 use paceborne_health::Numbers;
 use paceborne_train::totals::Entry;
+use paceborne_words::say;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -101,9 +102,9 @@ impl What {
             What::Active => many("active minute", "active minutes"),
             What::Calm => many("calm minute", "calm minutes"),
             What::Hours => many("hour", "hours"),
-            What::Energy => format!("{} kcal", units::count(value.round() as i64)),
+            What::Energy => say!("{} kcal", units::count(value.round() as i64)),
             What::Sleep | What::Minutes => units::duration(value * 60.0),
-            What::Water => format!("{:.1} l", value / 1000.0),
+            What::Water => say!("{:.1} l", value / 1000.0),
             What::Sets => many("set", "sets"),
             What::Missions => many("mission", "missions"),
             What::Activities => many("activity", "activities"),

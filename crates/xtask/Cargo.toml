@@ -11,8 +11,12 @@ repository.workspace = true
 publish = false
 
 [dependencies]
+paceborne-words.workspace = true
 png = "0.18"
+proc-macro2 = { version = "1", features = ["span-locations"] }
+quote = "1"
 serde = { workspace = true }
 serde_json = { workspace = true }
 sha2 = "0.11"
+syn = { version = "2", default-features = false, features = ["parsing", "printing"] }
 toml = "1"

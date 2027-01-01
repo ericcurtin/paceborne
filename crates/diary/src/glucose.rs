@@ -2,6 +2,7 @@
 //! Blood glucose. The app keeps and counts, it advises nothing about food or insulin.
 
 use paceborne_health::{Figure, Missing};
+use paceborne_words::say;
 use serde::{Deserialize, Serialize};
 
 /// Milligrams a decilitre for one millimole a litre.
@@ -97,7 +98,7 @@ pub fn indicator(values: &[(i64, f64)]) -> Figure {
     let quarters: std::collections::BTreeSet<i64> = values.iter().map(|v| v.0.div_euclid(900_000)).collect();
     let share = quarters.len() as f64 / (14.0 * 96.0);
     if share < 0.7 {
-        let why = format!("a sensor worn for 14 days is needed. {:.0}% of that time is there.", share * 100.0);
+        let why = say!("a sensor worn for 14 days is needed. {:.0}% of that time is there.", share * 100.0);
         return Figure::none("glucose-indicator", "%", vec![Missing::new("Glucose values", why)]);
     }
     let mean = values.iter().map(|v| v.1).sum::<f64>() / values.len() as f64;

@@ -4,6 +4,7 @@
 use crate::{model::App, net};
 use dioxus::{core::spawn_forever, prelude::*};
 use paceborne_social::{outgoing::Hide, Call, Greeting, Me, Pass, Refused, Seen, Why, VERSION};
+use paceborne_words::say;
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, fmt::Display};
 
@@ -80,9 +81,8 @@ pub async fn ask<C: Call>(
             no(Why::Broken, "The server answered with something else. Its version may not fit to this app.")
         });
     }
-    Err(serde_json::from_str(&text).unwrap_or_else(|_| {
-        no(Why::Broken, &format!("There is no Paceborne server at this address (answer {status})."))
-    }))
+    Err(serde_json::from_str(&text)
+        .unwrap_or_else(|_| no(Why::Broken, &say!("There is no Paceborne server at this address (answer {status})."))))
 }
 
 /// Says hello, and finds out whether the two fit together.

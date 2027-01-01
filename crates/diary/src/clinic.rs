@@ -8,6 +8,7 @@ use crate::{
     record::{Record, What},
 };
 use chrono::NaiveDate;
+use paceborne_words::say;
 use serde_json::Value;
 use std::collections::BTreeMap;
 
@@ -128,7 +129,7 @@ fn when(r: &Value, names: &[&str]) -> (Option<NaiveDate>, Option<String>) {
     let Some(text) = found else { return (None, None) };
     match text.get(..10).and_then(|t| t.parse().ok()) {
         Some(day) => (Some(day), None),
-        None => (None, Some(format!("Date: {text}."))),
+        None => (None, Some(say!("Date: {text}."))),
     }
 }
 
@@ -163,7 +164,7 @@ fn records(kind: &str, r: &Value) -> Vec<Record> {
                     .or_else(|| dose[format!("{n}String")].as_str().map(String::from))
             };
             let dose = match (count("doseNumber"), count("seriesDoses")) {
-                (Some(n), Some(of)) => format!("{n} of {of}"),
+                (Some(n), Some(of)) => say!("{n} of {of}"),
                 (Some(n), None) => n,
                 _ => String::new(),
             };
@@ -202,7 +203,7 @@ fn records(kind: &str, r: &Value) -> Vec<Record> {
 /// Whether it is over, as the clinic wrote it.
 fn state(r: &Value) -> Option<String> {
     let code = r["clinicalStatus"]["coding"][0]["code"].as_str()?;
-    matches!(code, "resolved" | "inactive" | "remission").then(|| format!("The clinic calls it {code}."))
+    matches!(code, "resolved" | "inactive" | "remission").then(|| say!("The clinic calls it {code}."))
 }
 
 fn observation(r: &Value) -> Vec<Record> {
@@ -236,7 +237,7 @@ fn observation(r: &Value) -> Vec<Record> {
             _ if words_of.is_some() => What::Other,
             _ => return None,
         };
-        let result = words_of.map(|w| format!("Result: {w}."));
+        let result = words_of.map(|w| say!("Result: {w}."));
         let note = [result, vague.clone(), Some(NOTE.into())].into_iter().flatten().collect::<Vec<_>>().join(" ");
         Some(Record { id, title, day, note, emergency: false, what })
     };
@@ -280,7 +281,7 @@ fn medicine(r: &Value, names: &BTreeMap<String, String>, today: NaiveDate) -> Op
         to,
         left: None,
         pieces: None,
-        note: from.map_or_else(|| NOTE.into(), |day| format!("{NOTE} Since {day}.")),
+        note: from.map_or_else(|| NOTE.into(), |day| say!("{NOTE} Since {day}.")),
     })
 }
 

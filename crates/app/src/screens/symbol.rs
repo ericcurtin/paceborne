@@ -3,6 +3,7 @@
 
 use crate::system;
 use dioxus::prelude::*;
+use paceborne_words::rsx;
 use serde_json::json;
 
 /// Name, title, sky at the top and the bottom, path and light: as in `xtask/src/icon.rs`.

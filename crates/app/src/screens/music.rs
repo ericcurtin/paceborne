@@ -18,6 +18,7 @@ use paceborne_audio::{songs, Playing, RATES, USUAL};
 use paceborne_session::Music;
 use paceborne_store::profile::Headset;
 use paceborne_tracker::link::{Ask, MusicAsk};
+use paceborne_words::{rsx, say};
 use std::path::{Path, PathBuf};
 
 pub fn name(music: Music) -> &'static str {
@@ -137,8 +138,8 @@ fn Files(mixed: bool) -> Element {
         let left = tokio::task::spawn_blocking(move || keep(&dir, &picked, system::IS_PHONE)).await.unwrap_or_default();
         busy.set(false);
         if let Some(first) = left.first() {
-            let more = if left.len() > 1 { format!(" and {} more", left.len() - 1) } else { String::new() };
-            app.warn(format!(
+            let more = if left.len() > 1 { say!(" and {} more", left.len() - 1) } else { String::new() };
+            app.warn(say!(
                 "{first}{more} cannot be played. MP3, M4A, AAC, FLAC, OGG and WAV can, without copy protection."
             ));
         }
@@ -183,7 +184,7 @@ pub fn Strip(playing: Playing) -> Element {
     let app = use_context::<App>();
     let title = match (&playing.title, playing.rate) {
         (Some(title), _) => title.clone(),
-        (_, Some(rate)) => format!("{rate} steps a minute"),
+        (_, Some(rate)) => say!("{rate} steps a minute"),
         _ => "Your music".into(),
     };
     let stopped = playing.stopped;

@@ -16,6 +16,7 @@ use crate::{
 use dioxus::prelude::*;
 use paceborne_formats::course::Course;
 use paceborne_social::*;
+use paceborne_words::rsx;
 
 const PAGE: usize = 50;
 

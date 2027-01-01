@@ -2,6 +2,7 @@
 use super::{monday, sessions, Aim, Kind, Phase, Plan, PlanWeek, Session, Setup};
 use chrono::{Datelike, Days, NaiveDate, Weekday};
 use paceborne_core::{units::duration, workout::Workout};
+use paceborne_words::{say, Dated};
 
 /// The most that one week may have more than the last full one.
 const GROWTH: f64 = 0.10;
@@ -90,7 +91,7 @@ fn place(sessions: &[Session], i: usize) -> String {
             sessions.iter().filter(|o| o.day < s.day && o.kind.is_long()).map(|o| o.minutes).fold(0.0, f64::max);
         return match s.minutes - before {
             _ if before == 0.0 => String::new(),
-            more if more >= 1.0 => format!("Your longest so far, by {more} min."),
+            more if more >= 1.0 => say!("Your longest so far, by {more} min."),
             _ => "Shorter than your longest, so that you stay fresh.".into(),
         };
     }
@@ -98,11 +99,7 @@ fn place(sessions: &[Session], i: usize) -> String {
         let next =
             sessions.iter().filter(week).filter(|o| o.day > s.day && !matches!(o.kind, Kind::Easy | Kind::Strides));
         if let Some(n) = next.min_by_key(|o| o.day) {
-            return format!(
-                "Easy, so that you are fresh on {} ({}).",
-                n.day.format("%A"),
-                n.kind.name().to_lowercase()
-            );
+            return say!("Easy, so that you are fresh on {} ({}).", n.day.said("%A"), n.kind.name().to_lowercase());
         }
     }
     String::new()
@@ -128,7 +125,7 @@ fn weeks(setup: &mut Setup, advice: &mut Vec<String>) -> Vec<PlanWeek> {
         None => usual,
     };
     if count < least {
-        advice.push(format!(
+        advice.push(say!(
             "There are only {count} weeks until the event, and {least} or more are better. Take it as a day to enjoy \
              and not as a day for a record."
         ));
@@ -137,7 +134,7 @@ fn weeks(setup: &mut Setup, advice: &mut Vec<String>) -> Vec<PlanWeek> {
         // Too early for this plan: it starts later.
         let wait = count - most;
         setup.start = first + Days::new(u64::from(wait) * 7);
-        advice.push(format!("The plan starts on {}, {most} weeks before the event.", setup.start.format("%-d %B")));
+        advice.push(say!("The plan starts on {}, {most} weeks before the event.", setup.start.said("%-d %B")));
         most
     } else {
         count.max(1)
@@ -181,12 +178,12 @@ fn too_early(setup: &Setup, minutes: &[(Phase, f64)], can_wait: bool) -> Option<
     (top < usual * 0.85).then(|| {
         let round = |m: f64| duration((m / 10.0).round() * 600.0).replace(' ', "\u{a0}");
         let kinder = if can_wait {
-            format!("More weeks, or the {before} plan first, would be kinder to your body.")
+            say!("More weeks, or the {before} plan first, would be kinder to your body.")
         } else {
-            format!("The {before} plan first would be kinder to your body.")
+            say!("The {before} plan first would be kinder to your body.")
         };
         let (top, usual) = (round(top), round(usual));
-        format!("From what you do now, the biggest week only grows to about {top}. Before {goal} about {usual} are usual. {kinder}")
+        say!("From what you do now, the biggest week only grows to about {top}. Before {goal} about {usual} are usual. {kinder}")
     })
 }
 
@@ -253,7 +250,7 @@ fn training_days(setup: &Setup, advice: &mut Vec<String>) -> TrainingDays {
     }
     free.retain(|d| *d != long);
     if free.len() + 1 < want {
-        advice.push(format!("{} days a week are free, so the plan uses these.", free.len() + 1));
+        advice.push(say!("{} days a week are free, so the plan uses these.", free.len() + 1));
     }
     // From a long list, the days that lie furthest apart stay.
     while free.len() + 1 > want {
@@ -322,29 +319,29 @@ fn why(setup: &Setup, weeks: &[PlanWeek], w: &PlanWeek) -> String {
     let last = w.number.checked_sub(2).map(|i| &weeks[i as usize]);
     match (w.phase, last) {
         (Phase::StepBack, _) => {
-            format!(
+            say!(
                 "Week {} of {all} is lighter, {now} in all, so that your body can use the training of the last weeks.",
                 w.number
             )
         }
-        (Phase::Taper, _) => format!("Week {} of {all} has less, {now} in all, so that you start rested.", w.number),
+        (Phase::Taper, _) => say!("Week {} of {all} has less, {now} in all, so that you start rested.", w.number),
         (Phase::Event, _) => "Event week: enough to stay loose, not enough to get tired.".into(),
         (_, None) if setup.aim == Aim::GetBack => {
-            format!("Week 1 brings back a part of what was usual before the break, {now} in all.")
+            say!("Week 1 brings back a part of what was usual before the break, {now} in all.")
         }
         (_, None) if setup.level.weekly > 30.0 => {
-            format!("Week 1 starts from the {} a week that you have done lately.", duration(setup.level.weekly * 60.0))
+            say!("Week 1 starts from the {} a week that you have done lately.", duration(setup.level.weekly * 60.0))
         }
-        (_, None) => format!("Week 1 starts gently with {now} in all."),
+        (_, None) => say!("Week 1 starts gently with {now} in all."),
         (_, Some(l)) if l.phase == Phase::StepBack => {
-            format!("Week {} of {all} goes on after the lighter week, with {now} in all.", w.number)
+            say!("Week {} of {all} goes on after the lighter week, with {now} in all.", w.number)
         }
-        (_, Some(l)) if w.minutes > l.minutes + 3.0 => format!(
+        (_, Some(l)) if w.minutes > l.minutes + 3.0 => say!(
             "Week {} of {all} adds {} to last week and comes to {now}.",
             w.number,
             duration((w.minutes - l.minutes) * 60.0)
         ),
-        _ => format!("Week {} of {all} stays at about {now}.", w.number),
+        _ => say!("Week {} of {all} stays at about {now}.", w.number),
     }
 }
 

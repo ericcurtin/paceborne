@@ -16,11 +16,12 @@ use chrono::{Datelike, Days, NaiveDate, Weekday};
 use dioxus::prelude::*;
 use paceborne_core::{units::duration, Sport, Units};
 use paceborne_train::totals::{by_period, log, sum, week_streak, Entry, Period, Totals};
+use paceborne_words::{rsx, say, Dated};
 
 fn line(t: &Totals, units: Units) -> String {
     let mut out = format!("{} \u{b7} {}", units.distance_named(t.meters), duration(t.moving_s));
     if t.ascent >= 50.0 {
-        out += &format!(" \u{b7} {} up", units.height(t.ascent));
+        out += &say!(" \u{b7} {} up", units.height(t.ascent));
     }
     out
 }
@@ -44,7 +45,7 @@ fn Commutes(year: i32) -> Element {
     if n == 0 {
         return rsx! {};
     }
-    let times = if n == 1 { "Once".to_string() } else { format!("{n} times") };
+    let times = if n == 1 { "Once".to_string() } else { say!("{n} times") };
     rsx! {
         section { class: "card",
             p { class: "muted", if year == today().year() { "Ways to work this year" } else { "Ways to work last year" } }
@@ -100,7 +101,7 @@ pub fn Log() -> Element {
             p { class: "muted", if fresh { "This year" } else { "Last year" } }
             dl { class: "stats",
                 Stat { name: "Distance", value: units.distance(year.meters), unit: units.long_name() }
-                Stat { name: "Time", value: if year.moving_s < 36_000.0 { duration(year.moving_s) } else { format!("{:.0} h", year.moving_s / 3600.0) } }
+                Stat { name: "Time", value: if year.moving_s < 36_000.0 { duration(year.moving_s) } else { say!("{:.0} h", year.moving_s / 3600.0) } }
                 Stat { name: "Activities", value: "{year.count}" }
                 Stat { name: "Weeks in a row", value: "{streak.now}" }
                 if streak.longest > streak.now { Stat { name: "Most weeks in a row", value: "{streak.longest}" } }
@@ -125,7 +126,7 @@ pub fn Log() -> Element {
                 for week in list {
                     div { key: "{week.start}", class: "log-week",
                         div { class: "log-head",
-                            b { if week.start == week_of(now) { "This week" } else { "{week.start.format(\"%-d %B\")}" } }
+                            b { if week.start == week_of(now) { "This week" } else { "{week.start.said(\"%-d %B\")}" } }
                             span { class: "fine", if week.totals.count > 0 { "{line(&week.totals, units)}" } else { "Rest" } }
                         }
                         div { class: "log-dots",
@@ -156,9 +157,9 @@ pub fn Log() -> Element {
                 for (start, t) in periods {
                     button { key: "{start}", class: "log-period", onclick: move |_| look_for(app, training, start.format(if month { "%B %Y" } else { "%Y" }).to_string(), *only.peek()),
                         span { class: "section-head", style: "margin:0",
-                            b { if month { "{start.format(\"%B %Y\")}" } else { "{start.format(\"%Y\")}" } }
+                            b { if month { "{start.said(\"%B %Y\")}" } else { "{start.format(\"%Y\")}" } }
                             span { class: "fine",
-                                match t.count { 0 => "No activity".into(), 1 => "1 activity".into(), n => format!("{n} activities") }
+                                match t.count { 0 => "No activity".into(), 1 => "1 activity".into(), n => say!("{n} activities") }
                             }
                         }
                         span { class: "meter", i { style: "width:{t.moving_s / most * 100.0:.0}%" } }

@@ -19,6 +19,7 @@ use paceborne_core::{
 };
 use paceborne_map::{frame::Tone, Overlay};
 use paceborne_social::*;
+use paceborne_words::{rsx, say};
 use std::time::Duration;
 
 /// Without a sign of life for this long, it is said.
@@ -79,7 +80,7 @@ pub fn LivesPage() -> Element {
                 if sending::allow(app, new.clone()) { watch.set(new); }
             } }
             if let Some(now) = watch.read().clone() {
-                Stepper { label: "Ends after", text: if now.hours == 1 { "1 hour".to_string() } else { format!("{} hours", now.hours) }, onstep: {
+                Stepper { label: "Ends after", text: if now.hours == 1 { "1 hour".to_string() } else { say!("{} hours", now.hours) }, onstep: {
                     let now = now.clone();
                     move |by: i32| {
                         let new = Some(Allowed { hours: (i32::from(now.hours) + by).clamp(1, 24) as u8, ..now.clone() });
@@ -130,7 +131,7 @@ fn Begin(onclose: EventHandler<()>) -> Element {
                 label { class: "field", span { "What are you up to? You may leave it empty." }
                     input { maxlength: "100", placeholder: "Long run by the river", initial_value: "{title}", oninput: move |e| title.set(e.value()) }
                 }
-                Stepper { label: "Ends after", text: if *hours.read() == 1 { "1 hour".to_string() } else { format!("{} hours", hours.read()) }, onstep: move |by: i32| { let h = (i32::from(*hours.peek()) + by).clamp(1, 24); hours.set(h as u8); } }
+                Stepper { label: "Ends after", text: if *hours.read() == 1 { "1 hour".to_string() } else { say!("{} hours", hours.read()) }, onstep: move |by: i32| { let h = (i32::from(*hours.peek()) + by).clamp(1, 24); hours.set(h as u8); } }
                 Switch { title: "End it with the activity", text: "Off: it goes on until the time above", on: *with_activity.read(), onchange: move |on| with_activity.set(on) }
                 Switch { title: "My followers see it", text: "Off: only those to whom you give the link", on: *followers.read(), onchange: move |on| followers.set(on) }
                 p { class: "fine", "While you record outside, your position, height and distance go to {friends.kept.read().title} about every 20 seconds. Your heart rate does not. It takes a little more of the battery." }

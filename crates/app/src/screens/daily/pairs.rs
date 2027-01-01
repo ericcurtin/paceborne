@@ -23,6 +23,7 @@ use paceborne_health::{
     pairs::{pair, Pair},
     Kind, Missing, Numbers,
 };
+use paceborne_words::{rsx, say};
 use std::collections::BTreeMap;
 
 /// How the second value is written.
@@ -37,7 +38,7 @@ impl Unit {
     fn text(self, v: f64, scales: Scales) -> String {
         match self {
             Unit::Time => hours_text(v),
-            Unit::Steps5 => format!("{v:.1} of 5"),
+            Unit::Steps5 => say!("{v:.1} of 5"),
             Unit::Of(kind) => {
                 let (value, unit) = crate::screens::health::shown(kind, v, None, scales);
                 format!("{value} {unit}").trim().into()

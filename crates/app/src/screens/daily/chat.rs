@@ -22,6 +22,7 @@ use paceborne_coach::{
     chat::{read, request, Data, Length, Message, Refused, Request, Share, Tone, Who, CARE, WHAT_IS_SENT},
 };
 use paceborne_store::profile::Sex;
+use paceborne_words::rsx;
 use std::path::{Path, PathBuf};
 
 /// The last chat, on this device only.

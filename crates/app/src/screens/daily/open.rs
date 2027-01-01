@@ -19,6 +19,7 @@ use paceborne_coach::{
     chat::Share,
     open::{self, answer, new_key, Head as Asked, PATH, PORT, WHAT_IS_OPEN},
 };
+use paceborne_words::rsx;
 use std::{io, net::Ipv4Addr, path::PathBuf, rc::Rc, time::Duration};
 use tokio::{
     io::{AsyncReadExt as _, AsyncWriteExt as _},

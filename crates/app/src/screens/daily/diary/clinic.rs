@@ -22,6 +22,7 @@ use paceborne_diary::{
     sheet,
 };
 use paceborne_files::pdf;
+use paceborne_words::{rsx, say};
 use std::rc::Rc;
 
 /// What the last file held, until it is kept or left.
@@ -97,9 +98,9 @@ fn sheet_of(bytes: &[u8]) -> Result<Found, &'static str> {
 fn as_printed(r: &Record) -> String {
     let What::Lab { value, unit, low, high } = &r.what else { return r.note.clone() };
     let range = match (low, high) {
-        (Some(l), Some(h)) => format!(", range {l} to {h}"),
-        (Some(l), None) => format!(", range from {l}"),
-        (None, Some(h)) => format!(", range up to {h}"),
+        (Some(l), Some(h)) => say!(", range {l} to {h}"),
+        (Some(l), None) => say!(", range from {l}"),
+        (None, Some(h)) => say!(", range up to {h}"),
         (None, None) => String::new(),
     };
     format!("{value} {unit}").trim_end().to_string() + &range
@@ -117,7 +118,7 @@ fn names(all: impl Iterator<Item = String>) -> String {
     out.truncate(6);
     let list = out.join(", ");
     if more > 0 {
-        format!("{list} and {more} more")
+        say!("{list} and {more} more")
     } else {
         list
     }
@@ -175,7 +176,7 @@ pub fn ClinicPage() -> Element {
         let records: Vec<_> = new.iter().filter(|r| !off.iter().any(|o| o == r.group())).cloned().collect();
         let pills = if off.iter().any(|o| o == "Medicines") { Vec::new() } else { pills.clone() };
         if daily.keep_all(&records) && daily.keep_all(&pills) {
-            app.say(format!("{} records added", records.len() + pills.len()));
+            app.say(say!("{} records added", records.len() + pills.len()));
             app.back();
             *FOUND.write() = None;
         }
@@ -228,11 +229,7 @@ fn SheetPage(found: Rc<Found>, day: Signal<String>, off: Signal<Vec<String>>) ->
             return app.warn("Every value is switched off.");
         }
         if daily.keep_all(&records) {
-            app.say(if records.len() == 1 {
-                "1 value added".into()
-            } else {
-                format!("{} values added", records.len())
-            });
+            app.say(if records.len() == 1 { "1 value added".into() } else { say!("{} values added", records.len()) });
             app.back();
             *FOUND.write() = None;
         }

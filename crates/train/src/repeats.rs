@@ -7,6 +7,7 @@ use paceborne_core::{
     track::Point,
     units::{clock, count, Units},
 };
+use paceborne_words::say;
 
 /// One fast part.
 #[derive(Clone, Debug, PartialEq)]
@@ -223,16 +224,16 @@ impl Repeats {
             let miles = (way / MILE).round();
             match round_way(way) {
                 _ if units == Units::Imperial && miles > 0.0 && (way / (miles * MILE) - 1.0).abs() <= 0.05 => {
-                    format!("{miles} mi")
+                    say!("{miles} mi")
                 }
-                m if m % 1000.0 == 0.0 => format!("{} km", m / 1000.0),
-                m => format!("{} m", count(m as i64)),
+                m if m % 1000.0 == 0.0 => say!("{} km", m / 1000.0),
+                m => say!("{} m", count(m as i64)),
             }
         } else {
             match round_time(median(times(&self.parts)).unwrap_or_default()) {
-                s if s % 60.0 == 0.0 => format!("{} min", s / 60.0),
-                s if s < 120.0 => format!("{s} s"),
-                s => format!("{} min", clock(s)),
+                s if s % 60.0 == 0.0 => say!("{} min", s / 60.0),
+                s if s < 120.0 => say!("{s} s"),
+                s => say!("{} min", clock(s)),
             }
         };
         format!("{} \u{d7} {each}", self.parts.len())

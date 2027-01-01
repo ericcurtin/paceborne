@@ -5,6 +5,7 @@ use crate::{
     ui::icons::{Glyph, Icon},
 };
 use dioxus::prelude::*;
+use paceborne_words::rsx;
 
 /// Opens how a number is worked out.
 #[component]

@@ -37,6 +37,7 @@ use paceborne_train::{
     race_view::RaceView,
     repeats::repeats,
 };
+use paceborne_words::{rsx, say, Dated};
 
 /// A mean for each of about 120 parts of the time.
 pub fn thin(points: &[Point], value: impl Fn(&Point) -> Option<f64>) -> Vec<Option<f64>> {
@@ -108,7 +109,7 @@ pub fn ActivityPage(id: String) -> Element {
     let whole = |seconds: f64| if a.sport.rate() == Rate::Speed { seconds } else { seconds.floor().max(1.0) };
     let best = quick.read().map_or(0.0, |q| q.meters / whole(q.seconds));
     let best = parts.iter().filter(|p| p.meters > units.long() * 0.98).filter_map(|p| p.speed()).fold(best, f64::max);
-    let when = local(a.start_ms, a.offset_min).format("%a, %-d %B %Y, %H:%M").to_string();
+    let when = local(a.start_ms, a.offset_min).said("%a, %-d %B %Y, %H:%M");
     let mut outcomes: Vec<Outcome> =
         a.extra.get("mission").and_then(|m| serde_json::from_value(m.clone()).ok()).into_iter().collect();
     if let Some(more) = a.extra.get("more_missions") {
@@ -211,20 +212,20 @@ pub fn ActivityPage(id: String) -> Element {
                         show: move |v| format!("{} {}", units.rate(sport, Some(v)), units.rate_name(sport)) }
                 }
                 if has(&heart) {
-                    Chart { title: "Heart rate", covers: 20.0, scale: Scale::Times(1.0), values: heart, tone: "heart", low: s.avg_heart.map_or_else(String::new, |h| format!("{} bpm on average", h.round())), seconds: s.elapsed_s, at,
-                        show: |v: f64| format!("{} bpm", v.round()) }
+                    Chart { title: "Heart rate", covers: 20.0, scale: Scale::Times(1.0), values: heart, tone: "heart", low: s.avg_heart.map_or_else(String::new, |h| say!("{} bpm on average", h.round())), seconds: s.elapsed_s, at,
+                        show: |v: f64| say!("{} bpm", v.round()) }
                 }
                 if has(&height) {
-                    Chart { title: "Height", covers: 20.0, scale: Scale::Times(if units == Units::Metric { 1.0 } else { 1.0 / 0.3048 }), values: height, tone: "move", low: s.ascent.map_or_else(String::new, |u| format!("{} up", units.height(u))), seconds: s.elapsed_s, at,
+                    Chart { title: "Height", covers: 20.0, scale: Scale::Times(if units == Units::Metric { 1.0 } else { 1.0 / 0.3048 }), values: height, tone: "move", low: s.ascent.map_or_else(String::new, |u| say!("{} up", units.height(u))), seconds: s.elapsed_s, at,
                         show: move |v| units.height(v) }
                 }
                 if has(&cadence) {
-                    Chart { title: "Cadence", covers: 20.0, scale: Scale::Times(1.0), values: cadence, tone: "water", low: s.avg_cadence.map_or_else(String::new, |c| format!("{} /min on average", c.round())), seconds: s.elapsed_s, at,
-                        show: |v: f64| format!("{} /min", v.round()) }
+                    Chart { title: "Cadence", covers: 20.0, scale: Scale::Times(1.0), values: cadence, tone: "water", low: s.avg_cadence.map_or_else(String::new, |c| say!("{} /min on average", c.round())), seconds: s.elapsed_s, at,
+                        show: |v: f64| say!("{} /min", v.round()) }
                 }
                 if has(&power) {
-                    Chart { title: "Power", covers: 40.0, scale: Scale::Times(1.0), values: power, tone: "lamp", low: s.avg_power.map_or_else(String::new, |w| format!("{} W on average", w.round())), seconds: s.elapsed_s, at,
-                        show: |v: f64| format!("{} W", v.round()) }
+                    Chart { title: "Power", covers: 40.0, scale: Scale::Times(1.0), values: power, tone: "lamp", low: s.avg_power.map_or_else(String::new, |w| say!("{} W on average", w.round())), seconds: s.elapsed_s, at,
+                        show: |v: f64| say!("{} W", v.round()) }
                 }
             }
         }
@@ -330,7 +331,7 @@ fn Chart(
     let marked: Option<usize> = (*at.read()).map(|i| i.min(last));
     let words = marked.map(|i| {
         let value = values.get(i).copied().flatten().map_or_else(|| "\u{2013}".to_string(), |v| show.call(v));
-        format!("{value} at {}", clock(seconds * i as f64 / last as f64))
+        say!("{value} at {}", clock(seconds * i as f64 / last as f64))
     });
     let grid = reach(&values, covers).map_or_else(Vec::new, |(least, most)| scale.grid(least, most));
     rsx! {
@@ -662,7 +663,7 @@ fn Laps(activity: Activity, units: Units) -> Element {
                                         small { "{goal_text(goal, sport, units)}: {verdict(l, goal)}" }
                                     }
                                 }
-                                td { {clock(if at_stations { whole(l) } else { l.moving_s })} }
+                                td { "{clock(if at_stations { whole(l) } else { l.moving_s })}" }
                                 if rated {
                                     td { "{units.distance(l.meters)}" }
                                     td { "{units.rate(sport, speed(l))}" }

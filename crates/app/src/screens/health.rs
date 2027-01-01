@@ -21,6 +21,7 @@ use dioxus::prelude::*;
 use paceborne_core::units::{count, Scales};
 use paceborne_diary::glucose::MG;
 use paceborne_health::{day::Heart, usual::Usual, Kind};
+use paceborne_words::{rsx, say};
 
 pub fn kind_icon(kind: Kind) -> (Icon, &'static str) {
     match kind {
@@ -73,9 +74,9 @@ pub fn heart_text(h: &Heart) -> String {
     let (low, high) = (h.low.round(), h.high.round());
     let at = clock(h.at_ms);
     if low == high {
-        format!("at {at}")
+        say!("at {at}")
     } else {
-        format!("at {at}, {low} to {high} today")
+        say!("at {at}, {low} to {high} today")
     }
 }
 
@@ -180,7 +181,8 @@ fn Scores(k: Keep, day: NaiveDate) -> Element {
         match missing {
             // The tile has the name already.
             Some(m) if ["Readiness", "Active minutes"].contains(&m.what) => {
-                let mut rest = m.why.chars();
+                let why = paceborne_words::value(&m.why);
+                let mut rest = why.chars();
                 rest.next().into_iter().flat_map(char::to_uppercase).chain(rest).collect()
             }
             Some(m) => m.text(),
@@ -219,7 +221,7 @@ fn Scores(k: Keep, day: NaiveDate) -> Element {
             ScoreTile { name: "Sleep", icon: Icon::Moon, tone: "sleep",
                 value: night.map(|n| hours_text(n.asleep())),
                 text: match (night, sleep.and_then(|s| s.figure.value)) {
-                    (Some(_), Some(v)) => format!("{}, {v:.0} of 100", sleep.map_or("", |s| s.word)),
+                    (Some(_), Some(v)) => say!("{}, {v:.0} of 100", sleep.map_or("", |s| s.word)),
                     (Some(_), None) => "No score".into(),
                     _ if night_open => "The night is not over yet".into(),
                     _ => "Nothing recorded for this night".into(),
@@ -232,8 +234,8 @@ fn Scores(k: Keep, day: NaiveDate) -> Element {
                 part: tension.and_then(|s| s.figure.value).unwrap_or(0.0) / 100.0,
                 onclick: move |()| daily::open(app, Page::Stress) }
             ScoreTile { name: "Active", icon: Icon::Go, tone: "move",
-                value: active.and_then(|a| a.figure.value).map(|v| format!("{v:.0} min")),
-                text: match active { Some(a) if a.figure.value.is_some() => format!("{goal:.0} min a day reach your goal"), other => why(other.and_then(|a| a.figure.missing.first())) },
+                value: active.and_then(|a| a.figure.value).map(|v| say!("{v:.0} min")),
+                text: match active { Some(a) if a.figure.value.is_some() => say!("{goal:.0} min a day reach your goal"), other => why(other.and_then(|a| a.figure.missing.first())) },
                 part: active.and_then(|a| a.figure.value).unwrap_or(0.0) / goal.max(1.0),
                 onclick: move |()| daily::open(app, Page::Active) }
         }
@@ -308,10 +310,10 @@ fn Tile(kind: Kind, value: f64, value2: Option<f64>, scales: Scales, usual: Opti
     let (text, unit) = shown(kind, value, value2, scales);
     let usually = match usual {
         Some((low, high)) if now => {
-            format!("So far. Usually {} to {}", shown(kind, low, None, scales).0, shown(kind, high, None, scales).0)
+            say!("So far. Usually {} to {}", shown(kind, low, None, scales).0, shown(kind, high, None, scales).0)
         }
         Some((low, high)) => {
-            format!("Usually {} to {}", shown(kind, low, None, scales).0, shown(kind, high, None, scales).0)
+            say!("Usually {} to {}", shown(kind, low, None, scales).0, shown(kind, high, None, scales).0)
         }
         None => String::new(),
     };

@@ -24,6 +24,7 @@ use paceborne_story::{
     library::library,
     walk::{walked, Walked, STEPS},
 };
+use paceborne_words::{rsx, say};
 
 pub const NAME: &str = "The Man on the Left";
 
@@ -44,11 +45,11 @@ pub fn TaleRow() -> Element {
         (Some(t), Some(k)) => {
             let w = so_far(t, k);
             let text = match w.open.len() {
-                n if n > t.read => format!("Part {} is open", t.read + 1),
+                n if n > t.read => say!("Part {} is open", t.read + 1),
                 n if n == parts => "You have read it all".to_string(),
-                n => format!("{} steps to part {}", count(left(&w)), n + 1),
+                n => say!("{} steps to part {}", count(left(&w)), n + 1),
             };
-            (text, format!("{} of {parts}", t.read))
+            (text, say!("{} of {parts}", t.read))
         }
         (Some(_), None) => (String::new(), String::new()),
         (None, _) => ("A slow story that moves with the steps of your day".to_string(), String::new()),

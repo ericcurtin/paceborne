@@ -25,6 +25,7 @@ use paceborne_files::{
 use paceborne_social::{Call, DropFile, Files, GetFile, PutFile, Refused};
 use paceborne_store::Store;
 use paceborne_tracker::link::now_ms;
+use paceborne_words::{rsx, say};
 use std::{
     path::PathBuf,
     time::{Duration, Instant},
@@ -110,11 +111,11 @@ fn said(went: &Went) -> String {
     let came = match (went.came.activities, went.came.others) {
         (0, 0) => "Nothing new from your other devices.".into(),
         (0, _) => "Up to date with your other devices.".into(),
-        (n, _) => format!("From your other devices: {}.", counted(n, "activity", "activities")),
+        (n, _) => say!("From your other devices: {}.", counted(n, "activity", "activities")),
     };
     match went.shut {
         0 => came,
-        n => format!("{came} {} could not be opened yet.", counted(n, "file", "files")),
+        n => say!("{came} {} could not be opened yet.", counted(n, "file", "files")),
     }
 }
 
@@ -321,7 +322,7 @@ pub fn Setting(off: bool) -> Element {
                     } else {
                         div { class: "rows",
                             for (device, ms) in state.others.clone() {
-                                Row { key: "{device}", title: title_of(&device), text: format!("Last change {}", ago(ms)), onclick: move |()| gone.set(Some(device.clone())) }
+                                Row { key: "{device}", title: title_of(&device), text: say!("Last change {}", ago(ms)), onclick: move |()| gone.set(Some(device.clone())) }
                             }
                         }
                     }

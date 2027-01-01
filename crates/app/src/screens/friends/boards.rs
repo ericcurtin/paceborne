@@ -20,6 +20,7 @@ use paceborne_core::{
 use paceborne_health::Kind;
 use paceborne_social::*;
 use paceborne_story::library::{library, SEASONS};
+use paceborne_words::{rsx, say, Dated};
 
 /// People in order, each with a value in words. A press opens what counted, or the person.
 #[component]
@@ -83,7 +84,7 @@ fn date(ms: i64) -> NaiveDate {
 
 fn span(c: &Challenge) -> String {
     // The end is the midnight after the last day.
-    format!("{} to {}", date(c.from_ms).format("%-d %b"), date(c.to_ms - 1).format("%-d %b"))
+    say!("{} to {}", date(c.from_ms).said("%-d %b"), date(c.to_ms - 1).said("%-d %b"))
 }
 
 /// What is left of the time.
@@ -98,7 +99,7 @@ fn left(c: &Challenge) -> String {
     match (c.to_ms - now) / 86_400_000 {
         0 => "Last day".into(),
         1 => "1 day left".into(),
-        n => format!("{n} days left"),
+        n => say!("{n} days left"),
     }
 }
 
@@ -428,7 +429,7 @@ pub fn WeekPage() -> Element {
         }
     };
     rsx! {
-        Head { title: if *back.read() == 0 { "This week" } else { "Week from {monday.format(\"%-d %B\")}" },
+        Head { title: if *back.read() == 0 { "This week" } else { "Week from {monday.said(\"%-d %B\")}" },
             button { class: "icon-button", "aria-label": "The week before", disabled: *back.read() > 50, onclick: move |_| back += 1, Glyph { icon: Icon::Back } }
             button { class: "icon-button", "aria-label": "The week after", disabled: *back.read() == 0, onclick: move |_| back -= 1, Glyph { icon: Icon::Next } }
         }

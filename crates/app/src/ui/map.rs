@@ -12,6 +12,7 @@ use paceborne_map::{
     view::{Camera, Margin},
     Maps, Missing, Overlay, View,
 };
+use paceborne_words::{rsx, say};
 use std::{
     sync::Arc,
     time::{Duration, Instant},
@@ -695,7 +696,7 @@ fn Notice(why: Option<Missing>, still: bool) -> Element {
     let text = match why {
         Some(Missing::NoNetwork) => "No connection to the map server.".to_string(),
         Some(Missing::Waiting(_)) => "The map server is busy.".into(),
-        Some(Missing::Refused(n)) => format!("The map server refused with status {n}."),
+        Some(Missing::Refused(n)) => say!("The map server refused with status {n}."),
         Some(Missing::Damaged | Missing::File(_)) => "This map data cannot be read.".into(),
         _ => return rsx! {},
     };

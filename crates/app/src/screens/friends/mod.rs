@@ -32,6 +32,7 @@ use crate::{
 use dioxus::prelude::*;
 use paceborne_core::units::{clock, count};
 use paceborne_social::{Call, Cheer, Follow, GetPicture, Item, Person, Seen};
+use paceborne_words::{rsx, say, Dated};
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Page {
@@ -309,13 +310,13 @@ pub fn facts(app: App, a: &paceborne_social::Shared) -> Vec<(&'static str, Strin
         facts.push(("Climbed", units.height(up)));
     }
     if let Some(heart) = a.avg_heart {
-        facts.push(("Heart rate", format!("{heart} bpm")));
+        facts.push(("Heart rate", say!("{heart} bpm")));
     }
     if let Some(power) = a.avg_power {
-        facts.push(("Power", format!("{power} W")));
+        facts.push(("Power", say!("{power} W")));
     }
     if let Some(kcal) = a.kcal {
-        facts.push(("Energy", format!("{} kcal", count(kcal.round() as i64))));
+        facts.push(("Energy", say!("{} kcal", count(kcal.round() as i64))));
     }
     if let Some(effort) = a.effort {
         facts.push(("Effort", format!("{effort}")));
@@ -325,7 +326,7 @@ pub fn facts(app: App, a: &paceborne_social::Shared) -> Vec<(&'static str, Strin
 
 pub fn when(a: &paceborne_social::Shared) -> String {
     let shape = if a.hour_hidden { "%-d %B %Y" } else { "%-d %B %Y, %H:%M" };
-    local(a.start_ms, a.offset_min).format(shape).to_string()
+    local(a.start_ms, a.offset_min).said(shape)
 }
 
 /// Something shared, as it stands in a list.

@@ -12,6 +12,7 @@ use paceborne_diary::{food, medicine, record, rhythm, Entry, Item, Keep};
 use paceborne_gym::{log::Log, open::Open, programme, workout::Workout};
 use paceborne_health::{sleep::session::Room, Sleep};
 use paceborne_store::{Profile, Store};
+use paceborne_words::say;
 use std::{
     rc::Rc,
     time::{Duration, Instant},
@@ -303,7 +304,7 @@ impl Daily {
         let gone = self.app.store().borrow().unkeep::<T>(id);
         if self.done(gone.is_ok()) {
             let mut app = self.app;
-            app.toast(format!("{name} deleted"), false, Some(format!("kept:{}:{id}", T::KIND)));
+            app.toast(say!("{name} deleted"), false, Some(format!("kept:{}:{id}", T::KIND)));
         }
     }
 

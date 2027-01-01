@@ -14,6 +14,7 @@ use crate::{
 use dioxus::prelude::*;
 use paceborne_core::units::Scales;
 use paceborne_social::*;
+use paceborne_words::{rsx, say};
 
 /// Chooses a picture. It is drawn again and smaller, so nothing that the camera wrote into the file,
 /// such as the place, goes along.
@@ -143,9 +144,9 @@ pub fn class_name(from: u8, scales: Scales) -> String {
     let shown = |kg: u8| (f64::from(kg) / scales.weight_factor()).round();
     let unit = scales.weight_unit();
     match CLASSES.iter().find(|c| **c > from) {
-        Some(to) if from == 0 => format!("Under {} {unit}", shown(*to)),
-        Some(to) => format!("{} to {} {unit}", shown(from), shown(*to)),
-        None => format!("{} {unit} or more", shown(from)),
+        Some(to) if from == 0 => say!("Under {} {unit}", shown(*to)),
+        Some(to) => say!("{} to {} {unit}", shown(from), shown(*to)),
+        None => say!("{} {unit} or more", shown(from)),
     }
 }
 

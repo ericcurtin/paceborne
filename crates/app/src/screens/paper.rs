@@ -19,6 +19,7 @@ use paceborne_map::{
     view::{Camera, Margin},
     Overlay, Tone, View,
 };
+use paceborne_words::{chosen, rsx, say};
 use serde_json::json;
 use std::fmt::Write as _;
 
@@ -39,11 +40,12 @@ pub(super) fn escape(text: &str) -> String {
 fn page(route: &Saved, map: &str, units: Units) -> String {
     let name = escape(&route.course.name);
     let mut out = format!(
-        "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\"><title>{name}</title><style>{STYLE}</style></head><body><h1>{name}</h1><p>{}",
+        "<!doctype html><html lang=\"{}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\"><title>{name}</title><style>{STYLE}</style></head><body><h1>{name}</h1><p>{}",
+        chosen().code(),
         units.distance_named(route.course.meters())
     );
     if let Some(up) = route.up {
-        let _ = write!(out, ", {} up", units.height(up));
+        let _ = write!(out, "{}", say!(", {} up", units.height(up)));
     }
     let _ = write!(out, "</p>{map}");
     if !route.course.cues.is_empty() {

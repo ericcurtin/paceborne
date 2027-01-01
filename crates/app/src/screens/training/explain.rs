@@ -6,6 +6,7 @@ use crate::{
 };
 use dioxus::prelude::*;
 use paceborne_train::explain::{topic as find, TOPICS};
+use paceborne_words::rsx;
 
 #[component]
 pub fn Explain(topic: Option<String>) -> Element {

@@ -17,6 +17,7 @@ use crate::{
 };
 use dioxus::prelude::*;
 use paceborne_diary::food::{Food, Nutrients, Part, Portion, Recipe, NAMES};
+use paceborne_words::{rsx, say};
 
 #[component]
 pub fn OwnFoods() -> Element {
@@ -24,7 +25,7 @@ pub fn OwnFoods() -> Element {
     let daily = use_context::<Daily>();
     let diary = daily.diary.read();
     let per = |f: Option<Food>| {
-        f.and_then(|f| f.per_100.kcal).map_or("Energy not known".into(), |k| format!("{k:.0} kcal in 100 g"))
+        f.and_then(|f| f.per_100.kcal).map_or("Energy not known".into(), |k| say!("{k:.0} kcal in 100 g"))
     };
     rsx! {
         Head { title: "Own foods and recipes" }
@@ -36,7 +37,7 @@ pub fn OwnFoods() -> Element {
                 div { class: "section-head sub", h2 { "Recipes" } }
                 div { class: "rows",
                     for r in diary.recipes.iter() {
-                        Row { key: "{r.id}", icon: Icon::Book, title: r.name.clone(), text: format!("{}, {} servings", per(r.food()), r.servings), onclick: { let id = r.id.clone(); move |()| open(app, Page::Recipe(id.clone())) } }
+                        Row { key: "{r.id}", icon: Icon::Book, title: r.name.clone(), text: say!("{}, {} servings", per(r.food()), r.servings), onclick: { let id = r.id.clone(); move |()| open(app, Page::Recipe(id.clone())) } }
                     }
                 }
             }
@@ -46,7 +47,7 @@ pub fn OwnFoods() -> Element {
                 div { class: "section-head sub", h2 { "Foods" } }
                 div { class: "rows",
                     for f in diary.foods.iter() {
-                        Row { key: "{f.id}", icon: Icon::Food, title: f.title(), text: format!("{}{}", per(Some(f.clone())), if f.favourite { ", favourite" } else { "" }), onclick: { let id = f.id.clone(); move |()| open(app, Page::OwnFood(id.clone())) } }
+                        Row { key: "{f.id}", icon: Icon::Food, title: f.title(), text: if f.favourite { say!("{}, favourite", per(Some(f.clone()))) } else { per(Some(f.clone())) }, onclick: { let id = f.id.clone(); move |()| open(app, Page::OwnFood(id.clone())) } }
                     }
                 }
             }

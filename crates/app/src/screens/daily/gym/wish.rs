@@ -17,6 +17,7 @@ use crate::{
 };
 use dioxus::prelude::*;
 use paceborne_gym::{wish, Gear, CARE};
+use paceborne_words::rsx;
 
 const HURTS: &str =
     "Something hurts. This part of the body is left out, and there are no jumps. No app can tell what is wrong: \

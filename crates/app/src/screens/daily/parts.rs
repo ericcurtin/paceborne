@@ -12,6 +12,7 @@ use crate::{
 use chrono::{Days, NaiveDate};
 use dioxus::prelude::*;
 use paceborne_health::{Figure, Missing, Numbers, Part, Score};
+use paceborne_words::{rsx, say, Dated};
 use std::fmt::Write as _;
 
 /// One day of a chart.
@@ -102,7 +103,7 @@ pub fn Trend(
     let named = |day: NaiveDate| match day {
         day if !weekly => day_name(day),
         day if day == week_of(today()) => "This week".into(),
-        day => format!("Week of {}", day.format("%-d %B")),
+        day => say!("Week of {}", day.said("%-d %B")),
     };
     rsx! {
         figure { class: "trend {tone}",
@@ -141,7 +142,7 @@ pub fn Trend(
                     }
                 }
             }
-            div { class: "chart-names", "aria-hidden": "true", span { "{dots[0].day.format(\"%-d %b\")}" } span { "{dots[n / 2].day.format(\"%-d %b\")}" } span { "{named(dots[n - 1].day)}" } }
+            div { class: "chart-names", "aria-hidden": "true", span { "{dots[0].day.said(\"%-d %b\")}" } span { "{dots[n / 2].day.said(\"%-d %b\")}" } span { "{named(dots[n - 1].day)}" } }
             if usual.is_some() || goal.is_some() {
                 div { class: "trend-legend",
                     if usual.is_some() { span { i { class: "is-usual" } "Your usual range" } }
@@ -154,7 +155,7 @@ pub fn Trend(
                     thead { tr { th { scope: "col", if weekly { "Week of" } else { "Day" } } th { scope: "col", "{name}" } } }
                     tbody {
                         for d in dots.iter().rev().filter(|d| d.value.is_some()) {
-                            tr { key: "{d.day}", td { if weekly { "{d.day.format(\"%-d %b %Y\")}" } else { "{d.day.format(\"%a %-d %b\")}" } } td { "{d.text}" } }
+                            tr { key: "{d.day}", td { if weekly { "{d.day.said(\"%-d %b %Y\")}" } else { "{d.day.said(\"%a %-d %b\")}" } } td { "{d.text}" } }
                         }
                     }
                 }
@@ -378,8 +379,8 @@ pub fn from_line(f: &Figure) -> String {
     let names: Vec<String> = f.origins.iter().map(|o| crate::system::origin_name(o)).collect();
     match names.as_slice() {
         [] => String::new(),
-        [one] => format!("From {one}."),
-        [rest @ .., last] => format!("From {} and {last}.", rest.join(", ")),
+        [one] => say!("From {one}."),
+        [rest @ .., last] => say!("From {} and {last}.", rest.join(", ")),
     }
 }
 

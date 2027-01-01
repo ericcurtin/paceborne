@@ -15,7 +15,12 @@ pub mod sound;
 pub mod steps;
 pub mod wrist;
 
-use objc2_foundation::NSDate;
+use objc2_foundation::{NSDate, NSLocale};
+
+/// The languages of the phone, the most wanted first.
+pub fn languages() -> Vec<String> {
+    NSLocale::preferredLanguages().iter().map(|l| l.to_string()).collect()
+}
 
 fn ms(date: &NSDate) -> i64 {
     (date.timeIntervalSince1970() * 1000.0) as i64

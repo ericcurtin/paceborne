@@ -2,6 +2,7 @@
 //! What the heart did in a quiet time. It needs a chest strap or a tracker that sends live values.
 
 use paceborne_health::{Figure, Missing};
+use paceborne_words::say;
 use serde::Serialize;
 
 /// The variability from the times between beats in milliseconds: the root of the mean square of
@@ -14,7 +15,7 @@ pub fn variability(beats: &[f64]) -> Figure {
     let squares: Vec<f64> = pairs.map(|w| (w[1] - w[0]).powi(2)).collect();
     let time: f64 = beats.iter().filter(|b| good(**b)).sum::<f64>() / 1000.0;
     if time < 60.0 {
-        return refuse(format!("{time:.0} seconds were measured, 60 are needed."));
+        return refuse(say!("{time:.0} seconds were measured, 60 are needed."));
     }
     if squares.len() * 10 < beats.len().saturating_sub(1) * 8 {
         return refuse("too many of them could not be measured. Sit still and check the strap.".into());
@@ -48,7 +49,7 @@ pub fn effect(heart: &[(f64, f64)]) -> Option<Effect> {
     let lowest = good.iter().map(|h| h.1).fold(f64::MAX, f64::min);
     let change = after.round() - before.round();
     let text = match change {
-        c if c <= -3.0 => format!("Your heart beats {:.0} times a minute less than at the start.", -c),
+        c if c <= -3.0 => say!("Your heart beats {:.0} times a minute less than at the start.", -c),
         c if c >= 3.0 => "Your heart beats a little faster than at the start. That happens, and it does not mean that you did it wrong.".into(),
         _ => "Your heart rate stayed about the same.".into(),
     };

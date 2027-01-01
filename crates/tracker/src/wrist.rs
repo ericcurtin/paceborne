@@ -11,6 +11,7 @@ use paceborne_core::{
 use paceborne_device::wrist::message;
 use paceborne_formats::course::Turn;
 use paceborne_session::{Buzz, RaceState, State, WayState};
+use paceborne_words::{say, t};
 
 /// A turn further away than this is no news.
 const NEAR_M: f64 = 400.0;
@@ -34,7 +35,7 @@ pub fn words(state: &State, title: &str, shown: Shown) -> Vec<u8> {
     let mut lines = Vec::new();
     if !on {
     } else if let Some(c) = chase {
-        lines.push(format!(">Go faster: {} s", c.left.ceil()));
+        lines.push(say!(">Go faster: {} s", c.left.ceil()));
     } else if let Some((name, line)) = state.way.as_ref().and_then(|w| way(w, state)) {
         title = name;
         lines.push(line);
@@ -42,7 +43,7 @@ pub fn words(state: &State, title: &str, shown: Shown) -> Vec<u8> {
         title = r.name.clone();
         lines.push(race(r, state));
     } else if let Some(w) = &state.workout {
-        title = format!("{} \u{b7} {} of {}", short(&w.label, 20), w.index, w.of);
+        title = say!("{} \u{b7} {} of {}", short(&w.label, 20), w.index, w.of);
         lines.extend(step(w));
     }
     if let (true, Some((goal, side)), None) = (on, state.hold, chase) {
@@ -70,18 +71,18 @@ fn short(text: &str, most: usize) -> String {
 /// What is left of a step of the workout. A step without an end has only its name.
 fn step(w: &Position) -> Option<String> {
     Some(match w.left? {
-        Length::Seconds(s) => format!(">{} left", clock(s.ceil())),
-        Length::Meters(m) => format!(">{} m left", m.ceil()),
+        Length::Seconds(s) => say!(">{} left", clock(s.ceil())),
+        Length::Meters(m) => say!(">{} m left", m.ceil()),
         Length::Open => return None,
     })
 }
 
 fn hold(goal: Goal, side: i8, state: &State) -> String {
     match (goal, side) {
-        (Goal::Speed(..), -1) => ">Faster".into(),
-        (Goal::Speed(..), 1) => ">Slower".into(),
-        (_, -1) => ">A little harder".into(),
-        (_, 1) => ">Easier".into(),
+        (Goal::Speed(..), -1) => t(">Faster").into(),
+        (Goal::Speed(..), 1) => t(">Slower").into(),
+        (_, -1) => t(">A little harder").into(),
+        (_, 1) => t(">Easier").into(),
         (Goal::Speed(low, high), _) => {
             let sport = state.live.sport;
             format!(
@@ -101,16 +102,16 @@ fn race(r: &RaceState, state: &State) -> String {
         let s = a.abs().round();
         let size = if s < 60.0 { format!("{s} s") } else { clock(s) };
         match a.round() {
-            0.0 => "even".to_string(),
-            a if a > 0.0 => format!("{size} ahead"),
-            _ => format!("{size} behind"),
+            0.0 => t("even").into(),
+            a if a > 0.0 => say!("{size} ahead"),
+            _ => say!("{size} behind"),
         }
     });
     match (r.finished, gap) {
-        (true, None) => format!(">{}, first time", clock(r.seconds)),
+        (true, None) => say!(">{}, first time", clock(r.seconds)),
         (true, Some(gap)) => format!(">{}, {gap}", clock(r.seconds)),
-        (false, Some(gap)) => format!(">{gap}, {} left", state.units.height(r.left)),
-        (false, None) => format!(">{} left", state.units.height(r.left)),
+        (false, Some(gap)) => say!(">{gap}, {} left", state.units.height(r.left)),
+        (false, None) => say!(">{} left", state.units.height(r.left)),
     }
 }
 
@@ -121,21 +122,21 @@ fn way(w: &WayState, state: &State) -> Option<(String, String)> {
         return None;
     }
     if w.is_off {
-        return Some(("Off the route".into(), format!(">It is {} away", near(w.back.0))));
+        return Some((t("Off the route").into(), say!(">It is {} away", near(w.back.0))));
     }
     let (cue, meters) = w.next.as_ref().filter(|(_, m)| *m <= NEAR_M)?;
     let turn = match cue.turn {
-        Turn::Left => "Left",
-        Turn::SlightLeft => "Keep left",
-        Turn::SharpLeft => "Sharp left",
-        Turn::Right => "Right",
-        Turn::SlightRight => "Keep right",
-        Turn::SharpRight => "Sharp right",
-        Turn::Straight => "Straight on",
-        Turn::UTurn => "Turn round",
+        Turn::Left => t("Left"),
+        Turn::SlightLeft => t("Keep left"),
+        Turn::SharpLeft => t("Sharp left"),
+        Turn::Right => t("Right"),
+        Turn::SlightRight => t("Keep right"),
+        Turn::SharpRight => t("Sharp right"),
+        Turn::Straight => t("Straight on"),
+        Turn::UTurn => t("Turn round"),
         _ => return None,
     };
-    Some((w.name.clone(), format!(">{turn} in {}", near(*meters))))
+    Some((w.name.clone(), say!(">{turn} in {}", near(*meters))))
 }
 
 pub fn alert(buzz: Buzz) -> &'static [u8] {

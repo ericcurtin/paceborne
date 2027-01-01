@@ -3,6 +3,7 @@
 //! request and reads the answer; the caller sends it and keeps the answer in the store.
 
 use paceborne_diary::food::{Food, Nutrients, Portion};
+use paceborne_words::say;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -82,7 +83,7 @@ pub fn read(code: &str, status: u16, body: &str) -> Answer {
     match status {
         200 | 404 => {}
         429 | 500..=599 => return Answer::Later,
-        s => return Answer::Broken(format!("the food service answered with {s}.")),
+        s => return Answer::Broken(say!("the food service answered with {s}.")),
     }
     let Ok(json) = serde_json::from_str::<Value>(body) else {
         return if status == 404 { Answer::Unknown } else { Answer::Broken("the answer could not be read.".into()) };
@@ -131,7 +132,7 @@ fn food(code: &str, p: &Value) -> Option<Food> {
         }
     };
     let size = words(&p["serving_size"], 40);
-    let size = if size.is_empty() { "1 serving".into() } else { format!("1 serving ({size})") };
+    let size = if size.is_empty() { "1 serving".into() } else { say!("1 serving ({size})") };
     portion(size, number(&p["serving_quantity"]));
     portion("1 pack".into(), number(&p["product_quantity"]));
     let brand = words(&p["brands"], 200).split(',').next().unwrap_or("").trim().chars().take(60).collect();

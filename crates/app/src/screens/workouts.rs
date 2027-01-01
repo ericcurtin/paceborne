@@ -21,6 +21,7 @@ use paceborne_core::{
     Sport, Units,
 };
 use paceborne_formats::planned::{self, Threshold};
+use paceborne_words::{rsx, say};
 use serde::{Deserialize, Serialize};
 
 const KEY: &str = "own-workouts";
@@ -127,8 +128,8 @@ pub fn own(app: App) -> Vec<Own> {
 fn minutes(seconds: f64) -> String {
     let s = seconds as u32;
     match (s / 60, s % 60) {
-        (0, s) => format!("{s} s"),
-        (m, 0) => format!("{m} min"),
+        (0, s) => say!("{s} s"),
+        (m, 0) => say!("{m} min"),
         (m, s) => format!("{m}:{s:02}"),
     }
 }
@@ -137,7 +138,7 @@ fn minutes(seconds: f64) -> String {
 pub fn sums_up(workout: &Workout, units: Units) -> String {
     match READY.iter().enumerate().find(|(i, _)| ready(*i) == *workout) {
         Some((_, (_, rounds, hard, easy))) => {
-            format!("{rounds} \u{d7} {}, with {} easy between", minutes(*hard), minutes(*easy))
+            say!("{rounds} \u{d7} {}, with {} easy between", minutes(*hard), minutes(*easy))
         }
         None => total(workout, units),
     }
@@ -171,7 +172,7 @@ pub fn take(app: App, training: Training, files: Vec<Option<String>>) -> Vec<Opt
                 let id = (paceborne_tracker::link::now_ms() + new.len() as i64).to_string();
                 new.push(Own { id, sport: p.sport, workout: p.workout });
             }
-            Err(e) => app.warn(format!("This workout could not be read: {e}.")),
+            Err(e) => app.warn(say!("This workout could not be read: {e}.")),
         }
     }
     let mut list = own(app);
@@ -187,7 +188,7 @@ pub fn take(app: App, training: Training, files: Vec<Option<String>>) -> Vec<Opt
                 .to_string()
         }
         1 => "Workout added".to_string(),
-        n => format!("{n} workouts added"),
+        n => say!("{n} workouts added"),
     });
     rest
 }
@@ -242,10 +243,10 @@ pub fn total(workout: &Workout, units: Units) -> String {
     let mut parts = Vec::new();
     if runs > 0 {
         let far = if ran > 0 { format!(" ({})", units.distance_named(f64::from(ran))) } else { String::new() };
-        parts.push(format!("{runs} {}{far}", if runs == 1 { "run" } else { "runs" }));
+        parts.push(say!("{runs} {}{far}", if runs == 1 { "run" } else { "runs" }));
     }
     if stations > 0 {
-        parts.push(format!("{stations} {}", if stations == 1 { "station" } else { "stations" }));
+        parts.push(say!("{stations} {}", if stations == 1 { "station" } else { "stations" }));
     }
     if seconds > 0.0 {
         parts.push(duration(seconds));
@@ -254,9 +255,9 @@ pub fn total(workout: &Workout, units: Units) -> String {
         parts.push(units.distance_named(meters));
     }
     if open {
-        parts.push("steps that you end yourself".into());
+        parts.push(say!("steps that you end yourself"));
     }
-    parts.join(" and ")
+    parts.join(&say!(" and "))
 }
 
 /// One more or one less, in steps that fit the size.
@@ -476,7 +477,7 @@ fn Editor(first: Own) -> Element {
                     Part::Once(step) => rsx! { StepButton { step, sport: now.sport, onclick: move |()| open.set(Some((i, None))) } },
                     Part::Repeat { times, steps } => rsx! {
                         div { class: "workout-repeat",
-                            Stepper { label: "Repeats", text: if times == 1 { "once".to_string() } else { format!("{times} times") }, onstep: move |d: i32| {
+                            Stepper { label: "Repeats", text: if times == 1 { "once".to_string() } else { say!("{times} times") }, onstep: move |d: i32| {
                                 if let Some(Part::Repeat { times, .. }) = draft.write().workout.parts.get_mut(i) {
                                     *times = times.saturating_add_signed(d).clamp(1, 99);
                                 }
@@ -549,7 +550,7 @@ fn StepButton(step: Step, sport: Sport, onclick: EventHandler<()>) -> Element {
     rsx! {
         button { class: "workout-step own-step", onclick: move |_| onclick.call(()),
             span { "{step.name()}" }
-            b { {step.station.as_ref().map_or_else(|| length_text(step.length, units), |s| s.load(weights))} }
+            b { "{step.station.as_ref().map_or_else(|| length_text(step.length, units), |s| s.load(weights))}" }
             if let Some(goal) = step.goal { span { class: "fine", "{goal_text(goal, sport, units)}" } }
         }
     }
@@ -585,9 +586,9 @@ fn StationFields(station: Station, onchange: EventHandler<Station>) -> Element {
             span { "Exercise" }
             input { initial_value: "{now.peek().name}", maxlength: 40, oninput: move |e| onchange.call(Station { name: e.value(), ..now() }) }
         }
-        Stepper { label: "Repeats", text: now().times.map_or_else(|| "No repeats".into(), |n| format!("{n} times")),
+        Stepper { label: "Repeats", text: now().times.map_or_else(|| "No repeats".into(), |n| say!("{n} times")),
             onstep: move |d: i32| onchange.call(Station { times: more(now().times, d, [(30, 1), (100, 5)]), ..now() }) }
-        Stepper { label: "Distance", text: now().meters.map_or_else(|| "No distance".into(), |m| format!("{m} m")),
+        Stepper { label: "Distance", text: now().meters.map_or_else(|| "No distance".into(), |m| say!("{m} m")),
             onstep: move |d: i32| onchange.call(Station { meters: more(now().meters, d, [(100, 10), (500, 50)]), ..now() }) }
         Stepper { label: "Weight", text: now().kg.map_or_else(|| "No weight".into(), |kg| weights.load(f64::from(kg))),
             onstep: move |d: i32| {

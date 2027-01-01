@@ -6,6 +6,7 @@ use super::{Cause, Kind, Plan, Session, State};
 use crate::totals::Entry;
 use chrono::{Days, NaiveDate};
 use paceborne_core::Sport;
+use paceborne_words::{say, Dated};
 use serde::{Deserialize, Serialize};
 
 /// Below this the readiness of a day is low.
@@ -216,7 +217,7 @@ impl Work<'_> {
             let last = self.sunday(was).max(today);
             match self.relocate(i, today, last) {
                 Some(day) => {
-                    let text = format!(
+                    let text = say!(
                         "Moved from {} to {}, because the {name} session was missed and there is room.",
                         weekday(was),
                         weekday(day)
@@ -225,7 +226,7 @@ impl Work<'_> {
                 }
                 None => self.say(
                     i,
-                    format!("The {name} session of {} is let go. One missed session changes nothing.", weekday(was)),
+                    say!("The {name} session of {} is let go. One missed session changes nothing.", weekday(was)),
                 ),
             }
         }
@@ -248,10 +249,10 @@ impl Work<'_> {
             let moved =
                 if key { self.relocate(i, monday, self.sunday(day)) } else { self.find_empty_day(i, monday, day) };
             match moved {
-                Some(to) => self.say(i, format!("Moved from {} to {}, because {why}.", weekday(day), weekday(to))),
+                Some(to) => self.say(i, say!("Moved from {} to {}, because {why}.", weekday(day), weekday(to))),
                 None => {
                     self.plan.sessions[i].state = State::Dropped;
-                    self.say(i, format!("Left out, because {why} and the week is full."));
+                    self.say(i, say!("Left out, because {why} and the week is full."));
                 }
             }
         }
@@ -279,7 +280,7 @@ impl Work<'_> {
             if kind.is_key() {
                 let monday = super::monday(day).max(self.status.today);
                 if let Some(to) = self.relocate(i, monday, self.sunday(day)) {
-                    let text = format!(
+                    let text = say!(
                         "The {name} session moves from {} to {}, because you are away then.",
                         weekday(day),
                         weekday(to)
@@ -290,7 +291,7 @@ impl Work<'_> {
             }
             let how = if kind.is_hard() { "Easy instead of hard" } else { "Shorter" };
             self.lighten(i, 0.7);
-            self.say_once(i, Cause::Trip, format!("{how}, because you are away."));
+            self.say_once(i, Cause::Trip, say!("{how}, because you are away."));
         }
     }
 
@@ -336,13 +337,13 @@ impl Work<'_> {
             return;
         }
         let cause = match (low, sore) {
-            (Some(r), false) => format!("your readiness is low today ({r:.0} of 100)"),
-            (Some(r), true) => format!("you are sore and your readiness is low today ({r:.0} of 100)"),
+            (Some(r), false) => say!("your readiness is low today ({r:.0} of 100)"),
+            (Some(r), true) => say!("you are sore and your readiness is low today ({r:.0} of 100)"),
             _ => "you are sore today".into(),
         };
         if self.status.soreness >= 3 && !s.kind.is_key() {
             self.plan.sessions[i].state = State::Dropped;
-            return self.say(i, format!("Rest, because {cause}. If a pain stays or gets worse, see a doctor."));
+            return self.say(i, say!("Rest, because {cause}. If a pain stays or gets worse, see a doctor."));
         }
         let (kind, name) = (s.kind, s.kind.name().to_lowercase());
         if kind.is_key() {
@@ -351,13 +352,13 @@ impl Work<'_> {
                 return self.say_once(
                     i,
                     Cause::Tired,
-                    format!("The {name} session moves to {}, because {cause}.", weekday(day)),
+                    say!("The {name} session moves to {}, because {cause}.", weekday(day)),
                 );
             }
         }
         let how = if kind.is_hard() { "Easy instead of hard" } else { "Shorter" };
         self.lighten(i, 0.7);
-        self.say_once(i, Cause::Tired, format!("{how}, because {cause}."));
+        self.say_once(i, Cause::Tired, say!("{how}, because {cause}."));
     }
 
     /// The last seven days had far more than the plan wanted.
@@ -408,7 +409,7 @@ impl Work<'_> {
             let share = if ahead < 7 { first } else { second };
             if share < 1.0 {
                 self.lighten(i, share);
-                let text = format!(
+                let text = say!(
                     "Easier and shorter after {away} days without training. It comes back sooner than it was built."
                 );
                 self.say_once(i, Cause::Break, text);
@@ -429,7 +430,7 @@ impl Work<'_> {
 }
 
 fn weekday(day: NaiveDate) -> String {
-    day.format("%A").to_string()
+    day.said("%A")
 }
 
 #[cfg(test)]

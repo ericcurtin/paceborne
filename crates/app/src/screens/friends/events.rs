@@ -21,18 +21,19 @@ use paceborne_core::{
 };
 use paceborne_map::{frame::Tone, Overlay};
 use paceborne_social::{Event, *};
+use paceborne_words::{rsx, say, Dated};
 
 fn when(e: &Event) -> String {
-    local(e.at_ms, e.offset_min).format("%a %-d %B, %H:%M").to_string()
+    local(e.at_ms, e.offset_min).said("%a %-d %B, %H:%M")
 }
 
 /// How many come, in words.
 fn coming(e: &Event) -> String {
     let n = e.going.len();
     match e.places {
-        Some(all) => format!("{n} of {all} places"),
+        Some(all) => say!("{n} of {all} places"),
         None if n == 0 => "Nobody yet".into(),
-        None => format!("{n} coming"),
+        None => say!("{n} coming"),
     }
 }
 
@@ -142,7 +143,7 @@ fn OneEvent(id: String) -> Element {
     let repeat = match e.every_days {
         Some(1) => " \u{b7} every day".into(),
         Some(7) => " \u{b7} every week".into(),
-        Some(d) => format!(" \u{b7} every {d} days"),
+        Some(d) => say!(" \u{b7} every {d} days"),
         None => String::new(),
     };
     rsx! {
@@ -187,7 +188,7 @@ fn OneEvent(id: String) -> Element {
                     }
                     if e.me.is_some() { button { class: "button second full", onclick: move |_| stay(None), "I cannot come" } }
                 }
-                div { class: "section-head", h2 { "Who comes" } span { {coming(&e)} } }
+                div { class: "section-head", h2 { "Who comes" } span { "{coming(&e)}" } }
                 div { class: "rows", for p in e.going.iter() { PersonRow { key: "{p.name}", person: p.clone() } } }
                 if !e.came.is_empty() {
                     div { class: "section-head", h2 { "Who was there last" } }

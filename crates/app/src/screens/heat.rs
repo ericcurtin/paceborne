@@ -23,6 +23,7 @@ use paceborne_core::{
     Sport,
 };
 use paceborne_map::{Heat, Overlay};
+use paceborne_words::{rsx, say};
 use std::{sync::Arc, time::Duration};
 
 #[derive(Clone)]
@@ -193,7 +194,7 @@ pub fn HeatPage() -> Element {
                     span { "Often" }
                 }
                 if !shots.read().is_empty() {
-                    Switch { title: "Photos", text: if shots.read().len() == SHOTS { format!("The newest {SHOTS}") } else { String::new() }, on: with_photos(), onchange: move |on| with_photos.set(on) }
+                    Switch { title: "Photos", text: if shots.read().len() == SHOTS { say!("The newest {SHOTS}") } else { String::new() }, on: with_photos(), onchange: move |on| with_photos.set(on) }
                     if with_photos() {
                         div { class: "photos",
                             for (i, s) in shots.read().iter().enumerate() {

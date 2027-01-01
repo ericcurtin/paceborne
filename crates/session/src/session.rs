@@ -27,6 +27,7 @@ use paceborne_train::{
     pacing::{Against, Pacer},
     zones::{self, Intensity},
 };
+use paceborne_words::say;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
@@ -235,7 +236,7 @@ const REMIND_S: [f64; 3] = [600.0, 1800.0, 3600.0];
 pub fn in_words(names: &[&str]) -> String {
     match names.split_last() {
         Some((last, [])) => (*last).into(),
-        Some((last, rest)) => format!("{} and {last}", rest.join(", ")),
+        Some((last, rest)) => say!("{} and {last}", rest.join(", ")),
         None => String::new(),
     }
 }

@@ -14,6 +14,7 @@ use crate::{
     },
 };
 use dioxus::prelude::*;
+use paceborne_words::{rsx, say};
 use serde_json::json;
 
 const PREFIX: &str = "android.permission.health.";
@@ -85,7 +86,7 @@ pub fn kinds_allowed() -> String {
     }
     match granted(&READ) {
         0 => "Off".into(),
-        some => format!("{some} of {}", READ.len()),
+        some => say!("{some} of {}", READ.len()),
     }
 }
 

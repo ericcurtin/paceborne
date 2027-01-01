@@ -25,6 +25,7 @@ use paceborne_gym::{
     programme::{self, Taken},
     ready, Gear, Group, Workout, CARE,
 };
+use paceborne_words::{rsx, say};
 
 pub mod builder;
 pub mod exercises;
@@ -80,7 +81,7 @@ fn gear_title(w: &Workout) -> String {
 }
 
 fn line(w: &Workout) -> String {
-    format!("{} min, {}", w.minutes(), gear_text(w))
+    say!("{} min, {}", w.minutes(), gear_text(w))
 }
 
 /// The short routine that goes with a run: loosen the legs before it, stretch after it.
@@ -90,9 +91,9 @@ pub fn BesideRun(after: bool) -> Element {
     let id = if after { "after-run" } else { "before-run" };
     let Some(w) = paceborne_gym::ready::find(id) else { return rsx! {} };
     let (title, text) = if after {
-        ("Stretch after the run", format!("{} minutes of quiet stretches", w.minutes()))
+        ("Stretch after the run", say!("{} minutes of quiet stretches", w.minutes()))
     } else {
-        ("Loosen your legs first", format!("{} minutes before you set off", w.minutes()))
+        ("Loosen your legs first", say!("{} minutes before you set off", w.minutes()))
     };
     rsx! {
         div { class: "rows",
@@ -170,7 +171,7 @@ pub fn WorkoutsPage() -> Element {
                     Row { icon: Icon::Gym, title: "All exercises", text: "Each with a moving figure", onclick: move |()| open(app, Page::Exercises) }
                     Row { icon: Icon::Edit, title: "From a sentence", text: "Say how long and what for", onclick: move |()| open(app, Page::Wish) }
                     Row { icon: Icon::Plus, title: "Put one together", text: "Your own exercises, rounds and breaks", onclick: move |()| open(app, Page::Builder(String::new())) }
-                    Row { icon: Icon::Clock, title: "What you did", text: if logs.is_empty() { "Nothing yet".to_string() } else { format!("{} workouts, the last one {}", logs.len(), day_inside(logs[0].day)) }, onclick: move |()| open(app, Page::WorkoutLog) }
+                    Row { icon: Icon::Clock, title: "What you did", text: if logs.is_empty() { "Nothing yet".to_string() } else { say!("{} workouts, the last one {}", logs.len(), day_inside(logs[0].day)) }, onclick: move |()| open(app, Page::WorkoutLog) }
                 }
                 p { class: "fine", "{CARE}" }
             }
@@ -266,7 +267,7 @@ pub fn WorkoutPage(id: String) -> Element {
             }
         }
         if let Some(key) = *swapping.read() {
-            Sheet { title: format!("Instead of {}", paceborne_gym::find(key).map_or("it", |e| e.name).to_lowercase()), onclose: move |()| swapping.set(None),
+            Sheet { title: say!("Instead of {}", paceborne_gym::find(key).map_or("it", |e| e.name).to_lowercase()), onclose: move |()| swapping.set(None),
                 div { class: "rows",
                     for e in instead_of(key, &filter(daily)).into_iter().take(6) {
                         button { key: "{e.key}", class: "row gym", onclick: move |_| { w.with_mut(|w| if let Some(w) = w { w.swap(key, e.key) }); swapping.set(None); },
@@ -318,7 +319,7 @@ pub fn ProgrammesPage() -> Element {
         }
         div { class: "rows",
             for p in programme::all() {
-                Row { key: "{p.id}", icon: Icon::Gym, title: p.name.clone(), text: format!("{} {} weeks, {} days a week.", p.text, p.weeks, p.days.len()), onclick: { let p = p.clone(); move |()| {
+                Row { key: "{p.id}", icon: Icon::Gym, title: p.name.clone(), text: say!("{} {} weeks, {} days a week.", p.text, p.weeks, p.days.len()), onclick: { let p = p.clone(); move |()| {
                     let spread: &[Weekday] = match p.days.len() { 1 => &[Weekday::Tue], 2 => &[Weekday::Tue, Weekday::Fri], 3 => &[Weekday::Mon, Weekday::Wed, Weekday::Fri], 4 => &[Weekday::Mon, Weekday::Tue, Weekday::Thu, Weekday::Fri], _ => &[Weekday::Mon, Weekday::Tue, Weekday::Wed, Weekday::Fri, Weekday::Sat] };
                     days.set(spread.to_vec());
                     chosen.set(Some(p.clone()));
@@ -356,7 +357,7 @@ pub fn LogPage() -> Element {
             }
             div { class: "rows",
                 for l in logs.iter().take(100) {
-                    Row { key: "{l.id}", title: l.name.clone(), text: format!("{}, {:.0} min, {}", day_name(l.day), l.minutes(), counted(l.sets.len(), "set", "sets")), onclick: { let id = l.id.clone(); move |()| open_one.set(Some(id.clone())) } }
+                    Row { key: "{l.id}", title: l.name.clone(), text: say!("{}, {:.0} min, {}", day_name(l.day), l.minutes(), counted(l.sets.len(), "set", "sets")), onclick: { let id = l.id.clone(); move |()| open_one.set(Some(id.clone())) } }
                 }
             }
         }
@@ -378,7 +379,7 @@ pub fn Summary(log: Log) -> Element {
         let Some(e) = paceborne_gym::find(&s.exercise) else { continue };
         let amount = match s.amount {
             paceborne_gym::Amount::Reps(n) => format!("{n}"),
-            paceborne_gym::Amount::Seconds(n) => format!("{n} s"),
+            paceborne_gym::Amount::Seconds(n) => say!("{n} s"),
         };
         let text = s.kg.map_or(amount.clone(), |k| format!("{amount} × {}", weights(app).load(k)));
         match lines.iter_mut().find(|l| l.0 == e.name) {

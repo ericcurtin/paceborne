@@ -28,6 +28,7 @@ use paceborne_mind::{
     breath::{self, Pattern, Phase},
     sessions::{self, Cue, SESSIONS},
 };
+use paceborne_words::{rsx, say};
 use std::{collections::BTreeSet, time::Duration};
 
 const PHASES: [Phase; 4] = [Phase::In, Phase::Hold, Phase::Out, Phase::Rest];
@@ -196,7 +197,7 @@ fn Done(seconds: f64, saved: bool) -> Element {
     let daily = use_context::<Daily>();
     let mut feel = use_signal(|| None::<usize>);
     let m = (seconds / 60.0).floor();
-    let one = if m == 1.0 { "One minute for yourself".to_string() } else { format!("{m:.0} minutes for yourself") };
+    let one = if m == 1.0 { "One minute for yourself".to_string() } else { say!("{m:.0} minutes for yourself") };
     let leave = move |_| {
         let chosen = *feel.peek();
         let mood = chosen.map(|i| Mood { mood: i as u8 + 1, stress: None, tags: Vec::new() });

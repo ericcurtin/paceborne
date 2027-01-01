@@ -11,6 +11,7 @@ use crate::{
 };
 use dioxus::prelude::*;
 use paceborne_health::Kind;
+use paceborne_words::rsx;
 use serde::{Deserialize, Serialize};
 
 /// Both lists hold keys, so that a kind which is new in the app is shown at the end.

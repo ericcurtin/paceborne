@@ -26,6 +26,7 @@ use paceborne_files::give::file_stem;
 use paceborne_formats::film;
 use paceborne_report::card::{Card, Ground, Shape, Value};
 use paceborne_route::privacy::cut_live;
+use paceborne_words::{rsx, Dated};
 use std::{
     fs::File,
     io::{Read, Seek, SeekFrom, Write},
@@ -309,7 +310,7 @@ pub fn Film(id: String) -> Element {
         });
     };
     let title = a.title();
-    let sub = local(a.start_ms, a.offset_min).format("%-d %B %Y").to_string();
+    let sub = local(a.start_ms, a.offset_min).said("%-d %B %Y");
     let has_way = ride.points.iter().filter(|p| p.pos.is_some()).nth(1).is_some();
     let names: Vec<String> = ride.values(0).into_iter().map(|v| v.name).collect();
     let draw = {

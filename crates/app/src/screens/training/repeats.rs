@@ -6,6 +6,7 @@ use crate::model::App;
 use dioxus::prelude::*;
 use paceborne_core::{units::clock, Sport};
 use paceborne_train::repeats::{Repeat, Repeats};
+use paceborne_words::rsx;
 
 #[component]
 pub fn RepeatsCard(sport: Sport, found: Memo<Option<Repeats>>) -> Element {

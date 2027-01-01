@@ -9,6 +9,7 @@ use paceborne_drive::{
     goals::{Every, Goal},
 };
 use paceborne_train::totals::Entry;
+use paceborne_words::say;
 use serde::Serialize;
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -23,7 +24,7 @@ pub fn morning(k: &Known, plan: Option<&str>, name: Option<&str>) -> Note {
     let mut lines = Vec::new();
     let slept = k.facts.on(What::Sleep, k.today);
     if slept > 0.0 {
-        lines.push(format!("You slept {}.", duration(slept * 60.0)));
+        lines.push(say!("You slept {}.", duration(slept * 60.0)));
     }
     if let Some(value) = k.readiness.and_then(|r| r.figure.value) {
         let word = match value {
@@ -32,10 +33,10 @@ pub fn morning(k: &Known, plan: Option<&str>, name: Option<&str>) -> Note {
             v if v >= 45.0 => "Your body is still working on something. Start gently.",
             _ => "Your body asks for an easy day.",
         };
-        lines.push(format!("Readiness is {value:.0} of 100. {word}"));
+        lines.push(say!("Readiness is {value:.0} of 100. {word}"));
     }
     if let Some(p) = plan.or(k.hard_today) {
-        lines.push(format!("In your plan today: {p}."));
+        lines.push(say!("In your plan today: {p}."));
     }
     if let Some(a) = advise(k, &Muted::new(), 1).first().filter(|a| a.weight >= 3) {
         lines.push(a.text.clone());
@@ -44,7 +45,7 @@ pub fn morning(k: &Known, plan: Option<&str>, name: Option<&str>) -> Note {
         lines.push("There are no values of the night yet. How do you feel? That is the best measure anyway.".into());
     }
     let name = name.map(|n| format!(", {}", n.trim())).unwrap_or_default();
-    Note { title: format!("Good morning{name}"), lines }
+    Note { title: say!("Good morning{name}"), lines }
 }
 
 /// What stands out about the training that just ended, compared with earlier ones of the same sport.
@@ -53,9 +54,9 @@ pub fn after(k: &Known, done: &Entry, units: Units) -> Note {
         k.facts.entries.iter().filter(|e| e.sport == done.sport && e.id != done.id && e.day <= done.day).collect();
     let mut lines = Vec::new();
     if done.meters > 0.0 {
-        lines.push(format!("{} in {}.", What::Meters.text(done.meters, units), duration(done.moving_s)));
+        lines.push(say!("{} in {}.", What::Meters.text(done.meters, units), duration(done.moving_s)));
     } else {
-        lines.push(format!("{} done.", duration(done.moving_s)));
+        lines.push(say!("{} done.", duration(done.moving_s)));
     }
     if before.is_empty() {
         lines.push(
@@ -82,7 +83,7 @@ pub fn after(k: &Known, done: &Entry, units: Units) -> Note {
     }
     let week = k.facts.sum(What::Active, k.today - chrono::Days::new(6), k.today);
     if week >= 150.0 {
-        lines.push(format!("You have {week:.0} active minutes in seven days. 150 are advised."));
+        lines.push(say!("You have {week:.0} active minutes in seven days. 150 are advised."));
     }
     lines.push("Drink something, and eat within the next hours if you are hungry.".into());
     Note { title: "Well done".into(), lines }
@@ -112,9 +113,9 @@ pub fn evening(k: &Known, goals: &[Goal], bed: Option<u32>, units: Units) -> Not
     if let Some(m) = bed {
         let at = format!("{:02}:{:02}", m / 60 % 24, m % 60);
         lines.push(if m > 720 && k.minute >= m {
-            format!("Lights out at {at} would have given you the sleep you need. Now is the next best time.")
+            say!("Lights out at {at} would have given you the sleep you need. Now is the next best time.")
         } else {
-            format!("Lights out at {at} would give you the sleep you need.")
+            say!("Lights out at {at} would give you the sleep you need.")
         });
     }
     Note { title: "Good evening".into(), lines }

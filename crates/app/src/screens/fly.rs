@@ -13,6 +13,7 @@ use crate::{
 use dioxus::prelude::*;
 use paceborne_core::{geo::Pos, units::clock, Point};
 use paceborne_map::fly::Flight;
+use paceborne_words::rsx;
 use std::{
     sync::{
         atomic::{AtomicU64, Ordering},

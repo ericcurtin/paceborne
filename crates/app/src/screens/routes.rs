@@ -24,9 +24,11 @@ use paceborne_core::{
 use paceborne_formats::course::{Course, Cue, Turn};
 use paceborne_map::{Overlay, Tone};
 use paceborne_route::{
+    cues::action,
     profile::{Ground, Hills},
     Mix, Mode, Plan, Profile, Toil,
 };
+use paceborne_words::{chosen, rsx, say, value, Lang};
 use std::sync::Arc;
 
 #[component]
@@ -62,7 +64,7 @@ pub fn Routes() -> Element {
 fn facts(r: &Saved, units: Units) -> String {
     let mut text = units.distance_named(r.course.meters());
     if let Some(up) = r.up {
-        text += &format!("  \u{b7}  {} up", units.height(up));
+        text += &say!("  \u{b7}  {} up", units.height(up));
     }
     text
 }
@@ -90,7 +92,7 @@ pub fn RoutesRow() -> Element {
     let text = match atlas.book.routes.read().len() {
         0 => "Plan one, or get a loop suggested".to_string(),
         1 => "One route".into(),
-        n => format!("{n} routes"),
+        n => say!("{n} routes"),
     };
     rsx! {
         Row { icon: Icon::Route, title: "Routes", text, onclick: move |()| app.open(Screen::Map(Page::Routes)) }
@@ -111,7 +113,7 @@ pub fn read_files(app: App, atlas: Atlas, files: Vec<(String, Vec<u8>)>) {
                 app.open(Screen::Map(Page::Route(id)));
             }
         }
-        n => app.say(format!("{n} routes were added.")),
+        n => app.say(say!("{n} routes were added.")),
     }
 }
 
@@ -170,6 +172,15 @@ fn overlays(line: &[Pos], marks: Vec<(Pos, f64)>) -> Vec<Overlay> {
 }
 
 pub fn phrase(cue: &Cue, units: Units) -> String {
+    if chosen() != Lang::English {
+        let what = value(action(cue.turn));
+        return match (cue.turn, cue.name.is_empty(), cue.note.is_empty()) {
+            (Turn::Note, false, _) => cue.name.clone(),
+            (Turn::Note, true, false) => cue.note.clone(),
+            (Turn::UTurn, ..) | (_, true, _) => what.into(),
+            _ => format!("{what}: {}", cue.name),
+        };
+    }
     paceborne_route::cues::phrase(cue, None, units).trim_end_matches('.').to_string()
 }
 
@@ -181,9 +192,9 @@ fn marks(course: &Course) -> Vec<(Pos, f64)> {
 fn about(seconds: f64) -> String {
     let m = (seconds / 60.0).round().max(1.0) as u32;
     if m < 60 {
-        format!("{m} min")
+        say!("{m} min")
     } else {
-        format!("{} h {:02}", m / 60, m % 60)
+        say!("{} h {:02}", m / 60, m % 60)
     }
 }
 

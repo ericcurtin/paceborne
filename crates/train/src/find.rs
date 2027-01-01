@@ -3,6 +3,7 @@
 
 use crate::day_of;
 use paceborne_core::{sport::Rate, track::Activity, Sport};
+use paceborne_words::Dated;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Order {
@@ -77,7 +78,7 @@ fn plain(text: &str) -> String {
 
 /// Everything an activity can be found by: name, note, sport, day and what else is given.
 pub fn words_of(a: &Activity, more: &[&str]) -> String {
-    let day = day_of(a).format("%A %-d %B %Y");
+    let day = day_of(a).said("%A %-d %B %Y");
     plain(&format!("{} {} {} {day} {}", a.title(), a.note, a.sport.name(), more.join(" ")))
 }
 

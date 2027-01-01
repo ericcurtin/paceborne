@@ -7,6 +7,7 @@ use crate::{
     Figure, Missing, Sleep, StageKind,
 };
 use chrono::{Days, NaiveDate};
+use paceborne_words::say;
 
 const DAY: i64 = 86_400_000;
 const STEP: i64 = 5 * 60_000;
@@ -49,7 +50,7 @@ pub fn index(nights: &[Night], naps: &[Sleep], today: NaiveDate, days: u64) -> F
         }
     }
     if pairs + 1 < LEAST {
-        let why = format!("{pairs} pairs of nights in a row are known, {} are needed.", LEAST - 1);
+        let why = say!("{pairs} pairs of nights in a row are known, {} are needed.", LEAST - 1);
         return Figure::none("sleep-regularity", "", vec![Missing::new("Regularity", why)]);
     }
     let value = 200.0 * f64::from(same) / f64::from(count) - 100.0;

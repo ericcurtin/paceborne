@@ -18,6 +18,7 @@ use paceborne_social::{
     outgoing::{shared, Hide},
     Clubs, Seen, Share, SharedKeys, Unshare,
 };
+use paceborne_words::rsx;
 
 /// What can be left away, with what it is.
 #[allow(clippy::type_complexity)]

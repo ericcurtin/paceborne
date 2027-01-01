@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 use crate::{
+    app::Turn,
     model::{App, Screen},
-    system,
+    run, system,
     ui::{
         icons::Icon,
         parts::{Head, Row, Segments, Switch},
@@ -12,6 +13,7 @@ use paceborne_core::Units;
 use paceborne_session::{Coach, Every};
 use paceborne_store::profile::{OtherSound, Sex, Theme};
 use paceborne_story::chase::HowMany;
+use paceborne_words::{rsx, say, Lang};
 
 /// The voices for the cues. The deeper and the brighter one are made from the recording.
 const COACHES: [(Coach, &str); 4] = [
@@ -82,6 +84,34 @@ const PACES: [(&str, Every); 5] = [
 const DRINKS: [(&str, Option<u16>); 5] =
     [("Never", None), ("15 min", Some(15)), ("20 min", Some(20)), ("30 min", Some(30)), ("45 min", Some(45))];
 
+/// Changing it opens the data anew, so it waits for the end of a recording.
+#[component]
+fn Language() -> Element {
+    let app = use_context::<App>();
+    let turn = use_context::<Turn>();
+    let data = use_context::<super::data::Data>();
+    if Lang::READY.len() < 2 {
+        return rsx! {};
+    }
+    let now = app.profile.read().language.clone();
+    let running = run::is_on(&app.live.read()) || run::is_waiting(app);
+    let device = if system::IS_PHONE { "As the phone" } else { "As the computer" };
+    rsx! {
+        div { class: "field", span { "Language" }
+            div { class: "chips wrap",
+                for (code, name) in std::iter::once(("", device)).chain(Lang::READY.iter().map(|l| (l.code(), l.name()))) {
+                    button { key: "{code}", class: "chip", style: "padding-left:1rem", lang: if code.is_empty() { None } else { Some(code) },
+                        "aria-pressed": "{now == code}", disabled: running || data.is_busy(),
+                        onclick: move |_| turn.speak(app, code), "{name}" }
+                }
+            }
+            if running {
+                p { class: "fine", "It can be changed after the recording." }
+            }
+        }
+    }
+}
+
 #[component]
 pub fn SettingsPage() -> Element {
     let app = use_context::<App>();
@@ -97,6 +127,7 @@ pub fn SettingsPage() -> Element {
                     Segments { label: "Theme", options: vec!["System".into(), "Light".into(), "Dark".into()],
                         chosen: match p.theme { Theme::System => 0, Theme::Light => 1, Theme::Dark => 2 },
                         onchange: move |i| app.set(|p| p.theme = [Theme::System, Theme::Light, Theme::Dark][i]) }
+                    Language {}
                     super::symbol::Setting {}
                 }
                 div { class: "rows", super::maps::SettingsRow {} super::weather::Setting {} super::weather::DaySetting {} }
@@ -224,7 +255,7 @@ pub fn Loudness(name: String, value: u8, onchange: EventHandler<u8>) -> Element 
 pub fn About() -> Element {
     let app = use_context::<App>();
     rsx! {
-        Head { title: "About", sub: format!("Version {}", crate::version()) }
+        Head { title: "About", sub: say!("Version {}", crate::version()) }
         section { class: "card prose",
             p { "Paceborne is free software under the Apache licence, version 2.0. Its source is at github.com/ericcurtin/paceborne." }
             p { "It is not a medical device and gives no diagnosis. If something about your health worries you, see a doctor." }

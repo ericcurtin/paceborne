@@ -23,6 +23,7 @@ use paceborne_food::{
     credit,
     ideas::{self, Holds, Idea},
 };
+use paceborne_words::{rsx, say};
 
 #[component]
 pub fn Ideas(meal: Meal) -> Element {
@@ -55,7 +56,7 @@ pub fn Ideas(meal: Meal) -> Element {
         } else {
             div { class: "rows",
                 for i in list {
-                    Row { key: "{i.recipe.id}", title: i.recipe.name.clone(), text: format!("{:.0} kcal, {:.0} g protein", i.kcal(), i.protein()),
+                    Row { key: "{i.recipe.id}", title: i.recipe.name.clone(), text: say!("{:.0} kcal, {:.0} g protein", i.kcal(), i.protein()),
                         onclick: move |()| open.set(ideas::all().iter().position(|a| a.recipe.id == i.recipe.id)) }
                 }
             }

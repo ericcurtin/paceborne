@@ -20,6 +20,7 @@ use paceborne_core::{
     Sport,
 };
 use paceborne_social::*;
+use paceborne_words::{rsx, say};
 
 fn thin(points: &[Spot], value: impl Fn(&Spot) -> Option<f64>) -> Vec<Option<f64>> {
     let size = points.len().div_ceil(120).max(1);
@@ -47,7 +48,7 @@ pub fn ItemPage(id: String) -> Element {
         Ok(v) => v,
         Err(wait) => return rsx! { Head { title: "Shared" } {wait} },
     };
-    let title = item.activity.as_ref().map_or_else(|| format!("{} wrote", item.by.shown), |a| a.name.clone());
+    let title = item.activity.as_ref().map_or_else(|| say!("{} wrote", item.by.shown), |a| a.name.clone());
     let sub = item.activity.as_ref().map_or_else(|| ago(item.at_ms), when);
     let (say, cheer, on, by) = (item.id.clone(), item.id.clone(), !item.cheered, item.by.name.clone());
     let together = !item.with.is_empty();

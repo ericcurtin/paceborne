@@ -29,6 +29,7 @@ const LAST: &str = crate::screens::connect::LAST;
 pub fn ask(what: &Value) -> Option<Value> {
     let text = |name: &str| what[name].as_str().unwrap_or_default();
     Some(match text("do") {
+        "languages" => json!({ "all": paceborne_apple::languages() }),
         "phone" => json!({
             "gps": true, "location_on": place::is_on(), "steps": steps::is_there(), "battery_free": true,
             "notifications": notices::allowed() != Some(false), "bluetooth": true, "bluetooth_on": true,

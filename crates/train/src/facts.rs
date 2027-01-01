@@ -13,6 +13,7 @@ use paceborne_core::{
     track::Point,
     units::{clock, Units},
 };
+use paceborne_words::say;
 
 fn group(sport: Sport) -> Option<&'static str> {
     match sport {
@@ -39,6 +40,24 @@ fn feel(zones: &[f64]) -> Option<&'static str> {
     })
 }
 
+/// Each kind of outing with its effort as one text, for languages whose words change with each other.
+fn named(feel: &str, name: &str) -> &'static str {
+    match (feel, name) {
+        ("easy", "run") => "An easy run",
+        ("easy", "ride") => "An easy ride",
+        ("easy", "walk") => "An easy walk",
+        ("easy", _) => "An easy wheelchair outing",
+        ("steady", "run") => "A steady run",
+        ("steady", "ride") => "A steady ride",
+        ("steady", "walk") => "A steady walk",
+        ("steady", _) => "A steady wheelchair outing",
+        (_, "run") => "A hard run",
+        (_, "ride") => "A hard ride",
+        (_, "walk") => "A hard walk",
+        _ => "A hard wheelchair outing",
+    }
+}
+
 /// How much quicker the second half was, as a share. Not for hills, where halves say nothing.
 fn halves(points: &[Point], ascent: f64) -> Option<f64> {
     let meters = points.last()?.dist - points.first()?.dist;
@@ -60,14 +79,13 @@ pub fn summary(this: &Insight, all: &[Insight], points: &[Point], units: Units, 
     let way = |m: f64| format!("{} {}", units.distance(m), units.long_name());
     let feel = feel(&this.heart_zones);
     let kind = match (this.race, feel) {
-        (true, _) => format!("A race: a {name}"),
-        _ if fast.is_some() => format!("A {name} with {}, in all", fast.unwrap_or_default()),
-        (_, Some("easy")) => format!("An easy {name}"),
-        (_, Some(word)) => format!("A {word} {name}"),
-        _ => format!("A {name}"),
+        (true, _) => say!("A race: a {name}"),
+        _ if fast.is_some() => say!("A {name} with {}, in all", fast.unwrap_or_default()),
+        (_, Some(feel)) => named(feel, name).into(),
+        _ => say!("A {name}"),
     };
     let rate = units.rate(e.sport, Some(e.meters / e.moving_s));
-    let mut out = vec![format!(
+    let mut out = vec![say!(
         "{kind}{} {} in {}, at {rate}\u{a0}{}.",
         if fast.is_some() && !this.race { "" } else { " of" },
         way(e.meters),
@@ -78,8 +96,8 @@ pub fn summary(this: &Insight, all: &[Insight], points: &[Point], units: Units, 
         let percent = (more.abs() * 100.0).round();
         out.push(match () {
             () if percent < 2.0 => "Both halves were about equally fast.".into(),
-            () if more > 0.0 => format!("The second half was {percent:.0}\u{a0}% faster than the first."),
-            () => format!("The second half was {percent:.0}\u{a0}% slower than the first."),
+            () if more > 0.0 => say!("The second half was {percent:.0}\u{a0}% faster than the first."),
+            () => say!("The second half was {percent:.0}\u{a0}% slower than the first."),
         });
     }
     let before: Vec<f64> = all
@@ -92,10 +110,10 @@ pub fn summary(this: &Insight, all: &[Insight], points: &[Point], units: Units, 
         let share = e.meters / mean;
         out.push(match () {
             () if share > 1.15 => {
-                format!("The distance is longer than your usual {} of the four weeks before.", way(mean))
+                say!("The distance is longer than your usual {} of the four weeks before.", way(mean))
             }
             () if share < 0.85 => {
-                format!("The distance is shorter than your usual {} of the four weeks before.", way(mean))
+                say!("The distance is shorter than your usual {} of the four weeks before.", way(mean))
             }
             () => "The distance is about your usual one of the four weeks before.".into(),
         });
@@ -129,34 +147,34 @@ pub fn top(this: &Insight, all: &[Insight]) -> Vec<String> {
         }
         let what = mark.kind.name();
         let long = mark.kind.distance().map_or(0, |m| i64::from(m) / 1000);
-        let of = if time { format!(" in {}", clock(mark.value)) } else { String::new() };
+        let of = if time { say!(" in {}", clock(mark.value)) } else { String::new() };
         let first = if time {
-            format!("Your fastest {} up to then{of}", what.replace("Half mile", "half mile"))
+            say!("Your fastest {} up to then{of}", what.replace("Half mile", "half mile"))
         } else {
-            format!("Your record up to then: {}", what.to_lowercase())
+            say!("Your record up to then: {}", what.to_lowercase())
         };
         match place {
             1 => found.push((1000 + long, format!("{first}."))),
-            2 => found.push((300 + long, format!("Second best up to then: {what}{of}."))),
+            2 => found.push((300 + long, say!("Second best up to then: {what}{of}."))),
             _ => {}
         }
     }
     let same = matched(all, &this.id);
     let past: Vec<_> = same.iter().filter(|i| i.entry.day <= this.entry.day).collect();
     if past.len() >= 3 && past.iter().all(|i| i.entry.moving_s >= this.entry.moving_s) {
-        found.push((600, format!("The quickest of {} times on this course.", past.len())));
+        found.push((600, say!("The quickest of {} times on this course.", past.len())));
     }
     let mut since = |weeks: i64, what: &str| {
         if weeks >= 3 {
-            found.push((400 + weeks.min(150), format!("{what} in {weeks} weeks.")));
+            found.push((400 + weeks.min(150), say!("{what} in {weeks} weeks.")));
         }
     };
-    since(weeks_since(this, all, |i| i.entry.meters), &format!("Your longest {name}"));
+    since(weeks_since(this, all, |i| i.entry.meters), &say!("Your longest {name}"));
     if this.entry.ascent >= 50.0 {
-        since(weeks_since(this, all, |i| i.entry.ascent), &format!("Your {name} with the most climbing"));
+        since(weeks_since(this, all, |i| i.entry.ascent), &say!("Your {name} with the most climbing"));
     }
     if this.effort.is_some_and(|e| e.score >= 30.0 && e.method != Method::Sport) {
-        since(weeks_since(this, all, |i| i.entry.effort.unwrap_or(0.0)), &format!("Your hardest {name}"));
+        since(weeks_since(this, all, |i| i.entry.effort.unwrap_or(0.0)), &say!("Your hardest {name}"));
     }
     found.sort_by_key(|f| std::cmp::Reverse(f.0));
     // One time says it: a fast 10 km is often a fast 5 km too.

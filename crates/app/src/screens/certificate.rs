@@ -13,6 +13,7 @@ use dioxus::prelude::*;
 use paceborne_core::{sport::Rate, units::clock, Activity, Units};
 use paceborne_story::{director::Outcome, Kind, Mission};
 use paceborne_train::insight::official;
+use paceborne_words::{chosen, rsx, say, t, value, Dated};
 use std::fmt::Write as _;
 
 /// The lighthouse on its rock, with the light over the sea.
@@ -51,24 +52,27 @@ fn page(a: &Activity, name: &str, told: Option<&str>, units: Units) -> String {
     let (meters, seconds) = official(a).unwrap_or((a.summary.meters, a.summary.elapsed_s));
     let sport = a.sport;
     let did = match sport {
-        s if s.is_run() => "ran",
-        s if s.is_walk() => "walked",
-        s if s.is_ride() => "rode",
-        _ => "finished",
+        s if s.is_run() => t("ran the race"),
+        s if s.is_walk() => t("walked the race"),
+        s if s.is_ride() => t("rode the race"),
+        _ => t("finished the race"),
     };
-    let day = local(a.start_ms, a.offset_min).format("%A, %-d %B %Y");
+    let day = local(a.start_ms, a.offset_min).said("%A, %-d %B %Y");
+    let far = units.distance_named(meters);
     let mut out = format!(
-        "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">\
-         <title>{title}</title><style>{STYLE}</style></head><body><main><div>{DRAWING}<h1>Certificate</h1></div>\
-         <p class=\"name\">{name}</p><div><p>{did} the race</p><h2>{title}</h2><p>{day}</p></div>\
-         <div><p>{far} in</p><p class=\"time\">{time}</p></div><dl>",
+        "<!doctype html><html lang=\"{lang}\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width\">\
+         <title>{title}</title><style>{STYLE}</style></head><body><main><div>{DRAWING}<h1>{head}</h1></div>\
+         <p class=\"name\">{name}</p><div><p>{did}</p><h2>{title}</h2><p>{day}</p></div>\
+         <div><p>{}</p><p class=\"time\">{time}</p></div><dl>",
+        escape(&say!("{far} in")),
+        lang = chosen().code(),
+        head = t("Certificate"),
         title = escape(&a.title()),
         name = escape(name.trim()),
-        far = units.distance_named(meters),
         time = clock(seconds),
     );
-    let mut fact = |name: &str, value: String| {
-        let _ = write!(out, "<div><dt>{name}</dt><dd>{}</dd></div>", escape(&value));
+    let mut fact = |name: &str, text: String| {
+        let _ = write!(out, "<div><dt>{}</dt><dd>{}</dd></div>", value(name), escape(&text));
     };
     if sport.rate() != Rate::None && seconds > 0.0 {
         let kind = if sport.rate() == Rate::Speed { "Average speed" } else { "Average pace" };
@@ -79,8 +83,7 @@ fn page(a: &Activity, name: &str, told: Option<&str>, units: Units) -> String {
     }
     out += "</dl><p class=\"small\">";
     if let Some(told) = told {
-        let _ =
-            write!(out, "With \u{201c}{}\u{201d} for company, and somebody from the Line at every bend.", escape(told));
+        out += &escape(&say!("With \u{201c}{told}\u{201d} for company, and somebody from the Line at every bend."));
     }
     out + "</p></main></body></html>"
 }

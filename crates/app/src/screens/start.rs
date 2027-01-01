@@ -31,6 +31,7 @@ use paceborne_train::{
     race::{HALF, MARATHON},
     zones::Zones,
 };
+use paceborne_words::{rsx, say};
 
 #[derive(Clone, Copy, PartialEq)]
 enum Mode {
@@ -62,7 +63,7 @@ const GOALS: [(Goal, &str); 5] = [
 ];
 
 fn quoted<'a>(titles: impl Iterator<Item = &'a str>) -> String {
-    let titles: Vec<String> = titles.map(|t| format!("\u{201c}{t}\u{201d}")).collect();
+    let titles: Vec<String> = titles.map(|t| say!("\u{201c}{t}\u{201d}")).collect();
     in_words(&titles.iter().map(|t| &**t).collect::<Vec<_>>())
 }
 
@@ -352,7 +353,7 @@ pub fn Start(mission: Option<String>) -> Element {
                         if !after.is_empty() {
                             Stepper {
                                 label: "Missions",
-                                text: if *row.read() == 1 { "1 mission".to_string() } else { format!("{row} in a row") },
+                                text: if *row.read() == 1 { "1 mission".to_string() } else { say!("{row} in a row") },
                                 onstep: { let most = after.len() as i32 + 1; move |d: i32| row.with_mut(|r| *r = (*r + d).clamp(1, most)) },
                             }
                         }
@@ -579,7 +580,7 @@ fn SensorsRow() -> Element {
             title: if names.is_empty() { "Add a heart-rate sensor".to_string() } else { names.join(", ") },
             text: match *app.early.beat.read() {
                 _ if names.is_empty() => "A strap, or a watch or band that broadcasts.".to_string(),
-                Some(bpm) if linked => format!("Connected. {bpm} bpm"),
+                Some(bpm) if linked => say!("Connected. {bpm} bpm"),
                 _ if linked => "Connected".into(),
                 _ => "Not found yet. You can start without it.".into(),
             },

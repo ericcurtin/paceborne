@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! A number together with all that a screen has to say about it.
 
+use paceborne_words::say;
 use serde::Serialize;
 
 /// Something that is not known, and why.
@@ -17,7 +18,7 @@ impl Missing {
 
     /// `Heart-rate variability: 3 of 7 nights are there.`
     pub fn text(&self) -> String {
-        format!("{}: {}", self.what, self.why)
+        say!("{}: {}", self.what, self.why)
     }
 }
 
@@ -79,8 +80,8 @@ impl Figure {
         let names: Vec<String> = self.origins.iter().map(|o| crate::origin_name(o)).collect();
         match names.as_slice() {
             [] => String::new(),
-            [one] => format!("From {one}"),
-            [rest @ .., last] => format!("From {} and {last}", rest.join(", ")),
+            [one] => say!("From {one}"),
+            [rest @ .., last] => say!("From {} and {last}", rest.join(", ")),
         }
     }
 }

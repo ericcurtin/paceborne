@@ -4,6 +4,7 @@
 use super::icons::{Glyph, Icon};
 use crate::model::{App, Screen};
 use dioxus::prelude::*;
+use paceborne_words::rsx;
 
 /// The top of a screen that was opened over another one.
 #[component]

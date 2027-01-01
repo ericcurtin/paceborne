@@ -19,6 +19,7 @@ use base64::{engine::general_purpose::STANDARD, Engine};
 use dioxus::prelude::*;
 use paceborne_diary::{record::Vital, Item};
 use paceborne_health::{camera, Kind};
+use paceborne_words::rsx;
 use serde_json::json;
 use std::time::Duration;
 

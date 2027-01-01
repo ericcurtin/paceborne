@@ -6,6 +6,7 @@ use crate::{
     stats::{median, spread},
     Figure, Kind, Missing, Reading, Sleep,
 };
+use paceborne_words::say;
 use serde::Serialize;
 
 const MIN: i64 = 60_000;
@@ -86,8 +87,7 @@ pub fn base(readings: &[Reading], sleeps: &[Sleep], busy: &[(i64, i64)], days: &
     }
     let count = middles.len() as u32;
     if count < DAYS {
-        let why =
-            format!("{count} of {DAYS} days with a heart rate at rest are there. A tracker worn by day is needed.");
+        let why = say!("{count} of {DAYS} days with a heart rate at rest are there. A tracker worn by day is needed.");
         return Err(Missing::new("Usual heart rate at rest", why));
     }
     let middle = median(&middles).unwrap_or_default();
@@ -160,7 +160,7 @@ pub fn day(
     let up = is_up(readings, sleeps, (from_ms, to_ms));
     let mine: Vec<(i64, f64)> = all.into_iter().filter(|q| q.0 >= up && q.0 < to_ms).collect();
     if mine.len() < LEAST {
-        let why = format!("{} minutes with a heart rate at rest were seen, {LEAST} are needed.", mine.len());
+        let why = say!("{} minutes with a heart rate at rest were seen, {LEAST} are needed.", mine.len());
         return none(vec![Missing::new("Heart rate at rest", why)]);
     }
     let mut minutes = [0.0; 4];

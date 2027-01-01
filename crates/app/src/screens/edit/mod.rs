@@ -14,13 +14,14 @@ use crate::{
 };
 use dioxus::prelude::*;
 use paceborne_core::Activity;
+use paceborne_words::{rsx, say, Dated};
 
 /// How long a deleted activity can be brought back.
 pub const BIN_DAYS: i64 = 30;
 
 /// Where and when, for a list that is not grouped by weeks.
 pub fn when(a: &Activity) -> String {
-    local(a.start_ms, a.offset_min).format("%-d %B %Y, %H:%M").to_string()
+    local(a.start_ms, a.offset_min).said("%-d %B %Y, %H:%M")
 }
 
 #[component]
@@ -45,7 +46,7 @@ pub fn Bin() -> Element {
                         key: "{a.id}",
                         icon: sport(a.sport),
                         title: a.title(),
-                        text: format!("{} \u{b7} deleted {}", when(&a), ago(at)),
+                        text: say!("{} \u{b7} deleted {}", when(&a), ago(at)),
                         value: units.distance_named(a.summary.meters),
                         onclick: move |()| app.undo(&a.id),
                     }

@@ -14,6 +14,7 @@ use paceborne_core::{
     units::{clock, count, counted, duration, MILE},
     Sport, Units,
 };
+use paceborne_words::{say, Dated};
 
 pub const EXAMPLES: [&str; 9] = [
     "How far did I run this month?",
@@ -126,8 +127,8 @@ impl What {
         match self {
             What::Peak => self.name().into(),
             What::Pace => "fastest pace or speed".into(),
-            _ if self.is_level() => format!("highest {}", self.name()),
-            _ => format!("most {}", self.name()),
+            _ if self.is_level() => say!("highest {}", self.name()),
+            _ => say!("most {}", self.name()),
         }
     }
 
@@ -161,11 +162,11 @@ impl What {
             What::Distance => units.distance_named(v),
             What::Time => duration(v),
             What::Count if v == 1.0 => "Once".into(),
-            What::Count => format!("{v:.0} times"),
+            What::Count => say!("{v:.0} times"),
             What::Ascent => units.height(v),
-            What::Energy => format!("{} kcal", count(v.round() as i64)),
+            What::Energy => say!("{} kcal", count(v.round() as i64)),
             What::Effort => format!("{v:.0}"),
-            What::Heart | What::Peak => format!("{v:.0} bpm"),
+            What::Heart | What::Peak => say!("{v:.0} bpm"),
             What::Pace => {
                 let name = units.rate_name(who.sport());
                 let gap = if name.starts_with('/') { "" } else { " " };
@@ -273,7 +274,7 @@ fn columns(
                 at == Some(i) || (n - 1 - i) % apart == 0 && (apart == 1 || at.is_none_or(|a| a.abs_diff(i) > 1));
             let v = value(&part);
             Column {
-                label: if named { d.format(form).to_string() } else { String::new() },
+                label: if named { d.said(form) } else { String::new() },
                 value: v,
                 text: text(v),
                 strong: at == Some(i),
@@ -393,7 +394,7 @@ pub fn when(w: &[String], today: NaiveDate) -> Option<When> {
         let back = (u64::from(today.weekday().num_days_from_monday()) + 7 - wanted) % 7;
         let back = if back == 0 && i > 0 && w[i - 1] == "last" { 7 } else { back };
         let day = today - Days::new(back);
-        return some(day, day + Days::new(1), &day.format("%A, %-d %B").to_string(), None);
+        return some(day, day + Days::new(1), &day.said("%A, %-d %B"), None);
     }
     // `last 4 weeks`, `past ten days`, and `the last weeks` without a number
     let span = w.iter().position(|w| matches!(w.as_str(), "last" | "past" | "previous")).and_then(|i| {
@@ -420,7 +421,7 @@ pub fn when(w: &[String], today: NaiveDate) -> Option<When> {
         };
         if let Some(from) = from {
             let days = (end - from).num_days() as u64;
-            let name = format!("the last {n} {unit}");
+            let name = say!("the last {n} {unit}");
             return Some(When {
                 from,
                 to: end,
@@ -447,13 +448,13 @@ pub fn when(w: &[String], today: NaiveDate) -> Option<When> {
             let to = (last + (end - start)).min(start);
             let name = ["Last week by the same day", "Last month by the same day", "Last year by the same day"];
             let name = name[periods.iter().position(|p| p.0 == word).unwrap_or(0)];
-            return some(start, end, &format!("this {word}"), Some((last, to, name)));
+            return some(start, end, &say!("this {word}"), Some((last, to, name)));
         }
         if has("last", word) || has("previous", word) {
             let last = one_before(start);
             let name = ["The week before", "The month before", "The year before"];
             let name = name[periods.iter().position(|p| p.0 == word).unwrap_or(0)];
-            return some(last, start, &format!("last {word}"), Some((one_before(last), last, name)));
+            return some(last, start, &say!("last {word}"), Some((one_before(last), last, name)));
         }
     }
     let year =
@@ -470,13 +471,13 @@ pub fn when(w: &[String], today: NaiveDate) -> Option<When> {
         (year, Some(m)) => {
             let y = year.unwrap_or(if m > today.month() { today.year() - 1 } else { today.year() });
             let from = day(y, m)?;
-            (from, Period::Month, from.format("%B %Y").to_string())
+            (from, Period::Month, from.said("%B %Y"))
         }
         (Some(y), None) => (day(y, 1)?, Period::Year, y.to_string()),
         (None, None) => return None,
     };
     if any(&["since"]) {
-        return some(from, end, &format!("since {name}"), None);
+        return some(from, end, &say!("since {name}"), None);
     }
     let last = from - Months::new(12);
     some(from, period.next(from), &name, Some((last, period.next(last), "A year earlier")))
@@ -561,7 +562,7 @@ fn how(w: &[String]) -> How {
 }
 
 fn date(d: NaiveDate) -> String {
-    d.format("%A, %-d %B %Y").to_string()
+    d.said("%A, %-d %B %Y")
 }
 
 fn capital(text: &str) -> String {
@@ -600,7 +601,7 @@ fn progress(all: &[Insight], today: NaiveDate, fitter: bool) -> Answer {
         predict(&known, 5000.0, day).map(|p| p.likely)
     };
     if let (Some(old), Some(new)) = (of(then), of(today)) {
-        lines.push(format!("Likely time over 5 km: {} now, {} then. Both are estimates.", rough(new), rough(old)));
+        lines.push(say!("Likely time over 5 km: {} now, {} then. Both are estimates.", rough(new), rough(old)));
         let share = old / new - 1.0;
         // Less than this lies within the doubt of the estimate.
         found.push(match () {
@@ -611,7 +612,7 @@ fn progress(all: &[Insight], today: NaiveDate, fitter: bool) -> Answer {
     }
     let days = curve(&loads(all), &Default::default(), then, today, today);
     if let (Some(old), Some(new)) = (days.first().filter(|d| !d.settling && d.fitness >= 1.0), days.last()) {
-        lines.push(format!("Fitness from all your training: {:.0} now, {:.0} then.", new.fitness, old.fitness));
+        lines.push(say!("Fitness from all your training: {:.0} now, {:.0} then.", new.fitness, old.fitness));
         let share = new.fitness / old.fitness - 1.0;
         found.push(match () {
             () if share > 0.05 => "Fitter than before",
@@ -699,7 +700,7 @@ pub fn answer(question: &str, all: &[Insight], today: NaiveDate, units: Units) -
                 let names: Vec<_> = distances(sport).iter().map(|d| d.1).collect();
                 return Some(Answer {
                     value: "Not kept for this distance".into(),
-                    lines: vec![format!("There are best times for {}.", names.join(", "))],
+                    lines: vec![say!("There are best times for {}.", names.join(", "))],
                     read: read("best time"),
                     activity: None,
                     columns: vec![],
@@ -710,11 +711,11 @@ pub fn answer(question: &str, all: &[Insight], today: NaiveDate, units: Units) -
                 all.iter().flat_map(|i| &i.marks).filter(|k| k.kind == kind && k.day >= when.from && k.day < when.to);
             let mut marks: Vec<_> = marks.collect();
             marks.sort_by(|a, b| a.value.total_cmp(&b.value));
-            let asked = format!("best time over {name}");
+            let asked = say!("best time over {name}");
             let Some(best) = marks.first() else { return Some(none(&asked)) };
             let mut lines = vec![format!("{}, {}", date(best.day), What::Pace.text(d / best.value, who, units))];
             if let Some(next) = marks.get(1) {
-                lines.push(format!("The next best was {}, {}.", clock(next.value), date(next.day)));
+                lines.push(say!("The next best was {}, {}.", clock(next.value), date(next.day)));
             }
             Answer {
                 value: clock(best.value),
@@ -725,7 +726,7 @@ pub fn answer(question: &str, all: &[Insight], today: NaiveDate, units: Units) -
             }
         }
         How::Could(m) => {
-            let asked = format!("Running, likely time over {} now", units.distance_named(m).replace(".00 ", " "));
+            let asked = say!("Running, likely time over {} now", units.distance_named(m).replace(".00 ", " "));
             let told = |value: String, lines| Answer { value, lines, read: asked, activity: None, columns: vec![] };
             if who.sport() != Sport::Run {
                 return Some(told(
@@ -741,8 +742,8 @@ pub fn answer(question: &str, all: &[Insight], today: NaiveDate, units: Units) -
                 Some(p) => told(
                     rough(p.likely),
                     vec![
-                        format!("An estimate, between {} and {}.", rough(p.fast), rough(p.slow)),
-                        format!(
+                        say!("An estimate, between {} and {}.", rough(p.fast), rough(p.slow)),
+                        say!(
                             "From {} in {}, {}.",
                             units.distance_named(p.from.meters),
                             clock(p.from.seconds),
@@ -754,11 +755,11 @@ pub fn answer(question: &str, all: &[Insight], today: NaiveDate, units: Units) -
         }
         How::Last(least) => {
             let over = if least > 0.0 {
-                format!(" over {}", units.distance_named(least / 0.97).replace(".00 ", " "))
+                say!(" over {}", units.distance_named(least / 0.97).replace(".00 ", " "))
             } else {
                 String::new()
             };
-            let asked = format!("{}, the last time{over}", who.name());
+            let asked = say!("{}, the last time{over}", who.name());
             let far = inside(ever, today + Days::new(1)).into_iter().filter(|e| e.meters >= least);
             match far.max_by_key(|e| e.day) {
                 None => Answer { read: asked, ..none("") },
@@ -766,7 +767,7 @@ pub fn answer(question: &str, all: &[Insight], today: NaiveDate, units: Units) -
                     value: match (today - e.day).num_days() {
                         0 => "Today".into(),
                         1 => "Yesterday".into(),
-                        n => format!("{n} days ago"),
+                        n => say!("{n} days ago"),
                     },
                     lines: vec![about(e)],
                     read: asked,
@@ -780,9 +781,9 @@ pub fn answer(question: &str, all: &[Insight], today: NaiveDate, units: Units) -
             let streak = week_streak(&mine, Weekday::Mon, today);
             let weeks = |n: u32| format!("{n} {}", if n == 1 { "week" } else { "weeks" });
             let (value, line) = if longest {
-                (streak.longest, format!("In a row now: {}.", weeks(streak.now)))
+                (streak.longest, say!("In a row now: {}.", weeks(streak.now)))
             } else {
-                (streak.now, format!("The most so far: {}.", weeks(streak.longest)))
+                (streak.now, say!("The most so far: {}.", weeks(streak.longest)))
             };
             let mut lines = vec![line];
             if streak.open && streak.now > 0 {
@@ -791,13 +792,13 @@ pub fn answer(question: &str, all: &[Insight], today: NaiveDate, units: Units) -
             Answer {
                 value: weeks(value),
                 lines,
-                read: format!("{}, weeks in a row with an activity", who.name()),
+                read: say!("{}, weeks in a row with an activity", who.name()),
                 activity: None,
                 columns: vec![],
             }
         }
         How::Most => {
-            let asked = format!("the {} in one activity", ask.most());
+            let asked = say!("the {} in one activity", ask.most());
             let ask = if ask == What::Count { What::Distance } else { ask };
             // A dash to the bus is not the fastest run.
             let useful = |e: &&&Entry| ask.of(&[**e]) > 0.0 && (ask != What::Pace || e.meters >= 1000.0);
@@ -818,7 +819,7 @@ pub fn answer(question: &str, all: &[Insight], today: NaiveDate, units: Units) -
                 Period::Month => "month",
                 Period::Year => "year",
             };
-            let asked = format!("the {word} with the {}", ask.most());
+            let asked = say!("the {word} with the {}", ask.most());
             let mut by: std::collections::BTreeMap<NaiveDate, Vec<&Entry>> = Default::default();
             for e in &list {
                 by.entry(period.start(e.day, Weekday::Mon)).or_default().push(e);
@@ -826,12 +827,12 @@ pub fn answer(question: &str, all: &[Insight], today: NaiveDate, units: Units) -
             let mut by: Vec<_> = by.into_iter().map(|(d, l)| (d, ask.of(&l))).filter(|(_, v)| *v > 0.0).collect();
             by.sort_by(|a, b| b.1.total_cmp(&a.1));
             let name = |d: NaiveDate| match period {
-                Period::Week => format!("the week from {}", d.format("%-d %B %Y")),
-                Period::Month => d.format("%B %Y").to_string(),
+                Period::Week => say!("the week from {}", d.said("%-d %B %Y")),
+                Period::Month => d.said("%B %Y"),
                 Period::Year => d.format("%Y").to_string(),
             };
             let Some(best) = by.first() else { return Some(none(&asked)) };
-            let next = by.get(1).map(|n| format!("Then {} with {}.", name(n.0), ask.text(n.1, who, units)));
+            let next = by.get(1).map(|n| say!("Then {} with {}.", name(n.0), ask.text(n.1, who, units)));
             Answer {
                 value: capital(&name(best.0)),
                 lines: [Some(ask.text(best.1, who, units)), next].into_iter().flatten().collect(),
@@ -842,12 +843,12 @@ pub fn answer(question: &str, all: &[Insight], today: NaiveDate, units: Units) -
         }
         How::PerWeek => {
             let first = list.iter().map(|e| e.day).min();
-            let asked = format!("{} in an average week", ask.name());
+            let asked = say!("{} in an average week", ask.name());
             let Some(first) = first else { return Some(none(&asked)) };
             let weeks = ((when.to.min(today + Days::new(1)) - when.from.max(first)).num_days() as f64 / 7.0).max(1.0);
             let v = ask.of(&list);
             let value = if ask == What::Count {
-                format!("{:.1} times", v / weeks)
+                say!("{:.1} times", v / weeks)
             } else if ask.is_level() {
                 ask.text(v, who, units)
             } else {
@@ -855,7 +856,7 @@ pub fn answer(question: &str, all: &[Insight], today: NaiveDate, units: Units) -
             };
             Answer {
                 value,
-                lines: vec![format!(
+                lines: vec![say!(
                     "{} in {}.",
                     counted(list.len(), "activity", "activities"),
                     counted(weeks.round() as usize, "week", "weeks")
@@ -870,8 +871,8 @@ pub fn answer(question: &str, all: &[Insight], today: NaiveDate, units: Units) -
             let mut lines = Vec::new();
             if ask != What::Count && !list.is_empty() {
                 let t = sum(list.iter().copied());
-                let times = if t.count == 1 { "1 activity".into() } else { format!("{} activities", t.count) };
-                lines.push(format!("{times} on {} {}.", t.days, if t.days == 1 { "day" } else { "days" }));
+                let times = if t.count == 1 { "1 activity".into() } else { say!("{} activities", t.count) };
+                lines.push(if t.days == 1 { say!("{times} on 1 day.") } else { say!("{times} on {} days.", t.days) });
             }
             if let Some((from, to, name)) = when.before {
                 let old = ask.of(&inside(from, to));

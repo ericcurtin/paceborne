@@ -5,6 +5,7 @@ use crate::{badges, Facts, What};
 use chrono::{Days, NaiveDate, Weekday};
 use paceborne_core::{Sport, Units};
 use paceborne_train::totals::{week_streak, Period};
+use paceborne_words::{say, Dated};
 use serde::Serialize;
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -45,7 +46,7 @@ pub fn title(period: Period, from: NaiveDate) -> String {
         Period::Month => "%B %Y",
         Period::Year => "%Y",
     };
-    from.format(format).to_string()
+    from.said(format)
 }
 
 /// The day to look back from first. At the very beginning of a week, a month or a year the one before says more, if
@@ -141,11 +142,11 @@ pub fn recap(
 /// The change only when it is more than a tenth, because less is chance.
 fn text(what: What, value: f64, before: Option<f64>, units: Units) -> String {
     let now = what.text(value, units);
-    let now = if what == What::Sleep { format!("{now} a night") } else { now };
+    let now = if what == What::Sleep { say!("{now} a night") } else { now };
     match before {
-        Some(b) if value > b * 1.1 => format!("{now}, {} more than before", what.text(value - b, units)),
-        Some(b) if value < b * 0.9 => format!("{now}, {} less than before", what.text(b - value, units)),
-        Some(_) => format!("{now}, about the same as before"),
+        Some(b) if value > b * 1.1 => say!("{now}, {} more than before", what.text(value - b, units)),
+        Some(b) if value < b * 0.9 => say!("{now}, {} less than before", what.text(b - value, units)),
+        Some(_) => say!("{now}, about the same as before"),
         None => now,
     }
 }
@@ -154,19 +155,19 @@ fn summary(r: &Recap, units: Units) -> String {
     let of = |what: What| r.lines.iter().find(|l| l.what == what);
     let mut out = Vec::new();
     if let Some(n) = of(What::Activities) {
-        let time = of(What::Minutes).map_or(String::new(), |t| format!(" and {}", t.what.text(t.value, units)));
-        out.push(format!("{}{time} on the move.", n.what.text(n.value, units)));
+        let time = of(What::Minutes).map_or(String::new(), |t| say!(" and {}", t.what.text(t.value, units)));
+        out.push(say!("{}{time} on the move.", n.what.text(n.value, units)));
     }
     if let Some((day, value)) = of(What::Steps).and_then(|s| s.best) {
-        out.push(format!("Your best day was {} with {}.", day.format("%-d %B"), What::Steps.text(value, units)));
+        out.push(say!("Your best day was {} with {}.", day.said("%-d %B"), What::Steps.text(value, units)));
     }
     if let Some(s) = of(What::Sleep) {
-        out.push(format!("You slept {} a night.", What::Sleep.text(s.value, units)));
+        out.push(say!("You slept {} a night.", What::Sleep.text(s.value, units)));
     }
     match r.badges.len() {
         0 => {}
-        1 => out.push(format!("You earned one badge: {}.", r.badges[0].name)),
-        n => out.push(format!("You earned {n} badges, the last one was {}.", r.badges[0].name)),
+        1 => out.push(say!("You earned one badge: {}.", r.badges[0].name)),
+        n => out.push(say!("You earned {n} badges, the last one was {}.", r.badges[0].name)),
     }
     out.join(" ")
 }
@@ -206,9 +207,9 @@ pub fn bars(facts: &Facts, r: &Recap, period: Period) -> Vec<(String, f64)> {
     let mut at = r.from;
     while at <= r.to {
         let next = if period == Period::Year { Period::Month.next(at) } else { at + Days::new(1) };
-        let mut name = at.format(format).to_string();
+        let mut name = at.said(format);
         match period {
-            Period::Year => name.truncate(1),
+            Period::Year => name = name.chars().take(1).collect(),
             Period::Month if chrono::Datelike::day(&at) % 7 != 1 => name.clear(),
             _ => {}
         }

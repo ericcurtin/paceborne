@@ -17,6 +17,7 @@ use chrono::{Days, Local, Timelike as _};
 use dioxus::prelude::*;
 use paceborne_core::units::{count, duration};
 use paceborne_health::Kind;
+use paceborne_words::{rsx, t, Dated};
 
 /// The active minutes of this week. Hard ones count twice, as on their own page, once the figures are worked out.
 pub fn active_week(app: App, daily: Daily) -> f64 {
@@ -37,9 +38,9 @@ fn greeting(name: &str) -> String {
         _ => "Good evening",
     };
     if name.is_empty() {
-        part.into()
+        t(part).into()
     } else {
-        format!("{part}, {name}")
+        format!("{}, {name}", t(part))
     }
 }
 
@@ -51,7 +52,7 @@ pub fn Today() -> Element {
     let waiting = run::is_waiting(app);
     let last = activities.first().cloned();
     rsx! {
-        TabHead { title: greeting(&profile.name), sub: today().format("%A, %-d %B").to_string() }
+        TabHead { title: greeting(&profile.name), sub: today().said("%A, %-d %B") }
         if waiting { Left {} } else { super::quick::Go {} }
         super::daily::gym::play::Left {}
         div { class: "columns",
@@ -175,12 +176,7 @@ fn Week() -> Element {
         .map(|i| {
             let date = monday + Days::new(i);
             let seconds: f64 = activities.iter().filter(|a| date_of(a) == date).map(|a| a.summary.moving_s).sum();
-            Bar {
-                value: seconds,
-                label: date.format("%a").to_string(),
-                text: duration(seconds),
-                strong: date == today(),
-            }
+            Bar { value: seconds, label: date.said("%a"), text: duration(seconds), strong: date == today() }
         })
         .collect();
     let all: Vec<_> = activities.iter().filter(|a| date_of(a) >= monday).collect();

@@ -9,6 +9,7 @@ use chrono::{Datelike, Days, NaiveDate};
 use dioxus::prelude::*;
 use paceborne_core::units::{count, duration};
 use paceborne_train::totals::{sum, Entry, Totals};
+use paceborne_words::{rsx, Dated};
 
 type Span = (NaiveDate, NaiveDate);
 
@@ -93,8 +94,8 @@ pub fn Compare(entries: Vec<Entry>) -> Element {
                     table { class: "plain",
                         thead { tr {
                             th { scope: "col", "" }
-                            th { scope: "col", "{from.format(\"%-d %b\")} to {to.format(\"%-d %b %Y\")}" }
-                            th { scope: "col", "{old_from.format(\"%-d %b\")} to {old_to.format(\"%-d %b %Y\")}" }
+                            th { scope: "col", "{from.said(\"%-d %b\")} to {to.said(\"%-d %b %Y\")}" }
+                            th { scope: "col", "{old_from.said(\"%-d %b\")} to {old_to.said(\"%-d %b %Y\")}" }
                         } }
                         tbody {
                             for (name, a, b, change) in rows {

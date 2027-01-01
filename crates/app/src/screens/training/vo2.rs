@@ -19,6 +19,7 @@ use paceborne_train::{
     insight::Insight,
     vo2::{current, standing, Estimate},
 };
+use paceborne_words::{rsx, say, Dated};
 
 /// The estimates of single runs, oldest first.
 pub fn of(all: &[Insight]) -> Vec<(NaiveDate, Estimate)> {
@@ -97,10 +98,9 @@ pub fn Vo2() -> Element {
     let known: Vec<f64> = values.iter().chain(&theirs).flatten().copied().collect();
     let (low, high) = known.iter().fold((f64::MAX, f64::MIN), |(a, b), v| (a.min(*v), b.max(*v)));
     let grid: Vec<_> = ticks(low - 2.0, high + 2.0).into_iter().map(|v| (v, format!("{v:.0}"))).collect();
-    let names: Vec<String> = days.iter().map(|d| d.format("Week to %-d %B %Y").to_string()).collect();
+    let names: Vec<String> = days.iter().map(|d| d.said("Week to %-d %B %Y")).collect();
     let each = days.len().div_ceil(4).max(1);
-    let marks: Vec<_> =
-        days.iter().enumerate().step_by(each).map(|(i, d)| (i, d.format("%-d %b").to_string())).collect();
+    let marks: Vec<_> = days.iter().enumerate().step_by(each).map(|(i, d)| (i, d.said("%-d %b"))).collect();
     let mut series = Vec::new();
     for (name, tone, values) in [("Your runs", "one", values), ("Tracker", "two", theirs)] {
         if values.iter().flatten().count() > 0 {
@@ -110,7 +110,7 @@ pub fn Vo2() -> Element {
     }
     let stands = standing(&who, value);
     let source = match &last {
-        Some(g) if own.is_none() => format!("From {}, {}", g.origin, day_inside(g.day)),
+        Some(g) if own.is_none() => say!("From {}, {}", g.origin, day_inside(g.day)),
         _ => "Estimate from your runs of the last six weeks".into(),
     };
     rsx! {

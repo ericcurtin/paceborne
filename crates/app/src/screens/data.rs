@@ -27,6 +27,7 @@ use paceborne_health::Kind;
 use paceborne_report::web;
 use paceborne_store::{Part, Span, Store, Take};
 use paceborne_tracker::link::now_ms;
+use paceborne_words::{rsx, say};
 use serde_json::json;
 use std::{
     fs::File,
@@ -105,7 +106,7 @@ fn plain(e: Error) -> Doing {
         Error::Store(paceborne_store::StoreError::Newer) => {
             "This backup comes from a newer version. Update Paceborne first.".into()
         }
-        other => format!("It did not work: {other}."),
+        other => say!("It did not work: {other}."),
     })
 }
 
@@ -232,9 +233,9 @@ impl Data {
                     let known = (of > 1 || r.of > 0).then_some((i as f64 + part) / of as f64);
                     let found = sum.activities + r.activities;
                     let text = match (found, r.readings) {
-                        (0, 0) => format!("Reading {name}"),
-                        (n, 0) => format!("Reading {name}: {}", counted(n, "activity", "activities")),
-                        (n, v) => format!("Reading {name}: {}, {v} values", counted(n, "activity", "activities")),
+                        (0, 0) => say!("Reading {name}"),
+                        (n, 0) => say!("Reading {name}: {}", counted(n, "activity", "activities")),
+                        (n, v) => say!("Reading {name}: {}, {v} values", counted(n, "activity", "activities")),
                     };
                     tell(Doing::Busy(text, known))
                 };
@@ -280,7 +281,7 @@ impl Data {
             let to = system::share_dir().join(&name);
             let file = BufWriter::new(File::create(&to)?);
             let written = give::everything(store, file, if cycle { &[] } else { &["cycle"] }, &mut |i, of| {
-                tell(Doing::Busy(format!("Writing activity {} of {of}", i + 1), Some(i as f64 / of.max(1) as f64)))
+                tell(Doing::Busy(say!("Writing activity {} of {of}", i + 1), Some(i as f64 / of.max(1) as f64)))
             });
             if written.is_err() {
                 let _ = std::fs::remove_file(&to);
@@ -318,7 +319,7 @@ impl Data {
             let of = all.len();
             let mut outings = Vec::with_capacity(of);
             for (i, activity) in all.into_iter().enumerate() {
-                if i % 20 == 0 && !tell(Doing::Busy(format!("Reading activity {} of {of}", i + 1), Some(i as f64 / of as f64))) {
+                if i % 20 == 0 && !tell(Doing::Busy(say!("Reading activity {} of {of}", i + 1), Some(i as f64 / of as f64))) {
                     return Err(Error::Stopped);
                 }
                 let mut way = Vec::new();
@@ -382,7 +383,7 @@ impl Data {
     fn forget(self, part: Part) {
         self.run("Deleting", move |store, _| {
             store.forget(part)?;
-            Ok(Doing::Done(format!("{}: deleted.", part.name())))
+            Ok(Doing::Done(say!("{}: deleted.", part.name())))
         });
     }
 
@@ -570,7 +571,7 @@ fn Forget(off: bool, running: bool, onbackup: EventHandler<()>) -> Element {
                 for (part, n) in counts {
                     button { key: "{part.name()}", class: "row", disabled: off, onclick: move |_| asked.set(Some(part)),
                         span { class: "row-text", b { "{part.name()}" } }
-                        span { class: "row-value", {paceborne_core::units::count(i64::try_from(n).unwrap_or(i64::MAX))} }
+                        span { class: "row-value", "{paceborne_core::units::count(i64::try_from(n).unwrap_or(i64::MAX))}" }
                         Glyph { icon: Icon::Next, size: 18 }
                     }
                 }
@@ -582,7 +583,7 @@ fn Forget(off: bool, running: bool, onbackup: EventHandler<()>) -> Element {
             button { class: "button bad", disabled: off, onclick: move |_| all.set(true), Glyph { icon: Icon::Trash, size: 20 } "Delete everything" }
         }
         if let Some(part) = *asked.read() {
-            Sheet { title: format!("Delete: {}", part.name()), onclose: move |()| asked.set(None),
+            Sheet { title: say!("Delete: {}", part.name()), onclose: move |()| asked.set(None),
                 div { class: "form",
                     p { "{part.about()}." }
                     button { class: "button bad", onclick: move |_| { asked.set(None); data.forget(part) }, "Yes, delete for good" }
@@ -704,10 +705,10 @@ fn Taken(report: Report) -> Element {
     let day = |ms: Option<i64>| ms.map(|ms| crate::model::local(ms, system::offset_min()).date_naive());
     let mut lines = Vec::new();
     if report.activities > 0 {
-        lines.push(format!("{} added", counted(report.activities, "activity", "activities")));
+        lines.push(say!("{} added", counted(report.activities, "activity", "activities")));
     }
     if report.fuller > 0 {
-        lines.push(format!("{} got more details", counted(report.fuller, "activity", "activities")));
+        lines.push(say!("{} got more details", counted(report.fuller, "activity", "activities")));
     }
     if report.known > 0 {
         lines.push(counted(report.known, "activity was here already", "activities were here already"));

@@ -29,6 +29,7 @@ use paceborne_diary::{
     Item,
 };
 use paceborne_food::{barcode, credit, lookup, table, text};
+use paceborne_words::{rsx, say};
 use serde::Deserialize;
 
 /// Own foods and recipes, as foods.
@@ -49,10 +50,10 @@ fn found(query: &str, own: &[Food]) -> Vec<Food> {
 }
 
 fn kcal_line(f: &Food) -> String {
-    let kcal = f.per_100.kcal.map_or("energy not known".into(), |k| format!("{k:.0} kcal in 100 g"));
+    let kcal = f.per_100.kcal.map_or("energy not known".into(), |k| say!("{k:.0} kcal in 100 g"));
     match f.source.as_str() {
-        "own" => format!("{kcal}, own food"),
-        "recipe" => format!("{kcal}, own recipe"),
+        "own" => say!("{kcal}, own food"),
+        "recipe" => say!("{kcal}, own recipe"),
         _ => kcal,
     }
 }
@@ -160,7 +161,7 @@ fn Portion(food: Food, grams: f64, meal: Meal, onclose: EventHandler<()>) -> Ele
     rsx! {
         Sheet { title: food.title(), onclose,
             if !options.is_empty() {
-                Choice { label: "Portion", options: options.iter().map(|(n, g)| if n.ends_with(" g") { n.clone() } else { format!("{n}, {} g", amount(*g)) }).collect::<Vec<_>>(),
+                Choice { label: "Portion", options: options.iter().map(|(n, g)| if n.ends_with(" g") { n.clone() } else { say!("{n}, {} g", amount(*g)) }).collect::<Vec<_>>(),
                     chosen: options.iter().position(|o| (o.1 - now).abs() < 0.05),
                     onchange: { let options = options.clone(); move |i: usize| text.set(amount(options[i].1)) } }
             }
@@ -334,7 +335,7 @@ fn Barcode(onfound: EventHandler<Food>) -> Element {
                     "Open Food Facts does not know this product. You can type it in as an own food.".into(),
                 ))),
                 lookup::Answer::Later => state.set(Some(Err("The service is busy. Try again in a minute.".into()))),
-                lookup::Answer::Broken(why) => state.set(Some(Err(format!("The answer could not be read. {why}")))),
+                lookup::Answer::Broken(why) => state.set(Some(Err(say!("The answer could not be read. {why}")))),
             }
         });
     };

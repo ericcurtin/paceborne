@@ -81,7 +81,7 @@ impl Station {
     pub fn load(&self, weights: Units) -> String {
         let parts = [
             self.meters.map(|m| format!("{m} m")),
-            self.times.map(|n| format!("{n} times")),
+            self.times.map(|n| paceborne_words::say!("{n} times")),
             self.kg.map(|kg| weights.load(f64::from(kg))),
         ];
         parts.into_iter().flatten().collect::<Vec<_>>().join(", ")
@@ -133,7 +133,7 @@ impl Placed {
     pub fn label(&self) -> String {
         let name = self.step.name();
         if self.rounds > 1 {
-            format!("{name} {} of {}", self.round, self.rounds)
+            paceborne_words::say!("{name} {} of {}", self.round, self.rounds)
         } else {
             name.into()
         }

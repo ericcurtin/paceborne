@@ -2,6 +2,7 @@
 //! Slow scenes for quiet times, drawn by the app. Every layer moves as a whole, which costs next to nothing.
 
 use dioxus::prelude::*;
+use paceborne_words::rsx;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

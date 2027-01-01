@@ -18,6 +18,7 @@ use crate::{
 };
 use dioxus::prelude::*;
 use paceborne_coach::chat::{lines, look, read, Photo, Request};
+use paceborne_words::{rsx, say};
 
 /// Drawn anew, so that the place and the time in the file stay behind.
 const DRAW: &str = "
@@ -100,7 +101,7 @@ pub fn FromPhoto(what: ReadSignal<Photo>, title: String, onread: EventHandler<St
     };
     let is_busy = matches!(*step.read(), Step::Busy(_));
     let to = if is_ready {
-        format!("Read by {}, which you connected", settings.model)
+        say!("Read by {}, which you connected", settings.model)
     } else {
         "Only with a language model that you connect. Off.".into()
     };

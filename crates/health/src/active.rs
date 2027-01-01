@@ -8,6 +8,7 @@ use paceborne_train::{
     zones::{intensity_of_heart, Intensity, IntensityMinutes},
     Athlete,
 };
+use paceborne_words::say;
 use serde::Serialize;
 
 const MIN: i64 = 60_000;
@@ -206,7 +207,7 @@ pub fn needs_a_walk(steps: &[f64], first: u32, end: u32, hour: u32, minute: u32)
 pub fn step_goal(steps: &Numbers, today: NaiveDate) -> Figure {
     let recent: Vec<f64> = steps.range(today - Days::new(9)..today).map(|(_, v)| *v).collect();
     if recent.len() < 5 {
-        let why = format!("{} of 5 days with steps are there.", recent.len());
+        let why = say!("{} of 5 days with steps are there.", recent.len());
         return Figure::none("step-goal", "steps", vec![Missing::new("Step goal", why)]);
     }
     let goal = quantile(&recent, 0.6).unwrap_or_default();

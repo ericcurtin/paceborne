@@ -19,6 +19,7 @@ use paceborne_train::{
     fitness::{self, balance, curve, form_word},
     insight,
 };
+use paceborne_words::{rsx, say, Dated};
 
 /// The first days of months, or of weeks when there are few of them, as names below a chart.
 pub fn date_marks(from: NaiveDate, days: usize) -> Vec<(usize, String)> {
@@ -26,11 +27,11 @@ pub fn date_marks(from: NaiveDate, days: usize) -> Vec<(usize, String)> {
     if days < 70 {
         let mondays: Vec<_> = all.filter(|(_, d)| d.weekday().num_days_from_monday() == 0).collect();
         let each = mondays.len().div_ceil(4).max(1);
-        return mondays.into_iter().step_by(each).map(|(i, d)| (i, d.format("%-d %b").to_string())).collect();
+        return mondays.into_iter().step_by(each).map(|(i, d)| (i, d.said("%-d %b"))).collect();
     }
     let months: Vec<_> = all.filter(|(_, d)| d.day() == 1).collect();
     let each = months.len().div_ceil(5).max(1);
-    months.into_iter().step_by(each).map(|(i, d)| (i, d.format("%b").to_string())).collect()
+    months.into_iter().step_by(each).map(|(i, d)| (i, d.said("%b"))).collect()
 }
 
 #[component]
@@ -67,7 +68,7 @@ pub fn Fitness() -> Element {
         values: days.iter().map(|d| Some(value(d))).collect(),
         texts: days.iter().map(|d| format!("{:.0}", value(d))).collect(),
     };
-    let names: Vec<String> = days.iter().map(|d| d.day.format("%-d %B").to_string()).collect();
+    let names: Vec<String> = days.iter().map(|d| d.day.said("%-d %B")).collect();
     let marks = date_marks(from, days.len());
     let form =
         vec![Series { texts: days.iter().map(|d| signed(d.form)).collect(), ..series("Form", "one", |d| d.form) }];
@@ -84,7 +85,7 @@ pub fn Fitness() -> Element {
             let value = loads.range(start..start + Days::new(7)).map(|(_, l)| l).sum::<f64>() + 0.0;
             Bar {
                 value,
-                label: if back % 3 == 0 { start.format("%-d %b").to_string() } else { String::new() },
+                label: if back % 3 == 0 { start.said("%-d %b") } else { String::new() },
                 text: format!("{value:.0}"),
                 strong: back == 0,
             }
@@ -96,7 +97,7 @@ pub fn Fitness() -> Element {
     let guessed = lately.iter().filter(|m| **m == Method::Sport).count();
     let guesses = match (guessed, lately.len()) {
         (1, 1) => "The effort of your activity is guessed from the sport and the time.".to_string(),
-        (a, b) => format!("Effort guessed from the sport and the time: {a} of {b} activities of the last six weeks."),
+        (a, b) => say!("Effort guessed from the sport and the time: {a} of {b} activities of the last six weeks."),
     };
     rsx! {
         Head { title: "Fitness and form" }
@@ -153,7 +154,7 @@ pub fn signed(v: f64) -> String {
     let v = v.round();
     match v as i64 {
         0 => "0".into(),
-        n if n < 0 => format!("\u{2212}{}", -n),
+        n if n < 0 => say!("\u{2212}{}", -n),
         n => format!("+{n}"),
     }
 }

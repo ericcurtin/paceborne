@@ -11,6 +11,7 @@ use crate::{
 };
 use dioxus::prelude::*;
 use paceborne_social::{AnswerAsk, Asks, Club, Feed, GetNews, Item, News, NewsKind, Post, Seen};
+use paceborne_words::{rsx, say};
 
 const PAGE: usize = 30;
 
@@ -202,11 +203,11 @@ fn NewsRow(news: News) -> Element {
     let app = use_context::<App>();
     let who = &news.by.shown;
     let (icon, title) = match news.kind {
-        NewsKind::Comment => (Icon::Speech, format!("{who} wrote")),
-        NewsKind::Cheer => (Icon::Heart, format!("{who} cheers")),
-        NewsKind::Called => (Icon::Speech, format!("{who} called you")),
-        NewsKind::Follows => (Icon::People, format!("{who} follows you")),
-        NewsKind::Asks => (Icon::People, format!("{who} asks to follow you")),
+        NewsKind::Comment => (Icon::Speech, say!("{who} wrote")),
+        NewsKind::Cheer => (Icon::Heart, say!("{who} cheers")),
+        NewsKind::Called => (Icon::Speech, say!("{who} called you")),
+        NewsKind::Follows => (Icon::People, say!("{who} follows you")),
+        NewsKind::Asks => (Icon::People, say!("{who} asks to follow you")),
     };
     let text = if news.text.is_empty() { String::new() } else { format!("{} \u{b7} ", news.text) };
     let to = news.item.clone().map_or(Page::Person(news.by.name.clone()), Page::Item);

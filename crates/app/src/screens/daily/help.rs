@@ -11,6 +11,7 @@ use crate::{
     },
 };
 use dioxus::prelude::*;
+use paceborne_words::rsx;
 
 struct Answer {
     question: &'static str,

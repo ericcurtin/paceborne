@@ -11,6 +11,7 @@ use crate::{
 };
 use dioxus::prelude::*;
 use paceborne_social::*;
+use paceborne_words::rsx;
 
 #[component]
 pub fn ReportsPage() -> Element {

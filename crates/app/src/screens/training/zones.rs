@@ -16,6 +16,7 @@ use paceborne_train::{
     insight::Insight,
     zones::{IntensityMinutes, System, Zones, WEEKLY_ADVICE},
 };
+use paceborne_words::{rsx, say, Dated};
 
 /// `5:30` in minutes, or a plain number of minutes, for one long unit.
 pub fn parse_pace(text: &str, units: Units) -> Option<f32> {
@@ -71,9 +72,9 @@ pub fn ranges(zones: &Zones, text: impl Fn(f64) -> String, unit: &str) -> Vec<St
         .zones
         .iter()
         .map(|z| match z.high {
-            Some(high) if z.low <= 0.0 => format!("below {} {unit}", text(high)),
-            Some(high) => format!("{} to {} {unit}", text(z.low), text(high)),
-            None => format!("from {} {unit}", text(z.low)),
+            Some(high) if z.low <= 0.0 => say!("below {} {unit}", text(high)),
+            Some(high) => say!("{} to {} {unit}", text(z.low), text(high)),
+            None => say!("from {} {unit}", text(z.low)),
         })
         .collect()
 }
@@ -112,8 +113,8 @@ fn spans<'a>(all: impl Iterator<Item = &'a Insight>, zones: usize, months: bool,
             .map(|back| first - Months::new(back))
             .map(|from| Span {
                 from,
-                label: from.format("%b").to_string()[..1].into(),
-                name: from.format("%B %Y").to_string(),
+                label: from.said("%b").chars().take(1).collect(),
+                name: from.said("%B %Y"),
                 seconds: none.clone(),
             })
             .collect()
@@ -125,7 +126,7 @@ fn spans<'a>(all: impl Iterator<Item = &'a Insight>, zones: usize, months: bool,
             .map(|from| Span {
                 from,
                 label: from.format("%-d").to_string(),
-                name: format!("Week of {}", from.format("%-d %B")),
+                name: say!("Week of {}", from.said("%-d %B")),
                 seconds: none.clone(),
             })
             .collect()
@@ -292,7 +293,7 @@ fn Number(
                     match text.trim().parse::<u16>() {
                         _ if text.trim().is_empty() => onset.call(None),
                         Ok(v) if (low..=high).contains(&v) => onset.call(Some(v)),
-                        _ => app.warn(format!("{label}: a number from {low} to {high} is needed.")),
+                        _ => app.warn(say!("{label}: a number from {low} to {high} is needed.")),
                     }
                 }
             }
@@ -301,7 +302,7 @@ fn Number(
 }
 
 fn hint(value: Option<f64>) -> String {
-    value.map_or_else(String::new, |v| format!("{v:.0}, estimate"))
+    value.map_or_else(String::new, |v| say!("{v:.0}, estimate"))
 }
 
 #[component]
@@ -311,7 +312,7 @@ fn HeartFields(rides: bool) -> Element {
     let p = app.profile.read();
     let general = who.max_heart().map(|m| m.value);
     let max = who.max_heart().filter(|m| m.basis != Basis::Known).map(|m| m.value);
-    let rest = who.rest_heart.map_or_else(String::new, |v| format!("{v:.0}, measured"));
+    let rest = who.rest_heart.map_or_else(String::new, |v| say!("{v:.0}, measured"));
     let own = if rides { p.ride_own_heart } else { p.own_heart };
     let set_own = move |limits| app.set(|p| if rides { p.ride_own_heart = limits } else { p.own_heart = limits });
     let sport = if rides { Sport::Ride } else { Sport::Run };
@@ -359,7 +360,7 @@ fn PaceField() -> Element {
     let p = app.profile.read();
     let units = p.units;
     let text = |v: Option<f64>| v.map_or_else(String::new, |v| units.rate(Sport::Run, Some(v)));
-    let hint = who.threshold_speed.map_or_else(|| "5:30".into(), |v| format!("{}, estimate", text(Some(v))));
+    let hint = who.threshold_speed.map_or_else(|| "5:30".into(), |v| say!("{}, estimate", text(Some(v))));
     rsx! {
         label { class: "field", span { "Threshold pace, {units.rate_name(Sport::Run)}" }
             input { r#type: "text", inputmode: "text", placeholder: "{hint}", value: text(p.threshold_speed.map(f64::from)),

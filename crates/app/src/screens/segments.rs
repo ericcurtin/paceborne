@@ -31,6 +31,7 @@ use paceborne_route::{
     Segment,
 };
 use paceborne_session::RaceState;
+use paceborne_words::{rsx, say, Dated};
 use std::sync::Arc;
 
 /// A cut runs from one kept place to another, so it comes out a little shorter than asked for.
@@ -58,7 +59,7 @@ fn fits(m: &Mine, long: usize, steep: usize, surface: usize) -> bool {
 fn facts(m: &Mine, units: Units) -> String {
     let mut text = units.distance_named(m.segment.meters);
     if let Some(up) = m.segment.up.filter(|u| *u >= 5.0) {
-        text += &format!("  \u{b7}  {} up", units.height(up));
+        text += &say!("  \u{b7}  {} up", units.height(up));
     }
     if let Some(paved) = m.mix.and_then(|m| m.is_paved()) {
         text += if paved { "  \u{b7}  paved" } else { "  \u{b7}  unpaved" };
@@ -185,7 +186,7 @@ pub fn SegmentsRow() -> Element {
     let text = match atlas.segments.all.read().len() {
         0 => "Your times on a hill or a lap".to_string(),
         1 => "One segment".into(),
-        n => format!("{n} segments"),
+        n => say!("{n} segments"),
     };
     rsx! { Row { icon: Icon::Flag, title: "Segments", text, onclick: move |()| app.open(Screen::Map(Page::Segments)) } }
 }
@@ -195,7 +196,7 @@ fn first_time(n: usize) -> String {
         1 => "Your best time".into(),
         2 => "Second best".into(),
         3 => "Third best".into(),
-        n => format!("Number {n} of your times"),
+        n => say!("Number {n} of your times"),
     }
 }
 
@@ -251,7 +252,7 @@ fn reason(why: NoMatch, units: Units) -> String {
         NoMatch::End => "You began it, but did not come to its end.".into(),
         NoMatch::Direction => "You went the other way round.".into(),
         NoMatch::Left { after, by } => {
-            format!("After {} you were {} beside the way.", units.distance_named(after), units.height(by))
+            say!("After {} you were {} beside the way.", units.distance_named(after), units.height(by))
         }
     }
 }
@@ -482,7 +483,7 @@ fn RivalSheet(id: String, rival: Option<Rival>, onclose: EventHandler<()>) -> El
 
 fn gap(seconds: f64) -> String {
     if seconds < 60.0 {
-        format!("{:.0} s", seconds.max(1.0))
+        say!("{:.0} s", seconds.max(1.0))
     } else {
         clock(seconds)
     }
@@ -490,7 +491,7 @@ fn gap(seconds: f64) -> String {
 
 pub fn day(app: App, t: &Try) -> String {
     let offset = app.activity(&t.activity).map_or(0, |a| a.offset_min);
-    local(t.start_ms, offset).format("%-d %B %Y").to_string()
+    local(t.start_ms, offset).said("%-d %B %Y")
 }
 
 /// A route as if somebody had gone it, with a place at least every 10 metres.
@@ -617,19 +618,19 @@ pub fn CutPage(id: String, route: bool) -> Element {
 /// The seconds between two times, for reading at a glance.
 pub fn versus(ahead: f64) -> (&'static str, String) {
     let s = ahead.abs().round();
-    let size = if s < 60.0 { format!("{s} s") } else { clock(s) };
+    let size = if s < 60.0 { say!("{s} s") } else { clock(s) };
     match s {
         _ if s < 1.0 => ("", "Even".into()),
-        _ if ahead > 0.0 => ("ahead", format!("{size} ahead")),
-        _ => ("behind", format!("{size} behind")),
+        _ if ahead > 0.0 => ("ahead", say!("{size} ahead")),
+        _ => ("behind", say!("{size} behind")),
     }
 }
 
 fn beside(ahead: f64, who: &str) -> String {
     match versus(ahead) {
-        ("ahead", text) => format!("{text} of {who}"),
+        ("ahead", text) => say!("{text} of {who}"),
         ("behind", text) => format!("{text} {who}"),
-        _ => format!("Even with {who}"),
+        _ => say!("Even with {who}"),
     }
 }
 
@@ -659,8 +660,8 @@ pub fn RaceStrip(race: RaceState, units: Units) -> Element {
                         "{beside(beat, who)}"
                     } else if race.finished {
                         match race.ahead {
-                            Some(a) if a > 0.0 => format!("{} faster than before", versus(a).1.trim_end_matches(" ahead")),
-                            Some(_) => format!("Against your best time, {}", units.distance_named(race.done)),
+                            Some(a) if a > 0.0 => say!("{} faster than before", versus(a).1.trim_end_matches(" ahead")),
+                            Some(_) => say!("Against your best time, {}", units.distance_named(race.done)),
                             None => units.distance_named(race.done),
                         }
                     } else if first { "No time to beat yet" } else if let Some(who) = &race.who { "Against {who}, {units.distance_named(race.left)} left" } else if race.other { "Your last time, {units.distance_named(race.left)} left" } else { "{units.distance_named(race.left)} left" }

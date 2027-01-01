@@ -7,6 +7,7 @@ use paceborne_health::{
     stats::{median, spread},
     Kind, Missing, Numbers,
 };
+use paceborne_words::{say, Dated};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -253,11 +254,11 @@ pub fn outlook(
             seen: ovulated.is_some(),
         }
     });
-    let day = |d: NaiveDate| d.format("%-d %B").to_string();
+    let day = |d: NaiveDate| d.said("%-d %B");
     let mut text = if late > 0 {
-        format!("The period was expected by {}. A range from past cycles can be wrong.", day(next.to))
+        say!("The period was expected by {}. A range from past cycles can be wrong.", day(next.to))
     } else {
-        format!("Around {}, most likely between {} and {}.", day(next.likely), day(next.from), day(next.to))
+        say!("Around {}, most likely between {} and {}.", day(next.likely), day(next.from), day(next.to))
     };
     if late >= 7 && mode == Mode::Natural {
         text.push_str(" If you could be pregnant, take a test.");
@@ -311,18 +312,18 @@ pub fn remarks(entries: &[Entry], mode: Mode, today: NaiveDate) -> Vec<String> {
     if lengths.len() >= 3 {
         let usual = median(&lengths).unwrap_or(28.0);
         if !(24.0..=38.0).contains(&usual) {
-            out.push(format!(
+            out.push(say!(
                 "Your cycles are mostly {usual:.0} days long. Most adults have 24 to 38. Ask a doctor about it."
             ));
         }
         let (low, high) = lengths.iter().fold((f64::MAX, 0.0f64), |(l, h), v| (l.min(*v), h.max(*v)));
         if lengths.len() >= 6 && high - low > 9.0 {
-            out.push(format!("Your cycles vary from {low:.0} to {high:.0} days. That is common in the first and last years with periods. Otherwise ask a doctor."));
+            out.push(say!("Your cycles vary from {low:.0} to {high:.0} days. That is common in the first and last years with periods. Otherwise ask a doctor."));
         }
     }
     if let Some(p) = periods.last() {
         if p.days() > 8 {
-            out.push(format!(
+            out.push(say!(
                 "The last period took {} days. When bleeding takes more than 8 days or is very heavy, see a doctor.",
                 p.days()
             ));

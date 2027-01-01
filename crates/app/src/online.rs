@@ -21,6 +21,7 @@ use paceborne_core::address::is_safe;
 use paceborne_files::{take::Report, Error};
 use paceborne_store::Store;
 use paceborne_tracker::link::now_ms;
+use paceborne_words::{rsx, say};
 use serde_json::Value;
 use sign::{Client, Try};
 use std::{
@@ -115,7 +116,7 @@ impl Online {
     fn now(self, data: Data) {
         let file = self.file();
         data.run("Asking the service", move |store, tell| {
-            let got = work(store, &file, &mut |what, part| tell(Doing::Busy(format!("Fetching: {what}"), Some(part))));
+            let got = work(store, &file, &mut |what, part| tell(Doing::Busy(say!("Fetching: {what}"), Some(part))));
             match got {
                 Ok(report) => Ok(Doing::Taken(Box::new(report))),
                 Err(Ended::Stopped) => Err(Error::Stopped),
@@ -165,7 +166,7 @@ impl Online {
                         data.came_in(&report);
                     }
                     if new > 0 {
-                        self.app.say(format!(
+                        self.app.say(say!(
                             "From your online connection: {}.",
                             crate::ui::counted(new, "activity", "activities")
                         ));

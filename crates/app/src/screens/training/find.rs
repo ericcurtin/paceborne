@@ -12,6 +12,7 @@ use dioxus::prelude::*;
 use paceborne_core::{units::duration, Activity, Sport};
 use paceborne_diary::gear::Gear;
 use paceborne_train::find::{words_of, Order, Wanted};
+use paceborne_words::{rsx, say};
 
 const STEP: usize = 40;
 const FIELD: &str = "find-text";
@@ -46,13 +47,13 @@ pub fn FindButton() -> Element {
 fn summed(list: &[&Activity], app: App) -> String {
     let meters: f64 = list.iter().map(|a| a.summary.meters).sum();
     let seconds: f64 = list.iter().map(|a| a.summary.moving_s).sum();
-    let count = if list.len() == 1 { "1 activity".to_string() } else { format!("{} activities", list.len()) };
+    let count = if list.len() == 1 { "1 activity".to_string() } else { say!("{} activities", list.len()) };
     let way = if meters >= 10.0 {
         format!(" \u{b7} {}", app.profile.read().units.distance_named(meters))
     } else {
         String::new()
     };
-    let time = if seconds < 36_000.0 { duration(seconds) } else { format!("{:.0}\u{a0}h", seconds / 3600.0) };
+    let time = if seconds < 36_000.0 { duration(seconds) } else { say!("{:.0}\u{a0}h", seconds / 3600.0) };
     format!("{count}{way} \u{b7} {time}")
 }
 

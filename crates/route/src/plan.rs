@@ -148,7 +148,7 @@ impl Land {
         Ok(found
             .into_iter()
             .map(|l| {
-                let name = format!("Loop to the {}", compass(l.toward));
+                let name = paceborne_words::say!("Loop to the {}", compass(l.toward));
                 Plan { score: Some(l.score), ..self.finish(maps, router, l.route, &name, pace) }
             })
             .collect())

@@ -25,6 +25,7 @@ use paceborne_gym::{
     timer::{Cue, Kind, Stage, Timer},
     Amount, Gear, Workout,
 };
+use paceborne_words::{rsx, say};
 use std::{collections::BTreeMap, time::Duration};
 
 fn seconds() -> f64 {
@@ -327,7 +328,7 @@ fn Stand(run: Run, workout: Workout) -> Element {
         Kind::Ready => "Get ready".to_string(),
         Kind::Rest => "Rest. Next".into(),
         Kind::Turn => "The other side".into(),
-        Kind::Work if block.rounds > 1 => format!("{}, round {} of {}", block.name, stage.round, block.rounds),
+        Kind::Work if block.rounds > 1 => say!("{}, round {} of {}", block.name, stage.round, block.rounds),
         Kind::Work => block.name.clone(),
     };
     if stage.second_side && stage.kind == Kind::Work {
@@ -447,7 +448,7 @@ fn Last(run: Run) -> Element {
     };
     rsx! {
         details { class: "more last-set",
-            summary { "Before: {e.name}, " match set.amount { Amount::Reps(n) => crate::ui::counted(n as usize, "time", "times"), Amount::Seconds(n) => format!("{n} s") } if kg > 0.0 { " with {weights.load(kg)}" } }
+            summary { "Before: {e.name}, " match set.amount { Amount::Reps(n) => crate::ui::counted(n as usize, "time", "times"), Amount::Seconds(n) => say!("{n} s") } if kg > 0.0 { " with {weights.load(kg)}" } }
             div { class: "form",
                 if let Amount::Reps(n) = set.amount {
                     Stepper { label: "How often", text: crate::ui::counted(n as usize, "time", "times"), onstep: move |d: i32| change(&|s| s.amount = Amount::Reps((n as i32 + d).clamp(0, 200) as u32)) }

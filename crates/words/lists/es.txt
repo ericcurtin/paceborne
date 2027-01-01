@@ -1,0 +1,108 @@
+%-d %B
+	%-d de %B
+%-d %B %Y
+	%-d de %B de %Y
+%-d %B %Y, %H:%M
+	%-d de %B de %Y, %H:%M
+%-d %B, %H:%M
+	%-d de %B, %H:%M
+%-d %b
+	%-d %b
+%-d %b %y
+	%-d %b %y
+%A %-d %B
+	%A, %-d de %B
+%A %-d %B %Y
+	%A, %-d de %B de %Y
+%A Friday
+	viernes
+%A Monday
+	lunes
+%A Saturday
+	sábado
+%A Sunday
+	domingo
+%A Thursday
+	jueves
+%A Tuesday
+	martes
+%A Wednesday
+	miércoles
+%A, %-d %B
+	%A, %-d de %B
+%A, %-d %B %Y
+	%A, %-d de %B de %Y
+%A, %-d %B %Y, %H:%M
+	%A, %-d de %B de %Y, %H:%M
+%B %Y
+	%B de %Y
+%B April
+	abril
+%B August
+	agosto
+%B December
+	diciembre
+%B February
+	febrero
+%B January
+	enero
+%B July
+	julio
+%B June
+	junio
+%B March
+	marzo
+%B May
+	mayo
+%B November
+	noviembre
+%B October
+	octubre
+%B September
+	septiembre
+%a %-d %B, %H:%M
+	%a, %-d de %B, %H:%M
+%a %-d %b
+	%a, %-d %b
+%a Fri
+	vie
+%a Mon
+	lun
+%a Sat
+	sáb
+%a Sun
+	dom
+%a Thu
+	jue
+%a Tue
+	mar
+%a Wed
+	mié
+%a, %-d %B %Y, %H:%M
+	%a, %-d de %B de %Y, %H:%M
+%b Apr
+	abr
+%b Aug
+	ago
+%b Dec
+	dic
+%b Feb
+	feb
+%b Jan
+	ene
+%b Jul
+	jul
+%b Jun
+	jun
+%b Mar
+	mar
+%b May
+	may
+%b Nov
+	nov
+%b Oct
+	oct
+%b Sep
+	sept
+Week to %-d %B %Y
+	Semana hasta el %-d de %B de %Y

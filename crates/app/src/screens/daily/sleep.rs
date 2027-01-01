@@ -28,6 +28,7 @@ use paceborne_health::{
     },
     Numbers, Sleep, StageKind,
 };
+use paceborne_words::{rsx, say, Dated};
 
 /// Before five in the morning most people are still to sleep, or asleep.
 pub fn night_runs() -> bool {
@@ -78,7 +79,7 @@ pub fn SleepPage() -> Element {
             div {
                 section { class: "card",
                     if let Some(n) = night.clone() {
-                        if let Some(score) = score.clone() { ScoreHead { score, tone: "sleep", sub: format!("{} asleep", hours_text(n.asleep())) } }
+                        if let Some(score) = score.clone() { ScoreHead { score, tone: "sleep", sub: say!("{} asleep", hours_text(n.asleep())) } }
                         Night { sleep: n.sleep.clone() }
                         dl { class: "stats",
                             Stat { name: "In bed", value: hours_text(n.in_bed()) }
@@ -130,9 +131,9 @@ pub fn SleepPage() -> Element {
                     p { class: "fine", if k.need.own { "The goal is your own need of {hours_text(k.need.minutes)}." } else { "The goal is {hours_text(k.need.minutes)}, the middle of what is advised for your age. If you know your own need, enter it below." } }
                 }
                 div { class: "tiles",
-                    FigureTile { name: "Sleep debt", figure: k.debt.clone(), text: hours_text(k.debt.value.unwrap_or(0.0)), note: format!("in {} days, estimate", need::DEBT_DAYS) }
+                    FigureTile { name: "Sleep debt", figure: k.debt.clone(), text: hours_text(k.debt.value.unwrap_or(0.0)), note: say!("in {} days, estimate", need::DEBT_DAYS) }
                     FigureTile { name: "Regular times", figure: k.regular.clone(), text: format!("{:.0}", k.regular.value.unwrap_or(0.0)), note: k.regular.value.map(index_word).unwrap_or("").to_string() }
-                    FigureTile { name: "Your type", figure: k.chronotype.middle.clone(), text: k.chronotype.word.to_string(), note: k.chronotype.jetlag_h.map(|h| format!("{h:.1} h between working and free days")).unwrap_or_default() }
+                    FigureTile { name: "Your type", figure: k.chronotype.middle.clone(), text: k.chronotype.word.to_string(), note: k.chronotype.jetlag_h.map(|h| say!("{h:.1} h between working and free days")).unwrap_or_default() }
                 }
                 Months { list: months(&k.nights, k.need, today()) }
                 section { class: "card",
@@ -159,10 +160,10 @@ pub fn SleepPage() -> Element {
 /// The last months in words, the newest first.
 #[component]
 fn Months(list: Vec<Month>) -> Element {
-    let steady = |m: &Month| format!("Half of them were within {:.0} minutes of your usual time.", m.spread.max(1.0));
+    let steady = |m: &Month| say!("Half of them were within {:.0} minutes of your usual time.", m.spread.max(1.0));
     let change = |m: &Month| match m.change {
-        Some(c) if c >= 10.0 => format!(" {} more than in the month before.", hours_text(c)),
-        Some(c) if c <= -10.0 => format!(" {} less than in the month before.", hours_text(-c)),
+        Some(c) if c >= 10.0 => say!(" {} more than in the month before.", hours_text(c)),
+        Some(c) if c <= -10.0 => say!(" {} less than in the month before.", hours_text(-c)),
         Some(_) => " About as long as in the month before.".to_string(),
         None => String::new(),
     };
@@ -171,7 +172,7 @@ fn Months(list: Vec<Month>) -> Element {
             h2 { "Your months" }
             for m in list.iter().take(3) {
                 div { key: "{m.first}", class: "month-line",
-                    p { class: "over", {m.first.format("%B").to_string()} }
+                    p { class: "over", {m.first.said("%B")} }
                     b { "{m.title()}" }
                     p { "Usually {hours_text(m.asleep)} asleep, from {clock(m.bed)} to {clock(m.wake)}. {m.enough} of {m.nights} nights were long enough. " {steady(m)} {change(m)} }
                 }
@@ -234,14 +235,14 @@ fn Stars(nights: Vec<PastNight>) -> Element {
         Some(false) => "not kept",
         None => "nothing recorded",
     };
-    let wake = target.wake.map(|w| format!(", up at {}", time_field(w))).unwrap_or_default();
+    let wake = target.wake.map(|w| say!(", up at {}", time_field(w))).unwrap_or_default();
     rsx! {
         section { class: "card",
             h2 { "Your times" }
             p { class: "muted", "In bed by {time_field(bed)}{wake}, give or take half an hour. Kept in {kept} of {known} nights." }
             div { class: "stars", role: "list",
                 for (day, v) in week {
-                    span { key: "{day}", role: "listitem", class: if v == Some(true) { "on" } else { "" }, "aria-label": "{day.format(\"%A\")}, {word(v)}",
+                    span { key: "{day}", role: "listitem", class: if v == Some(true) { "on" } else { "" }, "aria-label": "{day.said(\"%A\")}, {word(v)}",
                         if v.is_some() { Glyph { icon: Icon::Star, size: 24 } } else { i { "aria-hidden": "true" } }
                         small { "aria-hidden": "true", "{day.weekday()}" }
                     }

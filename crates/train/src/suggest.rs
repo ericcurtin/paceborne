@@ -12,6 +12,7 @@ use crate::{
 };
 use chrono::{Days, NaiveDate};
 use paceborne_core::{sport::Sport, workout::Workout};
+use paceborne_words::say;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -164,7 +165,7 @@ pub fn week(facts: &Facts) -> Option<Week> {
     let done = facts.loads.range(facts.week..=facts.today).map(|(_, l)| l).sum::<f64>() + 0.0;
     let (from, to) = facts.focus.share();
     let (mut low, mut high) = (usual * from, usual * to);
-    let mut reasons = vec![format!("Your last three weeks had {usual:.0} on average.")];
+    let mut reasons = vec![say!("Your last three weeks had {usual:.0} on average.")];
     if let Some((plan, minutes)) = facts.plan.and_then(|p| Some((p, minutes_of_week(p, facts.week)?))) {
         // What a minute of this person's training usually costs.
         let sport = plan.setup.aim.sport();
@@ -176,10 +177,10 @@ pub fn week(facts: &Facts) -> Option<Week> {
         if time > 60.0 {
             let planned = effort / time * minutes;
             (low, high) = (planned * 0.9, planned * 1.1);
-            reasons = vec![format!("Your plan has {minutes:.0} minutes this week, at your usual effort for a minute.")];
+            reasons = vec![say!("Your plan has {minutes:.0} minutes this week, at your usual effort for a minute.")];
         }
     } else {
-        reasons.push(format!("You chose \u{201c}{}\u{201d}.", facts.focus.name()));
+        reasons.push(say!("You chose \u{201c}{}\u{201d}.", facts.focus.name()));
     }
     if facts.status.ill {
         return Some(Week {
@@ -192,7 +193,7 @@ pub fn week(facts: &Facts) -> Option<Week> {
     if is_low(facts.status) || facts.status.soreness >= 2 {
         (low, high) = (low * 0.8, high * 0.85);
         let why = if is_low(facts.status) { "your readiness is low" } else { "you are sore" };
-        reasons.push(format!("A little less, because {why} today."));
+        reasons.push(say!("A little less, because {why} today."));
     }
     Some(Week { done, low, high, reasons })
 }

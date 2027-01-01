@@ -20,6 +20,8 @@ use dioxus::desktop as shell;
 use dioxus::mobile as shell;
 use dioxus::prelude::*;
 use paceborne_store::{people, profile::Theme, Store};
+use paceborne_words::chosen;
+use paceborne_words::{rsx, say};
 
 const INDEX: &str = r#"<!DOCTYPE html>
 <html lang="en">
@@ -37,6 +39,7 @@ pub fn launch(options: Options) {
     let dir = options.data_dir.clone().unwrap_or_else(system::data_dir);
     let crate::model::Look { theme, open } = crate::model::read_first(&options);
     crate::marks::mark("theme known");
+    index = index.replace("lang=\"en\"", &format!("lang=\"{}\"", chosen().code()));
     index = index.replace("<html", &format!("<html data-theme=\"{}\"", theme_name(theme)));
     if system::IS_PHONE && open && options.screen.is_none() {
         index = crate::before::into_index(&index, &dir);
@@ -112,6 +115,8 @@ fn theme_name(theme: Theme) -> &'static str {
 #[derive(Clone, Copy, PartialEq)]
 enum Next {
     Other(u32),
+    /// The same person in another language, so that every sentence is made anew.
+    Again,
     /// Whoever uses the app goes with all data.
     Leave,
 }
@@ -121,6 +126,8 @@ enum Next {
 pub struct Turn {
     next: Signal<Option<Next>>,
     count: Signal<u32>,
+    /// The language that was just chosen.
+    language: Signal<Option<String>>,
     /// The system tells them once, so they go along.
     insets: Signal<system::Insets>,
 }
@@ -130,14 +137,22 @@ impl Turn {
         // The files can only be moved when nothing holds them.
         match Store::in_memory() {
             Ok(empty) => drop(app.store().replace(empty)),
-            Err(e) => return app.warn(format!("This did not work: {e}.")),
+            Err(e) => return app.warn(say!("This did not work: {e}.")),
         }
         self.insets.set(app.insets.peek().clone());
+        self.language.set((next == Next::Again).then(|| app.profile.peek().language.clone()));
         self.next.set(Some(next));
     }
 
     pub fn to(self, app: App, person: u32) {
         self.go(app, Next::Other(person));
+    }
+
+    pub fn speak(self, app: App, language: &str) {
+        app.set(|p| p.language = language.into());
+        crate::before::forget(&app.dir());
+        system::ask(serde_json::json!({ "do": "language", "code": language }));
+        self.go(app, Next::Again);
     }
 
     pub fn leave(self, app: App) {
@@ -151,6 +166,7 @@ fn Root() -> Element {
     let mut turn = use_context_provider(|| Turn {
         next: Signal::new(None),
         count: Signal::new(0),
+        language: Signal::new(None),
         insets: Signal::new(system::Insets::default()),
     });
     // Runs when the pages of the one before are gone.
@@ -160,6 +176,7 @@ fn Root() -> Element {
         // What went wrong shows when the data is opened again.
         let _ = match next {
             Next::Other(person) => people::turn_to(&dir, person),
+            Next::Again => Ok(()),
             Next::Leave => people::leave(&dir).map(|_| ()),
         };
         screens::forget();
@@ -184,7 +201,12 @@ fn Person(first: bool) -> Element {
     let turn = use_context::<Turn>();
     let app = use_hook(|| {
         crate::marks::mark("page asks for its content");
-        let mut app = App::create(&Options { screen: options.screen.clone().filter(|_| first), ..options })?;
+        let language = turn.language.peek().clone();
+        let screen = match &language {
+            Some(_) => Some("settings".into()),
+            None => options.screen.clone().filter(|_| first),
+        };
+        let mut app = App::create(&Options { screen, language: language.or(options.language.clone()), ..options })?;
         app.insets.set(turn.insets.peek().clone());
         Ok::<_, String>(app)
     });
@@ -245,7 +267,11 @@ fn Main(app: App) -> Element {
     });
     use_effect(move || {
         let theme = app.profile.read().theme;
-        document::eval(&format!("document.documentElement.dataset.theme = '{}';", theme_name(theme)));
+        document::eval(&format!(
+            "document.documentElement.dataset.theme = '{}'; document.documentElement.lang = '{}';",
+            theme_name(theme),
+            chosen().code()
+        ));
         let dark = match theme {
             Theme::System => app.phone.read().dark,
             other => other == Theme::Dark,

@@ -20,6 +20,7 @@ use paceborne_diary::{
 use paceborne_health::{sleep::nights, Kind, Numbers, Span};
 use paceborne_store::Store;
 use paceborne_train::ask::{answer, Answer, Column, EXAMPLES};
+use paceborne_words::rsx;
 
 /// Every minute of these holds a value, so older days than the known ones are not read.
 const DENSE: Kind = Kind::Heart;

@@ -16,6 +16,7 @@ use dioxus::prelude::*;
 use paceborne_core::{geo::Pos, Activity, Point};
 use paceborne_formats::exif;
 use paceborne_store::{new_id, Photo, BODY};
+use paceborne_words::{rsx, say, Dated};
 use serde::Deserialize;
 
 /// A photo this long before the start or after the end still belongs to the activity.
@@ -111,7 +112,7 @@ pub fn Photos(activity: Activity, photos: Signal<Vec<Photo>>) -> Element {
             match failed {
                 0 => {}
                 1 => app.warn("One picture could not be read."),
-                n => app.warn(format!("{n} pictures could not be read.")),
+                n => app.warn(say!("{n} pictures could not be read.")),
             }
         });
     };
@@ -127,7 +128,7 @@ pub fn Photos(activity: Activity, photos: Signal<Vec<Photo>>) -> Element {
             } else {
                 div { class: "photos",
                     for (i, p) in list.iter().enumerate() {
-                        button { key: "{p.id}", "aria-label": if p.text.is_empty() { format!("Photo {}", i + 1) } else { p.text.clone() }, onclick: move |_| open.set(Some(i)),
+                        button { key: "{p.id}", "aria-label": if p.text.is_empty() { say!("Photo {}", i + 1) } else { p.text.clone() }, onclick: move |_| open.set(Some(i)),
                             img { src: "data:image/jpeg;base64,{STANDARD.encode(&p.small)}", alt: "" }
                             span { "{i + 1}" }
                         }
@@ -165,7 +166,7 @@ pub fn Large(photo: Photo, offset_min: i32, onclose: EventHandler<()>) -> Elemen
     let data = use_hook(|| STANDARD.encode(app.store().borrow().photo(&id).ok().flatten().unwrap_or_default()));
     let mut text = use_signal(|| photo.text.clone());
     let (saved, gone) = (photo.id.clone(), photo.id.clone());
-    let when = photo.taken_ms.map(|t| local(t, offset_min).format("%-d %B, %H:%M").to_string());
+    let when = photo.taken_ms.map(|t| local(t, offset_min).said("%-d %B, %H:%M"));
     let done = move |()| {
         if *text.peek() != photo.text {
             let _ = app.store().borrow().write_under_photo(&saved, text.peek().trim());

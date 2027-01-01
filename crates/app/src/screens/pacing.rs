@@ -20,6 +20,7 @@ use paceborne_train::{
     pacing::{self, Against},
     race,
 };
+use paceborne_words::rsx;
 
 /// Opens the plan. Only running and walking are known well enough.
 #[component]
@@ -74,7 +75,7 @@ fn Pacing(course: Course, onfollow: EventHandler<f64>, onclose: EventHandler<()>
                 for (i, p) in parts.iter().enumerate() {
                     div { key: "{i}", class: "pacing-row",
                         span { if i + 1 == last { "End" } else { "{i + 1}" } }
-                        span { class: "muted", if hills { {rise(p.rise, units)} } else { "\u{2013}" } }
+                        span { class: "muted", if hills { "{rise(p.rise, units)}" } else { "\u{2013}" } }
                         b { "{units.rate(course.sport, Some(p.meters / p.seconds))}" }
                         span { "{clock(p.at.round())}" }
                     }

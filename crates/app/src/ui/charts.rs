@@ -9,6 +9,7 @@ use paceborne_core::{
     units::{clock, count},
     Sport, Units,
 };
+use paceborne_words::rsx;
 use std::fmt::Write as _;
 
 /// From the least to the most of the values, widened evenly until it covers enough.

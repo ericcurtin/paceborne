@@ -18,6 +18,7 @@ use paceborne_core::{
     Activity, Point,
 };
 use paceborne_map::{Maps, Missing};
+use paceborne_words::rsx;
 
 /// The height of the map at every point that has a position.
 fn from_map(maps: &Maps, points: &[Point]) -> Result<Vec<Option<f32>>, String> {

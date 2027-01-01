@@ -3,6 +3,7 @@
 
 use chrono::NaiveDate;
 use paceborne_core::{sport::Sport, track::Point, units::MILE};
+use paceborne_words::say;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -282,21 +283,21 @@ impl Kind {
 
     pub fn name(&self) -> String {
         let of = |list: &[(f64, &str)], m: u32| {
-            list.iter().find(|(d, _)| d.round() as u32 == m).map_or(format!("{m} m"), |(_, n)| (*n).into())
+            list.iter().find(|(d, _)| d.round() as u32 == m).map_or(say!("{m} m"), |(_, n)| (*n).into())
         };
         match self {
-            Kind::RunTime(m) => format!("{} run", of(RUNS, *m)),
-            Kind::RideTime(m) => format!("{} ride", of(RIDES, *m)),
-            Kind::SportTime(s, m) => format!("{}, {}", of(distances(*s), *m), s.name().to_lowercase()),
-            Kind::Longest(s) => format!("Longest distance, {}", s.name().to_lowercase()),
+            Kind::RunTime(m) => say!("{} run", of(RUNS, *m)),
+            Kind::RideTime(m) => say!("{} ride", of(RIDES, *m)),
+            Kind::SportTime(s, m) => say!("{}, {}", of(distances(*s), *m), s.name().to_lowercase()),
+            Kind::Longest(s) => say!("Longest distance, {}", s.name().to_lowercase()),
             Kind::LongestRun => "Longest run".into(),
             Kind::LongestRide => "Longest ride".into(),
             Kind::LongestWalk => "Longest walk".into(),
             Kind::BiggestClimb => "Biggest climb".into(),
             Kind::MostClimbing => "Most climbing in a ride".into(),
-            Kind::Power(s) if *s < 60 => format!("{s} s power"),
-            Kind::Power(s) if *s < 3600 => format!("{} min power", s / 60),
-            Kind::Power(s) => format!("{} h power", f64::from(*s) / 3600.0),
+            Kind::Power(s) if *s < 60 => say!("{s} s power"),
+            Kind::Power(s) if *s < 3600 => say!("{} min power", s / 60),
+            Kind::Power(s) => say!("{} h power", f64::from(*s) / 3600.0),
         }
     }
 }

@@ -20,6 +20,7 @@ use paceborne_core::{
 };
 use paceborne_map::{frame::Tone, Overlay};
 use paceborne_social::*;
+use paceborne_words::{rsx, say};
 use std::{collections::HashMap, sync::Arc};
 
 /// Degrees to each side of the middle.
@@ -61,8 +62,8 @@ fn Near(here: Pos) -> Element {
             for s in all {
                 {
                     let id = s.id.clone();
-                    let people = if s.people == 1 { "1 person".to_string() } else { format!("{} people", s.people) };
-                    let up = s.up.filter(|u| *u >= 5.0).map(|u| format!(" \u{b7} {} up", units.height(u))).unwrap_or_default();
+                    let people = if s.people == 1 { "1 person".to_string() } else { say!("{} people", s.people) };
+                    let up = s.up.filter(|u| *u >= 5.0).map(|u| say!(" \u{b7} {} up", units.height(u))).unwrap_or_default();
                     rsx! {
                         Row { key: "{s.id}", icon: if s.dangerous { Icon::Alert } else { sport(s.sport) }, title: s.name.clone(), text: "{units.distance_named(s.meters)}{up} \u{b7} {people}",
                             value: s.mine_s.map(clock).unwrap_or_default(), onclick: move |()| open(app, Page::Segment(id.clone())) }
@@ -224,7 +225,7 @@ pub fn SegmentView(id: String) -> Element {
                     }
                     if let Some(r) = s.regular.clone() {
                         h2 { "Here most often in 90 days" }
-                        Board { places: vec![(r.clone(), format!("{:.0} times", r.value))] }
+                        Board { places: vec![(r.clone(), say!("{:.0} times", r.value))] }
                         h2 { "The fastest" }
                     }
                     if !others.is_empty() {

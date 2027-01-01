@@ -18,6 +18,7 @@ use paceborne_core::units::{count, duration, Units};
 use paceborne_diary::{water, Entry, Item};
 use paceborne_health::{Day, Kind};
 use paceborne_store::{Profile, Store};
+use paceborne_words::{chosen, say, value, Lang};
 use serde::{Deserialize, Serialize};
 use std::path::Path;
 
@@ -44,6 +45,8 @@ pub struct Glance {
     pub mission: Option<Next>,
     /// The last sport, for the start button.
     pub sport: String,
+    /// The one of the app, for what is written without it.
+    pub language: String,
     /// The app is locked, so nothing personal is shown.
     pub locked: bool,
 }
@@ -79,9 +82,9 @@ impl Glance {
         let scales = profile.scales(false);
         self.water = (drunk > 0.0).then(|| {
             if scales.weight == Units::Metric {
-                format!("{} l", (drunk / 10.0).round() / 100.0)
+                say!("{} l", (drunk / 10.0).round() / 100.0)
             } else {
-                format!("{:.0} oz", drunk / scales.drink_factor())
+                say!("{:.0} oz", drunk / scales.drink_factor())
             }
         });
         self.at = clock();
@@ -89,7 +92,7 @@ impl Glance {
 
     /// With the lock on, a widget may start something but tells nothing.
     fn hide(self) -> Glance {
-        Glance { day: self.day, sport: self.sport, locked: true, ..Glance::default() }
+        Glance { day: self.day, sport: self.sport, language: self.language, locked: true, ..Glance::default() }
     }
 }
 
@@ -134,8 +137,9 @@ fn of(app: App, daily: Daily, training: Training) -> Glance {
     let goal = f64::from(profile.goals.active_minutes_week);
     let mut out = Glance {
         day: now,
-        sport: profile.last_sport.name().into(),
-        week: format!("{minutes:.0} of {goal} min"),
+        sport: value(profile.last_sport.name()).into(),
+        language: chosen().code().into(),
+        week: say!("{minutes:.0} of {goal} min"),
         week_part: part(minutes, goal),
         ..Glance::default()
     };
@@ -144,13 +148,13 @@ fn of(app: App, daily: Daily, training: Training) -> Glance {
         daily.known.read().as_ref().and_then(|k| k.readiness.get(&now)?.figure.value).map(|v| format!("{v:.0}"));
     let course = training.course.read();
     out.session = course.plan.as_ref().and_then(|p| p.on(now).find(|s| s.is_open())).map(|s| Next {
-        title: s.kind.name().to_string(),
-        text: format!("Today, {}", duration(s.minutes * 60.0)),
+        title: value(s.kind.name()).into(),
+        text: say!("Today, {}", duration(s.minutes * 60.0)),
         open: format!("training:session:{}", s.id),
     });
     out.mission = next_mission(&app.story.read()).map(|(m, _)| Next {
         title: m.title.clone(),
-        text: format!("Mission, {} min", m.minutes),
+        text: say!("Mission, {} min", m.minutes),
         open: format!("mission:{}", m.id),
     });
     if profile.lock {
@@ -159,12 +163,18 @@ fn of(app: App, daily: Daily, training: Training) -> Glance {
     out
 }
 
+/// Speaks as the app did when it was last open. For a process without a screen.
+pub fn speak(dir: &Path) {
+    paceborne_words::choose(Lang::of([&*read(dir).unwrap_or_default().language]));
+}
+
 /// Reads the numbers of today again without the screen, for example after a look into Health
 /// Connect in the background. What needs more work stays from the last time the app was open.
 pub fn refresh(dir: &Path) -> bool {
     let work = || -> Option<()> {
-        let store = Store::open(dir).ok()?;
-        write(dir, &again(&store, read(dir).unwrap_or_default())?).ok()
+        let (store, old) = (Store::open(dir).ok()?, read(dir).unwrap_or_default());
+        paceborne_words::choose(Lang::of([&*old.language]));
+        write(dir, &again(&store, old)?).ok()
     };
     work().is_some()
 }
@@ -177,8 +187,16 @@ fn again(store: &Store, old: Glance) -> Option<Glance> {
     } else {
         // Yesterday's readiness and session say nothing about today.
         let week = (week_of(old.day) == week_of(now)).then_some((old.week, old.week_part));
-        let (week, week_part) = week.unwrap_or((format!("0 of {} min", profile.goals.active_minutes_week), 0));
-        Glance { day: now, week, week_part, mission: old.mission, sport: old.sport, ..Glance::default() }
+        let (week, week_part) = week.unwrap_or((say!("0 of {} min", profile.goals.active_minutes_week), 0));
+        Glance {
+            day: now,
+            week,
+            week_part,
+            mission: old.mission,
+            sport: old.sport,
+            language: old.language,
+            ..Glance::default()
+        }
     };
     if profile.lock {
         return Some(new.hide());

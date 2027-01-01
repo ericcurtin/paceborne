@@ -25,6 +25,7 @@ use paceborne_coach::{
 use paceborne_core::{units::duration, Sport};
 use paceborne_diary::mood;
 use paceborne_train::{plan::Session, weather::SOURCE};
+use paceborne_words::rsx;
 
 /// The training that the plan still has for today.
 fn planned(day: chrono::NaiveDate) -> Option<Session> {

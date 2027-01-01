@@ -16,6 +16,7 @@ use crate::{
     },
 };
 use dioxus::prelude::*;
+use paceborne_words::rsx;
 use std::time::Duration;
 
 /// Noise through two filters, with slow waves in how loud it is.

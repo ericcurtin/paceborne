@@ -14,6 +14,7 @@ use dioxus::prelude::*;
 use paceborne_core::{edit::BY_STEPS, recorder::step_length, splits::calories, units::count, Activity, Sport, Summary};
 use paceborne_health::found::{Found, Least};
 use paceborne_store::Profile;
+use paceborne_words::rsx;
 
 const MIN: i64 = 60_000;
 /// Who has just stopped may go on.

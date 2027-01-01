@@ -6,6 +6,7 @@ use chrono::{Days, NaiveDate};
 use paceborne_core::{units::clock, Units};
 use paceborne_health::Numbers;
 use paceborne_train::best::{Kind, Mark};
+use paceborne_words::say;
 use std::collections::BTreeMap;
 
 /// How long a best counts as what somebody can do now.
@@ -120,7 +121,7 @@ impl Subject {
             Measure::Time => clock(value),
             Measure::Meters => units.distance_named(value),
             Measure::Height => units.height(value),
-            Measure::Watts => format!("{value:.0} W"),
+            Measure::Watts => say!("{value:.0} W"),
         }
     }
 
@@ -146,19 +147,19 @@ impl Subject {
     pub fn way_text(&self, t: &Target, way: &Way, today: NaiveDate, units: Units) -> String {
         if let Some(day) = way.reached {
             let done = self.values.get(&day).copied().unwrap_or(t.value);
-            return format!("Beaten with {}.", self.text(done, units));
+            return say!("Beaten with {}.", self.text(done, units));
         }
         let since =
             self.values.range(t.since..=t.by).map(|(_, v)| *v).reduce(|a, b| if self.better(b, a) { b } else { a });
         let now = match since {
-            Some(v) => format!("{} so far", self.text(v, units)),
-            None => format!("It began at {}", self.text(t.from, units)),
+            Some(v) => say!("{} so far", self.text(v, units)),
+            None => say!("It began at {}", self.text(t.from, units)),
         };
         match (today > t.by, way.days_left) {
-            (true, _) => format!("{now}. The time is over."),
-            (_, 0) => format!("{now}. Today is the last day."),
-            (_, 1) => format!("{now}. One day left."),
-            (_, n) => format!("{now}. {n} days left."),
+            (true, _) => say!("{now}. The time is over."),
+            (_, 0) => say!("{now}. Today is the last day."),
+            (_, 1) => say!("{now}. One day left."),
+            (_, n) => say!("{now}. {n} days left."),
         }
     }
 }

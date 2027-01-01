@@ -3608,6 +3608,7 @@ dependencies = [
  "paceborne-story",
  "paceborne-tracker",
  "paceborne-train",
+ "paceborne-words",
  "rfd",
  "ring",
  "rustls",
@@ -3664,6 +3665,7 @@ dependencies = [
  "paceborne-drive",
  "paceborne-health",
  "paceborne-train",
+ "paceborne-words",
  "serde",
  "serde_json",
 ]
@@ -3672,6 +3674,7 @@ dependencies = [
 name = "paceborne-core"
 version = "0.1.0"
 dependencies = [
+ "paceborne-words",
  "serde",
  "serde_json",
 ]
@@ -3705,6 +3708,7 @@ dependencies = [
  "paceborne-formats",
  "paceborne-health",
  "paceborne-train",
+ "paceborne-words",
  "serde",
  "serde_json",
 ]
@@ -3717,6 +3721,7 @@ dependencies = [
  "paceborne-core",
  "paceborne-health",
  "paceborne-train",
+ "paceborne-words",
  "serde",
 ]
 
@@ -3748,6 +3753,7 @@ version = "0.1.0"
 dependencies = [
  "paceborne-core",
  "paceborne-diary",
+ "paceborne-words",
  "serde",
  "serde_json",
 ]
@@ -3775,6 +3781,7 @@ dependencies = [
  "paceborne-core",
  "paceborne-diary",
  "paceborne-health",
+ "paceborne-words",
  "serde",
  "serde_json",
 ]
@@ -3787,6 +3794,7 @@ dependencies = [
  "paceborne-core",
  "paceborne-formats",
  "paceborne-train",
+ "paceborne-words",
  "serde",
  "serde_json",
 ]
@@ -3814,6 +3822,7 @@ name = "paceborne-mind"
 version = "0.1.0"
 dependencies = [
  "paceborne-health",
+ "paceborne-words",
  "serde",
 ]
 
@@ -3836,6 +3845,7 @@ dependencies = [
  "paceborne-formats",
  "paceborne-map",
  "paceborne-train",
+ "paceborne-words",
  "serde",
  "thiserror 2.0.27",
 ]
@@ -3887,6 +3897,7 @@ dependencies = [
  "paceborne-route",
  "paceborne-story",
  "paceborne-train",
+ "paceborne-words",
  "serde",
  "serde_json",
 ]
@@ -3946,6 +3957,7 @@ dependencies = [
  "paceborne-session",
  "paceborne-store",
  "paceborne-story",
+ "paceborne-words",
  "serde",
  "serde_json",
 ]
@@ -3956,8 +3968,26 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "paceborne-core",
+ "paceborne-words",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "paceborne-words"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "paceborne-words-macro",
+]
+
+[[package]]
+name = "paceborne-words-macro"
+version = "0.1.0"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
 ]
 
 [[package]]
@@ -6956,10 +6986,14 @@ checksum = "2f45bb2c13fec6a6cb4c0f76a7e94839e110a14ec803ec2940777a94c347bc52"
 name = "xtask"
 version = "0.1.0"
 dependencies = [
+ "paceborne-words",
  "png 0.18.1",
+ "proc-macro2",
+ "quote",
  "serde",
  "serde_json",
  "sha2 0.11.3",
+ "syn 2.0.119",
  "toml 1.2.3+spec-1.1.0",
 ]
 

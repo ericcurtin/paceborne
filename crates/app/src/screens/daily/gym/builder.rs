@@ -15,12 +15,13 @@ use crate::{
 };
 use dioxus::prelude::*;
 use paceborne_gym::{Amount, Block, Gear, Step, Workout};
+use paceborne_words::{rsx, say};
 
 fn start(daily: Daily, id: &str) -> Workout {
     let fresh = paceborne_store::new_id(now().0);
     let own = daily.diary.peek().workouts.iter().find(|w| w.id == id).cloned();
     match own.or_else(|| {
-        paceborne_gym::ready::find(id).map(|w| Workout { id: fresh.clone(), name: format!("{}, my way", w.name), ..w })
+        paceborne_gym::ready::find(id).map(|w| Workout { id: fresh.clone(), name: say!("{}, my way", w.name), ..w })
     }) {
         Some(w) => w,
         None => Workout::new(&fresh, "", "", vec![Block::new("Main part", 3, 20, 60, Vec::new())]),
@@ -89,7 +90,7 @@ pub fn BuilderPage(id: String) -> Element {
                                 button { class: "icon-button", "aria-label": "Remove {e.name}", onclick: move |_| { w.write().blocks[b].steps.remove(i); }, Glyph { icon: Icon::Trash, size: 20 } }
                             }
                             div { class: "build-amount",
-                                Stepper { label: "How much of {e.name}", text: match s.amount { Amount::Reps(n) => crate::ui::counted(n as usize, "time", "times"), Amount::Seconds(n) => format!("{n} s") },
+                                Stepper { label: "How much of {e.name}", text: match s.amount { Amount::Reps(n) => crate::ui::counted(n as usize, "time", "times"), Amount::Seconds(n) => say!("{n} s") },
                                     onstep: move |d: i32| { let a = &mut w.write().blocks[b].steps[i].amount; *a = match *a { Amount::Reps(n) => Amount::Reps(step(n, d, 1, 200)), Amount::Seconds(n) => Amount::Seconds(step(n, d * 5, 5, 3600)) }; } }
                                 button { class: "text-button", onclick: move |_| { let a = &mut w.write().blocks[b].steps[i].amount; *a = match *a { Amount::Reps(_) => Amount::Seconds(30), Amount::Seconds(_) => Amount::Reps(10) }; }, if matches!(s.amount, Amount::Reps(_)) { "By time" } else { "By number" } }
                                 if e.gear == Some(Gear::Dumbbells) {
@@ -102,7 +103,7 @@ pub fn BuilderPage(id: String) -> Element {
                 button { class: "button second full", onclick: move |_| adding.set(Some(b)), Glyph { icon: Icon::Plus, size: 20 } "Add an exercise" }
             }
         }
-        button { class: "button second full", onclick: move |_| { let mut w = w.write(); let n = w.blocks.len(); w.blocks.push(Block::new(&format!("Part {}", n + 1), 1, 20, 60, Vec::new())); }, Glyph { icon: Icon::Plus, size: 18 } "Another part" }
+        button { class: "button second full", onclick: move |_| { let mut w = w.write(); let n = w.blocks.len(); w.blocks.push(Block::new(&say!("Part {}", n + 1), 1, 20, 60, Vec::new())); }, Glyph { icon: Icon::Plus, size: 18 } "Another part" }
         if any { p { class: "muted", "About {shown.minutes()} minutes, {super::gear_text(&shown)}." } }
         if !told.read().is_empty() { ul { class: "problems", role: "alert", for t in told.read().iter() { li { key: "{t}", "{t}" } } } }
         div { class: "actions",

@@ -9,6 +9,7 @@ use dioxus::prelude::*;
 use paceborne_core::{geo::Pos, Activity, Units};
 use paceborne_map::net::{Ask, Fetch, Http};
 use paceborne_train::weather::{address, days_address, read, read_days, Day, Weather, KEY, SOURCE};
+use paceborne_words::{rsx, say};
 use serde::{Deserialize, Serialize};
 
 pub fn of(activity: &Activity) -> Option<Weather> {
@@ -148,7 +149,7 @@ pub fn WeatherCard(activity: Activity, first: Pos) -> Element {
             dl { class: "stats",
                 Stat { name: w.sky().unwrap_or("Temperature"), value: "{warmth.round()}", unit: degree }
                 if let Some(v) = w.wind {
-                    Stat { name: w.wind_from().map_or_else(|| "Wind".to_string(), |n| format!("Wind from {n}")), value: "{speed(v).round()}", unit: if imperial { "mph" } else { "km/h" } }
+                    Stat { name: w.wind_from().map_or_else(|| "Wind".to_string(), |n| say!("Wind from {n}")), value: "{speed(v).round()}", unit: if imperial { "mph" } else { "km/h" } }
                 }
                 if let Some(h) = w.humidity { Stat { name: "Humidity", value: "{h.round()}", unit: "%" } }
                 if let Some(r) = w.rain.filter(|r| *r > 0.0) { Stat { name: "Rain in that hour", value: "{r:.1}", unit: "mm" } }

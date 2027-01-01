@@ -18,6 +18,7 @@ use paceborne_story::{
     format::{parse, Beat, Mission},
     library::{library, problems, MUSIC, SFX, STYLES},
 };
+use paceborne_words::{rsx, say};
 
 const KEY: &str = "own-missions";
 /// The text field.
@@ -87,14 +88,14 @@ pub fn is_own(id: &str) -> bool {
 
 /// What is wrong, in words. `old` is the id under which the text was saved.
 fn check(app: App, text: &str, old: Option<&str>) -> Result<Mission, Vec<String>> {
-    let mission = parse(text).map_err(|e| vec![format!("Line {}: {}.", e.line, e.text)])?;
+    let mission = parse(text).map_err(|e| vec![say!("Line {}: {}.", e.line, e.text)])?;
     let mut bad: Vec<String> = problems(&mission, library()).into_iter().map(|p| sentence(&p)).collect();
     if mission.title.trim().is_empty() {
         bad.push("It has no title yet.".into());
     }
     let taken = Some(mission.id.as_str()) != old && all(app).iter().any(|m| m.id == mission.id);
     if library().mission(&mission.id).is_some() || taken {
-        bad.push(format!("There is already a mission called \u{201c}{}\u{201d}. Change the first line.", mission.id));
+        bad.push(say!("There is already a mission called \u{201c}{}\u{201d}. Change the first line.", mission.id));
     }
     if bad.is_empty() {
         Ok(mission)
@@ -137,12 +138,12 @@ pub fn take(app: App, files: Vec<Option<String>>) -> Vec<Option<String>> {
             let _ = std::fs::remove_file(copy);
         }
         match parse(&text) {
-            Err(e) => app.warn(format!("This mission cannot be read. Line {}: {}.", e.line, e.text)),
+            Err(e) => app.warn(say!("This mission cannot be read. Line {}: {}.", e.line, e.text)),
             Ok(m) if !problems(&m, library()).is_empty() => {
-                app.warn(format!("\u{201c}{}\u{201d} has a mistake: {}.", m.title, problems(&m, library()).join(", ")));
+                app.warn(say!("\u{201c}{}\u{201d} has a mistake: {}.", m.title, problems(&m, library()).join(", ")));
             }
             Ok(m) if library().mission(&m.id).is_some() => {
-                app.warn(format!("\u{201c}{}\u{201d} is already part of the app.", m.title));
+                app.warn(say!("\u{201c}{}\u{201d} is already part of the app.", m.title));
             }
             Ok(m) => {
                 list.retain(|t| parse(t).map_or(true, |o| o.id != m.id));

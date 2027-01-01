@@ -19,6 +19,7 @@ use paceborne_train::{
     insight,
     plan::{build, calendar, Aim, Level, Plan, Session, Setup, State, Targets, Trip},
 };
+use paceborne_words::{rsx, say, Dated};
 
 const DAYS: [(Weekday, &str); 7] = [
     (Weekday::Mon, "Mon"),
@@ -128,14 +129,14 @@ pub fn New(aim: Aim) -> Element {
                     input { r#type: "date", value: "{race}", min: "{range.0}", max: "{range.1}",
                         onchange: move |e| match e.value().parse::<NaiveDate>() {
                             Ok(d) if (range.0..=range.1).contains(&d) => race.set(d),
-                            _ => app.warn(format!("This plan needs {least} to {most} weeks: a day from {} to {}.", range.0.format("%-d %B"), range.1.format("%-d %B %Y"))),
+                            _ => app.warn(say!("This plan needs {least} to {most} weeks: a day from {} to {}.", range.0.said("%-d %B"), range.1.said("%-d %B %Y"))),
                         }
                     }
                 }
             } else {
                 Stepper { label: "Weeks", text: "{weeks} weeks", onstep: move |d: i32| weeks.with_mut(|w| *w = w.saturating_add_signed(d).clamp(least, most)) }
             }
-            p { class: "fine", "From {start.format(\"%A, %-d %B\")} to {end.format(\"%-d %B %Y\")}." }
+            p { class: "fine", "From {start.said(\"%A, %-d %B\")} to {end.said(\"%-d %B %Y\")}." }
         }
         section { class: "card",
             h2 { "Your week" }
@@ -212,7 +213,7 @@ pub fn SessionRow(session: Session) -> Element {
     rsx! {
         button { class: if matches!(s.state, State::Missed | State::Dropped) { "row locked" } else { "row" }, onclick: move |_| app.open(Screen::Training(Page::Session(id))),
             span { class, Glyph { icon, size: 22 } }
-            span { class: "row-text", b { "{s.kind.name()}" } span { "{s.day.format(\"%A, %-d %B\")}" if !text.is_empty() { " \u{b7} {text}" } } }
+            span { class: "row-text", b { "{s.kind.name()}" } span { "{s.day.said(\"%A, %-d %B\")}" if !text.is_empty() { " \u{b7} {text}" } } }
             span { class: "row-value", "{duration(s.minutes * 60.0)}" }
         }
     }
@@ -241,7 +242,7 @@ fn Running() -> Element {
     let fresh = course.changed.is_some_and(|d| (now - d).num_days() < 3) && !course.changes.is_empty();
     rsx! {
         Head { title: plan.setup.aim.name(),
-            sub: if over { "Finished".to_string() } else if now < plan.setup.start { format!("Begins on {}", plan.setup.start.format("%-d %B")) } else { format!("Week {current} of {}", plan.weeks.len()) },
+            sub: if over { "Finished".to_string() } else if now < plan.setup.start { say!("Begins on {}", plan.setup.start.said("%-d %B")) } else { say!("Week {current} of {}", plan.weeks.len()) },
             button { class: "icon-button", "aria-label": "End this plan", onclick: move |_| ending.set(true), Glyph { icon: Icon::Trash, size: 22 } }
         }
         section { class: "card",
@@ -260,7 +261,7 @@ fn Running() -> Element {
             }
             dl { class: "stats",
                 if passed > 0 { Stat { name: "Sessions done", value: "{kept} of {passed}" } }
-                Stat { name: if plan.setup.aim.event().is_some() { "The day" } else { "Ends" }, value: plan.end().format("%-d %b").to_string() }
+                Stat { name: if plan.setup.aim.event().is_some() { "The day" } else { "Ends" }, value: plan.end().said("%-d %b") }
             }
         }
         if fresh {

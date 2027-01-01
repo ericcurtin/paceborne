@@ -326,7 +326,7 @@ pub fn read(status: u16, body: &str) -> Result<String, String> {
         401 | 403 => return Err("The address did not accept the key.".into()),
         404 => return Err("There is no chat at this address, or it does not know the model.".into()),
         429 => return Err("The address has too much to do or a limit is reached. Try again later.".into()),
-        _ => return Err(format!("The address answered with error {status}.")),
+        _ => return Err(paceborne_words::say!("The address answered with error {status}.")),
     }
     let text = json["choices"][0]["message"]["content"].as_str().unwrap_or_default();
     let text: String = text.chars().filter(|c| !c.is_control() || *c == '\n').take(20_000).collect();

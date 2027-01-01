@@ -19,6 +19,7 @@ use crate::{
 use chrono::{Days, Local, NaiveDate, TimeZone as _, Timelike as _};
 use dioxus::prelude::*;
 use paceborne_health::{line::Line, peers, sleep::Night, Kind, Sleep, StageKind};
+use paceborne_words::{rsx, say};
 
 /// The name under which own entries are kept.
 pub const OWN: &str = "paceborne";
@@ -122,7 +123,7 @@ pub fn HeartDay() -> Element {
     let beyond = beyond.map(|b| {
         let since = local(b.from_ms, offset_min).format("%H:%M");
         let side = if b.high { "above" } else { "below" };
-        format!(
+        say!(
             "At {since} it was {side} your limit for {} minutes while you were at rest, at about {:.0} bpm.",
             b.minutes(),
             b.bpm

@@ -12,6 +12,7 @@ use crate::{
 };
 use dioxus::prelude::*;
 use paceborne_social::{address, is_name, Greeting, Pass, Refused, SignIn, SignUp};
+use paceborne_words::rsx;
 
 /// Nobody should need a long guess to take over an account.
 pub const SHORTEST: usize = 10;

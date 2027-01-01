@@ -20,6 +20,7 @@ use paceborne_core::units::{count, Units};
 use paceborne_health::{change, energy, peers, usual, Kind, Numbers, Span};
 use paceborne_store::Store;
 use paceborne_train::totals::Period;
+use paceborne_words::{rsx, say, Dated};
 
 const SPANS: [(&str, u64); 4] = [("Week", 7), ("Month", 30), ("Quarter", 91), ("Year", 364)];
 
@@ -86,7 +87,7 @@ fn SameVariability() -> Element {
             h2 { "People of your age" }
             match found {
                 Some((ages, women, men)) => {
-                    let say = |who: &str, (mean, apart): peers::Spread| format!("{who} aged {ages}: {mean:.0} ms on average, with a standard deviation of {apart:.0} ms.");
+                    let say = |who: &str, (mean, apart): peers::Spread| say!("{who} aged {ages}: {mean:.0} ms on average, with a standard deviation of {apart:.0} ms.");
                     let lines = match body.male.map(|m| m > 0.5) {
                         Some(true) => vec![say("Men", men)],
                         Some(false) => vec![say("Women", women)],
@@ -213,7 +214,7 @@ pub fn KindPage(kind: Kind) -> Element {
                                 thead { tr { th { scope: "col", "Week from" } th { scope: "col", "Average" } th { scope: "col", "Days" } } }
                                 tbody {
                                     for w in weeks.iter().rev().take(8) {
-                                        tr { key: "{w.start}", td { if w.start == week_of(today()) { "This week" } else { "{w.start.format(\"%-d %b\")}" } } td { "{show(w.mean)}" } td { "{w.days} of {w.of}" } }
+                                        tr { key: "{w.start}", td { if w.start == week_of(today()) { "This week" } else { "{w.start.said(\"%-d %b\")}" } } td { "{show(w.mean)}" } td { "{w.days} of {w.of}" } }
                                     }
                                 }
                             }

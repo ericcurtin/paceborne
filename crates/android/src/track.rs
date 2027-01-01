@@ -66,6 +66,7 @@ extern "system" fn Java_io_github_ericcurtin_paceborne_Native_begin<'a>(
     let begun = safe(false, || {
         let dir = Path::new(&dir);
         let Some(launch) = Launch::read(dir) else { return false };
+        paceborne_app::glance::speak(dir);
         let ms = now_ms();
         let Ok(host) = Host::begin(dir, launch.plan, ms) else { return false };
         host.command(ms, Command::Start);
@@ -92,6 +93,7 @@ extern "system" fn Java_io_github_ericcurtin_paceborne_Native_resume<'a>(
     let dir = text(&mut env, &dir);
     let resumed = safe(false, || {
         let dir = Path::new(&dir);
+        paceborne_app::glance::speak(dir);
         match Host::resume(dir) {
             Ok(Some(host)) => set(dir, host),
             _ => false,

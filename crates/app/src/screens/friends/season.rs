@@ -14,6 +14,7 @@ use dioxus::prelude::*;
 use paceborne_core::Activity;
 use paceborne_social::*;
 use paceborne_story::{format::Mission, library::library};
+use paceborne_words::rsx;
 use std::collections::BTreeMap;
 
 /// The titles of missions that this app knows.

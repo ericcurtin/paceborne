@@ -3,6 +3,7 @@
 //! stand above the chart as text.
 
 use dioxus::prelude::*;
+use paceborne_words::rsx;
 use std::fmt::Write as _;
 
 #[derive(Clone, Debug, PartialEq)]

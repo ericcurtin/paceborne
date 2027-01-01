@@ -12,6 +12,7 @@ use crate::{
 };
 use dioxus::prelude::*;
 use paceborne_audio::shelf::{offer_for, offers, Offer, State};
+use paceborne_words::{rsx, say};
 
 #[component]
 pub fn VoicesPage() -> Element {
@@ -52,10 +53,10 @@ fn Pack(offer: Offer) -> Element {
     let mine = now.filter(|l| l.name == offer.name);
     let size = bytes(offer.size);
     let text = match (&mine, state) {
-        (Some(l), _) => format!("{} of {size}", bytes(l.bytes)),
-        _ if fetching.queue.read().iter().any(|o| o.name == offer.name) => format!("Waits for its turn, {size}"),
-        (_, State::Here) => format!("On this device, {size}"),
-        (_, State::Other) => format!("A new version is there, {size}"),
+        (Some(l), _) => say!("{} of {size}", bytes(l.bytes)),
+        _ if fetching.queue.read().iter().any(|o| o.name == offer.name) => say!("Waits for its turn, {size}"),
+        (_, State::Here) => say!("On this device, {size}"),
+        (_, State::Other) => say!("A new version is there, {size}"),
         (_, State::Missing) => size,
     };
     let part = mine.as_ref().map(|l| l.bytes as f64 / offer.size.max(1) as f64 * 100.0);

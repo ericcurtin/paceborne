@@ -18,6 +18,7 @@ use paceborne_train::{
     insight, race,
     totals::{sum, week_streak},
 };
+use paceborne_words::{rsx, say, Dated};
 
 /// The session of the day, or the next one.
 #[component]
@@ -42,7 +43,7 @@ pub fn PlanCard(#[props(default)] only_today: bool) -> Element {
         return rsx! {};
     }
     let next = if here.is_empty() { plan.next(now).cloned().into_iter().collect() } else { here };
-    let week = plan.week_of(now).map(|w| format!("Week {} of {}", w.number, plan.weeks.len()));
+    let week = plan.week_of(now).map(|w| say!("Week {} of {}", w.number, plan.weeks.len()));
     let week = week.unwrap_or_else(|| "The plan".into());
     rsx! {
         section {
@@ -84,7 +85,7 @@ pub fn WeekCard() -> Element {
             let value = [t.meters, t.moving_s, t.effort][*measure.read()];
             Bar {
                 value,
-                label: if back % 3 == 0 { from.format("%-d %b").to_string() } else { String::new() },
+                label: if back % 3 == 0 { from.said("%-d %b") } else { String::new() },
                 text: text(value),
                 strong: back == 0,
             }
@@ -136,7 +137,7 @@ pub fn Tiles() -> Element {
     let tracked = vo2::given(app);
     let oxygen = paceborne_train::vo2::current(&runs, now)
         .map(|v| (v, "Estimate from your runs".to_string()))
-        .or_else(|| vo2::latest(&tracked).map(|g| (g.value, format!("From {}", g.origin))));
+        .or_else(|| vo2::latest(&tracked).map(|g| (g.value, say!("From {}", g.origin))));
     let five = race::predict(&insight::shown(&all), 5000.0, now);
     rsx! {
         div { class: "tiles",

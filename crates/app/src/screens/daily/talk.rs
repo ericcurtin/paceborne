@@ -16,6 +16,7 @@ use paceborne_drive::{
     What,
 };
 use paceborne_gym::Gear;
+use paceborne_words::rsx;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 

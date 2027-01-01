@@ -7,6 +7,7 @@ use crate::{
     ready::{cool, warm},
     workout::{Block, Step, Workout},
 };
+use paceborne_words::say;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Wish {
@@ -171,12 +172,12 @@ impl Wish {
             Level::Middle => "medium",
             Level::Hard => "hard",
         };
-        let mut out = format!("About {} minutes, {level}: {}", self.minutes, groups.join("; "));
+        let mut out = say!("About {} minutes, {level}: {}", self.minutes, groups.join("; "));
         if self.quiet {
             out.push_str("; without jumps");
         }
         for w in &self.without {
-            out.push_str(&format!("; without {w}"));
+            out.push_str(&say!("; without {w}"));
         }
         out + "."
     }
@@ -245,7 +246,7 @@ impl Wish {
         }
         let name = if self.groups.len() == 3 { "Whole body".to_string() } else { names.join("; ") };
         let w = Workout::new(id, &name, "", blocks);
-        Some(Workout { name: format!("{name}, {} min", w.minutes()), ..w })
+        Some(Workout { name: say!("{name}, {} min", w.minutes()), ..w })
     }
 }
 

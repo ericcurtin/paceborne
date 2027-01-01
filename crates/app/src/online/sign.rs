@@ -4,6 +4,7 @@
 use crate::{net, secret::chance};
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
 use paceborne_core::address::is_safe;
+use paceborne_words::say;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -126,7 +127,7 @@ impl Try {
         let get =
             |key: &str| query.split('&').filter_map(|p| p.split_once('=')).find(|p| p.0 == key).map(|p| decoded(p.1));
         if let Some(why) = get("error") {
-            return Err(format!("The service said no: {}.", why.replace('_', " ")));
+            return Err(say!("The service said no: {}.", why.replace('_', " ")));
         }
         match get("code") {
             None => Err("This address has no code in it. Copy the whole address of the last page.".into()),
@@ -179,8 +180,8 @@ fn token(address: &str, pairs: &[(&str, &str)]) -> Result<Keys, String> {
     let why: Value = serde_json::from_str(&text).unwrap_or_default();
     Err(match why["error"].as_str() {
         Some("invalid_grant") => OVER.into(),
-        Some(w) => format!("The service said no: {}.", w.replace('_', " ")),
-        None => format!("The service said no, with the number {status}."),
+        Some(w) => say!("The service said no: {}.", w.replace('_', " ")),
+        None => say!("The service said no, with the number {status}."),
     })
 }
 

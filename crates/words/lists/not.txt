@@ -1,0 +1,357 @@
+# Texts that look like English but are never shown, one on each line.
+%Y-%m-%d %H:%M
+%Y-%m-%d %H:%M:%S %z
+%Y-%m-%d %H:%M:%S%.f
+%Y-%m-%d %H:%M:%S%.f UTC
+%Y-%m-%d %H:%M:%S%.f%z
+%Y/%m/%d %H:%M:%S
+%Y:%m:%d %H:%M:%S
+%d.%m.%Y %H:%M
+%d.%m.%Y %H:%M:%S
+%m/%d/%Y %H:%M:%S
+%m/%d/%y %H:%M:%S
+('profile', 'story', 'athlete', 'training', 'daily', 'tags', 'segments', 'routes', 'own-workouts', 'own-missions', 'crossings', 'hidden-places')
+/map/fly/{1}/{2}/{3}/{4}
+/map/fly/{1}/{2}/{3}/{4}/{5}/{6}
+404 Not Found
+ATTACH ?1 AS copy
+ATTACH ?1 AS packet
+Accept-Encoding
+Accepted
+Age and sex as entered.
+All Data
+All Sessions
+Allow: POST
+AltitudeMeters
+Answer in at most four sentences.
+AppleLanguages
+ArcticDEM terrain data: DEM(s) were created from DigitalGlobe, Inc., imagery and funded under National Science Foundation awards 1043681, 1559691, and 1542736
+Australia terrain data © Commonwealth of Australia (Geoscience Australia) 2017
+Austria terrain data © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich
+Authorization
+AverageHeartRateBpm
+Bad Request
+Be friendly and encouraging, without overstating anything.
+Biking
+Bryton
+Bundle
+Cache-Control
+Calories
+Canada terrain data contains information licensed under the Open Government Licence – Canada
+Catalog
+Columns
+Content Too Large
+Content-Type
+Contents
+Course
+CoursePoint
+Courses
+DELETE FROM entry WHERE day BETWEEN ?1 AND ?2
+DELETE FROM item WHERE kind IN (?1, ?2, ?3, ?4)
+DELETE FROM main.quiet
+DELETE FROM quiet
+DETACH copy
+DETACH packet
+DROP TABLE temp.won
+Daily Heart Rate Variability Summary
+Daily Respiratory Rate Summary
+Daily SpO2 -
+Data Points
+Data from OpenStreetMap
+DecodeParms
+DescendantFonts
+Differences
+DisplayIcon
+DisplayName
+DisplayVersion
+DistanceMeters
+Dynastream
+EOxCloudless by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2017)
+Each training with its day, sport, distance and moving time.
+Encoding
+EstimatedSize
+Europe terrain data produced using Copernicus data and information funded by the European Union - EU-DEM layers
+Explain your answer step by step.
+Extensions
+Filter
+First Aid
+FirstChar
+Font
+Forbidden
+Frameworks/PaceborneLive.framework/PaceborneLive
+Garmin
+Generic
+Global ETOPO1 terrain data: U.S. National Oceanic and Atmospheric Administration
+Hammerhead
+Health, activity and story running
+HeartRateBpm
+How did I sleep last week?
+How many steps did I walk this month?
+INSERT INTO area (json) VALUES (?1)
+INSERT INTO main.quiet VALUES (1)
+INSERT INTO quiet VALUES (1)
+INSERT INTO temp.pick VALUES (?1, ?2)
+INSERT OR IGNORE INTO item (kind, id, json) VALUES (?1, ?2, ?3)
+INSERT OR REPLACE INTO item (kind, id, json) VALUES (?1, ?2, ?3)
+INSERT OR REPLACE INTO kv (key, json) VALUES (?1, ?2)
+INSERT OR REPLACE INTO note (key, text, fresh) VALUES (?1, ?2, ?3)
+INSERT OR REPLACE INTO track (activity, data) VALUES (?1, ?2)
+If-Modified-Since
+If-None-Match
+Inter,system-ui,-apple-system,Roboto,'Segoe UI','Noto Sans',sans-serif
+Keep to the facts, without praise.
+Kids
+Kilometer
+LatitudeDegrees
+Left
+Length Required
+Lezyne
+Library/Application Support/Paceborne
+LongitudeDegrees
+M10.500 5.200v-.2M10.500 8.500v6h5.500l2.500 5M10.500 11h4M8 11.200a5 5 0 1 0 6.300 6.600
+M12 14.500V4M8 7.500 12 3.500l4 4M6 11.500v8h12v-8
+M12 15V5.500a2 2 0 1 0-4 0V15a4 4 0 1 0 4 0zM10 9v8M15 6h3M15 9.500h2M15 13h3
+M12 18.500a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M12 12.100v-.2
+M12 20.500a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM9.500 11 6.500 3.500h11L14.500 11M12 14v2.500
+M12 20.500a8.500 8.500 0 1 0 0-17 8.500 8.500 0 0 0 0 17zM12 11v5M12 8v.2
+M12 20.500a8.500 8.500 0 1 0 0-17 8.500 8.500 0 0 0 0 17zM12 7.500V12l3.200 2
+M12 3.500 9.800 8h4.400zM9.800 8 8.600 20h6.800L14.200 8M9.300 13h5.400M4 6l3 1M20 6l-3 1M4 10.500l2.500-.5M20 10.500l-2.500-.5
+M12 4 3.500 19h17zM12 10v4M12 16.500v.2
+M12 4v7M12 11c-1 2-2.500 2.500-2.500 2.500M12 11c1 2 2.500 2.500 2.500 2.500M9 7.500C6 8.500 4 13 4 17c0 2 .7 2.500 2 2.500 2.500 0 3.500-1.500 3.500-3.500V8.500zM15 7.500c3 1 5 5.500 5 9.500 0 2-.7 2.500-2 2.500-2.500 0-3.500-1.500-3.500-3.500V8.500z
+M12 5.500v.1M12 12v.1M12 18.500v.1
+M12 6.500C10 5 7.500 4.500 4.500 4.500v13c3 0 5.500.5 7.500 2 2-1.500 4.500-2 7.500-2v-13c-3 0-5.500.5-7.500 2zM12 6.500v13
+M13 3.500 6 13.500h5.500L11 20.500l7-10h-5.500z
+M13 5.500a1.500 1.500 0 1 0 0-3 1.500 1.500 0 0 0 0 3zM12.500 8l-1 6 2.500 3v4.500M11.500 14 9 21.500M12.500 8 9 9.500l-1 4M12.500 9l3 3h2.500v9.500
+M14 4.500h5.500V10M10 19.500H4.500V14M19 5l-5.500 5.500M5 19l5.500-5.500
+M14.500 5.800a1.500 1.500 0 1 0 0-3 1.500 1.500 0 0 0 0 3zM5.500 11l3-3 4 .5 2.500 3.500h3.500M12.500 8.500 10 13l3.500 2.500-1 5.500M10 13l-1.500 4H5
+M19.500 10H14V4.500M4.500 14H10v5.500M19 5l-5 5M5 19l5-5
+M3.500 12h17M6.500 7.500v9M17.500 7.500v9M4.500 9.500v5M19.500 9.500v5
+M4 11.200 12 4l8 7.200M6 9.800V19a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9.800M10 20v-5.500h4V20
+M4 19V12.500M9.300 19V8M14.700 19v-8.500M20 19V5
+M4 5.500h16v11h-9L6.500 20v-3.500H4zM8 9.500h8M8 12.800h5
+M4 7h9M17 7h3M4 17h3M11 17h9M15 4.800v4.400M9 14.800v4.400
+M4 8h13.500v8H4zM20 10.500v3M6.500 10.500v3M9.500 10.500v3
+M4 8h3.500L9 5.500h6L16.500 8H20v11H4zM12 16.500a3.200 3.200 0 1 0 0-6.400 3.200 3.200 0 0 0 0 6.400z
+M4.500 19.500l1-4L16 5l3 3L8.500 18.500zM14 7l3 3
+M5 5.500h14a1.500 1.500 0 0 1 1.500 1.500v8.500a1.500 1.500 0 0 1-1.500 1.500h-6.500L8 20.500V17H5a1.500 1.500 0 0 1-1.500-1.500V7A1.500 1.500 0 0 1 5 5.500z
+M5 6.500h14v13H5zM5 10.500h14M8.500 4v4M15.500 4v4
+M5 7h14M9.500 7V4.500h5V7M7 7l.8 12.500h8.400L17 7M10.500 10.500v5.500M13.500 10.500v5.500
+M5 8.500h13.500L15 5M19 15.500H5.500L9 19
+M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4
+M6 19.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM18 19.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM6 16l3.500-6.500h5.500L18 16M9.500 9.500l3 6.500 2.500-6.500-1-3h2.500M8 7h3
+M6 20.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 7.500a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM8 18.500h7.500a3 3 0 0 0 0-6h-7a3 3 0 0 1 0-6H16
+M6 21V4.500M6 5h11l-2.500 3.500L17 12H6
+M6.500 11h11v9h-11zM9 11V8a3 3 0 0 1 6 0v3M12 14.500v2
+M6.500 20.500V4.500c4-2 7 2 11 0v8.500c-4 2-7-2-11 0
+M7 3.500v6.500M4.500 3.500V8a2.500 2.500 0 0 0 5 0V3.500M7 10.500v10M17 20.500v-7h-2.500c0-5 1-8.500 2.500-10z
+M8.500 4c1.700 0 2.500 1.700 2.500 4 0 1.500-.5 2.500-.5 4H6.700C6.500 10 5.500 9 5.500 7c0-1.800 1.300-3 3-3zM6.900 14.500h3.500c.2 1.500-.6 2.500-1.700 2.500s-1.900-1-1.800-2.500zM15.500 7c-1.700 0-2.500 1.700-2.500 4 0 1.500.5 2.500.5 4h3.800c.2-2 1.200-3 1.200-5 0-1.800-1.300-3-3-3zM17.100 17.500h-3.500c-.2 1.500.6 2.500 1.700 2.500s1.900-1 1.800-2.500z
+M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z
+M9 4.500 4 6.500v13l5-2 6 2 5-2v-13l-5 2zM9 4.500v13M15 6.500v13
+Magene
+Manual
+Mapterhorn
+Matrix
+MetadataEntry
+Method Not Allowed
+Mexico terrain data source: INEGI, Continental relief, 2016
+New Zealand terrain data Copyright 2011 Crown copyright (c) Land Information New Zealand and the New Zealand Government (All rights reserved)
+NoModify
+NoRepair
+Norway terrain data © Kartverket
+Not Found
+Nothing is known for this time.
+ObjStm
+Observation
+OffDuration
+OffPower
+OnDuration
+OnPower
+One request with a method is needed.
+OpenFreeMap
+OpenStreetMap
+Paceborne is installed, but it needs the Microsoft Edge WebView2 Runtime, which this computer does not have.\n\nOpen the page of Microsoft to download it?
+Paceborne was removed.
+Paceborne: health, activity and story running in one private app\n\nUsage: paceborne [options]\n\n  --sample           Start with a made-up person. Nothing is saved.\n  --tour             With --sample: show the app by itself, for the demo videos.\n  --server ADDRESS   With --sample: use this server, and fill it with made-up friends when it is empty.\n  --code CODE        The code of an empty server, from its log.\n  --screen NAME      Open on one screen, such as today, train, story, health, live or settings.\n  --theme NAME       Use light or dark for this run.\n  --language CODE    Use this language for this run, such as en.\n  --size WxH         Window size, such as 1440x900, or full.\n  --data-dir PATH    Keep data in this folder.\n  --version          Print the version.\n  --help             Print this help.
+Page
+Pages
+PointType
+Polar
+PowerHigh
+PowerLow
+PowerOffHigh
+PowerOffLow
+PowerOnHigh
+PowerOnLow
+Predictor
+Publisher
+QuietUninstallString
+Record
+Request Header Fields Too Large
+Resources
+Right
+SELECT (SELECT count(*) FROM reading) + (SELECT count(*) FROM sleep)
+SELECT count(*) FROM activity
+SELECT count(*) FROM entry
+SELECT count(*) FROM entry WHERE day BETWEEN ?1 AND ?2
+SELECT count(*) FROM item WHERE kind IN ('medicine', 'record', 'rhythm', 'trace')
+SELECT count(*) FROM photo
+SELECT key, json FROM kv WHERE key NOT IN ('lock-code', 'cycle-code', 'friends', 'sync') ORDER BY key
+Say clearly what should change, without softening it, and stay polite.
+Sharp Left
+Sharp Right
+Sigma
+Slack Water
+Slight Left
+Slight Right
+Somebody Answers
+Stages
+StartTime
+Steps and active minutes of each day.
+Straight
+Subtype
+Summit
+Suunto
+Tacx
+Terrain Tiles
+The Boats
+The Paceborne authors
+The Standing Winter
+The app is still working out the values. Ask again in a few seconds.
+The days have to be a whole number from 1 to 366.
+The id has to be a text or a number.
+There is no such tool, or it is switched off in the app.
+This is no JSON.
+This is not known here.
+Time asleep in the night that ended on each day.
+Title
+ToUnicode
+TotalTimeSeconds
+Track
+Trackpoint
+TrainingCenterDatabase
+TriggerMethod
+Type0
+U Turn
+Unauthorized
+UninstallString
+United Kingdom terrain data © Environment Agency copyright and/or database right 2015. All rights reserved
+United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey
+User-Agent
+VACUUM INTO ?1
+VaginalBleeding
+Valley
+Values of one person, measured or entered in the app Paceborne on this device. Read only. Empty means that nothing is known, not zero. These are no medical findings.
+VersaTiles
+Voices by Hand
+WWW-Authenticate: Bearer
+Wahoo
+What do I weigh?
+What the rules of the app advise today, each with its reasons.
+What was my highest resting heart rate this year?
+Which medicines do I take?
+Which vaccinations are due?
+Widths
+You help somebody with running, movement and sleep. Answer in plain words and in the language of the question. Use only the data below, and say so when something is missing. Do not invent values. You are no doctor: do not name illnesses or change medicines, and advise a doctor for pain, chest tightness, fainting or anything that worries.
+Zwift
+activity date
+activity description
+activity gear
+activity name
+activity type
+alanine amino
+alanine trans
+alkaline phosphatase
+allow-same-origin allow-modals
+aspartate amino
+aspartate trans
+average heart rate (bpm)
+average heart rate variability
+average percentage
+average watts
+average weight (kg)
+badge lamp
+badge move
+beats per minute
+blood glucose
+blood oxygen
+blood pressure
+blood sugar
+body fat
+body temperature
+breaths per minute
+calories (kcal)
+calories did i eat
+card-picture broad
+card-picture tall
+chase chase-1 60\n  win\n    NUALA: You got away.\n  lose\n    NUALA: They caught up with you.\n  end
+choice way 20 "Left" "Right"\n  a\n    NUALA: Left it is.\n  b\n    NUALA: Right it is.\n  end
+creatine kinase
+daily heart rate variability summary
+daily respiratory rate summary
+daily spo2
+data source
+data:image/jpeg;base64,{1}
+date time
+elapsed time
+elevation gain
+elevation loss
+end time
+erythrocyte sed
+exercise bik
+gamma glut
+gpx
+heart rate
+heart rate variability
+https://
+indoor cycl
+iron binding
+jelly sweets
+kind || ' ' || id
+library runs
+max heart rate
+max speed
+max watts
+mission my-mission\ntitle My mission\nkind side\nminutes 20\nsummary What it is about, in one or two sentences.\n\nscene start\n  sfx radio-on\n  NUALA: Courier? Are you there?\n\nscene 50%\n  NUALA: That is half of the way.\n\nscene end\n  NUALA: Welcome back.
+mountain bik
+move minutes count
+moving time
+non hdl
+oat milk
+open water
+page asks for its content
+passion fruit
+perceived exertion
+potato chips
+red blood cell
+resting heart
+resting pulse
+root mean
+rotate({1} 20 20)
+row locked
+run.example.org
+saturated fat
+shell is-live
+shell is-start
+skin temperature
+spring onion
+start date
+start time
+step count
+stress score
+stress score.csv
+theme known
+thyroid stimulating
+translate({1} 0)
+uric acid
+url(#beam-{1})
+url(#sky-{1})
+vista rain
+vista sea
+vista starry
+vista wind
+vo2 max
+weight grams
+white blood cell
+xMaxYMax meet
+xMidYMid slice
+© OpenStreetMap contributors

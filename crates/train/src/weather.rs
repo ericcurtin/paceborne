@@ -4,6 +4,7 @@
 
 use chrono::{DateTime, NaiveDate, Utc};
 use paceborne_core::{geo::Pos, units::Scales, Units};
+use paceborne_words::say;
 use serde::{Deserialize, Serialize};
 
 /// The name under which an activity keeps it.
@@ -184,16 +185,16 @@ impl Day {
     pub fn text(&self, scales: Scales) -> String {
         let warmth = |c: f64| scales.warmth(c).round() as i32;
         let (low, high) = (warmth(self.low), warmth(self.high));
-        let range = if low == high { format!("{high}") } else { format!("{low} to {high}") };
+        let range = if low == high { format!("{high}") } else { say!("{low} to {high}") };
         let mut parts: Vec<String> = self.code.and_then(sky).map(String::from).into_iter().collect();
-        parts.push(format!("{range}\u{a0}{}", scales.warmth_unit()));
+        parts.push(say!("{range}\u{a0}{}", scales.warmth_unit()));
         if let Some(c) = self.chance.filter(|c| *c >= 10.0) {
-            parts.push(format!("{c:.0}\u{a0}% chance of rain or snow"));
+            parts.push(say!("{c:.0}\u{a0}% chance of rain or snow"));
         }
         if let Some(w) = self.wind.filter(|w| *w >= 5.0) {
             let (speed, unit) =
                 if scales.distance == Units::Imperial { (w * 2.236_94, "mph") } else { (w * 3.6, "km/h") };
-            parts.push(format!("wind up to {speed:.0} {unit}"));
+            parts.push(say!("wind up to {speed:.0} {unit}"));
         }
         parts.join(", ")
     }

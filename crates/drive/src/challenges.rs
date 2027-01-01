@@ -7,6 +7,7 @@ use crate::{
 };
 use chrono::{Days, NaiveDate};
 use paceborne_core::Units;
+use paceborne_words::say;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -189,11 +190,11 @@ impl Challenge {
                 // The unit once: `3 of 50 km`.
                 let unit = |t: &str| t.split_once(' ').map(|(_, unit)| unit.to_string());
                 match done.split_once(' ') {
-                    Some((n, u)) if unit(&all).as_deref() == Some(u) => format!("{n} of {all}"),
-                    _ => format!("{done} of {all}"),
+                    Some((n, u)) if unit(&all).as_deref() == Some(u) => say!("{n} of {all}"),
+                    _ => say!("{done} of {all}"),
                 }
             }
-            Rule::Days(..) => format!("{} of {} days", s.done, s.target),
+            Rule::Days(..) => say!("{} of {} days", s.done, s.target),
         }
     }
 }
