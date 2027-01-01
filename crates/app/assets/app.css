@@ -8,7 +8,7 @@
   --act: #171c23; --act-ink: #ffffff;
   --heart: #c8385a; --sleep: #5b5bd0; --move: #137a68; --water: #2374b8;
   --good: #1f7a4d; --bad: #b3261e; --bad-wash: #fbe9e7;
-  --shadow: 0 1px 2px rgb(23 28 35 / .05), 0 6px 20px rgb(23 28 35 / .05);
+  --shadow: 0 2px 6px rgb(23 28 35 / .07);
   --top: env(safe-area-inset-top, 0px); --bottom: env(safe-area-inset-bottom, 0px); --keyboard: 0px;
   --left: env(safe-area-inset-left, 0px); --right: env(safe-area-inset-right, 0px);
   --r: 20px; --nav: 4.25rem;
@@ -312,9 +312,9 @@ table.plain th small { display: block; font-weight: 400; }
 .scene { position: relative; overflow: hidden; border-radius: 24px; background: linear-gradient(168deg, #1b2a3d 0%, #24405a 46%, #5c6470 74%, #b3835a 100%); color: #fff; padding: 1.25rem; min-height: 17rem; display: flex; flex-direction: column; gap: .5rem; text-align: left; width: 100%; }
 .scene svg.view { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .scene > *:not(svg) { position: relative; }
-.scene h2 { font-size: 1.5rem; text-shadow: 0 1px 12px rgb(0 0 0 / .35); }
+.scene h2 { font-size: 1.5rem; text-shadow: 0 1px 4px rgb(0 0 0 / .35); }
 .scene h2, .scene p { max-width: min(26rem, 68%); }
-.scene p { color: rgb(255 255 255 / .92); text-shadow: 0 1px 8px rgb(0 0 0 / .45); }
+.scene p { color: rgb(255 255 255 / .92); text-shadow: 0 1px 3px rgb(0 0 0 / .45); }
 .scene .over { color: rgb(255 255 255 / .86); }
 .scene .actions { margin-top: auto; }
 .mission-number { width: 2.5rem; height: 2.5rem; border-radius: 13px; display: grid; place-items: center; background: var(--sunk); font-weight: 640; flex: none; }
@@ -511,7 +511,7 @@ table.plain th small { display: block; font-weight: 400; }
 }
 
 /* What scrolls never shows behind the clock of the phone. */
-.shell::after { content: ""; position: fixed; inset: 0 0 auto; height: var(--top); background: var(--page); opacity: .94; pointer-events: none; z-index: 3; }
+.shell::after { content: ""; position: fixed; inset: 0 0 auto; height: var(--top); background: var(--page); pointer-events: none; z-index: 3; }
 /* The main button of a long page stays in reach. */
 .dock { position: sticky; bottom: 0; z-index: 1; margin: 0 -1rem; padding: 1.25rem 1rem 1.25rem; background: linear-gradient(transparent, var(--page) 1.125rem); }
 .page:has(.dock) { padding-bottom: var(--keyboard); }
