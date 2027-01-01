@@ -30,7 +30,7 @@ The scenes stand at a part of the run, not at a minute. That is why the same mis
 
 A line that begins with *if* is heard by some couriers and not by others. A few choices from your first weeks are still being remembered in the last season.
 
-*You can write one too: Story, "Write your own".*
+*You can write one too: Story, "Your missions".*
 
 ## two-tides: Two Tides
 needs s01m40
