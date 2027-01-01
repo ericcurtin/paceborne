@@ -28,8 +28,10 @@ press() {
     echo "not found: $*"
     echo "$all" | grep -v '^||' || true
 }
-surface() { sh am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation "$@"; }
+surface() { sh am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation "$@" | grep result; }
+tile() { sh am broadcast -a com.google.android.wearable.app.DEBUG_SYSUI --es operation show-tile --ei index 0 | grep result || true; }
 
+pip install grpcio protobuf > /dev/null
 sh svc power stayon true
 sh settings put global stay_on_while_plugged_in 15
 adb install -r -g "$1"
@@ -37,7 +39,7 @@ sleep 20
 shot face0
 surface add-tile --ecn component "$id/.RunTile" || true
 sleep 5
-surface show-tile --ei index 0 || true
+tile
 sleep 8
 shot tile-empty
 sh am start -n "$id/.MainActivity"
@@ -62,18 +64,24 @@ shot ready
 press Start
 sleep 12
 shot running
-surface show-tile --ei index 0 || true
+tile
 sleep 8
 shot tile-running
 sh input keyevent KEYCODE_HOME
 sleep 3
-surface get-current-watchface || true
-sh dumpsys activity service com.google.android.wearable.sysui > "$out/sysui.txt" 2>&1 || true
 sh dumpsys wallpaper > "$out/wallpaper.txt" 2>&1 || true
-face=$(sed -nE 's/.*mWallpaperComponent=ComponentInfo\{([^}]*)\}.*/\1/p' "$out/wallpaper.txt" | head -1)
-echo "face $face"
-for slot in 0 1 2 3 100 101 102; do
-    surface set-complication --ecn component "$id/.FaceValue" --ecn watchface "$face" --ei slot "$slot" --ei type 3 || true
+# Not every watch face has a free place for a value, so this tries one after the other.
+faces=$(sh cmd package query-services --components -a android.service.wallpaper.WallpaperService | tr -d '\r' | grep / || true)
+echo "$faces"
+for face in $faces; do
+    surface set-watchface --ecn component "$face" || continue
+    sleep 4
+    for slot in 0 1 2 3 4 5; do
+        if surface set-complication --ecn component "$id/.FaceValue" --ecn watchface "$face" --ei slot "$slot" --ei type 3 | tee -a "$out/faces.txt" | grep -q 'result=1,'; then
+            echo "$face takes it at $slot"
+            break 2
+        fi
+    done
 done
 sleep 8
 shot face
@@ -94,7 +102,7 @@ sleep 4
 press Finish Yes
 sleep 5
 shot finished
-surface show-tile --ei index 0 || true
+tile
 sleep 8
 shot tile-last
 cat "$out/phone.txt"
