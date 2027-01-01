@@ -145,10 +145,11 @@ fn list(outings: &[Outing], units: Units) -> String {
     for (i, year) in sorted.chunk_by(|a, b| day(&a.activity).year() == day(&b.activity).year()).enumerate() {
         let _ = write!(
             out,
-            "<details{}>\n<summary>{}, {} activities</summary>\n",
+            "<details{}>\n<summary>{}, {} {}</summary>\n",
             if i == 0 { " open" } else { "" },
             day(&year[0].activity).year(),
-            year.len()
+            year.len(),
+            if year.len() == 1 { "activity" } else { "activities" }
         );
         for month in year.chunk_by(|a, b| day(&a.activity).month() == day(&b.activity).month()) {
             let _ = writeln!(out, "<h3>{}</h3>\n<div class=\"outings\">", day(&month[0].activity).format("%B"));
