@@ -113,7 +113,7 @@ pub fn PeoplePage() -> Element {
                     p { class: "fine", "Uses the app now. The name can be changed in the settings." }
                 } else {
                     div { class: "pair",
-                        button { class: "button second", disabled: still, onclick: move |_| turn.to(app, p.number), "Change to this person" }
+                        button { class: "button second", disabled: still, onclick: move |_| turn.to(app, p.number), "Change over" }
                         // Only a person with a lock can delete what is behind it.
                         if p.week.is_some() {
                             button { class: "text-button", onclick: move |_| asked.set(Some((p.number, p.name.clone()))), "Take out" }
