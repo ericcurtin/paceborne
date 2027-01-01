@@ -284,7 +284,7 @@ fn GoalSheet(at: Option<usize>, onclose: EventHandler<()>) -> Element {
             Segments { label: "How often", options: ["Day", "Week", "Month", "Year"].map(String::from).to_vec(), chosen: *every.read(), onchange: move |i| { every.set(i); target.set(String::new()); } }
             Field { label: "Goal", unit: name, number: true, value: target }
             if let Some(v) = idea {
-                button { class: "text-button", onclick: move |_| target.set(shown(v, KINDS[*what.peek()])), "Take {KINDS[*what.read()].text(v, units)}: you reached that in four of ten of the last times" }
+                button { class: "text-button", onclick: move |_| target.set(shown(v, KINDS[*what.peek()])), "Take {KINDS[*what.read()].text(v, units)}: " if TIMES[*every.read()] == Every::Year { "about as much as in your last years" } else { "you reached that in four of ten of the last times" } }
             } else { p { class: "fine", "There are not enough values yet for a suggestion." } }
             div { class: "actions",
                 if let Some(i) = at { button { class: "button bad", onclick: move |_| { daily.set(|s| if i < s.goals.len() { s.goals.remove(i); }); onclose.call(()); }, "Delete" } }
