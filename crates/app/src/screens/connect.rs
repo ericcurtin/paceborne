@@ -219,7 +219,7 @@ fn OnAndroid() -> Element {
             section { class: "card",
                 h2 { "From a file" }
                 p { class: "muted", "A computer has no health store to read from. Bring in a file from your watch, your tracker or another app instead." }
-                button { class: "button lamp", onclick: move |_| app.open(Screen::Data), "Bring files in" }
+                button { class: "button lamp full", onclick: move |_| app.open(Screen::Data), "Bring files in" }
             }
             Broadcast { elsewhere: true }
         };

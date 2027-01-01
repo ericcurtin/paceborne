@@ -604,8 +604,10 @@ impl Recorder {
             return;
         }
         let speed = self.speed_now();
+        // From standing it begins with the speed itself, or the first seconds would show a crawl.
+        let still = f64::from(self.settings.sport.still_speed());
         self.smooth = match (self.smooth, speed) {
-            (Some(old), Some(new)) => Some(old + (new - old) * (ms as f64 / 5000.0).clamp(0.05, 1.0)),
+            (Some(old), Some(new)) if old >= still => Some(old + (new - old) * (ms as f64 / 5000.0).clamp(0.05, 1.0)),
             (_, new) => new,
         };
         self.rest_or_go(speed, out);
@@ -813,6 +815,21 @@ mod tests {
         assert_eq!(live.avg_speed, None);
         run.go(60, 3.0, true, true);
         assert!((run.r.live().avg_speed.unwrap() - 2.8).abs() < 0.4);
+    }
+
+    #[test]
+    fn the_pace_is_right_soon_after_standing() {
+        let mut run = Run::new(Settings::default());
+        run.go(10, 0.0, true, false);
+        run.give(Input::Do(Command::Start));
+        run.go(6, 3.0, true, true);
+        assert!(run.r.live().speed.is_none_or(|v| v > 2.0), "{:?}", run.r.live().speed);
+        run.go(60, 3.0, true, true);
+        run.give(Input::Do(Command::Pause));
+        run.go(40, 0.0, true, false);
+        run.give(Input::Do(Command::Resume));
+        run.go(6, 3.0, true, true);
+        assert!(run.r.live().speed.is_some_and(|v| v > 2.0), "{:?}", run.r.live().speed);
     }
 
     #[test]

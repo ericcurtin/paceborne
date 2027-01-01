@@ -393,7 +393,18 @@ table.plain th small { display: block; font-weight: 400; }
 .choice { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .625rem; }
 .choice .button { min-height: 4.5rem; }
 .choice p { grid-column: 1 / -1; }
-.live-bottom { position: sticky; bottom: 0; background: var(--page); padding-bottom: calc(1rem + var(--bottom)); }
+.live-bottom { position: sticky; bottom: 0; background: var(--page); padding-bottom: calc(.375rem + var(--bottom)); }
+/* A route or a segment needs room, and the map under them should still be seen. */
+@media (orientation: portrait) {
+  .live:has(> .turn, > .duel) { gap: .5rem; }
+  .live:has(> .turn, > .duel) .live-main { padding: 0; }
+  .live:has(> .turn, > .duel) .live-main .value { font-size: clamp(3.5rem, 19vw, 7rem); }
+  .live:has(> .turn, > .duel) .live-grid { gap: .5rem; }
+  .live:has(> .turn, > .duel) .live-cell { padding: .375rem .5rem; }
+  .live:has(> .turn, > .duel) .live-cell .value { font-size: clamp(1.625rem, 7.5vw, 2.5rem); }
+  .live:has(> .turn, > .duel) .live-map { height: clamp(7.5rem, 100vh - 39.5rem, 20rem); }
+  .live:has(> .turn):has(> .duel) .live-map { height: clamp(7.5rem, 100vh - 46rem, 20rem); }
+}
 .live-controls { display: flex; align-items: center; justify-content: center; gap: min(1.5rem, 6.5vw); margin-top: auto; padding-top: .5rem; }
 .live-controls .main { width: min(5.75rem, 29vw); height: min(5.75rem, 29vw); border-radius: 50%; background: var(--lamp); color: var(--lamp-ink); display: grid; place-items: center; }
 .live-controls .side { width: min(4.25rem, 22vw); height: min(4.25rem, 22vw); border-radius: 50%; background: var(--sunk); display: grid; place-items: center; position: relative; overflow: hidden; }

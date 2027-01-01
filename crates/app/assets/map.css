@@ -33,7 +33,7 @@
 
 /* In a page */
 .map-card { position: relative; height: clamp(13rem, 38vh, 22rem); border-radius: var(--r); overflow: hidden; box-shadow: var(--shadow); }
-.live-map { height: clamp(11rem, 30vh, 20rem); flex: none; }
+.live-map { height: clamp(11rem, 30vh, 20rem); flex: none; box-shadow: none; }
 .map-wait { height: 100%; display: grid; place-items: center; padding: 1rem; background: var(--card); }
 .live-strip { display: flex; align-items: center; gap: .75rem; }
 .live-strip .stats { flex: 1; min-width: 0; }
