@@ -152,8 +152,10 @@ pub fn WorkoutsPage() -> Element {
                     div { class: "section-head sub", h2 { "Ready to start" } }
                     if shown.is_empty() { p { class: "muted", "None of this kind fits the gear that you have." } }
                     div { class: "rows", for w in shown { WorkoutRow { key: "{w.id}", workout: w.clone() } } }
-                    if hidden > 0 { p { class: "fine after", "{hidden} more need gear. Tick below what you have." } }
+                    if hidden > 0 { p { class: "fine after", "{hidden} more need gear. Tick what you have." } }
                 }
+            }
+            div {
                 section { class: "card",
                     h2 { "What you have" }
                     div { class: "words", role: "group", "aria-label": "Gear",
@@ -162,8 +164,6 @@ pub fn WorkoutsPage() -> Element {
                         }
                     }
                 }
-            }
-            div {
                 div { class: "rows",
                     if running.is_none() { Row { icon: Icon::Flame, tone: "lamp", title: "Programmes", text: "Several weeks, one day after the other", onclick: move |()| open(app, Page::Programmes) } }
                     Row { icon: Icon::Gym, title: "All exercises", text: "Each with a moving figure", onclick: move |()| open(app, Page::Exercises) }
