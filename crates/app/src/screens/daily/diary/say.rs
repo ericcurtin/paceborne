@@ -74,12 +74,12 @@ pub fn Sentence() -> Element {
         left_out.write().clear();
         app.say(if count == 1 { "Saved" } else { "All saved" });
     };
-    let example = if scales.weight == Units::Metric { "72.4" } else { "160" };
+    let (weight, drunk) = if scales.weight == Units::Metric { ("72.4", "500 ml") } else { ("160", "16 oz") };
     rsx! {
         section { class: "card form",
             Area { label: "Say it in a sentence", value: text }
             if lines.is_empty() {
-                p { class: "fine", "For example: weight {example}, drank 500 ml, two eggs and a mild headache. It is understood on this device." }
+                p { class: "fine", "For example: weight {weight}, drank {drunk}, two eggs and a mild headache. It is understood on this device." }
             } else {
                 div { class: "rows entries inside", role: "status",
                     for (i, (part, shown, wrong)) in lines.into_iter().enumerate() {
