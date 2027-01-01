@@ -15,8 +15,15 @@ pub struct Slot {
     pub origin: String,
 }
 
-fn rank(order: &[String], origin: &str) -> usize {
-    order.iter().position(|o| o == origin).unwrap_or(order.len())
+/// Where the steps come from that the phone itself counts.
+pub fn is_phone(origin: &str) -> bool {
+    matches!(origin, "android" | "com.google.android.healthconnect.controller")
+}
+
+/// The place of an origin in `order`. The others follow, and last of all the phone, because it
+/// lies on the table while a tracker is on the wrist.
+pub fn rank(order: &[String], origin: &str) -> (usize, bool) {
+    order.iter().position(|o| o == origin).map_or((order.len(), is_phone(origin)), |i| (i, false))
 }
 
 /// The slots between two times. `order` names origins from the best to the last; others follow, the
@@ -107,6 +114,21 @@ mod tests {
         let all = [steps("a", 0, 15, 100.0), steps("b", 0, 15, 90.0), steps("b", 15, 60, 900.0)];
         let (sum, _) = total(&slots(&all, Kind::Steps, 0, 3_600_000, &[]));
         assert_eq!(sum.round(), 990.0);
+    }
+
+    #[test]
+    fn a_tracker_comes_before_the_phone() {
+        let all = [
+            steps("android", 0, 15, 500.0),
+            steps("tracker", 0, 15, 420.0),
+            // The tracker lay on its charger.
+            steps("android", 15, 45, 1400.0),
+        ];
+        let (sum, origins) = total(&slots(&all, Kind::Steps, 0, 3_600_000, &[]));
+        assert_eq!((sum.round(), origins), (1820.0, vec!["android".to_string(), "tracker".to_string()]));
+        // Whoever puts the phone first is believed.
+        let order = ["android".to_string()];
+        assert_eq!(total(&slots(&all, Kind::Steps, 0, 3_600_000, &order)).0.round(), 1900.0);
     }
 
     #[test]

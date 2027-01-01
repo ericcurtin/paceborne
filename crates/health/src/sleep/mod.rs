@@ -193,7 +193,7 @@ pub fn nights(sleeps: &[Sleep], order: &[String]) -> (Vec<Night>, Vec<Sleep>) {
             _ => joined.push(s),
         }
     }
-    let rank = |s: &Sleep| order.iter().position(|o| *o == s.origin).unwrap_or(order.len());
+    let rank = |s: &Sleep| crate::merge::rank(order, &s.origin);
     // The best record first; later ones that overlap with a chosen one are the same sleep again.
     joined.sort_by(|a, b| {
         let long = |s: &Sleep| s.asleep() >= NIGHT;
