@@ -19,7 +19,7 @@ use crate::{
 use dioxus::prelude::*;
 use paceborne_core::{
     geo::{simplify, Bounds, Pos},
-    units::Units,
+    units::{clock, Units},
 };
 use paceborne_formats::course::{Course, Cue, Turn};
 use paceborne_map::{Overlay, Tone};
