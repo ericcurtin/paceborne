@@ -15,9 +15,9 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 495 |
-| partial | 10 |
-| planned | 12 |
+| done | 497 |
+| partial | 9 |
+| planned | 11 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
@@ -117,7 +117,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Contactless payment and transit cards | None | not possible | Needs contracts with banks and a secure chip |
 | Voice assistant on the wrist | None | not possible | Closed system function of the watch |
 | Find the phone from the tracker | None | not possible | Closed function of the tracker |
-| Music control on the tracker | Works with our audio when the tracker sends standard media keys | planned | Handled by the phone system |
+| Music control on the tracker | Works with our audio when the tracker sends standard media keys | done | On Android: a tracker that sends the usual media keys stops our music, lets it go on and takes the next song, or does laps and pauses, as you choose. Used on a phone system |
 | Gym equipment list by brand | Table of device families and test state | done | See DEVICES.md |
 
 ## Training analysis
@@ -691,7 +691,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | macOS | Native app | done | Drawn, driven and filmed on GitHub's Mac machines |
 | Linux | Native app on two processor types | done | Used in a window on both processor types |
 | Dark and light look | Both | done |  |
-| Screen reader and large text | Labels, 200 % text, contrast | partial | Names on all buttons, keyboard use and 200 % text; not yet tried with a screen reader |
+| Screen reader and large text | Labels, 200 % text, contrast | done | Names on all buttons and charts, used with a screen reader on a computer; keyboard use; 200 % text on a phone |
 | Reduced motion | Follows the system | done |  |
 | Captions for all speech | Text view for missions and workouts | done | Words of missions, calm sessions and the coach |
 | Several languages | English first, ready for more | planned |  |
