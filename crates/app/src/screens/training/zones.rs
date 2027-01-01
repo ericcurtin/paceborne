@@ -221,9 +221,9 @@ pub fn ZonesPage() -> Element {
         minutes.add(i.intensity);
     }
     let missing = match kind {
-        0 => "Your year of birth or your maximum heart rate is needed.",
-        1 => "A quicker run in the last three months, or your threshold pace below.",
-        _ => "Rides with a power meter, or your threshold power below.",
+        0 => "Your maximum heart rate is needed. Enter it below, or your year of birth in the settings.",
+        1 => "This needs a quick run from the last three months, or your threshold pace, which you can enter below.",
+        _ => "This needs rides with a power meter, or your threshold power, which you can enter below.",
     };
     rsx! {
         Head { title: "Zones" }
