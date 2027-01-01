@@ -98,7 +98,7 @@ pub fn GearPage() -> Element {
                         key: "{g.name}",
                         icon: icon(g.sort),
                         title: g.name.clone(),
-                        text: "Touch to set a reminder",
+                        text: "Set a reminder",
                         value: units.distance_named(g.meters(&activities, &[])),
                         onclick: move |()| {
                             let now = paceborne_tracker::link::now_ms();
