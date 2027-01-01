@@ -6,7 +6,7 @@ use rusqlite::{params_from_iter, Connection};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Part {
-    /// With their tracks and photos, the ones in the bin too.
+    /// With their tracks and photos, the ones in the bin too, and the workouts.
     Activities,
     Photos,
     /// Everything that came from trackers, watches and other apps.
@@ -35,7 +35,7 @@ impl Part {
 
     pub fn about(self) -> &'static str {
         match self {
-            Part::Activities => "With their ways and photos, and the ones in the bin",
+            Part::Activities => "With their ways and photos, the workouts you did, and the ones in the bin",
             Part::Photos => "Of activities and of the body. The activities stay",
             Part::Measured => "Steps, sleep, heart rate and more. Health Connect keeps its own copy",
             Part::Diary => {
@@ -63,6 +63,12 @@ pub struct Span {
 
 const IN_TIME: &str = "(SELECT id FROM activity WHERE start_ms >= ?1 AND start_ms < ?2)";
 
+/// Workouts that were done, which are no activities for the database.
+const WORKOUTS: &str = "FROM item WHERE kind = 'workout-log'";
+const IN_TIME_TOO: &str = "AND json_extract(json, '$.start_ms') >= ?1 AND json_extract(json, '$.start_ms') < ?2";
+/// The one that runs or was cut off.
+const NO_OPEN: &str = "DELETE FROM kv WHERE key = 'workout-open'";
+
 const MEDICAL: [&str; 4] = ["medicine", "record", "rhythm", "trace"];
 
 fn count(db: &Connection, sql: &str) -> Result<u64> {
@@ -74,7 +80,9 @@ impl Store {
     pub fn count(&self, part: Part) -> Result<u64> {
         let db = &self.db;
         match part {
-            Part::Activities => count(db, "SELECT count(*) FROM activity"),
+            Part::Activities => {
+                count(db, &format!("SELECT (SELECT count(*) FROM activity) + (SELECT count(*) {WORKOUTS})"))
+            }
             Part::Photos => count(db, "SELECT count(*) FROM photo"),
             Part::Measured => count(db, "SELECT (SELECT count(*) FROM reading) + (SELECT count(*) FROM sleep)"),
             Part::Diary => count(db, "SELECT count(*) FROM entry"),
@@ -91,6 +99,8 @@ impl Store {
             // What was worked out from them goes too.
             Part::Activities => {
                 tx.execute_batch("DELETE FROM track; DELETE FROM photo WHERE activity <> 'body'; DELETE FROM activity; DELETE FROM item WHERE kind = 'insight';")?;
+                tx.execute(&format!("DELETE {WORKOUTS}"), [])?;
+                tx.execute(NO_OPEN, [])?;
             }
             Part::Photos => tx.execute_batch("DELETE FROM photo;")?,
             Part::Measured => tx.execute_batch("DELETE FROM reading; DELETE FROM sleep;")?,
@@ -112,7 +122,10 @@ impl Store {
         let count =
             |sql: &str| -> Result<u64> { Ok(self.db.query_row(sql, times, |r| r.get::<_, i64>(0))?.unsigned_abs()) };
         Ok(Some(match part {
-            Part::Activities => count(&format!("SELECT count(*) FROM {IN_TIME}"))?,
+            Part::Activities => {
+                count(&format!("SELECT count(*) FROM {IN_TIME}"))?
+                    + count(&format!("SELECT count(*) {WORKOUTS} {IN_TIME_TOO}"))?
+            }
             Part::Photos => count(&format!("SELECT count(*) FROM photo WHERE activity IN {IN_TIME}"))?,
             Part::Measured => {
                 count("SELECT count(*) FROM reading WHERE start_ms >= ?1 AND start_ms < ?2")?
@@ -140,6 +153,11 @@ impl Store {
                     tx.execute(&format!("DELETE FROM photo WHERE activity IN {IN_TIME}"), times)?;
                     tx.execute("DELETE FROM activity WHERE start_ms >= ?1 AND start_ms < ?2", times)?;
                     tx.execute("DELETE FROM item WHERE kind = 'insight'", [])?;
+                    tx.execute(&format!("DELETE {WORKOUTS} {IN_TIME_TOO}"), times)?;
+                    tx.execute(
+                        &format!("{NO_OPEN} AND json_extract(json, '$.begun_ms') BETWEEN ?1 AND ?2 - 1"),
+                        times,
+                    )?;
                 }
                 Part::Photos => {
                     tx.execute(&format!("DELETE FROM photo WHERE activity IN {IN_TIME}"), times)?;
@@ -239,13 +257,20 @@ mod tests {
                 )
                 .unwrap();
         }
+        for (id, day) in [("old", 9), ("new", 11)] {
+            let sql = "INSERT INTO item (kind, id, json) VALUES ('workout-log', ?1, ?2)";
+            store.db.execute(sql, [id, &format!("{{\"start_ms\":{}}}", day * DAY)]).unwrap();
+        }
+        store.put("workout-open", &None::<u8>).unwrap();
         let span = Span { from_ms: 10 * DAY, to_ms: 12 * DAY, first: "1970-01-11".into(), last: "1970-01-12".into() };
         let counts = |store: &Store| Part::ALL.map(|p| store.count_between(p, &span).unwrap());
-        assert_eq!(counts(&store), [Some(2), Some(0), Some(2), Some(2), None, None]);
+        assert_eq!(counts(&store), [Some(3), Some(0), Some(2), Some(2), None, None]);
         store.forget_between(&[Part::Activities, Part::Diary], &span).unwrap();
         assert_eq!(counts(&store), [Some(0), Some(0), Some(2), Some(0), None, None]);
-        assert_eq!([Part::Activities, Part::Diary, Part::Measured].map(|p| store.count(p).unwrap()), [2, 2, 4]);
+        assert_eq!([Part::Activities, Part::Diary, Part::Measured].map(|p| store.count(p).unwrap()), [3, 2, 4]);
         let tracks: i64 = store.db.query_row("SELECT count(*) FROM track", [], |r| r.get(0)).unwrap();
         assert_eq!(tracks, 2);
+        store.forget(Part::Activities).unwrap();
+        assert_eq!(store.count(Part::Activities).unwrap(), 0);
     }
 }

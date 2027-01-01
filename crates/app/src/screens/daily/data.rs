@@ -318,6 +318,10 @@ impl Daily {
                 self.settings.set(settings);
             }
         }
+        // It went with the activities when those were deleted.
+        if self.left.peek().is_some() && self.app.store().borrow().get(OPEN).is_ok_and(|o: Option<Open>| o.is_none()) {
+            self.left.set(None);
+        }
     }
 
     fn done(mut self, good: bool) -> bool {
