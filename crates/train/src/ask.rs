@@ -578,6 +578,18 @@ fn is_progress(w: &[String]) -> bool {
         || compared && any(&["getting", "become", "becoming", "got"])
 }
 
+/// One heading from what speed and fitness say. More training alone makes nobody fitter.
+fn verdict(found: &[&'static str], fitter: bool) -> &'static str {
+    match found {
+        ["As fast as before", "Fitter than before"] if fitter => "More training, about the same speed",
+        ["Slower than before", "Fitter than before"] if fitter => "More training, but not faster yet",
+        ["Faster than before", "Less fit than before"] if fitter => "Less training, but faster",
+        [.., last] if fitter => last,
+        [first, ..] => first,
+        [] => "Not known yet",
+    }
+}
+
 /// Three months ago and now: the likely time over 5 km, and the fitness from all training.
 fn progress(all: &[Insight], today: NaiveDate, fitter: bool) -> Answer {
     let then = today - Days::new(91);
@@ -611,7 +623,7 @@ fn progress(all: &[Insight], today: NaiveDate, fitter: bool) -> Answer {
         lines.push("It takes about five months of training with heart rate, or runs at a good effort.".into());
     }
     Answer {
-        value: if fitter { found.last() } else { found.first() }.unwrap_or(&"Not known yet").to_string(),
+        value: verdict(&found, fitter).into(),
         lines,
         read: "Progress, now and three months ago".into(),
         activity: None,
@@ -988,6 +1000,9 @@ mod tests {
         all[1].marks[0].value = 1400.0;
         assert_eq!(told(&all, "is my running improving").value, "Slower than before");
         assert_eq!(told(&all[..1], "Am I getting faster?").value, "Not known yet");
+        let both = ["As fast as before", "Fitter than before"];
+        assert_eq!(verdict(&both, true), "More training, about the same speed");
+        assert_eq!((verdict(&both, false), verdict(&both[1..], true)), (both[0], both[1]));
     }
 
     #[test]
