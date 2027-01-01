@@ -79,7 +79,6 @@ pub fn Sentence() -> Element {
         .filter_map(|(p, ..)| p.item.clone())
         .collect();
     let count = good.len();
-    let example = if scales.weight_factor() == 1.0 { "72.4" } else { "160" };
     let save = move |_| {
         for item in &good {
             let kept = match item {
