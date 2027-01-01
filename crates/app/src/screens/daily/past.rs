@@ -12,7 +12,8 @@ use chrono::{Datelike as _, Days, Months, NaiveDate};
 use paceborne_drive::{Facts, What};
 use paceborne_health::{
     active::{self, Exercise},
-    sleep, stats, History, Kind, Numbers, Reading, Span,
+    sleep::{self, Night},
+    stats, History, Kind, Numbers, Reading, Span,
 };
 use paceborne_store::{Store, PAST};
 use serde::{Deserialize, Serialize};
@@ -107,6 +108,41 @@ pub fn refresh(store: &Store, given: &Given, settings: &Settings) -> bool {
     keep(store, &old, new)
 }
 
+/// Every day and night from `from` on, or from the first one that is stored.
+pub fn whole(
+    store: &Store,
+    general: &[String],
+    settings: &Settings,
+    (from, today): (Option<NaiveDate>, NaiveDate),
+    kinds: &[Kind],
+) -> (Vec<History>, Vec<Night>) {
+    let end = today + Days::new(1);
+    let marks = store.reading_marks(kinds, midnight(end)).unwrap_or_default();
+    let nights = store.sleep_marks().unwrap_or_default();
+    let first = marks.iter().map(|m| m.day * DAY).chain(nights.first().map(|n| n.0)).min();
+    let Some(first) = first.map(|ms| paceborne_train::day_at(ms, 0) - Days::new(1)) else {
+        return Default::default();
+    };
+    let first = from.map_or(first, |from| from.max(first));
+    let days: Vec<Span> = first.iter_days().take_while(|d| *d < end).map(span).collect();
+    let one = |kind: &Kind| {
+        let order = settings.order.get(kind.key()).map_or(general, Vec::as_slice);
+        let mut all = History { kind: *kind, days: BTreeMap::new() };
+        // A month at a time, because the heart rate of years does not belong in the memory at once.
+        for part in days.chunks(31) {
+            all.days.extend(store.history(*kind, part, order).map(|h| h.days).unwrap_or_default());
+        }
+        all
+    };
+    let mut sleeps = store.sleeps(midnight(first), midnight(end)).unwrap_or_default();
+    sleeps.retain(|s| !settings.no_sleep.iter().any(|(a, b)| s.start_ms >= *a && s.end_ms <= *b));
+    (kinds.iter().map(one).collect(), sleep::nights(&sleeps, &trusted(settings, general)).0)
+}
+
+fn span(day: NaiveDate) -> Span {
+    Span { day, from_ms: midnight(day), to_ms: midnight(day + Days::new(1)) }
+}
+
 fn keep(store: &Store, old: &Past, new: Past) -> bool {
     if *old == new {
         return false;
@@ -129,11 +165,7 @@ fn month(
 ) -> BTreeMap<What, Numbers> {
     let general = &given.profile.origins;
     let order = |kind: Kind| settings.order.get(kind.key()).unwrap_or(general);
-    let spans: Vec<Span> = start
-        .iter_days()
-        .take_while(|d| *d < next)
-        .map(|day| Span { day, from_ms: midnight(day), to_ms: midnight(day + Days::new(1)) })
-        .collect();
+    let spans: Vec<Span> = start.iter_days().take_while(|d| *d < next).map(span).collect();
     let (from, to) = (midnight(start), midnight(next));
     let history = |kind: Kind| store.history(kind, &spans, order(kind)).map(|h| h.numbers()).unwrap_or_default();
     let read = |kind: Kind| -> Vec<Reading> {
@@ -232,12 +264,14 @@ mod tests {
         assert_eq!(sum(&store, What::Active), 364.0 * 10.0);
         assert_eq!(sum(&store, What::Hours), 364.0);
         assert_eq!(known(&store).numbers(What::Steps).len(), 400);
+        let all = whole(&store, &[], &settings, (None, today), &[Kind::Steps]).0;
+        assert_eq!(all[0].days.len(), 400);
         // Nothing has changed, so nothing is to be done.
         assert!(!refresh(&store, &given, &settings));
         store.add_reading(&Reading { value: 2100.0, ..walk(from) }).unwrap();
         assert!(refresh(&store, &given, &settings));
         assert_eq!(sum(&store, What::Steps), 364.0 * 1100.0 + 1000.0);
-        store.forget(paceborne_store::wipe::Part::Measured).unwrap();
+        store.forget(paceborne_store::Part::Measured).unwrap();
         assert_eq!(sum(&store, What::Steps), 0.0);
         assert!(!refresh(&store, &given, &settings));
         assert!(store.get::<Past>(PAST).unwrap().months.is_empty());

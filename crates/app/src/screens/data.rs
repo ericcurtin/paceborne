@@ -305,13 +305,11 @@ impl Data {
     fn as_page(self, from: Option<NaiveDate>, ways: bool, values: bool) {
         let zones = if ways { crate::screens::private::to_leave_out(self.app, true) } else { Some(Vec::new()) };
         let Some(zones) = zones else { return };
-        let known = self.daily.known.peek();
-        let known = known.as_ref().filter(|_| values);
         // The warmth of the body shows the cycle, which is not on the page.
         let shows = |k: &Kind| !matches!(k, Kind::SkinTemperature | Kind::BodyTemperature);
-        let histories = known.map(|k| k.histories.values().filter(|h| shows(&h.kind)).cloned().collect::<Vec<_>>());
-        let histories = histories.unwrap_or_default();
-        let nights = known.map_or(Vec::new(), |k| k.nights.clone());
+        let kinds: Vec<Kind> = Kind::ALL.iter().copied().filter(shows).collect();
+        let settings = self.daily.settings.peek().clone();
+        let origins = self.app.profile.peek().origins.clone();
         let (person, units) = {
             let p = self.app.profile.peek();
             (p.name.clone(), p.units)
@@ -337,6 +335,11 @@ impl Data {
                 }
                 outings.push(web::Outing { activity, way });
             }
+            let (histories, nights) = if values {
+                crate::screens::daily::past::whole(store, &origins, &settings, (from, crate::model::today()), &kinds)
+            } else {
+                Default::default()
+            };
             let oldest = outings.iter().map(|o| day(&o.activity));
             let oldest = oldest.chain(histories.iter().filter_map(|h| h.days.keys().next().copied())).min();
             let input = paceborne_report::Input {
