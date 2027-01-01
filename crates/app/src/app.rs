@@ -375,6 +375,9 @@ async fn listen(
                 screens::connect::refresh(app);
             }
         }
+        if event.back.is_some() {
+            app.back();
+        }
         if let Some(name) = event.open {
             // A tap on the notification of a run that was cut off lets it go on.
             if name == "live" && run::is_waiting(app) {
@@ -475,9 +478,13 @@ async fn listen(
     }
 }
 
-/// The system Back button walks the page history, so one entry stands for "not at the start".
+/// Android asks the app when Back is pressed. Elsewhere Back walks the page history, so one entry stands for
+/// "not at the start".
 fn use_back_button(app: App) {
     use_future(move || async move {
+        if system::IS_ANDROID {
+            return;
+        }
         let mut back = document::eval(
             "window.away = false;
              window.onpopstate = () => { if (window.away) { window.away = false; dioxus.send(true); } };
@@ -488,15 +495,26 @@ fn use_back_button(app: App) {
             mark(app);
         }
     });
+    let mut told = use_signal(|| None);
     use_effect(move || {
-        let _ = app.path.read();
-        mark(app);
+        if !system::IS_ANDROID {
+            let _ = app.path.read();
+            return mark(app);
+        }
+        let inside = app.starting.read().is_some() || is_away(&app.path.read());
+        if *told.peek() != Some(inside) {
+            told.set(Some(inside));
+            system::ask(serde_json::json!({ "do": "inside", "on": inside }));
+        }
     });
 }
 
+fn is_away(path: &[Screen]) -> bool {
+    path.len() > 1 || path[0] != Screen::Today
+}
+
 fn mark(app: App) {
-    let path = app.path.peek();
-    let away = path.len() > 1 || path[0] != Screen::Today;
+    let away = is_away(&app.path.peek());
     document::eval(&format!(
         "if ({away} && !window.away) {{ window.away = true; history.pushState(null, ''); }}
          else if (!{away} && window.away) {{ window.away = false; history.back(); }}"
@@ -615,5 +633,17 @@ fn ToastBar() -> Element {
             }
             button { class: "icon-button", "aria-label": "Dismiss", onclick: move |_| app.toast.set(None), Glyph { icon: Icon::Close, size: 20 } }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_from_today_does_back_leave_the_app() {
+        assert!(!is_away(&[Screen::Today]));
+        assert!(is_away(&[Screen::Health]));
+        assert!(is_away(&[Screen::Today, Screen::Settings]));
     }
 }

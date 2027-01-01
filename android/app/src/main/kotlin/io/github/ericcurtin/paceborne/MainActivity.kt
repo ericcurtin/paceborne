@@ -82,12 +82,10 @@ abstract class MainActivity : WryActivity() {
     }
 
     override fun onWebViewCreate(webView: WebView) {
-        // From Android 16 on, Back no longer comes as a key.
-        onBackPressedDispatcher.addCallback(this) {
-            if (webView.canGoBack()) return@addCallback webView.goBack()
-            isEnabled = false
-            onBackPressedDispatcher.onBackPressed()
-            isEnabled = true
+        // The page says when it has something to go back to; else the system takes the app away. With the history of
+        // the web view, Back left the app from every page on Android 16.
+        Bridge.back = onBackPressedDispatcher.addCallback(this, enabled = false) {
+            Native.event(JSONObject().put("back", true).toString())
         }
         page = webView
         textSize(resources.configuration.fontScale)

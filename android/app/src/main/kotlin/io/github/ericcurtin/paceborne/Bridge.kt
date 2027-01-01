@@ -30,6 +30,7 @@ import android.provider.Settings
 import android.view.WindowManager
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.activity.OnBackPressedCallback
 import androidx.core.content.FileProvider
 import androidx.core.view.WindowCompat
 import org.json.JSONArray
@@ -40,6 +41,7 @@ import java.util.UUID
 /** What the screen, which is written in Rust, asks the system for. */
 object Bridge {
     @Volatile var activity: MainActivity? = null
+    var back: OnBackPressedCallback? = null
 
     @JvmStatic
     fun call(text: String): String {

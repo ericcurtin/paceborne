@@ -104,6 +104,8 @@ pub struct Event {
     pub insets: Option<Insets>,
     pub permissions: Option<Asked>,
     pub open: Option<String>,
+    /// Back was pressed while the app had said that it is inside a page.
+    pub back: Option<bool>,
     pub resumed: Option<bool>,
     pub device: Option<Found>,
     pub scan_failed: Option<i32>,
