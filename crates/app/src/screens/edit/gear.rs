@@ -140,7 +140,7 @@ fn Form(gear: Gear, onclose: EventHandler<()>) -> Element {
             .used(&activities, &all)
             .fold((0, 0.0, i64::MIN), |(n, t, last), a| (n + 1, t + a.summary.moving_s, last.max(a.start_ms)));
         (count > 0).then(|| {
-            let day = day_name(local(last, crate::system::offset_min()).date());
+            let day = day_name(local(last, crate::system::offset_min()).date_naive());
             (count, duration(seconds), day)
         })
     };
