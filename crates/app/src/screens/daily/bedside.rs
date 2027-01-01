@@ -28,6 +28,9 @@ use std::time::Duration;
 
 pub const NAME: &str = "Phone beside the bed";
 
+/// The microphone of a phone hears nothing below this, in decibels.
+const SILENT: f32 = 20.0;
+
 const WINDOWS: [u32; 4] = [0, 15, 30, 45];
 
 fn time(ms: i64, offset_min: i32) -> String {
@@ -236,7 +239,7 @@ fn Running(record: Record, changed: EventHandler<()>) -> Element {
                 if next.is_some_and(|at| at > now_ms) { p { "The alarm will not ring then." } }
                 button { class: "button lamp", onclick: move |_| tell("stop"), if sure() { "End it without the alarm" } else { "End the night" } }
             }
-            p { class: "fine", "You can lock the phone now. The night goes on with the screen off." }
+            if !rings { p { class: "fine", "You can lock the phone now. The night goes on with the screen off." } }
         }
     }
 }
@@ -251,7 +254,7 @@ fn Found(room: Room) -> Element {
     let names = rsx! {
         div { class: "chart-names", span { "{at(room.start_ms)}" } span { "{at((room.start_ms + room.end_ms) / 2)}" } span { "{at(room.end_ms)}" } }
     };
-    let noise: Vec<Option<f64>> = room.parts.iter().map(|p| p.noise.map(f64::from)).collect();
+    let noise: Vec<Option<f64>> = room.parts.iter().map(|p| p.noise.map(|n| f64::from(n.max(SILENT)))).collect();
     let light: Vec<Option<f64>> = room.parts.iter().map(|p| p.lux.map(f64::from)).collect();
     let id = room.id.clone();
     rsx! {
@@ -299,7 +302,7 @@ fn Found(room: Room) -> Element {
             section { class: "card",
                 h3 { "Your bedroom" }
                 if let Some(lux) = room.lux {
-                    p { if lux <= DARK { "Dark enough: " } else { "Lighter than advised: " } b { "{lux:.1} lux" } " on average while you slept. The advice is at most 1." }
+                    p { if lux <= DARK { "Dark enough: " } else { "Lighter than advised: " } b { "{lux:.1} lux" } if room.no_sleep.is_none() { " on average while you slept." } else { " on average." } " The advice is at most 1." }
                     if light.iter().flatten().any(|l| *l > f64::from(DARK)) {
                         Line { values: light, label: "Light over the night in lux", tone: "sleep", low: 0.0, height: 90 }
                         {names.clone()}
@@ -308,7 +311,7 @@ fn Found(room: Room) -> Element {
                 if let Some(noise_mean) = room.noise {
                     p {
                         if noise_mean <= QUIET { "Quiet: " } else { "Louder than advised: " }
-                        b { "about {noise_mean:.0} dB" }
+                        b { if noise_mean < SILENT { "under {SILENT:.0} dB" } else { "about {noise_mean:.0} dB" } }
                         " on average. The advice is at most 30."
                         if let Some(peak) = room.peak.filter(|p| *p > QUIET_PEAK) { " The loudest moment had about {peak:.0} dB, the advice for single sounds is at most 45." }
                     }

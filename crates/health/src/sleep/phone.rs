@@ -150,13 +150,13 @@ pub fn night(epochs: &[Epoch], offset_min: i32) -> Result<Sleep, Missing> {
     epochs.dedup_by_key(|e| e.start_ms);
     let holes = epochs.windows(2).any(|w| w[1].start_ms - w[0].start_ms > 30 * 60_000);
     if holes {
-        return fail("the phone stopped measuring for more than half an hour. Its battery settings may be the reason.");
+        return fail("The phone stopped measuring for more than half an hour. Its battery settings may be the reason.");
     }
     if epochs.len() < LEAST {
-        return fail("less than three hours were measured.");
+        return fail("Less than three hours were measured.");
     }
     if epochs.iter().all(|e| e.movement == 0.0) {
-        return fail("the phone gave no movement at all.");
+        return fail("The phone gave no movement at all.");
     }
     let asleep = score(&epochs);
     // Stretches of sleep with short times awake between them belong together.
@@ -175,7 +175,7 @@ pub fn night(epochs: &[Epoch], offset_min: i32) -> Result<Sleep, Missing> {
         }
     }
     let Some((from, to)) = best.filter(|(a, b)| b - a >= LEAST) else {
-        return fail("no sleep of three hours or more was seen.");
+        return fail("No sleep of three hours or more was seen.");
     };
     let end = |i: usize| epochs[i - 1].start_ms + 60_000;
     let stages: Vec<Stage> = runs(&asleep[from..to])
