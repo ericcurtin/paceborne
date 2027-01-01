@@ -154,19 +154,24 @@ pub fn Tiles() -> Element {
     }
 }
 
+/// The ways on from here. Before the `first` activity, those that would be empty are left out.
 #[component]
-pub fn Links() -> Element {
+pub fn Links(#[props(default)] first: bool) -> Element {
     let app = use_context::<App>();
     let open = move |page: Page| app.open(Screen::Training(page));
     rsx! {
         div { class: "rows",
             Row { icon: Icon::Gym, title: "Workouts", text: "Strength, stretching and yoga with a moving figure", onclick: move |()| app.open(Screen::Daily(crate::screens::daily::Page::Workouts)) }
             crate::screens::routes::RoutesRow {}
-            Row { icon: Icon::Clock, title: "Records", text: "Best times, longest and highest", onclick: move |()| open(Page::Records) }
-            Row { icon: Icon::Run, title: "Race times", text: "From 5 km to the marathon", onclick: move |()| open(Page::Races) }
+            if !first {
+                Row { icon: Icon::Clock, title: "Records", text: "Best times, longest and highest", onclick: move |()| open(Page::Records) }
+                Row { icon: Icon::Run, title: "Race times", text: "From 5 km to the marathon", onclick: move |()| open(Page::Races) }
+            }
             Row { icon: Icon::Heart, title: "Zones", text: "Heart rate, pace and power", onclick: move |()| open(Page::Zones) }
-            Row { icon: Icon::Today, title: "Training log", text: "Weeks, months and years", onclick: move |()| open(Page::Log) }
-            Row { icon: Icon::Ask, title: "Ask about your data", text: "How far, how fast, how you slept, in your own words", onclick: move |()| open(Page::Ask) }
+            if !first {
+                Row { icon: Icon::Today, title: "Training log", text: "Weeks, months and years", onclick: move |()| open(Page::Log) }
+                Row { icon: Icon::Ask, title: "Ask about your data", text: "How far, how fast, how you slept, in your own words", onclick: move |()| open(Page::Ask) }
+            }
             Row { icon: Icon::Steps, title: "Gear", text: "Shoes and bikes, and how far they went", onclick: move |()| app.open(Screen::Gear) }
         }
     }

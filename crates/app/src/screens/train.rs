@@ -35,6 +35,32 @@ pub fn ActivityRow(activity: Activity) -> Element {
     }
 }
 
+/// The page before the first activity: all that can be done without one.
+#[component]
+fn Begin() -> Element {
+    let app = use_context::<App>();
+    let deleted = use_hook(|| app.store().borrow().bin().is_ok_and(|b| !b.is_empty()));
+    rsx! {
+        div { class: "columns",
+            div {
+                div { class: "card",
+                    Empty { icon: Icon::Run, title: "Nothing recorded yet", text: "Your runs, walks and rides will be listed here, week by week.",
+                        button { class: "button lamp", onclick: move |_| app.open(Screen::Start(None)), "Record something" }
+                        button { class: "button second", onclick: move |_| app.open(Screen::NewActivity), "Add one by hand" }
+                    }
+                }
+                div { class: "rows",
+                    Row { icon: Icon::Download, title: "Bring your activities along", text: "From the files of another app or a watch", onclick: move |()| app.open(Screen::Data) }
+                    if deleted {
+                        Row { icon: Icon::Trash, title: "Deleted activities", text: "They can be brought back", onclick: move |()| app.open(Screen::Bin) }
+                    }
+                }
+            }
+            div { home::PlanCard {} home::Links { first: true } }
+        }
+    }
+}
+
 #[component]
 pub fn Train() -> Element {
     let app = use_context::<App>();
@@ -45,12 +71,7 @@ pub fn Train() -> Element {
         return rsx! {
             TabHead { title: "Train" }
             training::found::FoundCard {}
-            div { class: "card",
-                Empty { icon: Icon::Run, title: "Nothing recorded yet", text: "Your runs, walks and rides will be listed here, week by week.",
-                    button { class: "button lamp", onclick: move |_| app.open(Screen::Start(None)), "Record something" }
-                    button { class: "button second", onclick: move |_| app.open(Screen::NewActivity), "Add one by hand" }
-                }
-            }
+            Begin {}
         };
     }
     let monday = week_of(today());
