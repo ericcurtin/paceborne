@@ -15,9 +15,9 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 498 |
+| done | 499 |
 | partial | 9 |
-| planned | 10 |
+| planned | 9 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
@@ -676,7 +676,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Quick settings tile and shortcuts | Start last sport | done | Used on Android |
 | Wear OS app | Small app: start, pause, lap and finish, heart rate, chase alerts | done | Tested on an emulator only until somebody has one |
 | Apple Watch app | Same small app | partial | Built and seen in the simulator of the watch: start, pause, lap and finish with the phone. It cannot be signed for real watches without a paid account |
-| Watch tile and small values on the watch face | After the watch app | planned |  |
+| Watch tile and small values on the watch face | After the watch app | done | On Wear OS, seen on its emulator: the tile with the running or the last recording, and its time and distance on the watch face |
 | Wrist vibrations for pace and chases | Through our watch app | done | On Wear OS. Not on closed trackers |
 | Live segments on the watch | After phone version | done | With our own watch app: seconds ahead or behind and the way left. Used with a pretended watch over Bluetooth |
 
