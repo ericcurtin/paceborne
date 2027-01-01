@@ -248,6 +248,21 @@ mod tests {
     }
 
     #[test]
+    fn opens_and_reads_while_another_process_writes() {
+        let dir = std::env::temp_dir().join(format!("paceborne-store-busy-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let store = Store::open(&dir).unwrap();
+        store.save(&recording("a", 1000).activity, None).unwrap();
+        store.db.execute_batch("BEGIN IMMEDIATE; INSERT INTO kv (key, json) VALUES ('x', '1')").unwrap();
+        let begin = std::time::Instant::now();
+        let other = Store::open(&dir).unwrap();
+        assert_eq!(other.activities().unwrap().len(), 1);
+        assert!(begin.elapsed() < Duration::from_secs(5), "it waited for the one that writes");
+        store.db.execute_batch("ROLLBACK").unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
     fn keeps_activities_over_a_restart() {
         let dir = std::env::temp_dir().join(format!("paceborne-store-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);

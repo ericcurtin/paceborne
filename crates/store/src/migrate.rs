@@ -157,13 +157,21 @@ const STEPS: &[&str] = &[
     ),
 ];
 
+fn version(db: &Connection) -> Result<usize> {
+    Ok(db.query_row("PRAGMA user_version", [], |r| r.get::<_, u32>(0))? as usize)
+}
+
 pub fn run(db: &mut Connection) -> Result {
+    // Nearly always there is nothing to do, and then nobody has to wait for whoever writes.
+    if version(db)? == STEPS.len() {
+        return Ok(());
+    }
     let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
-    let version: u32 = tx.query_row("PRAGMA user_version", [], |r| r.get(0))?;
-    if version as usize > STEPS.len() {
+    let version = version(&tx)?;
+    if version > STEPS.len() {
         return Err(StoreError::Newer);
     }
-    for step in &STEPS[version as usize..] {
+    for step in &STEPS[version..] {
         tx.execute_batch(step)?;
     }
     tx.pragma_update(None, "user_version", STEPS.len() as u32)?;

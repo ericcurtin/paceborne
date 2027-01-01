@@ -73,23 +73,36 @@ pub(crate) fn save_floors(db: &Connection, activity: &str, floors: &[Climbed]) -
     Ok(())
 }
 
+/// So many rows are written at once, in a few hundredths of a second on a phone.
+const PIECE: usize = 500;
+const PAUSE: std::time::Duration = std::time::Duration::from_millis(3);
+
 impl Store {
-    /// Stores what a source sent, all of it or nothing. The same record again replaces the old one.
+    /// Stores what a source sent. The same record again replaces the old one. A large batch is written
+    /// in short pieces, so that the screen and the recording never wait long for it. When it fails in
+    /// between, the source has to send all of it again, which does no harm.
     pub fn save_batch(&mut self, batch: &Batch) -> Result {
-        let tx = self.db.transaction()?;
-        for record in &batch.deleted {
-            tx.execute("DELETE FROM reading WHERE record = ?1", [record])?;
-            tx.execute("DELETE FROM sleep WHERE record = ?1", [record])?;
-            tx.execute(
+        self.pieces(&batch.deleted, |tx, record| {
+            tx.prepare_cached("DELETE FROM reading WHERE record = ?1")?.execute([record])?;
+            tx.prepare_cached("DELETE FROM sleep WHERE record = ?1")?.execute([record])?;
+            tx.prepare_cached(
                 "UPDATE activity SET deleted = 1, deleted_ms = CAST(strftime('%s', 'now') AS INTEGER) * 1000
                  WHERE id IN ('hc-' || ?1, 'hk-' || ?1) AND deleted = 0",
-                [record],
-            )?;
-            diary::forget(&tx, &format!("phone-{record}"))?;
-        }
-        for r in &batch.readings {
-            insert(&tx, r)?;
-        }
+            )?
+            .execute([record])?;
+            diary::forget(tx, &format!("phone-{record}"))?;
+            Ok(())
+        })?;
+        let mut last = "";
+        self.pieces(&batch.readings, |tx, r| {
+            // A changed record can begin at another time, and has other minutes then.
+            if r.source == paceborne_health::connect::SOURCE && r.record != last && !r.record.is_empty() {
+                tx.prepare_cached("DELETE FROM reading WHERE record = ?1")?.execute([&r.record])?;
+                last = &r.record;
+            }
+            insert(tx, r)
+        })?;
+        let tx = self.db.transaction()?;
         for s in &batch.sleeps {
             tx.execute(
                 "INSERT OR REPLACE INTO sleep (record, start_ms, end_ms, json) VALUES (?1, ?2, ?3, ?4)",
@@ -126,6 +139,21 @@ impl Store {
         let signs = batch.signs.iter().map(|s| (s.clone(), s.offset_min.unwrap_or_default()));
         diary::add_cycle(&tx, &other::days("phone", signs))?;
         tx.commit()?;
+        Ok(())
+    }
+
+    fn pieces<'a, T>(&mut self, all: &'a [T], mut write: impl FnMut(&Connection, &'a T) -> Result) -> Result {
+        for (i, piece) in all.chunks(PIECE).enumerate() {
+            if i > 0 {
+                // Whoever waits for its turn to write gets it now.
+                std::thread::sleep(PAUSE);
+            }
+            let tx = self.db.transaction()?;
+            for one in piece {
+                write(&tx, one)?;
+            }
+            tx.commit()?;
+        }
         Ok(())
     }
 
@@ -229,6 +257,29 @@ impl Store {
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
+    /// The same for what was sent lately, which is found much sooner. Without anything newer it looks at everything.
+    pub fn origins_since(&self, ms: i64) -> Result<Vec<(String, i64)>> {
+        let mut query = self.db.prepare_cached(
+            "SELECT origin, max(end_ms) FROM reading WHERE kind = ?1 AND start_ms >= ?2 GROUP BY origin",
+        )?;
+        let mut newest = std::collections::BTreeMap::new();
+        for kind in Kind::ALL {
+            let rows =
+                query.query_map(params![kind.key(), ms], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)?)))?;
+            for row in rows {
+                let (origin, end) = row?;
+                let known = newest.entry(origin).or_insert(end);
+                *known = end.max(*known);
+            }
+        }
+        if newest.is_empty() {
+            return self.origins();
+        }
+        let mut out: Vec<_> = newest.into_iter().collect();
+        out.sort_by_key(|(_, end)| std::cmp::Reverse(*end));
+        Ok(out)
+    }
+
     /// For each kind of value, and for `sleep`, who sent it and the end of the newest record.
     pub fn deliveries(&self) -> Result<Vec<(String, String, i64)>> {
         let mut query = self.db.prepare(
@@ -260,6 +311,8 @@ mod tests {
         let all = store.readings(0, 1000).unwrap();
         assert_eq!((all.len(), all[0].value), (1, 25.0));
         assert_eq!(store.origins().unwrap(), [("x".to_string(), 60_000)]);
+        assert_eq!(store.origins_since(0).unwrap(), store.origins().unwrap());
+        assert_eq!(store.origins_since(1000).unwrap(), store.origins().unwrap(), "nothing newer");
         assert_eq!(store.deliveries().unwrap(), [("steps".to_string(), "x".to_string(), 60_000)]);
         let changed = store.reading_marks(&[Kind::Steps], 1000).unwrap();
         assert_eq!((marks[0].day, changed.len()), (0, 1));
@@ -267,6 +320,25 @@ mod tests {
         let gone = read(r#"{"kind":"steps","deleted":["a"]}"#).unwrap();
         store.save_batch(&gone).unwrap();
         assert!(store.readings(0, 1000).unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_large_batch_is_written_in_pieces_and_a_changed_record_leaves_nothing_behind() {
+        let mut store = Store::in_memory().unwrap();
+        let heart = |from: usize, minutes: usize| {
+            let samples: Vec<_> = (from..from + minutes).map(|i| format!("[{},60]", i * 60_000)).collect();
+            let (end, samples) = ((from + minutes) * 60_000, samples.join(","));
+            read(&format!(
+                r#"{{"kind":"heart","records":[{{"id":"h","app":"x","start":{},"end":{end},"samples":[{samples}]}}]}}"#,
+                from * 60_000
+            ))
+            .unwrap()
+        };
+        let all = |store: &Store| store.readings_of(Kind::Heart, 0, 86_400_000).unwrap().len();
+        store.save_batch(&heart(0, 2 * PIECE + 7)).unwrap();
+        assert_eq!(all(&store), 2 * PIECE + 7);
+        store.save_batch(&heart(5, 3)).unwrap();
+        assert_eq!(all(&store), 3);
     }
 
     #[test]
