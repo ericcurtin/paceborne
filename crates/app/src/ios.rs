@@ -94,10 +94,19 @@ pub fn ask(what: &Value) -> Option<Value> {
         "glance" => Value::Bool(crate::glance::json(&data_dir()).is_some_and(|json| outside::glance(&json))),
         "health-state" => json!({ "state": if health::is_there() { "ready" } else { "none" } }),
         "health-ask" => {
-            health::ask(|result| match result {
+            health::ask(false, |result| match result {
                 Ok(()) => read(),
                 Err(why) => failed(&why),
             });
+            Value::Null
+        }
+        "health-ask-write" => {
+            health::ask(true, |_| ());
+            Value::Null
+        }
+        "health-write" => {
+            let what = what["activity"].clone();
+            let _ = std::thread::Builder::new().name("give".into()).spawn(move || write(&what));
             Value::Null
         }
         "health-read" => {
@@ -199,6 +208,30 @@ fn read() {
         event(&json!({ "health_read": { "count": read.count, "failed": failed } }).to_string());
     };
     let _ = std::thread::Builder::new().name("health".into()).spawn(work);
+}
+
+/// Gives one recording or one weight to the store.
+fn write(what: &Value) {
+    let id = what["id"].as_str().unwrap_or_default();
+    let moment = |name: &str| what[name].as_i64().unwrap_or(0);
+    let done = match what["kilograms"].as_f64() {
+        Some(kilograms) => health::write_weight(id, moment("start"), kilograms),
+        None => health::write_workout(&health::Workout {
+            id: id.into(),
+            sport: what["sport"].as_u64().unwrap_or(3000),
+            start_ms: moment("start"),
+            end_ms: moment("end"),
+            meters: what["meters"].as_f64().unwrap_or(0.0),
+            route: serde_json::from_value(what["route"].clone()).unwrap_or_default(),
+        }),
+    };
+    let mut result = json!({ "id": id });
+    if let Err(why) = done {
+        result["error"] = why.into();
+        // The store is closed while the phone is locked, for example.
+        result["again"] = true.into();
+    }
+    event(&json!({ "health_written": result }).to_string());
 }
 
 static OTHERS: Mutex<sound::Others> = Mutex::new(sound::Others::Lower);

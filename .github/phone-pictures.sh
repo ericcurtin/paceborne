@@ -41,9 +41,23 @@ for time in 1 2 3; do
     sleep 12
     shot "island$time"
 done
-sim openurl paceborne://open/daily:water || true
+# Links start and steer a recording. The simulator would ask about each link first.
+xcrun simctl spawn "$phone" defaults write com.apple.launchservices.schemeapproval \
+    "com.apple.CoreSimulator.CoreSimulatorBridge-->paceborne" -string "$id" || true
+sim terminate "$id" || true
+sim launch "$id" --sample
 sleep 15
-shot link
+sim openurl paceborne://open/daily:water || true
+sleep 8
+shot link1
+sim openurl 'paceborne://start?sport=running' || true
+sleep 20
+shot link2
+sim openurl paceborne://pause || true
+sleep 6
+shot link3
+sim openurl paceborne://resume || true
+sleep 4
 # The key is slow to arrive. A second press lights the locked screen up again.
 osascript -e 'tell application "Simulator" to activate' \
     -e 'tell application "System Events" to keystroke "l" using command down' || true

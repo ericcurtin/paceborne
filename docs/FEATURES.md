@@ -15,8 +15,8 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 455 |
-| partial | 32 |
+| done | 461 |
+| partial | 26 |
 | planned | 24 |
 | needs a sensor | 4 |
 | needs other people | 10 |
@@ -45,9 +45,9 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Goal for one workout by time, distance, energy or zone minutes | Goal with half-way and finished cues | done | Time, distance, energy or zone minutes |
 | Pace target with alerts above, in and below the range | Spoken and vibrating pace guard | done |  |
 | Heart-rate zone target with alerts | Zone guard from any connected heart-rate source | done | Used on Android and Linux with a heart-rate strap (a pretended one) |
-| Spoken cues for time, distance, pace and splits | Choice of what is said and how often | partial | Choice of what is said and how often; not yet listened to on a phone |
+| Spoken cues for time, distance, pace and splits | Choice of what is said and how often | done | Choice of what is said and how often; heard on a phone |
 | Half-way notice | Cue at half of the time or distance goal | done | Heard in the app |
-| Spoken start, pause and stop | Part of the audio cues | partial | Not yet tried on a phone |
+| Spoken start, pause and stop | Part of the audio cues | done | Part of the audio cues, heard on a phone |
 | Live map while recording | Map page of the live screen | done |  |
 | Choose and order the values on the live screen | Editable live pages with large digits | done |  |
 | Live elevation and climb while recording | Barometer where present, else map height data | done |  |
@@ -408,7 +408,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Timeline of mood and body values | One day line | done |  |
 | Guided breathing | Several rhythms with moving figure and vibration | done | Moving figure, and vibration on Android |
 | Breathing paced by own pulse | With a live heart-rate source | done | With a sensor that sends; five to nine beats for a breath in and out; tried with a made-up pulse |
-| Meditation sessions | Own spoken sessions | partial | The words are on the screen, the voice is not yet tried on a phone |
+| Meditation sessions | Own spoken sessions | done | Own spoken sessions, heard on a phone |
 | Videos for calm | Sound sessions with drawn scene | done | Drawn moving scenes behind breathing, sounds and silence, also full screen; no films |
 | Mindful minutes and days with goal | Counts sessions and imports | done | Sessions made here and those from Apple Health; from Health Connect not yet tried on a phone |
 | Rate a session afterwards | Short mood question | done |  |
@@ -421,7 +421,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 |---|---|---|---|
 | Food diary by meal | Search, recent and frequent foods | done |  |
 | Food database | Open food data, kept offline in part | done | 800 common foods from public tables, no network needed |
-| Barcode scan | Camera scan with open food data | partial | Digits typed by hand work, the camera is not yet tried on a phone |
+| Barcode scan | Camera scan with open food data | done | The live camera page was used on a virtual phone; reading was proven with pictures, a real packet is not yet tried |
 | Own foods, meals and recipes | Own library with portions | done |  |
 | Food from a photo | Optional through a model you connect | done | Off by default; you see the photo and the whole message before it is sent |
 | Food by voice or text | Text rules on the device | done | Typed; speaking uses the keyboard of the phone |
@@ -642,7 +642,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Sync between own devices | Over a folder or your own server | done | Over a folder or your own server, encrypted |
 | Web page with your data | Desktop app and own server page | done | One file that works without a network |
 | Delete by type and time | In settings | done | Activities, photos, values and the diary by time |
-| Units for distance, weight, temperature and glucose | Per value | partial | Kilometres and miles seen working, the others not yet tried |
+| Units for distance, weight, temperature and glucose | Per value | done | Weight and temperature follow the distance until chosen |
 
 ## Privacy
 
@@ -683,7 +683,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Tablet layout | Wide layout | done | One to four columns by width, map with a panel beside it |
 | Windows | Native app on two processor types | done | Drawn, driven and filmed on GitHub's Windows machines |
 | macOS | Native app | done | Drawn, driven and filmed on GitHub's Mac machines |
-| Linux | Native app on two processor types | partial | Used in a window on one processor type |
+| Linux | Native app on two processor types | done | Used in a window on both processor types |
 | Dark and light look | Both | done |  |
 | Screen reader and large text | Labels, 200 % text, contrast | partial | Names on all buttons, keyboard use and 200 % text; not yet tried with a screen reader |
 | Reduced motion | Follows the system | done |  |

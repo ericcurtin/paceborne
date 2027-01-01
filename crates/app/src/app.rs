@@ -223,6 +223,7 @@ fn Main(app: App) -> Element {
     watch.follow(data);
     let meet = Meet::provide(app, data, friends);
     meet.follow();
+    crate::given::follow(app);
     glance::follow(app, use_context::<screens::daily::Daily>(), use_context::<screens::training::Training>());
     let lock = Lock::provide(app);
     use_future(move || listen(app, atlas, data, training, watch, meet, lock));
@@ -448,6 +449,9 @@ async fn listen(
         }
         if event.records_failed.is_some() {
             app.warn("Health Connect did not give the records. Try again later.");
+        }
+        if let Some(result) = event.health_written {
+            crate::given::written(app, &result);
         }
         if let Some(read) = event.health_read {
             app.reading.set(false);

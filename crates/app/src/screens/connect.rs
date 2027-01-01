@@ -46,7 +46,8 @@ const READ: [&str; 28] = [
     "READ_OVULATION_TEST",
 ];
 const MORE: [&str; 2] = ["READ_HEALTH_DATA_HISTORY", "READ_HEALTH_DATA_IN_BACKGROUND"];
-const WRITE: [&str; 3] = ["WRITE_EXERCISE", "WRITE_EXERCISE_ROUTE", "WRITE_DISTANCE"];
+const WRITE: [&str; 4] = ["WRITE_EXERCISE", "WRITE_EXERCISE_ROUTE", "WRITE_DISTANCE", "WRITE_WEIGHT"];
+const GIVEN: &str = "Recordings with time, distance and route, and your weight, from now on and for your other apps. What you delete here stays there.";
 
 const RECORDS: [&str; 7] = [
     "READ_MEDICAL_DATA_ALLERGIES_INTOLERANCES",
@@ -121,13 +122,24 @@ fn OnIPhone() -> Element {
                 }
             }
             if ready {
-                p { class: "muted", "The iPhone keeps the values of your watch, tracker, ring or scale in one place. Paceborne copies them from there: steps, heart rate, sleep, workouts and more. Nothing leaves the phone, and nothing is written back." }
+                p { class: "muted", "The iPhone keeps the values of your watch, tracker, ring or scale in one place. Paceborne copies them from there: steps, heart rate, sleep, workouts and more. Nothing leaves the phone." }
                 button { class: "button lamp full", disabled: reading, onclick: move |_| { app.reading.set(true); system::act("health-ask"); },
                     if reading { "Reading" } else if last.is_some() { "Read now" } else { "Choose what Paceborne may read" }
                 }
                 p { class: "fine", "The iPhone does not tell Paceborne what you allowed. When a value is missing here, look in its settings under Privacy, Health. It gives the variability of the heart rate by another formula (SDNN) than most trackers (RMSSD), so compare it only with itself. Routes of workouts are not read." }
             } else {
                 p { class: "muted", "This device has no store for health data. You can write values down by hand, or bring files in." }
+            }
+        }
+        if ready {
+            div { class: "rows",
+                Switch { title: "Write my recordings to Health", text: GIVEN, on: app.profile.read().health_write, onchange: move |on: bool| {
+                    if on {
+                        crate::given::begin(app);
+                        system::act("health-ask-write");
+                    }
+                    app.set(|p| p.health_write = on);
+                } }
             }
         }
         Broadcast {}
@@ -235,8 +247,11 @@ fn OnAndroid() -> Element {
                 if !more.read()[0] {
                     Row { icon: Icon::Clock, title: "Read older data too", text: "Without this, Android gives only the last 30 days.", onclick: |()| ask_for(&MORE[..1]) }
                 }
-                Switch { title: "Write my recordings to Health Connect", text: "Sport, time, distance and route, for your other apps. What came from there is never written back.", on: write_on, onchange: move |on: bool| {
-                    if on && !*writes.peek() { ask_for(&WRITE); }
+                Switch { title: "Write my recordings to Health Connect", text: GIVEN, on: write_on, onchange: move |on: bool| {
+                    if on {
+                        crate::given::begin(app);
+                        if granted(&WRITE) < WRITE.len() { ask_for(&WRITE); }
+                    }
                     app.set(|p| p.health_write = on);
                 } }
             }

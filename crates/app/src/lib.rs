@@ -6,6 +6,7 @@ mod atlas;
 mod circle;
 mod desktop;
 mod folder;
+mod given;
 pub mod glance;
 #[cfg(target_os = "ios")]
 mod ios;

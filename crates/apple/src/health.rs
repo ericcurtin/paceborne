@@ -1,12 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
-//! Reads HealthKit, the store where the phone, a watch and other apps keep health data.
+//! Reads and writes HealthKit, the store where the phone, a watch and other apps keep health data.
 
 use block2::RcBlock;
-use objc2::{rc::Retained, runtime::Bool, AnyThread};
-use objc2_foundation::{NSArray, NSDate, NSError, NSSet, NSString, NSTimeZone};
+use objc2::{
+    msg_send,
+    rc::Retained,
+    runtime::{AnyObject, Bool},
+    AnyThread,
+};
+use objc2_core_location::{CLLocation, CLLocationCoordinate2D};
+use objc2_foundation::{NSArray, NSDate, NSDictionary, NSError, NSNumber, NSSet, NSString, NSTimeZone};
 use objc2_health_kit::{
-    HKAnchoredObjectQuery, HKCategorySample, HKDeletedObject, HKHealthStore, HKObjectType, HKQuantitySample, HKQuery,
-    HKQueryAnchor, HKQueryOptions, HKSample, HKSampleType, HKUnit, HKWorkout,
+    HKAnchoredObjectQuery, HKAuthorizationStatus, HKCategorySample, HKDeletedObject, HKHealthStore,
+    HKMetadataKeySyncIdentifier, HKMetadataKeySyncVersion, HKObjectType, HKQuantity, HKQuantitySample, HKQuery,
+    HKQueryAnchor, HKQueryOptions, HKSample, HKSampleType, HKSeriesType, HKUnit, HKWorkout, HKWorkoutActivityType,
+    HKWorkoutBuilder, HKWorkoutConfiguration, HKWorkoutRoute, HKWorkoutRouteBuilder,
 };
 use paceborne_health::{
     apple::{self, Sample},
@@ -20,6 +28,9 @@ use std::{
 
 pub const OWN: &str = "io.github.ericcurtin.paceborne";
 const WAIT: Duration = Duration::from_secs(60);
+const DISTANCE: &str = "HKQuantityTypeIdentifierDistanceWalkingRunning";
+const RIDE: &str = "HKQuantityTypeIdentifierDistanceCycling";
+const WEIGHT: &str = "HKQuantityTypeIdentifierBodyMass";
 
 pub fn is_there() -> bool {
     // SAFETY: a question to the class.
@@ -43,9 +54,14 @@ fn workouts() -> Retained<HKSampleType> {
     Retained::into_super(unsafe { HKObjectType::workoutType() })
 }
 
-/// Shows the page of the system where somebody chooses what may be read. Only reading is asked for.
+fn routes() -> Retained<HKSampleType> {
+    // SAFETY: a constant of the system.
+    Retained::into_super(unsafe { HKSeriesType::workoutRouteType() })
+}
+
+/// Shows the page of the system where somebody chooses what may be read, or what may be written.
 /// The system does not tell what was chosen; `done` hears whether the page could be shown.
-pub fn ask(done: impl Fn(Result<(), String>) + 'static) {
+pub fn ask(write: bool, done: impl Fn(Result<(), String>) + 'static) {
     let names = apple::QUANTITIES.iter().map(|q| q.id).chain(apple::NOTED).chain([
         apple::SLEEP,
         apple::SYSTOLIC,
@@ -53,7 +69,9 @@ pub fn ask(done: impl Fn(Result<(), String>) + 'static) {
     ]);
     let types: Vec<Retained<HKObjectType>> =
         names.filter_map(sample_type).chain([workouts()]).map(Retained::into_super).collect();
-    let types = NSSet::from_retained_slice(&types);
+    let types = (!write).then(|| NSSet::from_retained_slice(&types));
+    let own = [workouts(), routes()].into_iter().chain([DISTANCE, RIDE, WEIGHT].into_iter().filter_map(sample_type));
+    let own = write.then(|| NSSet::from_retained_slice(&own.collect::<Vec<_>>()));
     // SAFETY: the block owns everything that it uses; the reason is in Info.plist.
     unsafe {
         let store = HKHealthStore::new();
@@ -62,7 +80,7 @@ pub fn ask(done: impl Fn(Result<(), String>) + 'static) {
             let _ = &hold;
             done(if good.as_bool() { Ok(()) } else { Err(why(error)) });
         });
-        store.requestAuthorizationToShareTypes_readTypes_completion(None, Some(&types), &answer);
+        store.requestAuthorizationToShareTypes_readTypes_completion(own.as_deref(), types.as_deref(), &answer);
     }
 }
 
@@ -228,4 +246,138 @@ pub fn read(since_ms: i64, mut give: impl FnMut(Batch) -> bool) -> Read {
     }
     out.failed.extend(failed);
     out
+}
+
+/// One recording for the store.
+#[derive(Clone, Debug, Default)]
+pub struct Workout {
+    pub id: String,
+    /// A number of `HKWorkoutActivityType`.
+    pub sport: u64,
+    pub start_ms: i64,
+    pub end_ms: i64,
+    pub meters: f64,
+    /// Moment, latitude, longitude and metres above the sea.
+    pub route: Vec<(i64, f64, f64, Option<f64>)>,
+}
+
+/// An object with the same name replaces the one before, so nothing is ever there twice.
+fn named(id: &str) -> Retained<NSDictionary<NSString, AnyObject>> {
+    let (id, version) = (NSString::from_str(id), NSNumber::new_i64(1));
+    // SAFETY: constants of the system.
+    let keys = unsafe { [HKMetadataKeySyncIdentifier, HKMetadataKeySyncVersion] };
+    let values: [Retained<AnyObject>; 2] = [id.into_super().into(), version.into_super().into_super().into()];
+    NSDictionary::from_retained_objects(&keys, &values)
+}
+
+fn may_write(store: &HKHealthStore, of: &HKObjectType) -> bool {
+    // SAFETY: a question to the store.
+    unsafe { store.authorizationStatusForType(of) == HKAuthorizationStatus::SharingAuthorized }
+}
+
+/// Waits for the answer of one step.
+fn step(start: impl FnOnce(&block2::DynBlock<dyn Fn(Bool, *mut NSError)>)) -> Result<(), String> {
+    let (sender, answer) = channel();
+    let block = RcBlock::new(move |good: Bool, error: *mut NSError| {
+        let _ = sender.send(if good.as_bool() { Ok(()) } else { Err(why(error)) });
+    });
+    start(&block);
+    answer.recv_timeout(WAIT).unwrap_or_else(|_| Err("no answer".into()))
+}
+
+fn quantity(id: &str, unit: &HKUnit, value: f64, span: (i64, i64), name: &str) -> Option<Retained<HKQuantitySample>> {
+    // SAFETY: the unit fits the kind, and the end is not before the start.
+    unsafe {
+        let of = HKObjectType::quantityTypeForIdentifier(&NSString::from_str(id))?;
+        Some(HKQuantitySample::quantitySampleWithType_quantity_startDate_endDate_metadata(
+            &of,
+            &HKQuantity::quantityWithUnit_doubleValue(unit, value),
+            &date(span.0),
+            &date(span.1),
+            Some(&named(name)),
+        ))
+    }
+}
+
+fn date(ms: i64) -> Retained<NSDate> {
+    NSDate::dateWithTimeIntervalSince1970(ms as f64 / 1000.0)
+}
+
+/// Writes one weight. False when that is not allowed. Has to run on a thread of its own.
+pub fn write_weight(id: &str, at_ms: i64, kilograms: f64) -> Result<bool, String> {
+    // SAFETY: the store may be used from every thread; the objects live through the call.
+    unsafe {
+        let store = HKHealthStore::new();
+        let unit = HKUnit::unitFromString(&NSString::from_str("kg"));
+        let Some(sample) = quantity(WEIGHT, &unit, kilograms, (at_ms, at_ms), id) else { return Ok(false) };
+        if !may_write(&store, &sample.sampleType()) {
+            return Ok(false);
+        }
+        step(|done| store.saveObject_withCompletion(&sample, done)).map(|()| true)
+    }
+}
+
+/// Writes one recording with its distance and route, as far as that is allowed.
+/// False when it is not. Has to run on a thread of its own.
+pub fn write_workout(w: &Workout) -> Result<bool, String> {
+    // SAFETY: these objects may be used from every thread, and every step waits for the one before.
+    unsafe {
+        let store = HKHealthStore::new();
+        if !may_write(&store, &workouts()) {
+            return Ok(false);
+        }
+        let about = HKWorkoutConfiguration::new();
+        about.setActivityType(HKWorkoutActivityType(w.sport as _));
+        let builder =
+            HKWorkoutBuilder::initWithHealthStore_configuration_device(HKWorkoutBuilder::alloc(), &store, &about, None);
+        step(|done| builder.beginCollectionWithStartDate_completion(&date(w.start_ms), done))?;
+        let of = if about.activityType() == HKWorkoutActivityType::Cycling { RIDE } else { DISTANCE };
+        let distance =
+            quantity(of, &HKUnit::meterUnit(), w.meters, (w.start_ms, w.end_ms), &format!("{}-distance", w.id))
+                .filter(|d| w.meters > 0.0 && may_write(&store, &d.sampleType()));
+        if let Some(distance) = distance {
+            let all = NSArray::from_retained_slice(&[Retained::into_super(distance)]);
+            step(|done| builder.addSamples_completion(&all, done))?;
+        }
+        step(|done| builder.addMetadata_completion(&named(&w.id), done))?;
+        step(|done| builder.endCollectionWithEndDate_completion(&date(w.end_ms), done))?;
+        let (sender, answer) = channel();
+        let block = RcBlock::new(move |made: *mut HKWorkout, error: *mut NSError| {
+            let _ = sender.send(Retained::retain(made).ok_or_else(|| why(error)));
+        });
+        builder.finishWorkoutWithCompletion(&block);
+        let made = answer.recv_timeout(WAIT).unwrap_or_else(|_| Err("no answer".into()))?;
+        if w.route.len() > 1 && may_write(&store, &routes()) {
+            // The workout is there already, so a route that fails is not tried again.
+            let _ = write_route(&store, &made, &w.route);
+        }
+        Ok(true)
+    }
+}
+
+/// # Safety
+/// Not on the main thread, because it waits.
+unsafe fn write_route(
+    store: &HKHealthStore,
+    workout: &HKWorkout,
+    route: &[(i64, f64, f64, Option<f64>)],
+) -> Result<(), String> {
+    let builder = HKWorkoutRouteBuilder::initWithHealthStore_device(HKWorkoutRouteBuilder::alloc(), store, None);
+    let places: Vec<Retained<CLLocation>> = route
+        .iter()
+        .map(|&(ms, latitude, longitude, high)| {
+            let at = CLLocationCoordinate2D { latitude, longitude };
+            let up = if high.is_some() { 10.0 } else { -1.0 };
+            msg_send![CLLocation::alloc(), initWithCoordinate: at, altitude: high.unwrap_or(0.0),
+                horizontalAccuracy: 10.0_f64, verticalAccuracy: up, timestamp: &*date(ms)]
+        })
+        .collect();
+    let places = NSArray::from_retained_slice(&places);
+    step(|done| builder.insertRouteData_completion(&places, done))?;
+    let (sender, answer) = channel();
+    let block = RcBlock::new(move |_: *mut HKWorkoutRoute, error: *mut NSError| {
+        let _ = sender.send(if error.is_null() { Ok(()) } else { Err(why(error)) });
+    });
+    builder.finishRouteWithWorkout_metadata_completion(workout, None, &block);
+    answer.recv_timeout(WAIT).unwrap_or_else(|_| Err("no answer".into()))
 }

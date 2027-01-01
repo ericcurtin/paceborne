@@ -52,6 +52,7 @@ import android.health.connect.datatypes.TotalCaloriesBurnedRecord
 import android.health.connect.datatypes.Vo2MaxRecord
 import android.health.connect.datatypes.WeightRecord
 import android.health.connect.datatypes.units.Length
+import android.health.connect.datatypes.units.Mass
 import android.os.Build
 import android.os.OutcomeReceiver
 import org.json.JSONArray
@@ -355,7 +356,7 @@ object Health {
     private fun device(device: Device?): String =
         listOfNotNull(device?.manufacturer, device?.model).filter { it.isNotBlank() }.joinToString(" ")
 
-    /** Writes one activity that was recorded here, when that is switched on. */
+    /** Writes one activity that was recorded here, or one weight, when that is switched on. */
     fun write(context: Context, activity: JSONObject) {
         if (Build.VERSION.SDK_INT < 34) return
         worker.execute {
@@ -363,7 +364,9 @@ object Health {
             try {
                 insert(context, activity)
             } catch (e: Exception) {
-                result.put("error", (e.cause ?: e).message ?: e.javaClass.simpleName)
+                val why = e.cause ?: e
+                result.put("error", why.message ?: why.javaClass.simpleName)
+                result.put("again", why is HealthConnectException && why.errorCode != HealthConnectException.ERROR_INVALID_ARGUMENT)
             }
             Native.event(JSONObject().put("health_written", result).toString())
         }
@@ -375,13 +378,21 @@ object Health {
         val start = Instant.ofEpochMilli(activity.getLong("start"))
         val end = Instant.ofEpochMilli(activity.getLong("end"))
         fun meta(part: String) = Metadata.Builder().setClientRecordId("${activity.getString("id")}-$part").build()
+        if (!has(context, if (activity.has("kilograms")) "WRITE_WEIGHT" else "WRITE_EXERCISE")) return
+        if (activity.has("kilograms")) {
+            val weight = WeightRecord.Builder(meta("weight"), start, Mass.fromGrams(activity.getDouble("kilograms") * 1000)).build()
+            wait<InsertRecordsResponse> { manager.insertRecords(listOf<Record>(weight), answers, it) }
+            return
+        }
         val session = ExerciseSessionRecord.Builder(meta("session"), start, end, activity.getInt("sport"))
             .setTitle(activity.getString("title"))
         val points = activity.optJSONArray("route")
         if (points != null && points.length() > 1 && has(context, "WRITE_EXERCISE_ROUTE")) {
             session.setRoute(ExerciseRoute((0 until points.length()).map {
                 val p = points.getJSONArray(it)
-                ExerciseRoute.Location.Builder(Instant.ofEpochMilli(p.getLong(0)), p.getDouble(1), p.getDouble(2)).build()
+                val place = ExerciseRoute.Location.Builder(Instant.ofEpochMilli(p.getLong(0)), p.getDouble(1), p.getDouble(2))
+                if (!p.isNull(3)) place.setAltitude(Length.fromMeters(p.getDouble(3)))
+                place.build()
             }))
         }
         val records = mutableListOf<Record>(session.build())

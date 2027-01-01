@@ -264,6 +264,25 @@ const SPORTS: [(i64, Sport); 41] = [
     (77, Sport::Dance),
 ];
 
+/// The number to write for a sport. The first line of a sport in the table counts.
+pub fn sport_number(sport: Sport) -> i64 {
+    let near = match sport {
+        Sport::TrailRun | Sport::Treadmill => Sport::Run,
+        Sport::GravelRide
+        | Sport::MountainBike
+        | Sport::EBike
+        | Sport::Handcycle
+        | Sport::Velomobile
+        | Sport::IndoorRide => Sport::Ride,
+        Sport::TreadmillWalk => Sport::Walk,
+        Sport::OpenSwim => Sport::PoolSwim,
+        Sport::IndoorRow => Sport::Row,
+        Sport::Hybrid => Sport::Hiit,
+        other => other,
+    };
+    SPORTS.iter().find(|s| s.1 == near).map_or(3000, |s| s.0)
+}
+
 pub fn activity(sample: &Sample, meters: Option<f64>) -> Activity {
     let seconds = (sample.end_ms - sample.start_ms).max(0) as f64 / 1000.0;
     Activity {
@@ -367,6 +386,11 @@ mod tests {
         let run = activity(&sample("w", "x", 0, 30 * MIN, 37.0), Some(5000.0));
         assert_eq!((run.sport, run.summary.meters, run.summary.moving_s), (Sport::Run, 5000.0, 1800.0));
         assert_eq!(activity(&sample("w", "x", 0, MIN, 3000.0), None).sport, Sport::Other);
+        let back = |sport| activity(&sample("w", "x", 0, MIN, sport_number(sport) as f64), None).sport;
+        for sport in [Sport::Run, Sport::TrackRun, Sport::Ride, Sport::Strength, Sport::Wheelchair, Sport::Other] {
+            assert_eq!(back(sport), sport);
+        }
+        assert_eq!((back(Sport::Treadmill), back(Sport::EBike)), (Sport::Run, Sport::Ride));
     }
 
     #[test]
