@@ -3,16 +3,28 @@
 //! Fixed rules, on the device. What no rule knows is looked for among the foods.
 
 use crate::text::{self, Found};
-use paceborne_core::units::Units;
+use paceborne_core::units::{Scales, Units};
 use paceborne_diary::{
-    body::{Weighing, POUND},
+    body::{Measure, Weighing, POUND},
     food::Food,
     glucose::{Glucose, Moment, MG},
+    medicine::{Dose, Medicine},
     mood::{Mood, Symptom, SYMPTOMS},
     pressure::Pressure,
+    record::Vital,
     water::{Drink, What},
-    Item,
+    Item, Kind,
 };
+
+/// What the rules know about the person.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Known<'a> {
+    /// Own foods and recipes.
+    pub foods: &'a [Food],
+    /// The unit of a number that has none.
+    pub scales: Scales,
+    pub medicines: &'a [Medicine],
+}
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Said {
@@ -59,7 +71,7 @@ fn pressure(part: &str) -> Option<Item> {
     (named || pair).then_some(Item::Pressure(Pressure { upper, lower, pulse }))
 }
 
-fn weight(part: &str, usual: Units) -> Option<Item> {
+fn weight(part: &str, scales: Scales) -> Option<Item> {
     let named = has(part, &["weight", "weigh", "weighed", "scale"]);
     // Food is weighed in grams, a person is not.
     if !named || has(part, &["g", "gram", "grams"]) {
@@ -69,14 +81,83 @@ fn weight(part: &str, usual: Units) -> Option<Item> {
     let first = *n.first()?;
     let kg = if has(part, &["st", "stone"]) {
         (first * 14.0 + n.get(1).unwrap_or(&0.0)) * POUND
-    } else if has(part, &["lb", "lbs", "pounds"])
-        || (usual == Units::Imperial && !has(part, &["kg", "kilos", "kilograms"]))
-    {
+    } else if has(part, &["lb", "lbs", "pounds"]) {
         first * POUND
-    } else {
+    } else if has(part, &["kg", "kilo", "kilos", "kilograms"]) {
         first
+    } else {
+        first * scales.weight_factor()
     };
-    Some(Item::Weight(Weighing { kg, fat: None }))
+    let fat = part.contains("fat").then(|| n.last().copied()).flatten().filter(|_| n.len() > 1);
+    Some(Item::Weight(Weighing { kg, fat }))
+}
+
+/// The same words as on the page of the measures.
+pub const PLACES: [&str; 7] = ["Waist", "Hips", "Chest", "Neck", "Upper arm", "Thigh", "Calf"];
+
+fn measure(part: &str, scales: Scales) -> Option<Item> {
+    let place = PLACES.iter().find(|p| part.contains(&p.to_lowercase()))?;
+    // A chicken has a thigh too.
+    let around = ["my", "the", "is", "was", "now", "around", "upper", "arm", "cm", "in", "inch", "inches"];
+    let low = place.to_lowercase();
+    let mut words = part.split(|c: char| !c.is_alphabetic()).filter(|w| !w.is_empty());
+    if !words.all(|w| w == low || around.contains(&w)) {
+        return None;
+    }
+    let value = *numbers(part).first()?;
+    let factor = if has(part, &["cm"]) {
+        1.0
+    } else if has(part, &["in", "inch", "inches"]) {
+        2.54
+    } else {
+        scales.body_factor()
+    };
+    Some(Item::Measure(Measure { place: (*place).into(), cm: value * factor }))
+}
+
+fn vital(part: &str) -> Option<Item> {
+    let heart = has(part, &["pulse", "heart"]);
+    let kind = if has(part, &["temperature", "fever"]) && !has(part, &["water", "room", "oven", "skin"]) {
+        Kind::BodyTemperature
+    } else if heart && has(part, &["resting", "rest"]) && !has(part, &["variability"]) {
+        Kind::RestingHeart
+    } else if has(part, &["oxygen", "spo2", "saturation"]) {
+        Kind::Oxygen
+    } else if has(part, &["hrv", "variability"]) {
+        Kind::Hrv
+    } else if part.contains("breathing rate") {
+        Kind::Breathing
+    } else {
+        return None;
+    };
+    // The 2 of SpO2 is no value.
+    let value = *numbers(&part.replace("spo2", "")).first()?;
+    // No living body is that warm in degrees Celsius, and none that cold in Fahrenheit.
+    let warm = kind == Kind::BodyTemperature && value > 50.0;
+    let value = if warm { ((value - 32.0) / 1.8 * 100.0).round() / 100.0 } else { value };
+    Some(Item::Vital(Vital { vital: kind, value }))
+}
+
+/// A medicine of the person, by the first word of its name. More words decide between two vitamins.
+fn dose(part: &str, medicines: &[Medicine]) -> Option<Item> {
+    let taken = has(part, &["took", "taken", "take", "had", "used"]);
+    let left_out = has(part, &["skipped", "skip", "forgot", "missed", "not"]) || part.contains("n't");
+    if !taken && !left_out {
+        return None;
+    }
+    let said = |m: &&Medicine| {
+        let name = m.name.to_lowercase();
+        let mut words = name.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty());
+        let first = words.next().is_some_and(|w| has(part, &[w]));
+        if first {
+            1 + words.filter(|w| has(part, &[w])).count()
+        } else {
+            0
+        }
+    };
+    // The first one of those with the same number.
+    let m = medicines.iter().rev().max_by_key(said).filter(|m| said(m) > 0)?;
+    Some(Item::Dose(Dose { medicine: m.id.clone(), due: None, taken: !left_out }))
 }
 
 fn glucose(part: &str) -> Option<Item> {
@@ -258,24 +339,27 @@ fn parts(text: &str) -> Vec<String> {
         .collect()
 }
 
-/// Every part of the sentence as an entry or a food. A weight without a unit is in the unit that the person uses.
-pub fn understand(text: &str, own: &[Food], weights: Units) -> Vec<Said> {
+/// Every part of the sentence as an entry or a food.
+pub fn understand(text: &str, known: Known) -> Vec<Said> {
     let mut out = Vec::new();
     let mut foods: Vec<String> = Vec::new();
     for part in parts(&text::glued(text)) {
         let low = spaced(&part.to_lowercase());
-        let item = pressure(&low)
-            .or_else(|| weight(&low, weights))
+        let item = dose(&low, known.medicines)
+            .or_else(|| pressure(&low))
+            .or_else(|| weight(&low, known.scales))
+            .or_else(|| measure(&low, known.scales))
+            .or_else(|| vital(&low))
             .or_else(|| glucose(&low))
             .or_else(|| mood(&low))
             .or_else(|| symptom(&low))
-            .or_else(|| drink(&low, weights));
+            .or_else(|| drink(&low, known.scales.weight));
         match item {
             Some(item) => out.push(Said::Entry(item, part)),
             None => foods.push(eaten(&part)),
         }
     }
-    out.extend(foods.iter().flat_map(|f| text::understand(f, own)).map(Said::Food));
+    out.extend(foods.iter().flat_map(|f| text::understand(f, known.foods)).map(Said::Food));
     out
 }
 
@@ -290,16 +374,17 @@ fn eaten(part: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use paceborne_diary::medicine::Rhythm;
 
     fn items(text: &str) -> Vec<Item> {
-        understand(text, &[], Units::Metric)
+        understand(text, Known::default())
             .into_iter()
             .filter_map(|s| if let Said::Entry(item, _) = s { Some(item) } else { None })
             .collect()
     }
 
     fn foods(text: &str) -> Vec<(String, f64)> {
-        understand(text, &[], Units::Metric)
+        understand(text, Known::default())
             .into_iter()
             .filter_map(|s| {
                 if let Said::Food(f) = s {
@@ -334,7 +419,8 @@ mod tests {
         assert!(matches!(&items("I feel very good")[..], [Item::Mood(m)] if m.mood == 5));
         assert!(matches!(&items("feeling low")[..], [Item::Mood(m)] if m.mood == 2));
         assert!(matches!(&items("weighed 160 lb")[..], [Item::Weight(w)] if (w.kg - 72.57).abs() < 0.01));
-        let pounds = |text: &str| understand(text, &[], Units::Imperial);
+        let scales = Scales { weight: Units::Imperial, ..Scales::default() };
+        let pounds = |text: &str| understand(text, Known { scales, ..Known::default() });
         assert!(matches!(&pounds("weight 160")[..], [Said::Entry(Item::Weight(w), _)] if (w.kg - 72.57).abs() < 0.01));
         assert!(matches!(&pounds("weight 72 kg")[..], [Said::Entry(Item::Weight(w), _)] if w.kg == 72.0));
         assert!(matches!(&items("drank 16 oz")[..], [Item::Water(d)] if (d.ml - 473.0).abs() < 1.0));
@@ -348,12 +434,70 @@ mod tests {
     }
 
     #[test]
+    fn a_number_without_a_unit_is_in_that_of_the_person() {
+        let scales = Scales { weight: Units::Imperial, ..Scales::default() };
+        let one = |text: &str| match understand(text, Known { scales, ..Known::default() }).remove(0) {
+            Said::Entry(item, _) => item,
+            Said::Food(f) => panic!("{f:?}"),
+        };
+        assert!(matches!(one("weight 160"), Item::Weight(w) if (w.kg - 72.57).abs() < 0.01));
+        assert!(matches!(one("weight 72.4 kg, "), Item::Weight(w) if w.kg == 72.4));
+        assert!(matches!(one("waist 32"), Item::Measure(m) if (m.cm - 81.28).abs() < 0.01 && m.place == "Waist"));
+        assert!(matches!(one("waist 82 cm"), Item::Measure(m) if m.cm == 82.0));
+    }
+
+    #[test]
+    fn measures_and_other_values() {
+        assert!(matches!(&items("weight 72.4 with 21.5 % fat")[..], [Item::Weight(w)] if w.fat == Some(21.5)));
+        assert!(matches!(&items("upper arm 31")[..], [Item::Measure(m)] if m.place == "Upper arm" && m.cm == 31.0));
+        let vital = |text: &str| match &items(text)[..] {
+            [Item::Vital(v)] => (v.vital, v.value),
+            other => panic!("{other:?}"),
+        };
+        assert_eq!(vital("temperature 37.8"), (Kind::BodyTemperature, 37.8));
+        assert_eq!(vital("a fever of 100.4 F"), (Kind::BodyTemperature, 38.0));
+        assert_eq!(vital("resting heart rate 52"), (Kind::RestingHeart, 52.0));
+        assert_eq!(vital("SpO2 97"), (Kind::Oxygen, 97.0));
+        assert!(matches!(&items("a mild fever")[..], [Item::Symptom(s)] if s.name == "Fever"));
+        assert!(items("150 g chicken thigh").is_empty());
+    }
+
+    #[test]
+    fn a_medicine_of_the_person() {
+        let pill = Medicine {
+            id: "m1".into(),
+            name: "Examplin 50".into(),
+            dose: "1 tablet".into(),
+            rhythm: Rhythm::AsNeeded,
+            times: Vec::new(),
+            from: Default::default(),
+            to: None,
+            left: None,
+            pieces: None,
+            note: String::new(),
+        };
+        let other = |id: &str, name: &str| Medicine { id: id.into(), name: name.into(), ..pill.clone() };
+        let medicines = [other("c", "Vitamin C"), other("d", "Vitamin D (drops)"), pill];
+        let said = |text: &str| understand(text, Known { medicines: &medicines, ..Known::default() });
+        assert!(
+            matches!(&said("took my examplin")[..], [Said::Entry(Item::Dose(d), _)] if d.taken && d.medicine == "m1")
+        );
+        assert!(matches!(&said("forgot the Examplin")[..], [Said::Entry(Item::Dose(d), _)] if !d.taken));
+        let of = |text: &str| match &said(text)[..] {
+            [Said::Entry(Item::Dose(d), _)] => d.medicine.clone(),
+            _ => String::new(),
+        };
+        assert_eq!((of("used vitamin d"), of("took my vitamin")), ("d".into(), "c".into()));
+        assert!(matches!(&said("took a banana")[..], [Said::Food(_)]));
+    }
+
+    #[test]
     fn the_rest_is_food() {
         let all = foods("I had two eggs for breakfast, a banana and 200 ml water");
         assert_eq!(all.len(), 2, "{all:?}");
         assert!(all[0].0.contains("gg") && all[1].0.starts_with("Banana"), "{all:?}");
         assert!(items("two eggs and a banana").is_empty());
         assert!(items("coffee cake").is_empty() && items("weighed 200 g chicken").is_empty());
-        assert!(understand("  ", &[], Units::Metric).is_empty());
+        assert!(understand("  ", Known::default()).is_empty());
     }
 }

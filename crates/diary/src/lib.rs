@@ -21,7 +21,8 @@ pub mod sheet;
 pub mod water;
 
 use chrono::NaiveDate;
-use paceborne_health::{Kind, Reading};
+pub use paceborne_health::Kind;
+use paceborne_health::Reading;
 use serde::{Deserialize, Serialize};
 
 /// `Reading::source` and `Reading::origin` of values entered by hand.

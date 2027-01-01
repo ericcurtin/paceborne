@@ -221,6 +221,7 @@ a.row { color: inherit; text-decoration: none; }
 .bars-names { display: flex; gap: .3125rem; margin-top: .375rem; }
 .bars-names span { flex: 1; display: flex; justify-content: center; font-size: min(.75rem, 3.4vw); color: var(--soft); white-space: nowrap; min-width: 0; }
 .bars-names span:last-child:nth-child(n+10) { justify-content: flex-end; }
+@media (min-width: 52rem) { .bars-names span:last-child:nth-child(-n+19) { justify-content: center; } }
 .bars-names .strong { color: var(--ink); font-weight: 640; }
 .split { display: grid; grid-template-columns: min(2.25rem, 11vw) minmax(0, 1fr) min(4rem, 22vw) min(3.75rem, 22vw); align-items: center; gap: min(.625rem, 2.8vw); min-height: 2.25rem; font-size: min(.9375rem, 5.6vw); }
 .meter.lap { display: block; height: .25rem; margin-top: .375rem; min-width: 5.5rem; }

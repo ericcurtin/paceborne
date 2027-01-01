@@ -42,6 +42,9 @@ pub fn Trend(
     #[props(default)] usual: Option<(f64, f64)>,
     #[props(default)] goal: Option<f64>,
     #[props(default)] bars: bool,
+    /// The value of today is not finished yet.
+    #[props(default)]
+    grows: bool,
     #[props(default)] tone: String,
     #[props(default = 140)] height: u32,
     #[props(default)] low: Option<f64>,
@@ -86,6 +89,7 @@ pub fn Trend(
     let at = picked.read().and_then(|p| dots.iter().position(|d| d.day == p)).unwrap_or(last);
     let one = &dots[at];
     let place = match (one.value, usual) {
+        (Some(_), _) if grows && one.day == today() => "so far",
         (Some(v), Some((low, _))) if v < low => "below your usual range",
         (Some(v), Some((_, high))) if v > high => "above your usual range",
         (Some(_), Some(_)) => "within your usual range",

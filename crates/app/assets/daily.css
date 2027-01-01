@@ -262,7 +262,7 @@ textarea { resize: vertical; line-height: 1.45; }
 .build-step { display: grid; grid-template-columns: 4rem 1fr auto; align-items: center; gap: .25rem .75rem; border-top: 1px solid var(--line); padding-top: .75rem; }
 .build-order { display: flex; } .turned { transform: rotate(90deg); }
 .build-amount { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
-.pair.three { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
+.pair.three { column-gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
 .problems { color: var(--bad); margin: 0; padding-left: 1.25rem; }
 
 /* Goals, badges, challenges and the look back */

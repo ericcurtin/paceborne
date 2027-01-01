@@ -20,7 +20,7 @@ use chrono::{Days, NaiveDate, Timelike as _, Weekday};
 use dioxus::prelude::*;
 use paceborne_diary::{
     medicine::{self, Dose, Due, Medicine, Rhythm, State, MISSED},
-    Item,
+    Entry, Item,
 };
 
 pub fn due_now() -> Due {
@@ -28,13 +28,23 @@ pub fn due_now() -> Due {
     Due { day: today(), minute: t.hour() * 60 + t.minute() }
 }
 
-/// Writes down that a dose was taken or left out, and counts the pieces.
-pub fn answer(daily: Daily, id: &str, due: Option<Due>, taken: bool) {
+/// The planned dose that somebody means who says that the medicine was taken: the open one nearest to the present.
+pub fn meant(medicines: &[Medicine], entries: &[Entry], id: &str, day: NaiveDate) -> Option<Due> {
+    let now = due_now();
+    let open = |p: &medicine::Planned| p.medicine == id && !matches!(p.state, State::Taken | State::Skipped);
+    let far = |p: &medicine::Planned| if day == now.day { p.due.minute.abs_diff(now.minute) } else { p.due.minute };
+    medicine::day(medicines, entries, day, now).into_iter().filter(open).min_by_key(far).map(|p| p.due)
+}
+
+/// Writes down that a dose was taken or left out, and counts the pieces. It is false when that could not be stored.
+pub fn answer(daily: Daily, id: &str, due: Option<Due>, taken: bool) -> bool {
     let item = Item::Dose(Dose { medicine: id.into(), due, taken });
     let at = if due.is_none_or(|d| d.day == today()) { now().0 } else { daily.moment() };
-    if daily.add(item, at, "") && taken {
+    let kept = daily.add(item, at, "");
+    if kept && taken {
         count(daily, id, -1.0);
     }
+    kept
 }
 
 fn count(daily: Daily, id: &str, sign: f64) {
@@ -121,8 +131,8 @@ pub fn MedicinesPage() -> Element {
                                     span { class: if p.state == State::Taken { "done-mark" } else { "done-mark off" }, "aria-hidden": "true", Glyph { icon: if p.state == State::Taken { Icon::Check } else { Icon::Close }, size: 20 } }
                                     button { class: "text-button", "aria-label": "Take back the answer for {p.name}", onclick: { let id = p.medicine.clone(); move |_| undo(daily, &id, p.due) }, "Undo" }
                                 } else {
-                                    button { class: "text-button", "aria-label": "Leave out {p.name}", onclick: { let id = p.medicine.clone(); move |_| answer(daily, &id, Some(p.due), false) }, "Skip" }
-                                    button { class: "button small", "aria-label": "{p.name} taken", onclick: { let id = p.medicine.clone(); move |_| answer(daily, &id, Some(p.due), true) }, "Take" }
+                                    button { class: "text-button", "aria-label": "Leave out {p.name}", onclick: { let id = p.medicine.clone(); move |_| { answer(daily, &id, Some(p.due), false); } }, "Skip" }
+                                    button { class: "button small", "aria-label": "{p.name} taken", onclick: { let id = p.medicine.clone(); move |_| { answer(daily, &id, Some(p.due), true); } }, "Take" }
                                 }
                             }
                         }
@@ -134,7 +144,7 @@ pub fn MedicinesPage() -> Element {
                             div { class: "rows",
                                 for m in needed {
                                     div { key: "{m.id}", class: "row", span { class: "row-text", b { "{m.name}" } span { "{m.dose}" } }
-                                        button { class: "button small second", "aria-label": "{m.name} taken now", onclick: { let id = m.id.clone(); move |_| answer(daily, &id, None, true) }, "Taken now" }
+                                        button { class: "button small second", "aria-label": "{m.name} taken now", onclick: { let id = m.id.clone(); move |_| { answer(daily, &id, None, true); } }, "Taken now" }
                                     }
                                 }
                             }

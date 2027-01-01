@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Several things written down in one sentence. Nothing is kept before the person has seen how it was understood.
 
-use super::{food_add::own, line, moment, now_text, Line};
+use super::{food_add::own, line, medicine, moment, now_text, Line};
 use crate::{
     model::App,
     screens::daily::{
-        data::Daily,
+        data::{clock, Daily},
         parts::{use_settled, Area},
         sleep::minute_of,
     },
@@ -14,7 +14,7 @@ use crate::{
 use dioxus::prelude::*;
 use paceborne_core::units::Units;
 use paceborne_diary::{food::Meal, Entry, Item};
-use paceborne_food::say::{understand, Said};
+use paceborne_food::say::{understand, Known, Said};
 
 /// One line of what was understood. Without an item it was not.
 #[derive(Clone, PartialEq)]
@@ -24,8 +24,8 @@ struct Part {
     guessed: bool,
 }
 
-fn read(text: &str, foods: &[paceborne_diary::food::Food], meal: Meal, weights: Units) -> Vec<Part> {
-    understand(text, foods, weights)
+fn read(text: &str, known: Known, meal: Meal) -> Vec<Part> {
+    understand(text, known)
         .into_iter()
         .map(|s| match s {
             Said::Entry(item, from) => Part { from, item: Some(item), guessed: false },
@@ -47,14 +47,29 @@ pub fn Sentence() -> Element {
     let mut left_out = use_signal(Vec::<String>::new);
     let scales = app.profile.read().scales(daily.settings.read().mg);
     let meal = Meal::at(minute_of(&now_text()).unwrap_or(720));
-    let parts = read(&settled.read(), &own(daily), meal, scales.weight);
+    let diary = daily.diary.read();
+    let day = *daily.day.read();
+    let foods = own(daily);
+    let mut parts = read(&settled.read(), Known { foods: &foods, scales, medicines: &diary.medicines }, meal);
+    for p in &mut parts {
+        if let Some(Item::Dose(d)) = &mut p.item {
+            d.due = medicine::meant(&diary.medicines, &diary.entries, &d.medicine, day);
+        }
+    }
+    let names = |id: &str| diary.medicines.iter().find(|m| m.id == id).map(|m| m.name.clone());
     let entry = |item: Item| Entry { id: String::new(), at_ms: 0, offset_min: 0, note: String::new(), item };
     let lines: Vec<(Part, Option<Line>, Option<String>)> = parts
         .into_iter()
         .map(|p| {
             let entry = p.item.clone().map(entry);
             let wrong = entry.as_ref().and_then(|e| e.check().err());
-            let shown = entry.map(|e| line(&e, scales, &|_| None));
+            let mut shown = entry.map(|e| line(&e, scales, &names));
+            if let (Some(l), Some(Item::Dose(d))) = (&mut shown, &p.item) {
+                let which = d
+                    .due
+                    .map_or("outside of the plan".into(), |d| format!("planned for {}", clock(f64::from(d.minute))));
+                l.text = format!("{}, {which}", l.text);
+            }
             (p, shown, wrong)
         })
         .collect();
@@ -64,9 +79,14 @@ pub fn Sentence() -> Element {
         .filter_map(|(p, ..)| p.item.clone())
         .collect();
     let count = good.len();
+    let example = if scales.weight_factor() == 1.0 { "72.4" } else { "160" };
     let save = move |_| {
         for item in &good {
-            if !daily.add(item.clone(), moment(daily, &now_text()), "") {
+            let kept = match item {
+                Item::Dose(d) => medicine::answer(daily, &d.medicine, d.due, d.taken),
+                item => daily.add(item.clone(), moment(daily, &now_text()), ""),
+            };
+            if !kept {
                 return;
             }
         }
@@ -131,7 +151,7 @@ mod tests {
 
     #[test]
     fn what_is_not_known_is_shown_too() {
-        let all = read("weight 72.4, a banana, qwxyz", &[], Meal::Lunch, Units::Metric);
+        let all = read("weight 72.4, a banana, qwxyz", Known::default(), Meal::Lunch);
         assert_eq!(all.len(), 3);
         assert_eq!(all.iter().filter(|p| p.item.is_some()).count(), 2);
         assert!(matches!(&all[1].item, Some(Item::Meal(m)) if m.meal == Meal::Lunch));

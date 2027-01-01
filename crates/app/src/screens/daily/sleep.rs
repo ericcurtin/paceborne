@@ -17,7 +17,7 @@ use crate::{
         parts::{Empty, Head, Row, Stat},
     },
 };
-use chrono::{Datelike as _, Weekday};
+use chrono::{Datelike as _, Local, Timelike as _, Weekday};
 use dioxus::prelude::*;
 use paceborne_health::{
     sleep::{
@@ -28,6 +28,11 @@ use paceborne_health::{
     },
     Numbers, Sleep, StageKind,
 };
+
+/// Before five in the morning most people are still to sleep, or asleep.
+fn night_runs() -> bool {
+    Local::now().hour() < 5
+}
 
 /// The day on which a sleep that is left out ended.
 pub fn ended(ms: i64) -> chrono::NaiveDate {
@@ -90,7 +95,7 @@ pub fn SleepPage() -> Element {
                             button { class: "button second small", onclick: move |_| writing.set(Some(None)), "Write other times" }
                         }
                     } else {
-                        Empty { icon: Icon::Moon, title: "Nothing recorded for this night", text: if day == today() { "It arrives when your tracker has passed it on, often a while after you get up." } else { "The tracker was not worn, or its app did not pass the night on." },
+                        Empty { icon: Icon::Moon, title: "Nothing recorded for this night", text: if day == today() && night_runs() { "The night is not over yet." } else if day == today() { "It arrives when your tracker has passed it on, often a while after you get up." } else { "The tracker was not worn, or its app did not pass the night on." },
                             button { class: "button second small", onclick: move |_| writing.set(Some(None)), "Write it down" }
                             if let Some(latest) = latest.filter(|l| *l != day) {
                                 button { class: "button second small", onclick: move |_| { let mut day = daily.day; day.set(latest) }, "Show the last night" }

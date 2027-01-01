@@ -101,9 +101,10 @@ pub fn KindPage(kind: Kind) -> Element {
         return rsx! { Head { title: kind.name() } Wait {} };
     }
     let numbers = if long { whole.read().clone().unwrap_or_default() } else { k.numbers(kind) };
-    // A sum is not finished today, so today would look low.
+    // A sum is not finished today, so today would look low. The same goes for the pulse: the night comes first.
+    let grows = kind.is_sum() || kind == Kind::Heart;
     let mut full = numbers.clone();
-    if kind.is_sum() {
+    if grows {
         full.remove(&today());
     }
     let from = today() - Days::new(length - 1);
@@ -117,7 +118,7 @@ pub fn KindPage(kind: Kind) -> Element {
     let notice = last.and_then(|(d, _)| usual::notice(kind, &full, d).ok());
     let least = part.values().copied().fold(f64::INFINITY, f64::min);
     let most = part.values().copied().fold(f64::NEG_INFINITY, f64::max);
-    let recent = change::recent(&full, today() - Days::new(u64::from(kind.is_sum())), length);
+    let recent = change::recent(&full, today() - Days::new(u64::from(grows)), length);
     let weeks = usual::means(&full, Period::Week, Weekday::Mon, today());
     let origins = k.histories.get(&kind).map(|h| h.origins()).unwrap_or_default();
     let origins: Vec<String> = origins.iter().map(|o| crate::system::origin_name(o)).collect();
@@ -149,12 +150,12 @@ pub fn KindPage(kind: Kind) -> Element {
                         span { class: "badge {tone}", Glyph { icon } }
                         div { p { class: "big mid", "{show(mean)}" } p { class: "muted", if kind.is_sum() { "A day, on average" } else { "On average" } } }
                     }
-                    Trend { key: "{length}", name: kind.name(), dots: if long { by_week(&numbers, show) } else { dots(&numbers, length, show) }, bars: kind.is_sum(), tone: line, goal,
+                    Trend { key: "{length}", name: kind.name(), dots: if long { by_week(&numbers, show) } else { dots(&numbers, length, show) }, bars: kind.is_sum(), grows, tone: line, goal,
                         usual: notice.as_ref().filter(|_| !kind.is_sum()).map(|n| (n.usual.low, n.usual.high)), height: 170 }
                     dl { class: "stats",
                         Stat { name: "Lowest", value: show(least) }
                         Stat { name: "Highest", value: show(most) }
-                        Stat { name: "Days with a value", value: "{part.len()} of {length - u64::from(kind.is_sum())}" }
+                        Stat { name: "Days with a value", value: "{part.len()} of {length - u64::from(grows)}" }
                     }
                     p { class: "fine", if !origins.is_empty() { "From {origins.join(\", \")}." } }
                 }

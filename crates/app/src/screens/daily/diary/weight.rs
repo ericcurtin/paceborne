@@ -15,9 +15,9 @@ use paceborne_diary::{
     body::{check_goal, lean_kg, mass_index, mass_index_word, trend, way, Goal, Measure, Weighing},
     Item,
 };
+use paceborne_food::say::PLACES;
 use paceborne_health::{Kind, Numbers};
 
-const PLACES: [&str; 7] = ["Waist", "Hips", "Chest", "Neck", "Upper arm", "Thigh", "Calf"];
 const SPANS: [(&str, u64); 2] = [("Month", 30), ("Quarter", 91)];
 
 #[component]

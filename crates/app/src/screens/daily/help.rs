@@ -57,7 +57,7 @@ const PARTS: [(&str, &[Answer]); 5] = [
     (
         "Diary",
         &[
-            a("What is the quickest way to write things down?", "Say it in one sentence in the diary, such as: weight 72.4, drank 500 ml, two eggs. You see how it was understood before anything is saved.", "log fast sentence voice dictate", Some(("daily:diary", "Open the diary"))),
+            a("What is the quickest way to write things down?", "Say it in one sentence in the diary, such as: weight 72.4, waist 81, drank 500 ml, two eggs, took ibuprofen. You see how it was understood before anything is saved.", "log fast sentence voice dictate", Some(("daily:diary", "Open the diary"))),
             a("How do I add a food?", "Search for it, describe the meal in a sentence, or use the barcode. Foods that are missing can be typed in from the packet.", "eat calories meal barcode nutrition", Some(("daily:food", "Open food"))),
             a("Does looking up a barcode send something?", "Only when you switch it on. Then the digits of the barcode go to Open Food Facts, with your network address and the name of this app. Nothing about you or your meals goes with them.", "privacy scan product", Some(("daily:add-food:3", "Open the barcode page"))),
             a("Can it remind me of my medicines?", "Yes, at the times of each medicine. On a locked screen that hides private notices it does not say which medicine.", "pill tablet reminder", Some(("daily:reminders", "Open reminders"))),
