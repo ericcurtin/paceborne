@@ -3,7 +3,7 @@
 //! those who have its link. Plain HTML that loads nothing from anywhere.
 
 use crate::*;
-use paceborne_core::{geo::Pos, sport::Rate};
+use paceborne_core::{geo::Pos, sport::Rate, units::Units};
 use paceborne_social::*;
 
 const STYLE: &str = "
@@ -149,11 +149,11 @@ impl Server {
         let day = when(a.start_ms, a.offset_min, if a.hour_hidden { "%-d %B %Y" } else { "%-d %B %Y, %H:%M" });
         let mut rows = Vec::new();
         if a.meters > 0.0 {
-            rows.push(("Distance", format!("{:.2} km", a.meters / 1000.0)));
+            rows.push(("Distance", Units::Metric.distance_named(a.meters)));
         }
         rows.push(("Moving time", clock(a.moving_s)));
         rows.extend(rate(a.sport, a.meters, a.moving_s));
-        rows.extend(a.ascent.map(|m| ("Ascent", format!("{m:.0} m"))));
+        rows.extend(a.ascent.map(|m| ("Climbed", Units::Metric.height(m))));
         rows.extend(a.avg_heart.map(|h| ("Heart rate", format!("{h:.0} bpm"))));
         let way = if item.line.len() > 1 {
             format!("<div class=\"card\">{}</div>", drawing(&item.line, false))
@@ -190,7 +190,7 @@ impl Server {
             vec![("Out for", clock((now - live.started_ms) as f64 / 1000.0)), ("Last sign", ago(live.heard_ms))];
         let mut place = "<p>No position has come in yet.</p>".to_string();
         if let Some(last) = live.spots.last() {
-            rows.push(("Distance", format!("{:.2} km", f64::from(last.d) / 1000.0)));
+            rows.push(("Distance", Units::Metric.distance_named(f64::from(last.d))));
             rows.push(("Last position", ago(live.started_ms + (f64::from(last.t) * 1000.0) as i64)));
             rows.extend(last.heart.map(|h| ("Heart rate", format!("{h} bpm"))));
             place = format!(
