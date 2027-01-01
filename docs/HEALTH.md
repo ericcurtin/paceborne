@@ -53,6 +53,18 @@ Where the resting pulse of other people of the same age and sex lies.
 
 **Limits.** Trackers look for the lowest pulse of the night or of the day, so their number is mostly lower than one that was counted while sitting. Compare it only roughly. The people of the survey had no illness and took no medicine that changes the pulse. A place in this table says nothing about your health.
 
+### Variability of people of your age
+
+How much the heart-rate variability of healthy people of your age was, and how far they lay apart.
+
+**How.** 1,906 healthy people rested for five minutes with an ECG. The screen shows the mean of your age and sex, and the standard deviation. Without a sex, both are shown.
+
+**Formula.** `RMSSD = square root of the mean of the squared differences between one beat and the next`
+
+**Source.** Voss and others 2015, PLoS ONE 10:e0118308, tables 5 and 7.
+
+**Limits.** Your number is mostly from the night and from a tracker, theirs from a rest by day and from an ECG. Healthy people differ by a factor of three and more, so a place beside this mean says nothing about your health. Your own weeks tell more.
+
 ### Pulse by camera
 
 How often your heart beats in a minute, seen in a fingertip.

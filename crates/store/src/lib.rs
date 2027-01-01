@@ -251,7 +251,7 @@ mod tests {
         let mut store = Store::open(&dir).unwrap();
         store.save_recording(&recording("a", 1000), 5).unwrap();
         store.save_recording(&recording("b", 2000), 6).unwrap();
-        store.save_recording(&recording("b", 2000), 6).unwrap();
+        health::save_floors(&store.db, "b", &recording("b", 2000).floors).unwrap();
         let floors = store.readings_of(paceborne_health::Kind::Floors, 0, 2 * QUARTER).unwrap();
         assert_eq!(
             floors.iter().map(|r| r.value).collect::<Vec<_>>(),
