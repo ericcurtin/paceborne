@@ -16,10 +16,10 @@
 .dot { width: .625rem; height: .625rem; border-radius: 50%; background: var(--ink); }
 .dot.one, .curves-dot.one { background: var(--one); }
 .dot.two, .curves-dot.two { background: var(--two); }
-.curves-plot { position: relative; margin-right: 2.25rem; }
+.curves-plot { position: relative; margin-right: var(--side); }
 .curves-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .grid-line { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
-.curves .grid-line { right: -2.25rem; }
+.curves .grid-line { right: calc(-1 * var(--side)); }
 .grid-line span { position: absolute; right: 0; bottom: 0; font-size: .75rem; line-height: 1.3; color: var(--faint); }
 .curve { fill: none; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
 .curve.one { stroke: var(--one); } .curve.two { stroke: var(--two); }
@@ -29,7 +29,7 @@
 .curves-plot input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: crosshair; touch-action: pan-y; -webkit-appearance: none; appearance: none; }
 .curves-plot input::-webkit-slider-thumb { -webkit-appearance: none; width: 1px; height: 100%; }
 .curves-plot:has(input:focus-visible) { outline: 3px solid var(--lamp); outline-offset: 4px; border-radius: 4px; }
-.curves-names { position: relative; margin-right: 2.25rem; height: 1.125rem; margin-top: .375rem; font-size: .75rem; color: var(--soft); }
+.curves-names { position: relative; margin-right: var(--side); height: 1.125rem; margin-top: .375rem; font-size: .75rem; color: var(--soft); }
 .curves-names span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
 .curves-names .begin { transform: none; } .curves-names .end { transform: translateX(-100%); }
 

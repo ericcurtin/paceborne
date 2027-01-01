@@ -76,8 +76,9 @@ pub fn Curves(
     let y = move |v: f64| 2.0 + (1.0 - (v - low) / span) * 96.0;
     let left = move |i: usize| i as f64 / (count - 1) as f64 * 100.0;
     let turn = ahead.unwrap_or(count - 1).min(count - 1);
+    let side = (grid.iter().map(|g| g.1.chars().count()).max().unwrap_or(0) as f64 * 0.42 + 0.5).max(2.25);
     rsx! {
-        div { class: "curves",
+        div { class: "curves", style: "--side:{side:.2}rem",
             div { class: "curves-read", "aria-live": "polite",
                 span { class: "muted", "{names[at]}" if ahead.is_some_and(|a| at > a) { ", planned" } }
                 div {
