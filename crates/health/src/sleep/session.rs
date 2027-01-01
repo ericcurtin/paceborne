@@ -431,6 +431,9 @@ impl Session {
         if self.frames.len() >= BLOCK {
             self.snores();
         }
+        if !frame.heard() {
+            return;
+        }
         let level = f64::from(frame.level) + FULL;
         let air = self.air.entry(from_ms.div_euclid(MIN)).or_default();
         air.power += 10f64.powf(level / 10.0);

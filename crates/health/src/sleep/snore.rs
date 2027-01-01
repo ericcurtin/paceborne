@@ -16,6 +16,14 @@ pub struct Frame {
 
 pub const FRAME_MS: i64 = 100;
 
+impl Frame {
+    /// A microphone that works always has some noise. Nothing at all comes from one that is switched off or
+    /// that another app uses.
+    pub fn heard(&self) -> bool {
+        self.level > -119.0
+    }
+}
+
 /// Measures samples between -1 and 1. Nothing is kept.
 pub fn measure(samples: &[f32], rate: u32) -> Frame {
     if samples.is_empty() || rate == 0 {
@@ -73,15 +81,13 @@ struct Burst {
 const STANDS_OUT: f32 = 8.0;
 const LOW: f32 = 0.45;
 
-fn bursts(frames: &[Frame]) -> (Vec<Burst>, f32) {
+fn bursts(frames: &[Frame]) -> Vec<Burst> {
     let mut out: Vec<Burst> = Vec::new();
-    let mut floor = -120.0f32;
-    // The quiet of the room can change in the night, so it is taken from every ten minutes.
-    const BLOCK: usize = 6000;
+    // The quiet of the room can change in the night, when a heater starts for example, so it is taken from every two minutes.
+    const BLOCK: usize = 1200;
     for (b, block) in frames.chunks(BLOCK).enumerate() {
-        let levels: Vec<f64> = block.iter().map(|f| f64::from(f.level)).collect();
-        let quiet = quantile(&levels, 0.2).unwrap_or(-120.0) as f32;
-        floor = if b == 0 { quiet } else { floor.min(quiet) };
+        let levels: Vec<f64> = block.iter().filter(|f| f.heard()).map(|f| f64::from(f.level)).collect();
+        let Some(quiet) = quantile(&levels, 0.2).map(|q| q as f32) else { continue };
         for (i, f) in block.iter().enumerate().filter(|(_, f)| f.level > quiet + STANDS_OUT) {
             let at = b * BLOCK + i;
             match out.last_mut() {
@@ -95,20 +101,21 @@ fn bursts(frames: &[Frame]) -> (Vec<Burst>, f32) {
             }
         }
     }
-    (out, floor)
+    out
 }
 
 /// Looks for low sounds of 0.3 to 3 seconds that come back with the breath, every 2 to 8 seconds, at
 /// least four in a row. `from_ms` is the time of the first frame.
 pub fn find(frames: &[Frame], from_ms: i64) -> Result<Night, Missing> {
-    let measured_min = frames.len() as f64 * FRAME_MS as f64 / 60_000.0;
-    if measured_min < 5.0 {
+    let minutes = |n: usize| n as f64 * FRAME_MS as f64 / 60_000.0;
+    let measured_min = minutes(frames.iter().filter(|f| f.heard()).count());
+    if minutes(frames.len()) < 5.0 {
         return Err(Missing::new("Snoring", "less than five minutes of sound were measured."));
     }
-    let (all, floor) = bursts(frames);
-    if frames.iter().all(|f| (f.level - floor).abs() < 0.01) {
+    if measured_min < 5.0 {
         return Err(Missing::new("Snoring", "the microphone gave no sound. Another app may be using it."));
     }
+    let all = bursts(frames);
     let like = |b: &Burst| (3..=30).contains(&(b.to - b.from)) && b.low / (b.to - b.from) as f32 >= LOW;
     let mut night = Night { measured_min, ..Night::default() };
     let mut run: Vec<&Burst> = Vec::new();
@@ -173,6 +180,16 @@ mod tests {
     }
 
     #[test]
+    fn finds_snoring_after_the_room_got_louder() {
+        let mut f = room(60);
+        // A fan starts at minute 23 and hides nothing: the snores are still 18 dB above it.
+        f[13_800..].iter_mut().for_each(|f| f.level += 20.0);
+        (0..90).for_each(|i| add(&mut f, 14_400 + i * 40, 12, -22.0, 0.8));
+        let n = find(&f, 0).unwrap();
+        assert!((n.snoring_min - 6.0).abs() < 0.3 && (16.0..20.0).contains(&n.loudest), "{n:?}");
+    }
+
+    #[test]
     fn talk_cars_and_coughs_are_not_snoring() {
         let mut f = room(60);
         // Speech is brighter, a car is longer, coughs have no beat.
@@ -183,7 +200,13 @@ mod tests {
         assert_eq!((n.episodes.len(), n.snoring_min), (0, 0.0));
         assert!(n.other >= 5);
         assert!(find(&room(2), 0).is_err());
-        assert!(find(&vec![Frame { level: -120.0, low: 0.0 }; 6000], 0).is_err());
+        let mut off = vec![Frame { level: -120.0, low: 0.0 }; 6000];
+        // The blip of a microphone that is switched on.
+        off[0].level = -84.0;
+        assert!(find(&off, 0).is_err());
+        // Switched off for half an hour: only the rest counts.
+        f[18_000..].iter_mut().for_each(|f| f.level = -120.0);
+        assert_eq!(find(&f, 0).unwrap().measured_min, 30.0);
     }
 
     #[test]
