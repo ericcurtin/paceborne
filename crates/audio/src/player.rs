@@ -196,9 +196,11 @@ impl Player {
     }
 
     /// Plays these as soon as the line that is heard now has ended. The rest goes on after them.
+    /// The coach finishes the last words of a sentence first, so no number loses its unit.
     pub fn cue_now(&mut self, clips: &[String]) {
         let batch = Player::coach(clips);
-        self.batches.push_front(batch);
+        let ends = self.batches.front().is_some_and(|b| b.number.is_none() && b.index > 0 && b.sounds.len() <= 2);
+        self.batches.insert(usize::from(ends), batch);
     }
 
     fn coach(clips: &[String]) -> Batch {
@@ -527,6 +529,19 @@ mod tests {
         assert_eq!((p.now(), p.take_done()), (Some((1, 1)), vec![]));
         play(&mut p, 1.0);
         assert_eq!(p.take_done(), [1]);
+    }
+
+    #[test]
+    fn a_turn_waits_for_the_last_word_of_the_coach() {
+        let order = |index: usize, left: usize| {
+            let mut p = Player::new(Voices::default());
+            let words: Vec<String> = vec!["x".into(); left];
+            p.batches.push_back(Batch { index, ..Player::coach(&words) });
+            p.cue_now(&["turn-left".into()]);
+            p.batches.iter().position(|b| b.index == 0).unwrap_or(0)
+        };
+        assert_eq!(order(5, 1), 1, "\"Behind by 10\" keeps its \"seconds\"");
+        assert_eq!(order(2, 6), 0);
     }
 
     #[test]
