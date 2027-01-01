@@ -7,7 +7,7 @@ use crate::{
     system::{self, data_dir, event, share_dir, LOCATION, NOTIFY, STEPS},
 };
 use chrono::Datelike as _;
-use paceborne_apple::{health, lock, notices, outside, place, print, sheets, sound, steps, wrist};
+use paceborne_apple::{ears, health, lock, notices, outside, place, print, sheets, sound, steps, wrist};
 use paceborne_core::{Input, Phase};
 use paceborne_desk::ble;
 use paceborne_session::Music;
@@ -272,8 +272,14 @@ pub fn show(shown: &mut Shown, host: &Host, ms: i64) {
     }
 }
 
-/// Shows the watch among the sensors nearby when our app is on it.
-pub fn find_watch() {
+/// Shows the watch among the sensors nearby when our app is on it, and the earphones when the system can
+/// ask them. It does not tell which earphones there are.
+pub fn find() {
+    if ears::is_there() {
+        let name = "Earphones with a heart sensor";
+        let device = json!({ "address": ears::ADDRESS, "name": name, "signal": 0, "services": [0x180D] });
+        event(&json!({ "device": device }).to_string());
+    }
     static FOUND: Mutex<Option<wrist::Listening>> = Mutex::new(None);
     let listening = wrist::listen(|news| {
         if let wrist::News::State { installed: true, .. } = news {
@@ -312,6 +318,28 @@ pub fn watch(
         }
     });
     (addresses, Some(listening))
+}
+
+/// Listens to the earphones when they are among the addresses, and gives back the others.
+pub fn ears(
+    mut addresses: Vec<String>,
+    tell: impl Fn(&str, ble::News) + Send + Sync + 'static,
+) -> (Vec<String>, Option<ears::Hearing>) {
+    let all = addresses.len();
+    addresses.retain(|a| a != ears::ADDRESS);
+    if addresses.len() == all {
+        return (addresses, None);
+    }
+    tell(ears::ADDRESS, ble::News::Searching);
+    let heard = AtomicBool::new(false);
+    let hearing = ears::start(move |beats| {
+        if !heard.swap(true, Ordering::Relaxed) {
+            tell(ears::ADDRESS, ble::News::Connected);
+        }
+        // The flags of a heart-rate strap, and the beats in one byte.
+        tell(ears::ADDRESS, ble::News::Value(0x2A37, vec![0, beats]));
+    });
+    (addresses, Some(hearing))
 }
 
 /// Position and steps of a recording. They stop when this is dropped.

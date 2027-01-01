@@ -40,6 +40,7 @@ class ScanActivity : Activity(), SurfaceHolder.Callback {
     private lateinit var view: SurfaceView
     private lateinit var words: TextView
     private lateinit var light: Button
+    private lateinit var frame: View
     private var size = Size(1280, 720)
     private var sideways = true
     private var ready = false
@@ -55,6 +56,7 @@ class ScanActivity : Activity(), SurfaceHolder.Callback {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        dark()
         view = SurfaceView(this)
         words = TextView(this).apply {
             text = "Hold the barcode inside the frame"
@@ -68,7 +70,7 @@ class ScanActivity : Activity(), SurfaceHolder.Callback {
         light = button("Light on", 0xCC171D24.toInt(), Color.WHITE) { shine() }
         light.visibility = View.GONE
         val close = button("Close", getColor(R.color.lamp), getColor(R.color.lamp_ink)) { finish() }
-        val frame = View(this).apply {
+        frame = View(this).apply {
             background = GradientDrawable().apply {
                 setStroke(dp(3), Color.WHITE)
                 cornerRadius = dp(20).toFloat()
@@ -104,7 +106,18 @@ class ScanActivity : Activity(), SurfaceHolder.Callback {
 
     override fun onRequestPermissionsResult(code: Int, names: Array<String>, results: IntArray) {
         if (results.firstOrNull() == PackageManager.PERMISSION_GRANTED) prepare()
-        else words.text = "Paceborne may not use the camera. Type the digits, or allow it in the settings of the phone."
+        else {
+            frame.visibility = View.GONE
+            words.text = "Paceborne may not use the camera. Type the digits, or allow it in the settings of the phone."
+        }
+    }
+
+    /** The page is black in every look, so the bars of the system are too. */
+    @Suppress("DEPRECATION")
+    private fun dark() {
+        window.decorView.systemUiVisibility = 0
+        window.navigationBarColor = Color.BLACK
+        if (Build.VERSION.SDK_INT >= 29) window.isNavigationBarContrastEnforced = false
     }
 
     /** Makes the preview as large as the screen needs, without stretching it. */

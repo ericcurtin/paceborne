@@ -3,6 +3,7 @@
 //! run and are tested everywhere. On other systems this crate is empty.
 #![cfg(target_os = "ios")]
 
+pub mod ears;
 pub mod health;
 pub mod lock;
 pub mod notices;

@@ -92,7 +92,7 @@ pub fn SoundsPage() -> Element {
                 }
             }
         }
-        p { class: "fine", "The sounds are made on this device and become silent slowly at the end. They stop when you leave this page, and some phones stop them when the screen goes dark. Keep them quiet, and the phone away from your head." }
+        p { class: "fine", "The sounds are made on this device and become silent slowly at the end. They go on while the screen is dark and stop when you leave this page. Keep them quiet, and the phone away from your head." }
     }
 }
 

@@ -91,16 +91,22 @@ pub struct Linked {
     _radio: Work,
     #[cfg(target_os = "ios")]
     _watch: Option<paceborne_apple::wrist::Listening>,
+    #[cfg(target_os = "ios")]
+    _ears: Option<paceborne_apple::ears::Hearing>,
 }
 
-/// An Apple Watch is not reached by Bluetooth, but looks the same from here on.
+/// An Apple Watch and the earphones are not reached by Bluetooth, but look the same from here on.
 fn connect(addresses: Vec<String>, tell: impl Fn(&str, News) + Clone + Send + Sync + 'static) -> Linked {
     #[cfg(target_os = "ios")]
     let (addresses, watch) = crate::ios::watch(addresses, tell.clone());
+    #[cfg(target_os = "ios")]
+    let (addresses, ears) = crate::ios::ears(addresses, tell.clone());
     Linked {
         _radio: ble::connect(addresses, tell),
         #[cfg(target_os = "ios")]
         _watch: watch,
+        #[cfg(target_os = "ios")]
+        _ears: ears,
     }
 }
 
@@ -116,7 +122,7 @@ fn scan(on: bool) {
     static SCAN: Mutex<Option<Work>> = Mutex::new(None);
     let work = on.then(|| {
         #[cfg(target_os = "ios")]
-        crate::ios::find_watch();
+        crate::ios::find();
         ble::scan(|found| {
             let event = match found {
                 Ok(f) => {
