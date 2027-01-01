@@ -275,13 +275,16 @@ fn Stand(run: Run, workout: Workout) -> Element {
     drop(t);
     let block = &workout.blocks[stage.block];
     let part = left.zip(stage.seconds).map_or(0.0, |(l, s)| 100.0 - l / f64::from(s.max(1)) * 100.0);
-    let over = match stage.kind {
+    let mut over = match stage.kind {
         Kind::Ready => "Get ready".to_string(),
         Kind::Rest => "Rest. Next".into(),
         Kind::Turn => "The other side".into(),
         Kind::Work if block.rounds > 1 => format!("{}, round {} of {}", block.name, stage.round, block.rounds),
         Kind::Work => block.name.clone(),
     };
+    if stage.second_side && stage.kind == Kind::Work {
+        over += ", second side";
+    }
     let kg = run.kg.read().get(e.key).copied().or(stage.step.kg);
     let shown = paceborne_gym::Step { kg: kg.filter(|k| *k > 0.0), ..stage.step.clone() };
     let end = workout.clone();
@@ -325,10 +328,7 @@ fn Stand(run: Run, workout: Workout) -> Element {
                     button { class: "chip", "aria-pressed": "{counts}", onclick: move |_| daily.set(|s| s.repeats = !s.repeats), "Count for me" }
                 }
                 if stage.seconds.is_some() { div { class: "meter", "aria-hidden": "true", i { style: "width:{part:.1}%" } } }
-                p { class: "muted",
-                    if rests || work { "{shown.text(weights(app))}" }
-                    if stage.second_side && work { ", now the second side" }
-                }
+                p { class: "muted", if rests || work { "{shown.text(weights(app))}" } }
                 if rests { if let Some(h) = e.how.first() { p { class: "fine", "{h}" } } }
                 if stage.kind == Kind::Rest { Last { run } }
             }
