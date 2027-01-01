@@ -179,14 +179,14 @@ fn too_early(setup: &Setup, minutes: &[(Phase, f64)], can_wait: bool) -> Option<
     let usual = shape(setup.aim).0[usize::from(setup.days_per_week) - 3];
     let top = minutes.iter().map(|(_, m)| *m).fold(0.0, f64::max);
     (top < usual * 0.85).then(|| {
-        let round = |m: f64| duration((m / 10.0).round() * 600.0);
+        let round = |m: f64| duration((m / 10.0).round() * 600.0).replace(' ', "\u{a0}");
         let kinder = if can_wait {
             format!("More weeks, or the {before} plan first, would be kinder to your body.")
         } else {
             format!("The {before} plan first would be kinder to your body.")
         };
         let (top, usual) = (round(top), round(usual));
-        format!("From what you do now, the biggest week only grows to {top}. Before {goal} {usual} are usual. {kinder}")
+        format!("From what you do now, the biggest week only grows to about {top}. Before {goal} about {usual} are usual. {kinder}")
     })
 }
 
