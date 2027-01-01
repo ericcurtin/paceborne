@@ -347,6 +347,8 @@ table.plain th small { display: block; font-weight: 400; }
 .music-strip b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9375rem; }
 .live-notes { display: flex; flex-wrap: wrap; gap: .375rem; min-height: 2rem; }
 .live-notes .note { font-size: .875rem; font-weight: 550; background: var(--sunk); border-radius: 10px; padding: .3125rem .625rem; }
+.live-notes.own { justify-content: center; }
+.live-notes.own .note { font-size: 1.0625rem; background: var(--card); padding: .5rem .875rem; }
 .chase { background: var(--bad); color: #fff; border-radius: 20px; padding: 1rem; display: flex; flex-direction: column; gap: .5rem; }
 :root[data-theme="dark"] .chase { background: #a93a32; }
 .chase h2 { font-size: 1.375rem; display: flex; justify-content: space-between; }

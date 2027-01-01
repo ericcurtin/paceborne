@@ -108,6 +108,7 @@ pub fn Live() -> Element {
             if let Some((plan, arrived)) = state.way.as_ref().filter(|w| !w.is_off).and_then(|w| Some((w.plan?, w.finished))) { super::pacing::PlanStrip { plan, arrived, sport: live.sport, units } }
             if let Some(way) = &state.way { super::live_map::NextTurn { way: way.clone(), units } }
             if state.mission.is_none() && turns(state) { super::live_map::TurnRound {} }
+            if state.mission.is_none() { News { state: state.clone() } }
             if let Some(mission) = &state.mission { MissionPanel { mission: mission.clone(), line: status.line, state: state.clone() } }
             if let Some(playing) = status.music.clone().filter(|_| !ended) { super::music::Strip { playing } }
             if run::uses_gps(app, live.sport) && state.mission.is_none() && state.workout.is_none() { super::live_map::LiveCard {} }
@@ -363,6 +364,27 @@ fn notice(n: &Notice, units: Units) -> Option<String> {
     })
 }
 
+/// What has just happened, such as a lap.
+#[component]
+fn News(state: State) -> Element {
+    // Turning round has a sign of its own.
+    let own = state.mission.is_none();
+    let news: Vec<String> = state
+        .notices
+        .iter()
+        .filter(|(t, n)| state.live.moving_s - t < 25.0 && !(own && *n == Notice::TurnRound))
+        .filter_map(|n| notice(&n.1, state.units))
+        .collect();
+    if own && news.is_empty() {
+        return rsx! {};
+    }
+    rsx! {
+        div { class: if own { "live-notes own" } else { "live-notes" }, "aria-live": "polite",
+            for (i, text) in news.iter().enumerate() { span { key: "{i}-{text}", class: "note", "{text}" } }
+        }
+    }
+}
+
 #[component]
 fn MissionPanel(mission: MissionState, line: Option<usize>, state: State) -> Element {
     let app = use_context::<App>();
@@ -408,8 +430,6 @@ fn MissionPanel(mission: MissionState, line: Option<usize>, state: State) -> Ele
     }
     let captions = app.profile.read().captions;
     let said = line.and_then(|i| mission.lines.get(i)).filter(|_| captions && mission.speaking).cloned();
-    let news: Vec<String> =
-        state.notices.iter().filter(|n| state.live.moving_s - n.0 < 25.0).filter_map(|n| notice(&n.1, units)).collect();
     rsx! {
         div { class: "live-story",
             header { b { if mission.finished { "Mission finished" } else if mission.open { "On until you stop" } else { "Part {mission.scene.max(1)} of {mission.scenes}" } } span { "{mission.items} found" }
@@ -437,9 +457,7 @@ fn MissionPanel(mission: MissionState, line: Option<usize>, state: State) -> Ele
                     span { class: "muted", "Your own music now. The story goes on by itself." }
                 }
             }
-            div { class: "live-notes", "aria-live": "polite",
-                for (i, text) in news.iter().enumerate() { span { key: "{i}-{text}", class: "note", "{text}" } }
-            }
+            News { state }
         }
     }
 }
