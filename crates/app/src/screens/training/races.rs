@@ -6,6 +6,7 @@ use super::{
 };
 use crate::{
     model::{day_name, today, App},
+    screens::daily::data::day_inside,
     ui::{
         icons::Icon,
         parts::{Empty, Head, Stat},
@@ -61,7 +62,7 @@ pub fn Races() -> Element {
         Trend {}
         section { class: "card",
             h2 { "Where this comes from" }
-            p { "Your 5 km estimate rests on {units.distance_named(from.meters)} in {clock(from.seconds)}, {day_name(from.day)}"
+            p { "Your 5 km estimate rests on {units.distance_named(from.meters)} in {clock(from.seconds)}, {day_inside(from.day)}"
                 if from.race { ", a race." } else { ", in training. A race or a run at full effort makes it better." }
             }
             p { class: "muted", "The large number is the likely time on a flat course in good weather, the small ones a very good and a hard day. A distance far from what you have run is less certain, and no formula knows whether you did the long runs." }

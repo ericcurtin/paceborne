@@ -3,7 +3,7 @@
 
 use crate::{
     atlas::Atlas,
-    model::{day_name, today, App},
+    model::{today, App},
     screens::{
         daily::{
             data::{day_inside, number, Daily},
@@ -296,7 +296,7 @@ fn TargetSheet(id: Option<String>, onclose: EventHandler<()>) -> Element {
         Sheet { title: if old.is_some() { "Change what to reach" } else { "To reach by a day" }, onclose,
             Segments { label: "Kind", options: groups.iter().map(|g| g.0.clone()).collect::<Vec<_>>(), chosen: at().0, onchange: { let mut choose = choose.clone(); move |g| choose(g, 0) } }
             Choice { label: "What", options: group.1.iter().map(|c| c.1.clone()).collect::<Vec<_>>(), chosen: Some(at().1), onchange: move |i| choose(at().0, i) }
-            if let Some((day, b)) = best { p { class: "muted", "Your best of the last months: {what.text(b)}, {day_name(day)}." } }
+            if let Some((day, b)) = best { p { class: "muted", "Your best of the last months: {what.text(b)}, {day_inside(day)}." } }
             else { p { class: "muted", "You have no result for this yet." } }
             Field { label: if what.is_power() { "Power" } else { "Time" }, unit: if what.is_power() { "W" } else { "" }, number: what.is_power(), value, hint: if what.is_power() { "" } else { "Minutes and seconds, such as 24:30" } }
             label { class: "field", span { "By" } input { r#type: "date", min: "{today()}", value: "{by}", oninput: move |e| by.set(e.value()) } }

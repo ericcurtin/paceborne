@@ -571,7 +571,7 @@ fn is_progress(w: &[String]) -> bool {
 }
 
 /// Three months ago and now: the likely time over 5 km, and the fitness from all training.
-fn progress(all: &[Insight], today: NaiveDate) -> Answer {
+fn progress(all: &[Insight], today: NaiveDate, fitter: bool) -> Answer {
     let then = today - Days::new(91);
     let mut lines = Vec::new();
     let mut found = Vec::new();
@@ -603,7 +603,7 @@ fn progress(all: &[Insight], today: NaiveDate) -> Answer {
         lines.push("It takes about five months of training with heart rate, or runs at a good effort.".into());
     }
     Answer {
-        value: found.first().unwrap_or(&"Not known yet").to_string(),
+        value: if fitter { found.last() } else { found.first() }.unwrap_or(&"Not known yet").to_string(),
         lines,
         read: "Progress, now and three months ago".into(),
         activity: None,
@@ -614,7 +614,7 @@ fn progress(all: &[Insight], today: NaiveDate) -> Answer {
 pub fn answer(question: &str, all: &[Insight], today: NaiveDate, units: Units) -> Option<Answer> {
     let w = words(question);
     if is_progress(&w) {
-        return Some(progress(all, today));
+        return Some(progress(all, today, w.iter().any(|w| w == "fitter")));
     }
     let (mut who, how, when) = (who(&w), how(&w), when(&w, today));
     let ask = what(&w);

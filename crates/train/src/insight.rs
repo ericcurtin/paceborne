@@ -278,7 +278,8 @@ mod tests {
         a.summary.meters = 8300.0;
         assert_eq!(times(&a), []);
         let index = |a: &Activity| running_index(&[Insight::new(a, &[], &who)], crate::day_of(a));
-        assert_eq!(index(&a), None);
+        // Without points the whole of it counts for predictions.
+        assert!((31.0..32.0).contains(&index(&a).unwrap()));
         a.summary.meters = 5000.0;
         a.summary.moving_s = 1500.0;
         assert!((36.0..41.0).contains(&index(&a).unwrap()));
