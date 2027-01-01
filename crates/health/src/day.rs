@@ -12,6 +12,36 @@ pub struct Value {
     pub origins: Vec<String>,
 }
 
+/// The heart rate of a day so far.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Heart {
+    /// The newest one and when it was measured.
+    pub value: f64,
+    pub at_ms: i64,
+    pub low: f64,
+    pub high: f64,
+}
+
+impl Heart {
+    fn of(readings: &[Reading], from_ms: i64, to_ms: i64, order: &[String]) -> Option<Heart> {
+        let mine = || {
+            let here = |r: &&Reading| r.kind == Kind::Heart && r.start_ms >= from_ms && r.start_ms < to_ms;
+            readings.iter().filter(here).filter(|r| Kind::Heart.is_possible(r.value))
+        };
+        let best = mine().map(|r| merge::rank(order, &r.origin)).min()?;
+        let mine = || mine().filter(|r| merge::rank(order, &r.origin) == best);
+        let newest = mine().max_by_key(|r| r.start_ms)?;
+        // The second value is the highest of the minute.
+        let high = mine().map(|r| r.value2.filter(|v| Kind::Heart.is_possible(*v)).unwrap_or(r.value));
+        Some(Heart {
+            value: newest.value,
+            at_ms: newest.start_ms,
+            low: mine().map(|r| r.value).fold(f64::MAX, f64::min),
+            high: high.fold(newest.value, f64::max),
+        })
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Day {
     pub values: Vec<(Kind, Value)>,
@@ -19,6 +49,7 @@ pub struct Day {
     pub hours: Vec<f64>,
     /// The longest sleep that ended on this day.
     pub sleep: Option<Sleep>,
+    pub heart: Option<Heart>,
 }
 
 impl Day {
@@ -32,6 +63,7 @@ impl Day {
         for &kind in Kind::ALL {
             day.values.extend(Day::value(readings, kind, from_ms, to_ms, order).map(|v| (kind, v)));
         }
+        day.heart = Heart::of(readings, from_ms, to_ms, order);
         day.sleep = sleeps
             .iter()
             .filter(|s| s.end_ms > from_ms && s.end_ms <= to_ms)
@@ -66,7 +98,7 @@ fn single(readings: &[Reading], kind: Kind, from_ms: i64, to_ms: i64, order: &[S
         let here = |r: &&Reading| r.kind == kind && r.start_ms >= from_ms && r.start_ms < to_ms;
         readings.iter().filter(here).filter(|r| kind.is_possible(r.value))
     };
-    let rank = |r: &Reading| order.iter().position(|o| *o == r.origin).unwrap_or(order.len());
+    let rank = |r: &Reading| merge::rank(order, &r.origin);
     let best = inside().map(rank).min()?;
     let origin = &inside().filter(|r| rank(r) == best).max_by_key(|r| r.start_ms)?.origin;
     let mine: Vec<&Reading> = inside().filter(|r| r.origin == *origin).collect();
@@ -103,6 +135,19 @@ mod tests {
         assert_eq!(day.hours[9].round(), 700.0);
         assert_eq!(day.get(Kind::RestingHeart).unwrap().origins, ["a"]);
         assert!(day.get(Kind::Floors).is_none() && day.sleep.is_none());
+    }
+
+    #[test]
+    fn one_record_is_enough_for_the_heart_rate_of_a_day() {
+        let one = [reading(Kind::Heart, 9, 71.0, "a")];
+        let heart = Day::new(&one, &[], 0, 86_400_000, &[]).heart.unwrap();
+        assert_eq!((heart.value, heart.at_ms, heart.low, heart.high), (71.0, 9 * 3_600_000, 71.0, 71.0));
+        let mut all = vec![one[0].clone(), reading(Kind::Heart, 11, 64.0, "a"), reading(Kind::Heart, 10, 96.0, "a")];
+        all[2].value2 = Some(131.0);
+        let heart = Day::new(&all, &[], 0, 86_400_000, &[]).heart.unwrap();
+        assert_eq!((heart.value, heart.at_ms, heart.low, heart.high), (64.0, 11 * 3_600_000, 64.0, 131.0));
+        // Yesterday's say nothing about today.
+        assert_eq!(Day::new(&all, &[], 86_400_000, 2 * 86_400_000, &[]).heart, None);
     }
 
     #[test]

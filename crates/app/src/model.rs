@@ -269,6 +269,16 @@ pub fn local(ms: i64, offset_min: i32) -> DateTime<FixedOffset> {
     Utc.timestamp_millis_opt(ms).single().unwrap_or_default().with_timezone(&zone)
 }
 
+/// The day of a moment on the clock of this device.
+pub fn local_day(ms: i64) -> NaiveDate {
+    DateTime::from_timestamp_millis(ms).unwrap_or_default().with_timezone(&Local).date_naive()
+}
+
+/// `14:05` on the clock of this device.
+pub fn clock(ms: i64) -> String {
+    DateTime::from_timestamp_millis(ms).unwrap_or_default().with_timezone(&Local).format("%H:%M").to_string()
+}
+
 pub fn date_of(a: &Activity) -> NaiveDate {
     local(a.start_ms, a.offset_min).date_naive()
 }

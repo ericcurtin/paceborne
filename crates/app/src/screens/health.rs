@@ -10,7 +10,7 @@ use super::daily::{
     Daily, Page,
 };
 use crate::{
-    model::{today, App, Screen},
+    model::{clock, today, App, Screen},
     ui::{
         icons::{Glyph, Icon},
         parts::{Empty, Row, TabHead},
@@ -20,7 +20,7 @@ use chrono::NaiveDate;
 use dioxus::prelude::*;
 use paceborne_core::units::{count, Scales};
 use paceborne_diary::glucose::MG;
-use paceborne_health::{usual::Usual, Kind};
+use paceborne_health::{day::Heart, usual::Usual, Kind};
 
 pub fn kind_icon(kind: Kind) -> (Icon, &'static str) {
     match kind {
@@ -65,6 +65,17 @@ pub fn shown(kind: Kind, value: f64, value2: Option<f64>, scales: Scales) -> (St
         }
         Kind::SkinTemperature => (format!("{:.1}", scales.warmth(value)), scales.warmth_unit().into()),
         _ => (format!("{}", value.round()), unit),
+    }
+}
+
+/// `at 14:05, 52 to 131 today`.
+pub fn heart_text(h: &Heart) -> String {
+    let (low, high) = (h.low.round(), h.high.round());
+    let at = clock(h.at_ms);
+    if low == high {
+        format!("at {at}")
+    } else {
+        format!("at {at}, {low} to {high} today")
     }
 }
 
@@ -156,6 +167,8 @@ fn Scores(k: Keep, day: NaiveDate) -> Element {
     let daily = use_context::<Daily>();
     let k = &k.0;
     let scales = app.profile.read().scales(daily.settings.read().mg);
+    // The newest one says more about today than the mean of the day so far.
+    let heart = (day == today()).then(|| app.day(day).heart).flatten();
     let ready = k.readiness.get(&day);
     let night = k.night(day);
     let sleep = k.sleep_scores.get(&day);
@@ -245,7 +258,13 @@ fn Scores(k: Keep, day: NaiveDate) -> Element {
             }
             div { class: "tiles",
                 for kind in daily::tiles::chosen(&daily.settings.read().tiles) {
-                    if let Some(v) = k.histories.get(&kind).and_then(|h| h.days.get(&day)) {
+                    if let Some(heart) = heart.as_ref().filter(|_| kind == Kind::Heart) {
+                        button { key: "{kind.key()}-today", class: "tile", onclick: move |_| app.open(Screen::Kind(kind)),
+                            span { class: "tile-name", span { class: "tone-heart", Glyph { icon: Icon::Heart, size: 18 } } "{kind.name()}" }
+                            b { "{heart.value.round()}" small { " {kind.unit()}" } }
+                            span { "{heart_text(heart)}" }
+                        }
+                    } else if let Some(v) = k.histories.get(&kind).and_then(|h| h.days.get(&day)) {
                         Tile { key: "{kind.key()}", kind, value: v.value, value2: v.value2, scales,
                             usual: Usual::of(kind, &k.numbers(kind), day).ok().filter(|_| kind != Kind::BloodPressure).map(|u| (u.low, u.high)),
                             now: day == today() && kind.is_sum() }

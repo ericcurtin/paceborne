@@ -116,6 +116,7 @@ fn DayCard() -> Element {
     let mine: Vec<_> = app.activities.read().iter().filter(|a| date_of(a) == today()).cloned().collect();
     let moved: f64 = mine.iter().map(|a| a.summary.moving_s).sum();
     let meters: f64 = mine.iter().map(|a| a.summary.meters).sum();
+    let heart = day.heart.as_ref().map(|h| (h.value.round(), super::health::heart_text(h)));
     let night = day.sleep.as_ref().map(|s| s.asleep() * 60.0);
     // Without a source of steps, the day is about the week's goal of active minutes.
     let minutes = active_week(app, use_context::<Daily>());
@@ -144,6 +145,9 @@ fn DayCard() -> Element {
                         div { b { "{duration(night)}" } span { "Asleep last night" } }
                     } else if let Some(heart) = day.get(Kind::RestingHeart) {
                         div { b { "{heart.value.round()} bpm" } span { "Resting heart rate" } }
+                    }
+                    if let Some((value, text)) = heart {
+                        div { b { "{value} bpm" } span { "Heart rate {text}" } }
                     }
                 }
             }
