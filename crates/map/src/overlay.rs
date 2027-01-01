@@ -219,8 +219,8 @@ pub fn marks(camera: &Camera, way: &[(Pos, f64)], units: Units, room: f64) -> Ve
         // The very end has its own mark.
         let pos = between(a.0, b.0, part);
         let (x, y) = camera.screen(pos);
-        // On a second lap or the way back, a mark on top of another one would hide both numbers.
-        let free = taken.iter().all(|t: &(f64, f64)| (t.0 - x).hypot(t.1 - y) >= 22.0);
+        // On more laps or the way back, marks between those of the first lap would be a mess.
+        let free = taken.iter().all(|t: &(f64, f64)| (t.0 - x).hypot(t.1 - y) >= room * 0.6);
         if last.1 - want > long * 0.08 && free {
             taken.push((x, y));
             put(MarkKind::Distance(n), pos, a.0.bearing(b.0), false);
