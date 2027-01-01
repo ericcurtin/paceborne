@@ -167,7 +167,7 @@ pub fn Story() -> Element {
                         h2 { "So far" }
                         dl { class: "stats",
                             Stat { name: "Missions", value: "{heard}" }
-                            Stat { name: "Chases escaped", value: "{story.escaped}" }
+                            Stat { name: "Escapes", value: "{story.escaped}" }
                             Stat { name: "Times caught", value: "{story.caught}" }
                         }
                     }

@@ -155,7 +155,7 @@ pub fn ActivityPage(id: String) -> Element {
                         if let Some(c) = s.avg_cadence { Stat { name: "Cadence", value: "{c.round()}", unit: "/min" } }
                         if let Some(l) = step_length(&a) { Stat { name: "Step length", value: units.step(l) } }
                         if let Some(n) = s.steps { Stat { name: "Steps", value: count(i64::from(n)) } }
-                        if let Some(k) = s.kcal { Stat { name: "Energy, estimate", value: count(k.round() as i64), unit: "kcal" } }
+                        if let Some(k) = s.kcal { Stat { name: "Energy, est.", value: count(k.round() as i64), unit: "kcal" } }
                     }
                     tags::Tags { activity: a.clone() }
                     if certificate::earned(app, &a) {

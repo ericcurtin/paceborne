@@ -164,8 +164,8 @@ pub fn Extra(id: String) -> Element {
                 h2 { "Training effect" }
                 dl { class: "stats",
                     if let Some(e) = &i.effort { Stat { name: "Effort", value: "{e.score:.0}" } }
-                    if i.intensity.total() >= 1.0 { Stat { name: "Intensity minutes", value: "{i.intensity.total():.0}" } }
-                    if let Some(v) = i.vo2 { Stat { name: "VO₂ max, estimate", value: "{v.value:.0}" } }
+                    if i.intensity.total() >= 1.0 { Stat { name: "Intensity", value: "{i.intensity.total():.0}", unit: "min" } }
+                    if let Some(v) = i.vo2 { Stat { name: "VO₂ max, est.", value: "{v.value:.0}" } }
                     if let Some(v) = flat { Stat { name: "Pace on level ground", value: units.rate(sport, Some(v)), unit: units.rate_name(sport) } }
                 }
                 if let Some(e) = &i.effort { p { class: "fine",

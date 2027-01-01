@@ -98,6 +98,7 @@ small { font-size: .8125em; }
 .tab-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding-top: .25rem; }
 .section-head { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; margin-top: .5rem; }
 .section-head > .muted:last-child, .section-head > .text-button { flex: none; max-width: 100%; }
+.section-head > .text-button { margin: -.625rem -.75rem -.625rem 0; }
 .tally { flex: none; white-space: nowrap; }
 
 /* Buttons */

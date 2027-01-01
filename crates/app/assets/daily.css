@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Daily health */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.section-head.sub { margin: .25rem .25rem .625rem; align-items: center; }
+.section-head.sub { margin: .25rem 0 .625rem; align-items: center; }
 .card.form + .section-head.sub { margin-top: 1.25rem; }
 .big.mid { font-size: 2rem; padding-bottom: .25rem; }
 .big.mid small { font-size: .5em; }
@@ -398,6 +398,7 @@ textarea { resize: vertical; line-height: 1.45; }
 .icon-button.down .glyph { transform: rotate(-90deg); }
 
 .rows + .rows { margin-top: .75rem; }
+.columns > div > .rows + .rows, .screen > .rows + .rows, .card > .rows + .rows { margin-top: 0; }
 .rows + .fine { margin: .625rem .25rem 0; }
 .rows.inside { box-shadow: none; background: var(--sunk); }
 .row.out .badge { opacity: .5; }

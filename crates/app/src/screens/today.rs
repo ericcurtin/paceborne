@@ -140,7 +140,13 @@ fn DayCard() -> Element {
                     }
                 }
                 div { class: "hero-side",
-                    div { b { if moved > 0.0 { "{duration(moved)}" } else { "Not yet" } } span { "Recorded today" } }
+                    if moved > 0.0 {
+                        div { b { "{duration(moved)}" } span { "Recorded today" } }
+                    } else if let Some(left) = steps.map(|s| f64::from(profile.goals.steps) - s).filter(|l| *l >= 1.0) {
+                        div { b { "{count(left.round() as i64)}" } span { "Steps to your goal" } }
+                    } else if steps.is_none() && goal > minutes {
+                        div { b { "{(goal - minutes).ceil() as u32} min" } span { "To your week's goal" } }
+                    }
                     if meters > 0.0 {
                         div { b { "{profile.units.distance_named(meters)}" } span { "Distance" } }
                     }

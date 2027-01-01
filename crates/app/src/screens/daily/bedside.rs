@@ -173,7 +173,7 @@ fn Evening(changed: EventHandler<()>) -> Element {
     };
     let wake = b.alarm.or(s.wake).unwrap_or(7 * 60);
     let chosen = WINDOWS.iter().position(|w| *w == b.window_min).unwrap_or(0);
-    let names = WINDOWS.map(|w| if w == 0 { "At the time".to_string() } else { format!("{w} min") }).to_vec();
+    let names = WINDOWS.map(|w| if w == 0 { "On time".to_string() } else { format!("{w} min") }).to_vec();
     rsx! {
         section { class: "card form",
             div { class: "rows",
