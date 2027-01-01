@@ -354,7 +354,8 @@ fn attribute(name: &str, value: &[TokenTree], component: bool) -> TokenStream {
     if let [one] = value {
         if string(one).is_some() {
             return match literal_unnoted(one) {
-                Some(text) if component && (text.holes.is_empty() || !text.has_words()) => same(),
+                Some(text) if component && !text.has_words() && text.holes.len() < 2 => same(),
+                Some(text) if component && text.holes.is_empty() => same(),
                 _ => literal(one).map_or_else(same, |(_, tokens)| tokens),
             };
         }

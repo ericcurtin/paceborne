@@ -705,7 +705,7 @@
 >Faster
 	>Plus vite
 >Go faster: {1} s
-	>Plus vite : {1} s
+	>Plus vite : {1} s
 >It is {1} away
 	>Il est à {1}
 >Slower
@@ -2162,10 +2162,12 @@ Best of all
 	Record général
 Best power by time
 	Meilleure puissance par durée
+Best so far: {1}
+	Record : {1}
 Best times, longest and highest
 	Meilleurs temps, le plus long et le plus haut
 Best: {1}, {2}
-	Record : {1}, {2:low}
+	Record : {1}, {2:low}
 Better estimates of distance from steps and of energy. Leave out what you like; it can be changed later in Settings.
 	De meilleures estimations de la distance d’après les pas, et de l’énergie. Laisse de côté ce que tu veux ; tu pourras le modifier plus tard dans les réglages.
 Better reception, more broadcasts.
@@ -3167,7 +3169,7 @@ Counts steps while you record: in tunnels, under trees and on a treadmill.
 Counts the hours since you last ate
 	Compte les heures depuis ton dernier repas
 Counts your steps: all day, and in tunnels and on a treadmill while you record.
-	Compte tes pas : toute la journée, et dans les tunnels et sur le tapis pendant l’enregistrement.
+	Compte tes pas : toute la journée, et dans les tunnels et sur le tapis pendant l’enregistrement.
 Courgette, boiled
 	Courgette, cuite
 Couscous, cooked
@@ -5269,7 +5271,7 @@ How far back it goes. A year can take some minutes the first time.
 How far did I run this month?
 	How far did I run this month?
 How far, how fast, how you slept, in your own words
-	Quelle distance, quelle vitesse, quel sommeil, avec tes propres mots
+	Quelle distance, quelle vitesse, quel sommeil : demande en anglais
 How fast could I run 10 km now?
 	How fast could I run 10 km now?
 How fast the red cells sink in a tube. A slow and general sign of inflammation.
@@ -10411,7 +10413,7 @@ Still learning about you
 Still looking. Keep still.
 	Recherche toujours en cours. Ne bouge pas.
 Still recording. Finished?
-	Toujours en cours. Terminé ?
+	Toujours en cours. Terminé ?
 Stomach pain
 	Mal de ventre
 Stone of the start
@@ -13317,7 +13319,7 @@ What you and the people you follow share stands here. Open one of your activitie
 What you are good at
 	Tes points forts
 What you ate, for example: two eggs, 80 g oats and a banana
-	Ce que tu as mangé, par exemple : deux œufs, 80 g de flocons d’avoine et une banane
+	Ce que tu as mangé, par exemple : deux œufs, 80 g de flocons d’avoine et une banane
 What you could run now
 	Ce que tu pourrais courir maintenant
 What you delete, crop, divide or join can be brought back from here.

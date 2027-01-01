@@ -25,7 +25,7 @@ use paceborne_drive::{
     targets::{subjects, Measure, Subject},
 };
 use paceborne_formats::time::clock as read_clock;
-use paceborne_words::{rsx, Dated};
+use paceborne_words::{rsx, say, Dated, Lang};
 
 const TIMES: [(&str, u64); 4] = [("2 weeks", 14), ("1 month", 30), ("2 months", 61), ("3 months", 91)];
 /// The powers and distances that people talk about. The rest is there on demand.
@@ -138,8 +138,13 @@ pub fn BeatPage() -> Element {
     let row = |s: &Subject| {
         let (day, best) = s.best()?;
         let key = s.key.clone();
+        // "From" before a person and before a day are two words in other languages.
+        let since = match paceborne_words::chosen() {
+            Lang::English => format!("From {}", day_inside(day)),
+            _ => say!("Best so far: {}", day_inside(day)),
+        };
         Some(
-            rsx! { Row { key: "{s.key}", icon: if s.key.starts_with("segment:") { Icon::Flag } else { Icon::Clock }, title: "{s.name}", text: "From {day_inside(day)}", value: s.text(best, units), onclick: move |()| chosen.set(Some(key.clone())) } },
+            rsx! { Row { key: "{s.key}", icon: if s.key.starts_with("segment:") { Icon::Flag } else { Icon::Clock }, title: "{s.name}", text: since, value: s.text(best, units), onclick: move |()| chosen.set(Some(key.clone())) } },
         )
     };
     rsx! {

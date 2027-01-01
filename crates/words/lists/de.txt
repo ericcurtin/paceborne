@@ -2162,6 +2162,8 @@ Best of all
 	Beste Zeit von allen
 Best power by time
 	Beste Leistung nach Zeit
+Best so far: {1}
+	Bisher am besten: {1}
 Best times, longest and highest
 	Beste Zeiten, am längsten und am höchsten
 Best: {1}, {2}
@@ -5269,7 +5271,7 @@ How far back it goes. A year can take some minutes the first time.
 How far did I run this month?
 	How far did I run this month?
 How far, how fast, how you slept, in your own words
-	Wie weit, wie schnell, wie geschlafen, in deinen eigenen Worten
+	Wie weit, wie schnell, wie geschlafen: frag auf Englisch
 How fast could I run 10 km now?
 	How fast could I run 10 km now?
 How fast the red cells sink in a tube. A slow and general sign of inflammation.

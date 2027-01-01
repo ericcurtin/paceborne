@@ -14,7 +14,7 @@ use dioxus::prelude::*;
 use paceborne_core::{edit::BY_STEPS, recorder::step_length, splits::calories, units::count, Activity, Sport, Summary};
 use paceborne_health::found::{Found, Least};
 use paceborne_store::Profile;
-use paceborne_words::rsx;
+use paceborne_words::{chosen, rsx, Lang};
 
 const MIN: i64 = 60_000;
 /// Who has just stopped may go on.
@@ -158,7 +158,7 @@ fn Change(found: Found, onclose: EventHandler<()>, onkeep: EventHandler<Kept>) -
                     }
                 }
             }
-            Stepper { label: "Began at", text: "From {clock(k.from_ms)}",
+            Stepper { label: "Began at", text: if chosen() == Lang::English { format!("From {}", clock(k.from_ms)) } else { clock(k.from_ms) },
                 onstep: move |d: i32| { let mut k = kept.write(); k.from_ms = (k.from_ms + i64::from(d) * MIN).min(k.to_ms - 5 * MIN); } }
             Stepper { label: "Ended at", text: "To {clock(k.to_ms)}",
                 onstep: move |d: i32| {
