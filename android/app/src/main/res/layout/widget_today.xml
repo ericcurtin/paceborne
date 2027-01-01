@@ -7,8 +7,8 @@
     android:clipToOutline="true"
     android:gravity="center_vertical"
     android:orientation="vertical"
-    android:paddingHorizontal="16dp"
-    android:paddingVertical="10dp">
+    android:paddingHorizontal="12dp"
+    android:paddingVertical="12dp">
     <LinearLayout
         android:id="@+id/values"
         android:layout_width="match_parent"
@@ -19,10 +19,13 @@
         <LinearLayout
             android:id="@+id/steps_box"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1.2"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1.1"
+            android:background="@drawable/widget_sunk"
+            android:gravity="center_vertical"
             android:orientation="vertical"
-            android:paddingEnd="6dp">
+            android:paddingHorizontal="9dp">
             <TextView
                 android:id="@+id/steps"
                 style="@style/Big"
@@ -42,10 +45,13 @@
         <LinearLayout
             android:id="@+id/sleep_box"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1.15"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1.1"
+            android:background="@drawable/widget_sunk"
+            android:gravity="center_vertical"
             android:orientation="vertical"
-            android:paddingEnd="6dp">
+            android:paddingHorizontal="9dp">
             <TextView
                 android:id="@+id/sleep"
                 style="@style/Big"
@@ -65,10 +71,13 @@
         <LinearLayout
             android:id="@+id/readiness_box"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1.05"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/widget_sunk"
+            android:gravity="center_vertical"
             android:orientation="vertical"
-            android:paddingEnd="6dp">
+            android:paddingHorizontal="9dp">
             <TextView
                 android:id="@+id/readiness"
                 style="@style/Big"
@@ -88,9 +97,12 @@
         <LinearLayout
             android:id="@+id/water_box"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="0.8"
-            android:orientation="vertical">
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/widget_sunk"
+            android:gravity="center_vertical"
+            android:orientation="vertical"
+            android:paddingHorizontal="9dp">
             <TextView
                 android:id="@+id/water"
                 style="@style/Big"
@@ -112,8 +124,9 @@
         android:id="@+id/week_box"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:gravity="center_vertical">
+        android:layout_marginTop="10dp"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="2dp">
         <TextView
             android:id="@+id/week"
             style="@style/Small"
@@ -136,7 +149,6 @@
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:layout_marginTop="10dp"
-        android:layout_marginBottom="4dp"
         android:background="@drawable/widget_sunk"
         android:gravity="center_vertical"
         android:paddingHorizontal="12dp">
