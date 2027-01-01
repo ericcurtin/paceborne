@@ -16,6 +16,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.CancellationSignal
 import android.os.Process
+import android.view.ViewGroup
 import android.webkit.WebView
 import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -61,6 +62,7 @@ abstract class MainActivity : WryActivity() {
     private var saving: String? = null
     private lateinit var firstFrame: FirstFrame
     private var page: WebView? = null
+    private var density = 0
 
     private val place = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val to = result.data?.data
@@ -73,6 +75,7 @@ abstract class MainActivity : WryActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         firstFrame = FirstFrame(this)
+        density = resources.configuration.densityDpi
         thread(name = "voices") { App.unpackVoices(applicationContext) }
         Bridge.activity = this
         Native.attach(filesDir.path, Bridge::class.java)
@@ -192,6 +195,20 @@ abstract class MainActivity : WryActivity() {
         val dark = newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         Bridge.bars(dark)
         textSize(newConfig.fontScale)
+        if (newConfig.densityDpi != density) {
+            density = newConfig.densityDpi
+            page?.let(::measureAgain)
+        }
+    }
+
+    /** The web view takes a new display size setting over only when its own size changes. */
+    private fun measureAgain(webView: WebView) {
+        val height = webView.height
+        webView.layoutParams = webView.layoutParams.apply { this.height = height - 1 }
+        webView.postDelayed({
+            webView.layoutParams = webView.layoutParams.apply { this.height = ViewGroup.LayoutParams.MATCH_PARENT }
+            ViewCompat.requestApplyInsets(webView)
+        }, 100)
     }
 
     override fun onDestroy() {
