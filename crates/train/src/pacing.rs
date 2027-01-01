@@ -114,7 +114,9 @@ impl Pacer {
     /// A new place on the way, at a second of the recording.
     pub fn update(&mut self, now: f64, meters: f64) {
         if self.from.is_none() || (meters < LINE && self.at < LINE) {
-            self.from = Some((now, self.planned(meters)));
+            let planned = self.planned(meters);
+            // A late first position near the start is no way joined later.
+            self.from = Some(if meters < 2.0 * MARK { (now - planned, 0.0) } else { (now, planned) });
         }
         (self.at, self.now) = (meters, now);
     }
@@ -184,6 +186,9 @@ mod tests {
         let mut pacer = Pacer::new(Sport::Run, &way, 1200.0).unwrap();
         pacer.update(10.0, 1000.0);
         pacer.update(310.0, 2000.0);
+        let mut late = Pacer::new(Sport::Run, &way, 1200.0).unwrap();
+        late.update(20.0, 60.0);
+        assert!(late.against().is_some_and(|a| a.goal_s == 1200.0 && a.ahead.abs() < 0.1));
         let now = pacer.against().unwrap();
         assert!(now.ahead.abs() < 0.1 && (now.goal_s - 900.0).abs() < 0.1 && (now.likely.unwrap() - 900.0).abs() < 0.1);
         assert!(Pacer::new(Sport::Run, &[], 1200.0).is_none());

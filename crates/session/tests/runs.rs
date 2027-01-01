@@ -440,7 +440,8 @@ fn a_route_is_run_by_the_plan() {
     let way = host.session.state().way.unwrap();
     assert!(way.finished && (way.plan.unwrap().ahead - 94.0).abs() < 15.0, "{way:?}");
     let said = |host: &Host| -> Vec<String> {
-        host.effects.iter().filter_map(|e| if let Effect::Cue(c) = e { Some(c.join(" ")) } else { None }).collect()
+        let clips = |e: &Effect| if let Effect::Cue(c) | Effect::Turn(c) = e { Some(c.join(" ")) } else { None };
+        host.effects.iter().filter_map(clips).collect()
     };
     let heard = said(&host);
     assert!(heard.iter().any(|c| c.contains("distance") && c.contains("ahead-by")), "{heard:?}");
