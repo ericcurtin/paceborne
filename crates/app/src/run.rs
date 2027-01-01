@@ -21,6 +21,15 @@ use paceborne_tracker::{
     Host, Launch, Status,
 };
 use std::{collections::BTreeSet, time::Duration};
+use tokio::sync::Notify;
+
+/// Wakes `follow`, which otherwise asks for nothing.
+static STIR: Notify = Notify::const_new();
+
+/// To be called when a recording may be there or the screen is seen again.
+pub fn stir() {
+    STIR.notify_one();
+}
 
 /// What was chosen on the start screen.
 #[derive(Clone, Debug, PartialEq)]
@@ -231,9 +240,14 @@ pub fn begin_plan(mut app: App, plan: Plan) -> bool {
         }
     };
     app.live.set(None);
-    app.link.set(Some(link));
+    join(app, link);
     app.open(Screen::Live);
     true
+}
+
+fn join(mut app: App, link: Link) {
+    app.link.set(Some(link));
+    stir();
 }
 
 fn there(app: App) -> Link {
@@ -247,24 +261,27 @@ pub fn tell(mut app: App, ask: Ask) {
     }
 }
 
-/// Throws the run away. A run in this process answers also when it is closed, so nobody asks it again.
+/// Throws the recording away. From this moment on nothing in the app speaks of it.
 pub fn discard(mut app: App) {
-    tell(app, Ask::Discard);
-    if matches!(&*app.link.peek(), Some(Link::Here(_))) {
-        app.link.set(None);
-        app.live.set(None);
+    let link = app.link.peek().clone();
+    let heard = link.is_some_and(|l| (0..2).any(|_| l.ask(&Ask::Discard).is_some()));
+    app.link.set(None);
+    app.live.set(None);
+    if !heard && !*app.sample.peek() && Host::discard_left(&app.dir()).is_err() {
+        app.warn("The recording could not be deleted.");
     }
+    app.reload();
 }
 
 /// Goes on with a run after the system ended its process, or after the phone was switched off.
-pub fn resume(mut app: App) {
+pub fn resume(app: App) {
     if system::IS_ANDROID {
         system::act("resume");
-        app.link.set(Some(there(app)));
+        join(app, there(app));
     } else if let Ok(Some(host)) = Host::resume(&app.dir()) {
         #[cfg(target_os = "ios")]
         crate::ios::choose(&app.profile.peek());
-        app.link.set(Some(Link::Here(crate::sim::run(host, &app.profile.peek().sensors, false))));
+        join(app, Link::Here(crate::sim::run(host, &app.profile.peek().sensors, false)));
     }
 }
 
@@ -285,17 +302,20 @@ pub async fn follow(mut app: App) {
     }
     let mut silent = 0;
     loop {
-        tokio::time::sleep(Duration::from_millis(if *app.awake.peek() { 500 } else { 2000 })).await;
-        let Some(link) = app.link.peek().clone() else {
+        if !*app.awake.peek() || app.link.peek().is_none() {
             silent = 0;
-            continue;
-        };
-        if !*app.awake.peek() {
+            STIR.notified().await;
             continue;
         }
+        tokio::time::sleep(Duration::from_millis(500)).await;
+        let Some(link) = app.link.peek().clone() else { continue };
         let closed = link.is_closed();
         // The socket answers at once, but a busy phone may take its time.
         let status = tokio::task::spawn_blocking(move || link.ask(&Ask::Status)).await.ok().flatten();
+        // Thrown away while the answer was on its way.
+        if app.link.peek().is_none() {
+            continue;
+        }
         match status {
             Some(status) => {
                 silent = 0;

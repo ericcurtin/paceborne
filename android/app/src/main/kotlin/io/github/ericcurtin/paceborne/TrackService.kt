@@ -43,6 +43,9 @@ class TrackService : Service(), LocationListener, SensorEventListener {
     private var pulse: Pulse? = null
     private var running = false
     private var listening = false
+
+    /** The newest request that was carried out. */
+    private var last = 0
     private var shown = ""
     private var pressed = 0L
 
@@ -67,11 +70,16 @@ class TrackService : Service(), LocationListener, SensorEventListener {
             return START_NOT_STICKY
         }
         handler.post {
+            last = startId
             when (action) {
-                "begin" -> if (!running) start(Native.begin(filesDir.path))
+                "begin" -> {
+                    // One that was thrown away or has ended makes room at once.
+                    if (running && Native.room()) close()
+                    if (!running) start(Native.begin(filesDir.path))
+                }
                 "resume" -> if (!running) start(Native.resume(filesDir.path))
-                "go" -> Native.command("resume")
-                else -> Native.command(action)
+                // A button of a notification whose recording is over.
+                else -> if (running) Native.command(if (action == "go") "resume" else action) else finish()
             }
             if (running && full) listen()
             if (running && !full) interrupted(this)
@@ -104,10 +112,7 @@ class TrackService : Service(), LocationListener, SensorEventListener {
 
     @SuppressLint("WakelockTimeout")
     private fun start(ready: Boolean) {
-        if (!ready) {
-            stopSelf()
-            return
-        }
+        if (!ready) return finish()
         running = true
         wake.acquire()
         getSystemService(NotificationManager::class.java).cancel(ALERT_ID)
@@ -255,13 +260,14 @@ class TrackService : Service(), LocationListener, SensorEventListener {
 
     private fun finish() {
         close()
-        stopForeground(STOP_FOREGROUND_REMOVE)
-        stopSelf()
+        // Not when the next recording was asked for in the meantime.
+        if (stopSelfResult(last)) stopForeground(STOP_FOREGROUND_REMOVE)
     }
 
     private fun close() {
         if (!running) return
         running = false
+        handler.removeCallbacks(second)
         getSystemService(LocationManager::class.java).removeUpdates(this)
         getSystemService(SensorManager::class.java).unregisterListener(this)
         sensors?.close()

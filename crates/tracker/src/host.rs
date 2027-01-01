@@ -605,6 +605,21 @@ impl Host {
         lock(&self.inner).closed
     }
 
+    /// Lets the next run begin: one that was thrown away is over, one that has ended is saved without
+    /// the rest of its last scene. False while a run is on.
+    pub fn make_room(&self, ms: i64) -> bool {
+        let mut inner = lock(&self.inner);
+        if inner.closed {
+            return true;
+        }
+        if inner.ended_ms.is_none() {
+            return false;
+        }
+        inner.session.close_story();
+        drop(inner);
+        self.close(ms).is_ok()
+    }
+
     /// Throws the run away.
     pub fn discard(&self) {
         lock(&self.player).stop();
@@ -933,6 +948,25 @@ mod tests {
         host.pressed(ms, 2, Headset::Music);
         assert_eq!(stopped(), Some(false));
         host.discard();
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_run_that_is_over_makes_room() {
+        let dir = folder("room");
+        let mut ms = 1_760_000_000_000;
+        let host = Host::begin(&dir, plan(), ms).unwrap();
+        host.command(ms, Command::Start);
+        go(&host, &mut ms, 200);
+        assert!(!host.make_room(ms), "it is on");
+        host.command(ms, Command::Finish);
+        assert!(host.make_room(ms) && !Host::is_waiting(&dir));
+        assert_eq!(Store::open(&dir).unwrap().activities().unwrap().len(), 1);
+        let host = Host::begin(&dir, Plan::default(), ms).unwrap();
+        host.command(ms, Command::Start);
+        host.discard();
+        assert!(host.make_room(ms) && !Host::is_waiting(&dir));
+        assert_eq!(Store::open(&dir).unwrap().activities().unwrap().len(), 1);
         std::fs::remove_dir_all(dir).unwrap();
     }
 

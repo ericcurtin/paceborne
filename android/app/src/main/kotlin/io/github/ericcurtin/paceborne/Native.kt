@@ -31,6 +31,9 @@ object Native {
     /** Begins the run that the screen has written to the data folder. */
     @JvmStatic external fun begin(dir: String): Boolean
 
+    /** Puts a run away that was thrown away or has ended. False when one is still on. */
+    @JvmStatic external fun room(): Boolean
+
     /** Goes on with a run that was cut off. */
     @JvmStatic external fun resume(dir: String): Boolean
 

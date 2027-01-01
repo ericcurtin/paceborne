@@ -75,6 +75,15 @@ extern "system" fn Java_io_github_ericcurtin_paceborne_Native_begin<'a>(
 }
 
 #[no_mangle]
+extern "system" fn Java_io_github_ericcurtin_paceborne_Native_room(_: JNIEnv, _: JClass) -> jboolean {
+    let free = safe(false, || host().is_none_or(|h| h.make_room(now_ms())));
+    if free {
+        *HOST.lock().unwrap_or_else(PoisonError::into_inner) = None;
+    }
+    jboolean::from(free)
+}
+
+#[no_mangle]
 extern "system" fn Java_io_github_ericcurtin_paceborne_Native_resume<'a>(
     mut env: JNIEnv<'a>,
     _: JClass<'a>,

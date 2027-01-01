@@ -364,6 +364,7 @@ async fn listen(
             lock.seen(resumed);
             app.awake.set(resumed);
             if resumed {
+                run::stir();
                 app.phone.set(system::phone());
                 app.reload();
                 crate::night::take_in(app);
