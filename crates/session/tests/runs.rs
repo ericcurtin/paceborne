@@ -454,6 +454,23 @@ fn a_route_is_run_by_the_plan() {
 }
 
 #[test]
+fn reminds_to_drink() {
+    let cues = CueSettings { drink: Some(15), every: Every::Never, ..CueSettings::default() };
+    let mut host = Host::new(Plan { cues, ..Plan::default() });
+    host.command(Command::Start);
+    let drinks = |host: &Host| {
+        host.effects.iter().filter(|e| matches!(e, Effect::Cue(c) if c.contains(&"drink".to_string()))).count()
+    };
+    host.go(890, 3.0);
+    assert_eq!(drinks(&host), 0);
+    host.go(20, 3.0);
+    assert_eq!(drinks(&host), 1);
+    assert!(host.session.state().notices.iter().any(|(_, n)| *n == Notice::Drink));
+    host.go(900, 3.0);
+    assert_eq!(drinks(&host), 2);
+}
+
+#[test]
 fn a_segment_is_raced_against_another_person() {
     let start = Pos::new(46.0, 7.0);
     let line = [start, start.moved(200.0, 600.0)];

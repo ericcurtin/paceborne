@@ -357,6 +357,7 @@ fn notice(n: &Notice, units: Units) -> Option<String> {
             format!("New page: {}", library().codex.iter().find(|p| p.id == *page).map_or(page.as_str(), |p| &p.title))
         }
         Notice::TurnRound => "Turn round here".into(),
+        Notice::Drink => "Time to drink".into(),
         Notice::Lap(n, meters, seconds) => format!("Lap {n}: {} in {}", units.distance_named(*meters), clock(*seconds)),
     })
 }

@@ -33,6 +33,8 @@ pub struct CueSettings {
     pub heart: bool,
     /// Start, pause, satellites and sensors.
     pub events: bool,
+    /// Minutes from one reminder to drink to the next.
+    pub drink: Option<u16>,
     pub loud: Loud,
     pub music: Music,
     pub coach: Coach,
@@ -101,6 +103,7 @@ impl Default for CueSettings {
             split: false,
             heart: false,
             events: true,
+            drink: None,
             loud: Loud::default(),
             music: Music::None,
             coach: Coach::Recorded,
@@ -427,6 +430,7 @@ pub fn all() -> Vec<String> {
             "arrived",
             "off-route",
             "back-on-route",
+            "drink",
         ],
     );
     out

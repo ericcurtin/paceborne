@@ -79,6 +79,9 @@ const PACES: [(&str, Every); 5] = [
     ("10 min", Every::Minutes(10.0)),
 ];
 
+const DRINKS: [(&str, Option<u16>); 5] =
+    [("Never", None), ("15 min", Some(15)), ("20 min", Some(20)), ("30 min", Some(30)), ("45 min", Some(45))];
+
 #[component]
 pub fn SettingsPage() -> Element {
     let app = use_context::<App>();
@@ -128,6 +131,13 @@ pub fn SettingsPage() -> Element {
                         div { class: "chips wrap",
                             for (name, every) in PACES {
                                 button { key: "{name}", class: "chip", style: "padding-left:1rem", "aria-pressed": "{cues.every == every}", onclick: move |_| app.set(|p| p.cues.every = every), "{name}" }
+                            }
+                        }
+                    }
+                    div { class: "field", span { "Remind you to drink" }
+                        div { class: "chips wrap",
+                            for (name, drink) in DRINKS {
+                                button { key: "{name}", class: "chip", style: "padding-left:1rem", "aria-pressed": "{cues.drink == drink}", onclick: move |_| app.set(|p| p.cues.drink = drink), "{name}" }
                             }
                         }
                     }

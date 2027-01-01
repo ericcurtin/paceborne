@@ -343,6 +343,7 @@ pub enum Notice {
     Lap(usize, f64, f64),
     /// Half of a way there and back.
     TurnRound,
+    Drink,
 }
 
 /// An exercise, and the second of motion at which it ends. Without a key it is a rest,
@@ -428,6 +429,8 @@ pub struct Session {
     /// Clips that wait until the story is silent, and since when.
     waiting: Option<(f64, Clips)>,
     next_cue: f64,
+    /// The reminders to drink so far.
+    drinks: u32,
     last_cue: (f64, f64),
     had_heart: bool,
     goal_said: (bool, bool),
@@ -474,6 +477,7 @@ impl Session {
                 Every::Long(n) => n.max(0.1),
                 Every::Minutes(n) => n.max(0.5),
             },
+            drinks: 0,
             last_cue: (0.0, 0.0),
             had_heart: false,
             goal_said: (false, false),
@@ -858,6 +862,7 @@ impl Session {
         self.race_on(&live, out);
         self.goal(&live, out);
         self.regular(&live);
+        self.drink(&live, out);
     }
 
     /// How much of a goal is done, and all of it.
@@ -919,6 +924,18 @@ impl Session {
             clips.extend(self.pacer.as_ref().and_then(Pacer::against).map(|p| cues::gap(p.ahead)).unwrap_or_default());
         }
         self.wait(clips);
+    }
+
+    /// Thirst goes on while the runner stands, so this counts the breaks too. A long break is one reminder.
+    fn drink(&mut self, live: &Live, out: &mut Vec<Effect>) {
+        let Some(minutes) = self.plan.cues.drink.filter(|m| *m > 0) else { return };
+        let due = (live.elapsed_s / 60.0 / f64::from(minutes)) as u32;
+        if due > self.drinks {
+            self.drinks = due;
+            self.notice(Notice::Drink);
+            self.wait(cues::one("drink"));
+            out.push(Effect::Buzz(Buzz::Short));
+        }
     }
 
     fn guide_said(&mut self, said: Vec<Say>) {

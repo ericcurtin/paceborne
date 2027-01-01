@@ -17,11 +17,11 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 |---|---|
 | done | 475 |
 | partial | 18 |
-| planned | 21 |
+| planned | 22 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
-| **total** | **554** |
+| **total** | **555** |
 
 Nothing in Paceborne costs money.
 
@@ -46,6 +46,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Pace target with alerts above, in and below the range | Spoken and vibrating pace guard | done |  |
 | Heart-rate zone target with alerts | Zone guard from any connected heart-rate source | done | Used on Android and Linux with a heart-rate strap (a pretended one) |
 | Spoken cues for time, distance, pace and splits | Choice of what is said and how often | done | Choice of what is said and how often; heard on a phone |
+| Reminder to drink | Every 15 to 45 minutes of a recording: spoken, shown and vibrating | planned |  |
 | Half-way notice | Cue at half of the time or distance goal | done | Heard in the app |
 | Spoken start, pause and stop | Part of the audio cues | done | Part of the audio cues, heard on a phone |
 | Live map while recording | Map page of the live screen | done |  |
