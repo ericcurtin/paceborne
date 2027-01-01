@@ -26,6 +26,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import dev.dioxus.main.WryActivity
 import java.io.File
+import kotlin.math.roundToInt
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -57,6 +58,7 @@ abstract class MainActivity : WryActivity() {
     }
 
     private var saving: String? = null
+    private var page: WebView? = null
 
     private val place = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val to = result.data?.data
@@ -87,6 +89,8 @@ abstract class MainActivity : WryActivity() {
             onBackPressedDispatcher.onBackPressed()
             isEnabled = true
         }
+        page = webView
+        textSize(resources.configuration.fontScale)
         webView.setBackgroundColor(Color.TRANSPARENT)
         webView.isVerticalScrollBarEnabled = false
         webView.overScrollMode = WebView.OVER_SCROLL_NEVER
@@ -102,6 +106,13 @@ abstract class MainActivity : WryActivity() {
             Native.event(JSONObject().put("insets", json).toString())
             WindowInsetsCompat.CONSUMED
         }
+    }
+
+    /** All sizes of the page follow its text size. With the zoom of the web view alone, words grow and their boxes do not. */
+    private fun textSize(scale: Float) {
+        val settings = page?.settings ?: return
+        settings.textZoom = 100
+        settings.defaultFontSize = (16 * scale).roundToInt()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -158,11 +169,13 @@ abstract class MainActivity : WryActivity() {
         super.onConfigurationChanged(newConfig)
         val dark = newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         Bridge.bars(dark)
+        textSize(newConfig.fontScale)
     }
 
     override fun onDestroy() {
         super.onDestroy()
         Bridge.activity = null
+        page = null
         // The web view cannot start twice in one process. The recording has a process of its own.
         if (isFinishing) Process.killProcess(Process.myPid())
     }
