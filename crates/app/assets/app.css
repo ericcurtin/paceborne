@@ -62,7 +62,9 @@ small { font-size: .8125em; }
 
 /* Frame */
 .shell { height: 100%; display: flex; flex-direction: column-reverse; padding: 0 var(--right) 0 var(--left); }
-.page { flex: 1; min-height: 0; background: var(--page); overflow-y: auto; overflow-x: hidden; padding: calc(var(--top) + .75rem) 1rem calc(2rem + var(--keyboard)); scrollbar-width: none; }
+.page { flex: 1; min-height: 0; background: var(--page); overflow-y: auto; overflow-x: hidden; padding: calc(var(--top) + .75rem) 1rem 2rem; scroll-padding: calc(var(--top) + .5rem) 0 1rem; scrollbar-width: none; }
+/* While the keyboard is open, everything stays above it. */
+.typing .shell { height: calc(100% - var(--keyboard) - var(--bottom)); }
 .page::-webkit-scrollbar { display: none; }
 .screen { display: flex; flex-direction: column; gap: 1rem; max-width: 46rem; margin: 0 auto; animation: rise .22s ease-out; }
 /* The first page as it was last seen, until the page itself is there. */
@@ -297,7 +299,7 @@ table.plain th small { display: block; font-weight: 400; }
 .welcome .locked { align-items: center; justify-content: center; text-align: center; gap: 1rem; }
 .locked .form { width: 100%; max-width: 20rem; text-align: left; }
 .push { margin-top: auto; }
-.shade { position: fixed; inset: 0; z-index: 5; background: rgb(8 11 15 / .5); display: flex; align-items: flex-end; justify-content: center; animation: dim .15s; }
+.shade { position: fixed; inset: 0 0 var(--keyboard); z-index: 5; background: rgb(8 11 15 / .5); display: flex; align-items: flex-end; justify-content: center; animation: dim .15s; }
 @keyframes dim { from { opacity: 0; } }
 .sheet { width: 100%; max-width: 34rem; max-height: 88%; overflow-y: auto; background: var(--page); border-radius: 26px 26px 0 0; padding: 1.5rem 1.25rem calc(1.25rem + var(--bottom)); display: flex; flex-direction: column; gap: 1rem; animation: up .22s ease-out; }
 @keyframes up { from { transform: translateY(2rem); opacity: .4; } }
@@ -459,8 +461,8 @@ table.plain th small { display: block; font-weight: 400; }
 
 /* One start button is enough, and there is a way back. */
 @media (max-width: 43.99rem), (max-width: 51.99rem) and (min-height: 30.01rem) {
-  .is-start .nav { display: none; }
-  .is-start .page { padding-bottom: calc(2rem + var(--bottom) + var(--keyboard)); }
+  .is-start .nav, .typing .nav { display: none; }
+  .is-start .page { padding-bottom: calc(2rem + var(--bottom)); }
   .is-start .dock { padding-bottom: calc(1.25rem + var(--bottom)); }
 }
 
@@ -551,9 +553,10 @@ table.plain th small { display: block; font-weight: 400; }
 .shell::after { content: ""; position: fixed; inset: 0 0 auto; height: var(--top); background: var(--page); pointer-events: none; z-index: 3; }
 /* The main button of a long page stays in reach. */
 .dock { position: sticky; bottom: 0; z-index: 1; margin: 0 -1rem; padding: 1.25rem 1rem 1.25rem; background: linear-gradient(transparent, var(--page) 1.125rem); }
-.page:has(.dock) { padding-bottom: var(--keyboard); }
+.page:has(.dock) { padding-bottom: 0; scroll-padding-bottom: 6.5rem; }
 body:has(.dock) .toast { bottom: calc(var(--nav) + var(--bottom) + 6rem); }
 @media (min-width: 52rem) { body:has(.dock) .toast { bottom: 6rem; } }
+.typing body .toast { bottom: calc(var(--keyboard) + var(--bottom) + 1rem); }
 
 /* Large text: side by side becomes one below the other. */
 @media (max-width: 22rem) { .hero { flex-direction: column; align-items: stretch; } .hero .ring { align-self: center; } }

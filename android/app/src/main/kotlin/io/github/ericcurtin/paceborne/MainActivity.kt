@@ -37,6 +37,10 @@ import kotlin.math.roundToInt
 import org.json.JSONArray
 import org.json.JSONObject
 
+/** Brings the field that is being filled in above the keyboard. */
+private const val SHOW_FIELD = "{ const field = document.activeElement;" +
+    "if (field?.matches('input, textarea')) field.scrollIntoView({ block: 'nearest' }); }"
+
 /** The screen itself. "MainActivity" is one of its symbols in the manifest and can be switched off. */
 class Screen : MainActivity()
 
@@ -72,6 +76,7 @@ abstract class MainActivity : WryActivity() {
     private lateinit var firstFrame: FirstFrame
     private var page: WebView? = null
     private var density = 0
+    private var keyboard = 0
 
     private val place = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val to = result.data?.data
@@ -158,7 +163,9 @@ abstract class MainActivity : WryActivity() {
         val style = sizes.entries.joinToString("") { (name, size) ->
             "document.documentElement.style.setProperty('--$name', '${size}px');"
         }
-        page?.evaluateJavascript(style, null)
+        val typing = "document.documentElement.classList.toggle('typing', ${keys.bottom > bars.bottom});"
+        page?.evaluateJavascript(style + typing + if (keys.bottom > keyboard) SHOW_FIELD else "", null)
+        keyboard = keys.bottom
         Native.event(JSONObject().put("insets", JSONObject(sizes)).toString())
     }
 
