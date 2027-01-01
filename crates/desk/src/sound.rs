@@ -9,7 +9,7 @@ use std::{
         Arc, Mutex, PoisonError,
     },
     thread,
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 pub const RATE: u32 = 48_000;
@@ -17,6 +17,10 @@ pub const RATE: u32 = 48_000;
 const BLOCK: usize = RATE as usize / 10 * 2;
 
 const TRIES: usize = 3;
+/// A device that played this long counts as a good one.
+const GOOD: Duration = Duration::from_secs(2);
+/// Blocks without sound before the device is tried again: five seconds.
+const REST: usize = 50;
 
 /// Fills a block and says whether more is to come.
 pub type Fill = Arc<dyn Fn(&mut [i16]) -> bool + Send + Sync>;
@@ -83,18 +87,40 @@ impl Sound {
         }
         let (fill, busy, closed) = (self.fill.clone(), self.busy.clone(), self.closed.clone());
         let started = thread::Builder::new().name("sound".into()).spawn(move || {
-            // A device that was taken away gives way to the next one.
-            if !(0..TRIES).any(|_| play(&fill, &closed)) {
-                // No loudspeaker: the story keeps its pace without being heard.
-                let mut block = vec![0; BLOCK];
-                while !closed.load(Ordering::Acquire) && fill(&mut block) {
-                    thread::sleep(Duration::from_millis(100));
-                }
-            }
+            let mut waiting = VecDeque::new();
+            let mut block = vec![0; BLOCK];
+            until_told(
+                || {
+                    let start = Instant::now();
+                    (!play(&fill, &closed, &mut waiting)).then(|| start.elapsed())
+                },
+                || {
+                    (0..REST).all(|_| {
+                        let more = !closed.load(Ordering::Acquire) && fill(&mut block);
+                        if more {
+                            thread::sleep(Duration::from_millis(100));
+                        }
+                        more
+                    })
+                },
+            );
             busy.store(false, Ordering::Release);
         });
         if started.is_err() {
             self.busy.store(false, Ordering::Release);
+        }
+    }
+}
+
+/// Opens the device until all is told. `play` gives how long a device lasted that was lost, and
+/// nothing at the end. Without a loudspeaker the story keeps its pace unheard: `rest` lets a while
+/// go by and says whether more is to come.
+fn until_told(mut play: impl FnMut() -> Option<Duration>, mut rest: impl FnMut() -> bool) {
+    let mut failed = 0;
+    while let Some(lasted) = play() {
+        failed = if lasted >= GOOD { 1 } else { failed + 1 };
+        if failed >= TRIES && !rest() {
+            return;
         }
     }
 }
@@ -106,13 +132,14 @@ impl Drop for Sound {
 }
 
 #[cfg(target_os = "android")]
-fn play(_: &Fill, _: &AtomicBool) -> bool {
+fn play(_: &Fill, _: &AtomicBool, _: &mut VecDeque<i16>) -> bool {
     false
 }
 
-/// Plays until nothing more comes. False when there is no device, or when it was taken away.
+/// Plays until nothing more comes. False when there is no device, or when it was taken away: then
+/// `waiting` holds what was not played yet.
 #[cfg(not(target_os = "android"))]
-fn play(fill: &Fill, closed: &AtomicBool) -> bool {
+fn play(fill: &Fill, closed: &AtomicBool, waiting: &mut VecDeque<i16>) -> bool {
     use cpal::{
         traits::{DeviceTrait, HostTrait, StreamTrait},
         ErrorKind, SampleFormat,
@@ -158,15 +185,17 @@ fn play(fill: &Fill, closed: &AtomicBool) -> bool {
     if stream.play().is_err() {
         return false;
     }
+    queue.lock().unwrap_or_else(PoisonError::into_inner).samples.append(waiting);
     let mut block = vec![0i16; BLOCK];
     let mut quiet = 0;
     // Half a second of silence at the end lets the last words out.
     while !closed.load(Ordering::Acquire) && quiet < 6 {
         if lost.load(Ordering::Acquire) {
+            waiting.append(&mut queue.lock().unwrap_or_else(PoisonError::into_inner).samples);
             return false;
         }
-        let waiting = queue.lock().unwrap_or_else(PoisonError::into_inner).samples.len();
-        if waiting > BLOCK * 3 {
+        let ahead = queue.lock().unwrap_or_else(PoisonError::into_inner).samples.len();
+        if ahead > BLOCK * 3 {
             thread::sleep(Duration::from_millis(40));
             continue;
         }
@@ -205,6 +234,44 @@ mod tests {
         let mut late = [9.0; 4];
         queue.write(&mut late, 2);
         assert_eq!(late, [0.0; 4]);
+    }
+
+    #[test]
+    fn a_device_that_is_lost_now_and_then_plays_to_the_end() {
+        let mut left = 10;
+        until_told(
+            || {
+                left -= 1;
+                (left > 0).then_some(GOOD)
+            },
+            || panic!("went silent"),
+        );
+        assert_eq!(left, 0);
+    }
+
+    #[test]
+    fn tries_the_device_again_after_a_silence() {
+        let (mut tries, mut rests) = (0, 0);
+        until_told(
+            || {
+                tries += 1;
+                (tries < 5).then_some(Duration::ZERO)
+            },
+            || {
+                rests += 1;
+                true
+            },
+        );
+        assert_eq!((tries, rests), (5, 2));
+        let mut tries = 0;
+        until_told(
+            || {
+                tries += 1;
+                Some(Duration::ZERO)
+            },
+            || false,
+        );
+        assert_eq!(tries, TRIES);
     }
 
     #[test]
