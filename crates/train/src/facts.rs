@@ -50,7 +50,8 @@ fn halves(points: &[Point], ascent: f64) -> Option<f64> {
 }
 
 /// What kind of outing it was, how it was paced, and how it compares with the four weeks before.
-pub fn summary(this: &Insight, all: &[Insight], points: &[Point], units: Units) -> Vec<String> {
+/// `fast` names the fast parts of an interval session, such as "6 × 400 m".
+pub fn summary(this: &Insight, all: &[Insight], points: &[Point], units: Units, fast: Option<&str>) -> Vec<String> {
     let e = &this.entry;
     let Some(name) = group(e.sport) else { return Vec::new() };
     if e.meters < 100.0 || e.moving_s < 60.0 {
@@ -60,18 +61,20 @@ pub fn summary(this: &Insight, all: &[Insight], points: &[Point], units: Units) 
     let feel = feel(&this.heart_zones);
     let kind = match (this.race, feel) {
         (true, _) => format!("A race: a {name}"),
+        _ if fast.is_some() => format!("A {name} with {}, in all", fast.unwrap_or_default()),
         (_, Some("easy")) => format!("An easy {name}"),
         (_, Some(word)) => format!("A {word} {name}"),
         _ => format!("A {name}"),
     };
     let rate = units.rate(e.sport, Some(e.meters / e.moving_s));
     let mut out = vec![format!(
-        "{kind} of {} in {}, at {rate}\u{a0}{}.",
+        "{kind}{} {} in {}, at {rate}\u{a0}{}.",
+        if fast.is_some() && !this.race { "" } else { " of" },
         way(e.meters),
         clock(e.moving_s),
         units.rate_name(e.sport)
     )];
-    if let Some(more) = halves(points, e.ascent) {
+    if let Some(more) = halves(points, e.ascent).filter(|_| fast.is_none()) {
         let percent = (more.abs() * 100.0).round();
         out.push(match () {
             () if percent < 2.0 => "Both halves were about equally fast.".into(),
@@ -189,7 +192,9 @@ mod tests {
             ["2026-05-01", "2026-05-08", "2026-05-15"].iter().map(|d| outing(d, d, 5000.0, 2.5).0).collect();
         let (this, points) = outing("now", "2026-05-22", 8000.0, 3.0);
         all.push(this.clone());
-        let words = summary(&this, &all, &points, Units::Metric);
+        let session = summary(&this, &all, &points, Units::Metric, Some("6 × 400 m"));
+        assert!(session[0].starts_with("A run with 6 × 400 m, in all 8.0") && session.len() == 2, "{session:?}");
+        let words = summary(&this, &all, &points, Units::Metric, None);
         assert!(words[0].contains("run of 8.0") && words[0].contains("44:2"), "{words:?}");
         assert_eq!(words[1], "Both halves were about equally fast.");
         assert!(words[2].starts_with("The distance is longer than your usual 5.0"), "{words:?}");

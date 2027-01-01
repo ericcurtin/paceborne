@@ -42,6 +42,8 @@ const DIP: usize = 8;
 const BURST: usize = 15;
 /// How far a part may be from the middle one.
 const LIKE: f64 = 0.12;
+/// Counts against parts of 700 m or of three and a half minutes, which hardly anybody runs.
+const UNUSUAL: f64 = 0.05;
 /// Somebody who runs moves at least this fast, in metres per second.
 const STILL: f64 = 0.5;
 const LONGEST: usize = 12 * 3600;
@@ -85,12 +87,15 @@ pub fn repeats(sport: Sport, points: &[Point]) -> Option<Repeats> {
     for i in 1..all.len() {
         all[i - 1].rest = Some((all[i].from - all[i - 1].from - all[i - 1].seconds).max(0.0));
     }
-    // Alike in what varies less and lies closer to a round number.
-    let odd = |values: Vec<f64>, round: fn(f64) -> f64| {
+    // Alike in what varies less and lies closer to a number that people choose.
+    let odd = |values: Vec<f64>, round: fn(f64) -> f64, chosen: fn(f64) -> bool| {
         let middle = median(values.clone()).unwrap_or(1.0);
-        spread(&values) + (round(middle) / middle - 1.0).abs()
+        let near = round(middle);
+        spread(&values) + (near / middle - 1.0).abs() + if chosen(near) { 0.0 } else { UNUSUAL }
     };
-    let by_way = !by_power && odd(ways(&all), round_way) <= odd(times(&all), round_time);
+    let way = odd(ways(&all), round_way, |m| WAYS.contains(&m));
+    let time = odd(times(&all), round_time, |s| [15.0, 30.0, 45.0, 90.0].contains(&s) || s % 60.0 == 0.0);
+    let by_way = !by_power && way <= time;
     Some(Repeats { parts: all, by_way, by_power })
 }
 

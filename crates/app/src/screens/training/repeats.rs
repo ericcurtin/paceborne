@@ -4,13 +4,12 @@
 use super::parts::Why;
 use crate::model::App;
 use dioxus::prelude::*;
-use paceborne_core::{units::clock, Point, Sport};
-use paceborne_train::repeats::{repeats, Repeat};
+use paceborne_core::{units::clock, Sport};
+use paceborne_train::repeats::{Repeat, Repeats};
 
 #[component]
-pub fn RepeatsCard(sport: Sport, points: Memo<Vec<Point>>) -> Element {
+pub fn RepeatsCard(sport: Sport, found: Memo<Option<Repeats>>) -> Element {
     let units = use_context::<App>().profile.read().units;
-    let found = use_memo(use_reactive!(|sport| repeats(sport, &points.read())));
     let found = found.read();
     let Some(r) = found.as_ref() else { return rsx! {} };
     let rides = sport.is_ride();

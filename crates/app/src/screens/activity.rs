@@ -29,11 +29,12 @@ use paceborne_diary::gear::{Gear, Sort};
 use paceborne_files::give::{file_name, Format};
 use paceborne_story::{base::item_name, director::Outcome};
 use paceborne_train::{
-    best::{climbs, Climb, RIDES, RUNS},
+    best::{climbs, fastest, Climb, RIDES, RUNS},
     insight::{self, official, NO_RECORDS, OFFICIAL},
     race::{self, rough},
     race_view,
     race_view::RaceView,
+    repeats::repeats,
 };
 
 /// A mean for each of about 120 parts of the time.
@@ -68,6 +69,12 @@ pub fn ActivityPage(id: String) -> Element {
     let key = id.clone();
     let points = use_memo(move || app.store().borrow().points(&key).unwrap_or_default());
     let key = id.clone();
+    let found = use_memo(move || {
+        let a = app.activity(&key).filter(|a| !a.race && !a.laps.iter().any(own_lap))?;
+        repeats(a.sport, &points.read())
+    });
+    let quick = use_memo(move || fastest(&points.read(), app.profile.read().units.long()));
+    let key = id.clone();
     let photos = use_signal(move || app.store().borrow().photos(&key).unwrap_or_default());
     let mut menu = use_signal(|| false);
     let at = use_signal(|| None::<usize>);
@@ -84,7 +91,8 @@ pub fn ActivityPage(id: String) -> Element {
     let hills = if a.sport.is_outdoor() { climbs(&points) } else { Vec::new() };
     let has_rate = a.sport.rate() != Rate::None && s.meters > 10.0;
     let parts = if has_rate { splits(&points, units.long()) } else { Vec::new() };
-    let best = parts.iter().filter(|p| p.meters > units.long() * 0.98).filter_map(|p| p.speed()).fold(0.0, f64::max);
+    let best = quick.read().map_or(0.0, |q| q.meters / q.seconds);
+    let best = parts.iter().filter(|p| p.meters > units.long() * 0.98).filter_map(|p| p.speed()).fold(best, f64::max);
     let when = local(a.start_ms, a.offset_min).format("%a, %-d %B %Y, %H:%M").to_string();
     let mut outcomes: Vec<Outcome> =
         a.extra.get("mission").and_then(|m| serde_json::from_value(m.clone()).ok()).into_iter().collect();
@@ -160,7 +168,7 @@ pub fn ActivityPage(id: String) -> Element {
                 }
                 if app.fresh.read().as_ref() == Some(&a.id) { Quick { key: "{a.id}", activity: a.clone(), onmore: move |()| menu.set(true) } }
                 if let Some(view) = race { Race { activity: a.clone(), view } }
-                super::training::extra::InShort { id: a.id.clone(), points: track }
+                super::training::extra::InShort { id: a.id.clone(), points: track, found }
                 for outcome in outcomes { StoryResult { key: "{outcome.mission}", outcome } }
                 if a.sport.is_run() && local(a.start_ms, a.offset_min).date_naive() == today() { super::daily::gym::BesideRun { after: true } }
                 photos::Photos { activity: a.clone(), photos }
@@ -175,10 +183,10 @@ pub fn ActivityPage(id: String) -> Element {
                     if has_route && a.sport.is_outdoor() { super::segments::ActivitySegments { activity: a.clone() } }
                     if parts.len() > 1 && !raced { Splits { sport: a.sport, points: track, meters: s.meters } }
                 }
-                if a.laps.iter().any(|l| l.by_hand || !l.label.is_empty()) {
+                if a.laps.iter().any(own_lap) {
                     Laps { activity: a.clone(), units }
-                } else if !raced {
-                    super::training::repeats::RepeatsCard { sport: a.sport, points: track }
+                } else {
+                    super::training::repeats::RepeatsCard { sport: a.sport, found }
                 }
                 super::training::extra::PowerCard { sport: a.sport, points: track }
                 if !hills.is_empty() { Climbs { hills, units } }
@@ -537,6 +545,11 @@ fn station_text(s: &Station, seconds: f64, units: Units, weights: Units) -> Stri
         }
         _ => load,
     }
+}
+
+/// Taken by hand or a step of a workout, and not by distance or time.
+fn own_lap(lap: &Lap) -> bool {
+    lap.by_hand || !lap.label.is_empty()
 }
 
 /// Laps taken by hand and the steps of a workout, these with what was asked.

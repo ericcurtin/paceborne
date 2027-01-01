@@ -714,7 +714,7 @@ pub(crate) mod tests {
         let from = |aim, weekly| build(&Setup { level: Level { weekly, longest: weekly / 3.0 }, ..setup(aim) }).advice;
         let text = from(Aim::Marathon, 30.0);
         assert!(
-            text.len() == 1 && text[0].contains("grows to 4\u{a0}h") && text[0].contains("half marathon plan"),
+            text.len() == 1 && text[0].contains("grows to about 4\u{a0}h") && text[0].contains("half marathon plan"),
             "{text:?}"
         );
         assert!(from(Aim::Marathon, 200.0).is_empty() && from(Aim::Half, 120.0).is_empty());

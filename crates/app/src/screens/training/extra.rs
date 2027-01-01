@@ -29,6 +29,7 @@ use paceborne_train::{
     drift::Drift,
     effort::{weighted_power, work_kj, Method},
     facts, insight,
+    repeats::Repeats,
     rest::{self, Fall},
     ride,
     zones::Zones,
@@ -36,14 +37,15 @@ use paceborne_train::{
 
 /// The outing in a few sentences, and the best three things about it.
 #[component]
-pub fn InShort(id: String, points: Memo<Vec<Point>>) -> Element {
+pub fn InShort(id: String, points: Memo<Vec<Point>>, found: Memo<Option<Repeats>>) -> Element {
     let app = use_context::<App>();
     let training = use_context::<Training>();
     let words = use_memo(move || {
         let units = app.profile.read().units;
         let all = training.all.read();
         let this = all.iter().find(|i| i.id == id)?;
-        Some((facts::summary(this, &all, &points.read(), units), facts::top(this, &all)))
+        let fast = found.read().as_ref().map(|r| r.name(units));
+        Some((facts::summary(this, &all, &points.read(), units, fast.as_deref()), facts::top(this, &all)))
     });
     let Some((text, top)) = words.read().clone() else { return rsx! {} };
     if text.is_empty() && top.is_empty() {
