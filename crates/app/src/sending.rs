@@ -165,9 +165,9 @@ fn follow(dir: &Path, host: &Weak<Host>) {
     loop {
         std::thread::sleep(LOOK);
         waited += LOOK;
-        let Some(host) = host.upgrade() else {
-            // The recording is over.
-            if let Some(to) = read::<Sending>(dir, FILE).filter(|to| to.with_activity && to.live == last.0) {
+        // The app keeps a finished recording until the next one begins.
+        let Some(host) = host.upgrade().filter(|host| !host.is_over()) else {
+            if let Some(to) = read::<Sending>(dir, FILE).filter(|to| to.with_activity) {
                 let _ = std::fs::remove_file(dir.join(FILE));
                 let _ = post(&to.address, &to.pass, &EndLive { token: to.live.clone() });
             }

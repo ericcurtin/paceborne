@@ -586,6 +586,12 @@ impl Host {
         Ok(())
     }
 
+    /// True once the run has ended, also while the last words are still heard.
+    pub fn is_over(&self) -> bool {
+        let inner = lock(&self.inner);
+        inner.closed || inner.session.phase() == Phase::Finished
+    }
+
     /// Throws the run away.
     pub fn discard(&self) {
         lock(&self.player).stop();
