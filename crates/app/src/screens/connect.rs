@@ -146,11 +146,16 @@ fn OnIPhone() -> Element {
     }
 }
 
+/// Whether Health Connect of this phone can hold the records of a clinic.
+pub fn has_records() -> bool {
+    system::IS_ANDROID && system::ask(json!({ "do": "health-state" }))["records"] == true
+}
+
 /// Records that the app of a clinic wrote to Health Connect. They come like a chosen file.
 #[component]
 pub fn FromClinics() -> Element {
     let app = use_context::<App>();
-    let there = use_hook(|| system::ask(json!({ "do": "health-state" }))["records"] == true);
+    let there = use_hook(has_records);
     let mut waits = use_signal(|| false);
     use_effect(move || {
         let _ = app.asked.read();

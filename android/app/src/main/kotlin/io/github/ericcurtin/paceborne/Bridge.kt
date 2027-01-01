@@ -301,7 +301,7 @@ object Bridge {
                 try {
                     val name = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
                         ?.use { if (it.moveToFirst()) it.getString(0) else null } ?: "file"
-                    val to = File(dir, "$i-${name.replace('/', '_')}")
+                    val to = File(File(dir, "$i").apply { mkdirs() }, name.replace('/', '_'))
                     context.contentResolver.openInputStream(uri)?.use { from -> to.outputStream().use { from.copyTo(it) } }
                     files.put(to.path)
                 } catch (_: Exception) {

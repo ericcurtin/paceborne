@@ -4,11 +4,14 @@
 use super::SaveButton;
 use crate::{
     model::{today, App, Screen},
-    screens::daily::{
-        data::{now, number, Daily},
-        open,
-        parts::{Area, Choice, Field},
-        Page,
+    screens::{
+        connect::has_records,
+        daily::{
+            data::{now, number, Daily},
+            open,
+            parts::{Area, Choice, Field},
+            Page,
+        },
     },
     system,
     ui::{
@@ -60,6 +63,7 @@ pub fn RecordsPage() -> Element {
         }
     }
     let soon = due(&diary.records, today(), 60);
+    let in_store = use_hook(has_records);
     rsx! {
         Head { title: "Health records",
             button { class: "icon-button", "aria-label": "New record", onclick: move |_| open(app, Page::Record(String::new())), Glyph { icon: Icon::Plus } }
@@ -67,7 +71,7 @@ pub fn RecordsPage() -> Element {
         for (r, day) in soon { p { key: "{r.id}", class: "note", if day < today() { "{r.title} was due on {written(day)}." } else { "{r.title} is due on {written(day)}." } } }
         div { class: "rows",
             Row { icon: Icon::Alert, tone: "heart", title: "Emergency card", text: "What helpers should know, on one page", onclick: move |()| open(app, Page::Emergency) }
-            Row { icon: Icon::Download, title: "From a clinic", text: "A file of your records, or a PDF with laboratory values", onclick: move |()| { super::clinic::forget(); open(app, Page::Clinic); } }
+            Row { icon: Icon::Download, title: "From a clinic", text: if in_store { "A file of your records, a PDF with laboratory values, or Health Connect" } else { "A file of your records, or a PDF with laboratory values" }, onclick: move |()| { super::clinic::forget(); open(app, Page::Clinic); } }
             if !diary.records.is_empty() {
                 Row { icon: Icon::Ask, title: "Ask about your data", text: "Such as when a vaccination was, or which are due", onclick: move |()| app.open(Screen::Training(crate::screens::training::Page::Ask)) }
             }

@@ -128,7 +128,7 @@ fn Files(mixed: bool) -> Element {
     });
     let used = is_in_use(app);
     let add = move |_| async move {
-        let picked = pictures::files().await;
+        let picked = pictures::sounds().await;
         if picked.is_empty() {
             return;
         }

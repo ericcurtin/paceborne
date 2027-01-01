@@ -96,9 +96,9 @@ async fn ask(what: Value) -> Files {
     files.await.unwrap_or_default()
 }
 
-/// Files of any kind. On a phone they are copies, which the caller removes.
-pub async fn files() -> Vec<PathBuf> {
-    ask(json!({ "do": "pick" })).await.into_iter().flatten().map(PathBuf::from).collect()
+/// Music. On a phone they are copies, which the caller removes.
+pub async fn sounds() -> Vec<PathBuf> {
+    ask(json!({ "do": "pick", "type": "audio/*" })).await.into_iter().flatten().map(PathBuf::from).collect()
 }
 
 /// Looks for a barcode with the camera. `None` when it was closed without one.
