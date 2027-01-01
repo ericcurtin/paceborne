@@ -39,13 +39,31 @@ pub struct Recap {
     pub summary: String,
 }
 
-fn title(period: Period, from: NaiveDate) -> String {
+pub fn title(period: Period, from: NaiveDate) -> String {
     let format = match period {
         Period::Week => "Week of %-d %B %Y",
         Period::Month => "%B %Y",
         Period::Year => "%Y",
     };
     from.format(format).to_string()
+}
+
+/// The day to look back from first. At the very beginning of a week, a month or a year the one before says more, if
+/// anything is known about it.
+pub fn first_look(facts: &Facts, period: Period, week: Weekday, today: NaiveDate, units: Units) -> NaiveDate {
+    let start = period.start(today, week);
+    let few = match period {
+        Period::Week => 1,
+        Period::Month => 3,
+        Period::Year => 14,
+    };
+    let eve = start - Days::new(1);
+    let early = (today - start).num_days() < few;
+    if early && recap(facts, period, period.start(eve, week), week, today, units).is_some() {
+        eve
+    } else {
+        today
+    }
 }
 
 /// The recap of the time that holds `day`. Nothing when nothing is known about it.
@@ -246,6 +264,18 @@ mod tests {
             |day: &str| recap(&facts(), Period::Year, date(day), Weekday::Mon, date("2026-02-18"), Units::default());
         assert!(nothing("2025-05-01").is_none() && nothing("2027-05-01").is_none());
         assert_eq!(nothing("2026-05-01").unwrap().title, "2026");
+    }
+
+    #[test]
+    fn new_year_shows_the_year_before() {
+        let f = Facts::new(Vec::new()).with(What::Steps, even("2026-11-01", 92, 8000.0));
+        let of = |period, day| first_look(&f, period, Weekday::Mon, date(day), Units::default()).to_string();
+        assert_eq!(of(Period::Year, "2027-01-01"), "2026-12-31");
+        assert_eq!(of(Period::Month, "2027-01-03"), "2026-12-31");
+        assert_eq!(of(Period::Month, "2027-01-04"), "2027-01-04");
+        assert_eq!(of(Period::Week, "2026-12-28"), "2026-12-27");
+        assert_eq!(of(Period::Week, "2026-12-29"), "2026-12-29");
+        assert_eq!(of(Period::Year, "2026-01-02"), "2026-01-02", "nothing is known about 2025");
     }
 
     #[test]

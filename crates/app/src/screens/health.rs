@@ -175,6 +175,8 @@ fn Scores(k: Keep, day: NaiveDate) -> Element {
         .filter(|kind| k.histories.get(kind).is_none_or(|h| h.days.is_empty()))
         .map(|kind| kind.name().to_lowercase())
         .collect();
+    let night_open = day == today() && daily::sleep::night_runs();
+    let waits = night_open && k.readiness.values().any(|s| s.figure.value.is_some());
     rsx! {
         if let Some(t) = k.together.get(&day) {
             button { class: "card press notice", onclick: move |_| daily::open(app, Page::Readiness),
@@ -185,7 +187,11 @@ fn Scores(k: Keep, day: NaiveDate) -> Element {
         div { class: "scores",
             ScoreTile { name: "Readiness", icon: Icon::Pulse, tone: "lamp",
                 value: ready.and_then(|s| s.figure.value).map(|v| format!("{v:.0}")),
-                text: match ready { Some(s) if s.figure.value.is_some() => s.word.to_string(), other => why(other.and_then(|s| s.figure.missing.first())) },
+                text: match ready {
+                    Some(s) if s.figure.value.is_some() => s.word.to_string(),
+                    _ if waits => "The night is not over yet".into(),
+                    other => why(other.and_then(|s| s.figure.missing.first())),
+                },
                 part: ready.and_then(|s| s.figure.value).unwrap_or(0.0) / 100.0,
                 onclick: move |()| daily::open(app, Page::Readiness) }
             ScoreTile { name: "Sleep", icon: Icon::Moon, tone: "sleep",
@@ -193,7 +199,7 @@ fn Scores(k: Keep, day: NaiveDate) -> Element {
                 text: match (night, sleep.and_then(|s| s.figure.value)) {
                     (Some(_), Some(v)) => format!("{}, {v:.0} of 100", sleep.map_or("", |s| s.word)),
                     (Some(_), None) => "No score".into(),
-                    _ if day == today() && daily::sleep::night_runs() => "The night is not over yet".into(),
+                    _ if night_open => "The night is not over yet".into(),
                     _ => "Nothing recorded for this night".into(),
                 },
                 part: sleep.and_then(|s| s.figure.value).unwrap_or(0.0) / 100.0,

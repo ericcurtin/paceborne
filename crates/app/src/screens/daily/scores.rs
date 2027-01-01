@@ -38,6 +38,10 @@ pub fn ReadinessPage() -> Element {
     let score = k.readiness.get(&day).cloned();
     let over: Numbers = k.readiness.iter().filter_map(|(d, s)| Some((*d, s.figure.value?))).collect();
     let scales = app.profile.read().scales(daily.settings.read().mg);
+    let waits = day == k.today
+        && super::sleep::night_runs()
+        && !over.is_empty()
+        && score.as_ref().is_some_and(|s| s.figure.value.is_none());
     rsx! {
         Head { title: "Readiness" }
         DayPick { day: daily.day }
@@ -55,7 +59,11 @@ pub fn ReadinessPage() -> Element {
                     if let Some(score) = score {
                         ScoreHead { score: score.clone(), sub: advice(score.figure.value) }
                         if score.figure.value.is_some() { PartList { parts: score.parts.clone() } }
-                        MissingList { missing: score.figure.missing.clone(), title: if score.figure.value.is_none() { "What is needed" } else { "" } }
+                        if waits {
+                            p { "The night is not over yet. This is worked out from its values in the morning." }
+                        } else {
+                            MissingList { missing: score.figure.missing.clone(), title: if score.figure.value.is_none() { "What is needed" } else { "" } }
+                        }
                         p { class: "fine", "{from_line(&score.figure)}" }
                         Why { topic: "readiness" }
                     } else {

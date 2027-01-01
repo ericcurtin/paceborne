@@ -3,7 +3,7 @@
 
 use super::{badges::Medal, row_text, WEEK};
 use crate::{
-    model::{today, App, Screen},
+    model::{App, Screen},
     screens::{
         daily::{data::Daily, parts::Wait},
         picture::{frame, paint, SHAPES},
@@ -15,12 +15,12 @@ use crate::{
     },
 };
 use base64::{engine::general_purpose::STANDARD, Engine as _};
-use chrono::Days;
+use chrono::{Days, NaiveDate};
 use dioxus::prelude::*;
 use paceborne_core::units::duration;
 use paceborne_drive::{
     goals::Every,
-    recap::{bars, figures, recap},
+    recap::{bars, figures, first_look, recap, title},
     What,
 };
 use paceborne_report::card::{Card, Ground, Shape, Value};
@@ -36,27 +36,26 @@ pub fn RecapPage() -> Element {
     let known = daily.known.read();
     let units = app.profile.read().units;
     let mut which = use_signal(|| 0usize);
-    // On Monday the week before says more than an empty one.
-    let mut day =
-        use_signal(|| if today() == Period::Week.start(today(), WEEK) { today() - Days::new(1) } else { today() });
+    let mut chosen = use_signal(|| None::<NaiveDate>);
     let mut picture = use_signal(|| false);
     let period = PERIODS[*which.read()];
-    let start = period.start(*day.read(), WEEK);
     let Some(k) = known.as_ref() else {
         return rsx! { Head { title: "Look back" } Wait {} };
     };
+    let day = chosen.read().unwrap_or_else(|| first_look(&k.facts, period, WEEK, k.today, units));
+    let start = period.start(day, WEEK);
     let r = recap(&k.facts, period, start, WEEK, k.today, units);
-    let title = r.as_ref().map_or_else(|| start.format("%-d %B %Y").to_string(), |r| r.title.clone());
+    let title = title(period, start);
     let last = period.next(start) > k.today;
     let most = r.as_ref().map_or(1, |r| r.weekdays.iter().copied().max().unwrap_or(1).max(1));
     let time = r.as_ref().map_or(1.0, |r| r.sports.first().map_or(1.0, |s| s.1.max(1.0)));
     rsx! {
         Head { title: "Look back" }
-        Segments { label: "Time", options: ["Week", "Month", "Year"].map(String::from).to_vec(), chosen: *which.read(), onchange: move |i| { which.set(i); day.set(today()); } }
+        Segments { label: "Time", options: ["Week", "Month", "Year"].map(String::from).to_vec(), chosen: *which.read(), onchange: move |i| { which.set(i); chosen.set(None); } }
         div { class: "day-pick",
-            button { class: "icon-button", "aria-label": "Before", onclick: move |_| day.set(start - Days::new(1)), Glyph { icon: Icon::Back, size: 20 } }
+            button { class: "icon-button", "aria-label": "Before", onclick: move |_| chosen.set(Some(start - Days::new(1))), Glyph { icon: Icon::Back, size: 20 } }
             h2 { "aria-live": "polite", "{title}" }
-            button { class: "icon-button", "aria-label": "After", disabled: last, onclick: move |_| day.set(period.next(start)), Glyph { icon: Icon::Next, size: 20 } }
+            button { class: "icon-button", "aria-label": "After", disabled: last, onclick: move |_| chosen.set(Some(period.next(start))), Glyph { icon: Icon::Next, size: 20 } }
         }
         if let Some(r) = r {
             section { class: "card",
@@ -110,7 +109,7 @@ pub fn RecapPage() -> Element {
                 }
             }
         } else {
-            section { class: "card", Empty { icon: Icon::Clock, title: "Nothing is known about this time", text: "Go to a later one, or bring in older data from your tracker." } }
+            section { class: "card", Empty { icon: Icon::Clock, title: "Nothing is known about this time", text: if last { "Go to an earlier one, or bring in data from your tracker." } else { "Go to a later one, or bring in older data from your tracker." } } }
         }
     }
 }
