@@ -113,9 +113,6 @@
 .plan-weeks .past i { background: color-mix(in srgb, var(--move) 45%, var(--sunk)); }
 .plan-weeks .now i { background: var(--lamp); }
 .plan-weeks [aria-pressed="true"] { border-color: var(--ink); }
-.week-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(3.75rem, 1fr)); gap: .375rem; }
-.week-days .chip { padding: 0; justify-content: center; }
-.week-days .chip:disabled { opacity: .45; }
 
 .reached { width: 100%; min-height: 2.5rem; display: grid; grid-template-columns: minmax(0, 1fr) auto min(5.5rem, 24vw); align-items: center; gap: min(.75rem, 3vw); font-size: min(1em, 6vw); }
 .reached b { font-weight: 620; }

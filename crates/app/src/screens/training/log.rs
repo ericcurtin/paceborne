@@ -103,7 +103,7 @@ pub fn Log() -> Element {
                 Stat { name: "Time", value: if year.moving_s < 36_000.0 { duration(year.moving_s) } else { format!("{:.0} h", year.moving_s / 3600.0) } }
                 Stat { name: "Activities", value: "{year.count}" }
                 Stat { name: "Weeks in a row", value: "{streak.now}" }
-                Stat { name: "Most weeks in a row", value: "{streak.longest}" }
+                if streak.longest > streak.now { Stat { name: "Most weeks in a row", value: "{streak.longest}" } }
             }
             if streak.open && streak.now > 0 { p { class: "fine", "This week still needs one activity to count." } }
         }

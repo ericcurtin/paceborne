@@ -141,14 +141,14 @@ pub fn New(aim: Aim) -> Element {
             h2 { "Your week" }
             Stepper { label: "Training days", text: "{days} days", onstep: move |d: i32| days.with_mut(|n| *n = n.saturating_add_signed(d as i8).clamp(3, 6)) }
             div { class: "field", span { "The long one" }
-                div { class: "week-days",
+                div { class: "words weekdays",
                     for (day, name) in DAYS {
                         button { key: "{name}", class: "chip", "aria-pressed": "{*long.read() == day}", onclick: move |_| { long.set(day); free.with_mut(|f| f.retain(|d| *d != day)); }, "{name}" }
                     }
                 }
             }
             div { class: "field", span { "Never on" }
-                div { class: "week-days",
+                div { class: "words weekdays",
                     for (day, name) in DAYS {
                         button { key: "{name}", class: "chip", disabled: *long.read() == day, "aria-pressed": "{free.read().contains(&day)}",
                             onclick: move |_| {
