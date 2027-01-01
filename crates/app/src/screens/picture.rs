@@ -19,6 +19,7 @@ use paceborne_core::{
     units::{clock, count},
     Activity, Point, Units,
 };
+use paceborne_files::give::file_stem;
 use paceborne_map::{
     draw::Look,
     style::Theme,
@@ -227,13 +228,9 @@ pub fn Picture(id: String) -> Element {
     let below = below.map(|data| format!("data:image/jpeg;base64,{}", STANDARD.encode(data)));
     let size = card.shape.size();
     let send = {
-        let (drawing, below, id) = (drawing.clone(), below.clone(), a.id.clone());
+        let (drawing, below, name) = (drawing.clone(), below.clone(), file_stem(a));
         move |_| {
-            let name = format!(
-                "paceborne-{}",
-                id.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').take(40).collect::<String>()
-            );
-            paint(app, drawing.clone(), below.clone(), size, name, busy);
+            paint(app, drawing.clone(), below.clone(), size, name.clone(), busy);
         }
     };
     rsx! {

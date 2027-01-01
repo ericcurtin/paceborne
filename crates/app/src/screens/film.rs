@@ -22,6 +22,7 @@ use paceborne_core::{
     units::{clock, Units},
     Point,
 };
+use paceborne_files::give::file_stem;
 use paceborne_formats::film;
 use paceborne_report::card::{Card, Ground, Shape, Value};
 use paceborne_route::privacy::cut_live;
@@ -332,19 +333,19 @@ pub fn Film(id: String) -> Element {
         }
     };
     let make = {
-        let (draw, id) = (draw.clone(), a.id.clone());
+        let (draw, name) = (draw.clone(), file_stem(&a));
         move |_| {
             let (wide, high) = shape.peek().size();
             let script = (OPEN.to_owned() + MAKE)
                 .replace("WIDE", &wide.to_string())
                 .replace("HIGH", &high.to_string())
                 .replace("SOUND", if *sound.peek() { "true" } else { "false" });
-            let (draw, id) = (draw.clone(), id.clone());
+            let (draw, name) = (draw.clone(), name.clone());
             document::eval("document.getElementById('film').pause()");
             busy.set(Some(0.0));
             system::awake(true);
             spawn(async move {
-                let made = record(&script, &id, draw, move |s| busy.set(Some(s))).await;
+                let made = record(&script, &name, draw, move |s| busy.set(Some(s))).await;
                 busy.set(None);
                 system::awake(false);
                 match made {
@@ -453,13 +454,12 @@ pub fn Film(id: String) -> Element {
 /// or nothing when it was cancelled.
 async fn record(
     script: &str,
-    id: &str,
+    name: &str,
     draw: impl Fn(i64) -> String,
     mut on_second: impl FnMut(f64),
 ) -> Result<Option<(String, String)>, &'static str> {
     const FAILED: &str = "The video could not be made.";
-    let id: String = id.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').take(40).collect();
-    let part = system::share_dir().join(format!("paceborne-{id}.part"));
+    let part = system::share_dir().join(format!("{name}.part"));
     let mut file =
         File::options().read(true).write(true).create(true).truncate(true).open(&part).map_err(|_| FAILED)?;
     let mut size = 0;
@@ -486,7 +486,7 @@ async fn record(
                     break Err(FAILED);
                 }
                 let media = more.as_str().and_then(|m| m.split(';').next()).unwrap_or("video/mp4").to_string();
-                let name = format!("paceborne-{id}.{}", if media == "video/webm" { "webm" } else { "mp4" });
+                let name = format!("{name}.{}", if media == "video/webm" { "webm" } else { "mp4" });
                 let moved = std::fs::rename(&part, system::share_dir().join(&name));
                 break moved.map(|()| Some((name, media))).map_err(|_| FAILED);
             }

@@ -50,9 +50,14 @@ fn wall(ms: i64, offset_min: i32) -> chrono::NaiveDateTime {
 
 /// A name that every system takes, with the start first so that a folder is in order.
 pub fn file_name(a: &Activity, format: Format) -> String {
+    format!("{}.{}", file_stem(a), format.key())
+}
+
+/// The name of a file about this activity, without its ending.
+pub fn file_stem(a: &Activity) -> String {
     let title: String = a.title().chars().map(|c| if c.is_alphanumeric() { c } else { '-' }).take(60).collect();
     let parts: Vec<&str> = title.split('-').filter(|p| !p.is_empty()).collect();
-    format!("{}-{}.{}", wall(a.start_ms, a.offset_min).format("%Y-%m-%d-%H%M"), parts.join("-"), format.key())
+    format!("{}-{}", wall(a.start_ms, a.offset_min).format("%Y-%m-%d-%H%M"), parts.join("-"))
 }
 
 fn utc(ms: i64) -> String {
