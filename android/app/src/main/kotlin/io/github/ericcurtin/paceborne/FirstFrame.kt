@@ -60,8 +60,13 @@ class FirstFrame(private val activity: MainActivity) {
     private fun seen() {
         if (root.foreground == null) return
         root.foreground = null
-        Log.i("Paceborne", "mark: page on the screen")
+        // The web view draws its page only now, and the first time that can take more than a second.
+        if (Build.VERSION.SDK_INT < 29) told() else root.viewTreeObserver.registerFrameCommitCallback(::told)
         Health.rest(0)
+    }
+
+    private fun told() {
+        Log.i("Paceborne", "mark: page on the screen")
     }
 
     /** What the system shows from Android 12 on: the chosen symbol in the middle of the page colour. */
