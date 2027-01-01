@@ -12,10 +12,14 @@ import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Typeface
 import android.graphics.drawable.Icon
 import android.os.Build
+import android.os.Bundle
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import android.widget.Toast
@@ -55,19 +59,37 @@ object Widgets {
 
     fun draw(context: Context) {
         val manager = AppWidgetManager.getInstance(context) ?: return
-        manager.updateAppWidget(ids(context, TodayWidget::class.java), today(context, glance(context)))
+        val glance = glance(context)
+        for (id in ids(context, TodayWidget::class.java)) {
+            val wide = manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+            manager.updateAppWidget(id, today(context, glance, if (wide > 0) wide else 250))
+        }
         manager.updateAppWidget(ids(context, StartWidget::class.java), start(context))
     }
 
-    private fun today(context: Context, glance: JSONObject?): RemoteViews {
+    /** One size for the four numbers, in dp, so that the longest still fits into its tile. */
+    private fun size(context: Context, glance: JSONObject, wide: Int): Float {
+        val paint = Paint().apply {
+            typeface = Typeface.DEFAULT_BOLD
+            textSize = 100f
+        }
+        val longest = listOf("steps", "sleep", "readiness", "water").maxOf { paint.measureText(glance.text(it) ?: "–") } / 100
+        // Away with the edge, the gaps and the inner edge of each tile.
+        val room = (wide - 24 - 18) / 4f - 17
+        return minOf(18 * context.resources.configuration.fontScale, 22f, room / longest)
+    }
+
+    private fun today(context: Context, glance: JSONObject?, wide: Int): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_today)
         val open = glance != null && !glance.optBoolean("locked")
         val seen = if (open) View.VISIBLE else View.GONE
         views.setViewVisibility(R.id.values, seen)
         views.setViewVisibility(R.id.week_box, seen)
+        val size = if (open) size(context, glance, wide) else 0f
         val one = { box: Int, id: Int, key: String, name: String, screen: String ->
             val value = glance?.text(key)
             views.setTextViewText(id, value ?: "–")
+            views.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_DIP, size)
             views.setContentDescription(box, "$name: ${value ?: "no value yet"}")
             views.setOnClickPendingIntent(box, TrackService.open(context, screen))
         }
@@ -157,6 +179,12 @@ class TodayWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         val app = context.applicationContext
         later { Widgets.refresh(app) }
+    }
+
+    /** Made wider or narrower. */
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) {
+        val app = context.applicationContext
+        later { Widgets.draw(app) }
     }
 }
 

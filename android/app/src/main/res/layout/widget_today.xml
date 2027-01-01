@@ -25,15 +25,12 @@
             android:background="@drawable/widget_sunk"
             android:gravity="center_vertical"
             android:orientation="vertical"
-            android:paddingHorizontal="9dp">
+            android:paddingHorizontal="8dp">
             <TextView
                 android:id="@+id/steps"
                 style="@style/Big"
                 android:layout_width="match_parent"
                 android:layout_height="24dp"
-                android:autoSizeMaxTextSize="18sp"
-                android:autoSizeMinTextSize="11sp"
-                android:autoSizeTextType="uniform"
                 android:gravity="center_vertical"
                 android:text="8,240" />
             <TextView
@@ -51,15 +48,12 @@
             android:background="@drawable/widget_sunk"
             android:gravity="center_vertical"
             android:orientation="vertical"
-            android:paddingHorizontal="9dp">
+            android:paddingHorizontal="8dp">
             <TextView
                 android:id="@+id/sleep"
                 style="@style/Big"
                 android:layout_width="match_parent"
                 android:layout_height="24dp"
-                android:autoSizeMaxTextSize="18sp"
-                android:autoSizeMinTextSize="11sp"
-                android:autoSizeTextType="uniform"
                 android:gravity="center_vertical"
                 android:text="7:20 h" />
             <TextView
@@ -77,15 +71,12 @@
             android:background="@drawable/widget_sunk"
             android:gravity="center_vertical"
             android:orientation="vertical"
-            android:paddingHorizontal="9dp">
+            android:paddingHorizontal="8dp">
             <TextView
                 android:id="@+id/readiness"
                 style="@style/Big"
                 android:layout_width="match_parent"
                 android:layout_height="24dp"
-                android:autoSizeMaxTextSize="18sp"
-                android:autoSizeMinTextSize="11sp"
-                android:autoSizeTextType="uniform"
                 android:gravity="center_vertical"
                 android:text="74" />
             <TextView
@@ -102,15 +93,12 @@
             android:background="@drawable/widget_sunk"
             android:gravity="center_vertical"
             android:orientation="vertical"
-            android:paddingHorizontal="9dp">
+            android:paddingHorizontal="8dp">
             <TextView
                 android:id="@+id/water"
                 style="@style/Big"
                 android:layout_width="match_parent"
                 android:layout_height="24dp"
-                android:autoSizeMaxTextSize="18sp"
-                android:autoSizeMinTextSize="11sp"
-                android:autoSizeTextType="uniform"
                 android:gravity="center_vertical"
                 android:text="1.25 l" />
             <TextView
