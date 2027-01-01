@@ -119,6 +119,7 @@ pub fn Broadcast() -> Element {
                 li { div { "On the tracker, look in the quick settings or among the exercises for the " b { "heart-rate broadcast" } " and switch it on." } }
                 li { div { "Here, touch " b { "Search" } " and add the tracker." } }
                 li { div { "When the tracker asks, allow it to share, and start." } }
+                li { div { "Some then say \"Go on with the equipment\" or \"Continue on the other device\". That is right: leave this page of the tracker open. Paceborne is the equipment, so go on here with " b { "Search" } "." } }
             }
             p { class: "fine", "Many trackers connect to one app at a time. If it does not show up here, close other apps that may hold it. Broadcasting uses more of its battery." }
         }
