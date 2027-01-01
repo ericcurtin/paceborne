@@ -36,6 +36,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import org.json.JSONObject
 import java.io.File
+import java.io.IOException
 import java.text.DateFormat
 import java.util.Date
 import kotlin.concurrent.thread
@@ -173,18 +174,10 @@ class NightService : Service(), SensorEventListener {
         show(rings)
     }
 
-    /** The alarm clock of the phone calls even when this service is gone. It also takes back an old time. */
     private fun set(at: Long) {
         if (at == alarm && at != 0L) return
         alarm = at
-        val manager = getSystemService(AlarmManager::class.java)
-        val call = command("ring")
-        if (at == 0L) return manager.cancel(call)
-        try {
-            manager.setAlarmClock(AlarmManager.AlarmClockInfo(at, TrackService.open(this, SCREEN)), call)
-        } catch (_: SecurityException) {
-            // Android 12 lets people take the right away. This service then rings by its own clock.
-        }
+        clock(this, at)
     }
 
     private fun ring() {
@@ -332,9 +325,7 @@ class NightService : Service(), SensorEventListener {
             .build()
     }
 
-    private fun command(action: String) = PendingIntent.getForegroundService(
-        this, action.hashCode(), intent(this, action), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-    )
+    private fun command(action: String) = command(this, action)
 
     private fun finish(again: Long = 0) {
         set(again)
@@ -379,6 +370,44 @@ class NightService : Service(), SensorEventListener {
         fun intent(context: Context, action: String): Intent =
             Intent(context, NightService::class.java).setAction(action)
 
-        fun waits(context: Context) = File(context.filesDir, "night.jsonl").isFile
+        private fun command(context: Context, action: String) = PendingIntent.getForegroundService(
+            context, action.hashCode(), intent(context, action), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
+        /** The alarm clock of the phone calls even when this service is gone. It also takes back an old time. */
+        private fun clock(context: Context, at: Long) {
+            val manager = context.getSystemService(AlarmManager::class.java)
+            val call = command(context, "ring")
+            val kept = File(context.filesDir, "night.alarm")
+            if (at == 0L) {
+                kept.delete()
+                return manager.cancel(call)
+            }
+            try {
+                kept.writeText(at.toString())
+            } catch (_: IOException) {
+                // Only needed after a restart of the phone.
+            }
+            try {
+                manager.setAlarmClock(AlarmManager.AlarmClockInfo(at, TrackService.open(context, SCREEN)), call)
+            } catch (_: SecurityException) {
+                // Android 12 lets people take the right away. This service then rings by its own clock.
+            }
+        }
+
+        /** After a restart, when the phone has forgotten its alarms. */
+        fun again(context: Context) {
+            if (!File(context.filesDir, "night.jsonl").isFile) return
+            try {
+                File(context.filesDir, "night.alarm").readText().toLongOrNull()?.let { clock(context, it) }
+            } catch (_: IOException) {
+                // No alarm was set.
+            }
+            try {
+                context.startForegroundService(intent(context, "resume"))
+            } catch (_: IllegalStateException) {
+                // Not allowed just now. The alarm clock starts it at its time.
+            }
+        }
     }
 }
