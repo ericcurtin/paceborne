@@ -285,12 +285,12 @@ fn Chart(
     let side = reach(&values, covers).map(|(least, most)| [most, (least + most) / 2.0, least].map(plain));
     rsx! {
         section { class: "card",
-            div { class: "section-head", style: "margin:0", h2 { "{title}" } span { class: "muted", {words.clone().unwrap_or(low)} } }
+            div { class: "section-head", style: "margin:0", h2 { "{title}" } span { class: "muted", {words.clone().unwrap_or_else(|| low.clone())} } }
             div { class: "chart",
                 div { class: "scrub",
                     Line { values, label: title.clone(), tone, covers }
                     if let Some(i) = marked { i { style: "left:{i as f64 / last as f64 * 100.0:.1}%" } }
-                    input { r#type: "range", min: "0", max: "{last}", value: "{marked.unwrap_or(0)}", "aria-label": "{title} along the way", "aria-valuetext": words.unwrap_or_default(),
+                    input { r#type: "range", min: "0", max: "{last}", value: "{marked.unwrap_or(0)}", "aria-label": "{title} along the way", "aria-valuetext": words.unwrap_or(low),
                         oninput: move |e| at.set(e.value().parse().ok()) }
                 }
                 div { class: "chart-side", "aria-hidden": "true", for (i, text) in side.into_iter().flatten().enumerate() { span { key: "{i}", "{text}" } } }
