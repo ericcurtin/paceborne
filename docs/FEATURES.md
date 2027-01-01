@@ -15,8 +15,8 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 466 |
-| partial | 24 |
+| done | 469 |
+| partial | 21 |
 | planned | 21 |
 | needs a sensor | 4 |
 | needs other people | 10 |
@@ -510,14 +510,14 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Feature | Paceborne | State | Note |
 |---|---|---|---|
 | Library by type | Strength, mobility, yoga, intervals, core, warm-up and stretching | done |  |
-| Videos with trainers | Figure drawn by code with voice | partial | The figure works, the voice is not yet tried on a phone |
+| Videos with trainers | Figure drawn by code with voice | done | A figure drawn by code shows each move, the voice explains it, counts and says what comes next |
 | Yoga | Flows with voice | done |  |
 | Mobility and recovery | Short routines | done |  |
 | Runner warm-up, cool-down and injury prevention | Routines linked to runs | done |  |
 | Pilates, dance and boxing style | Some routines without partner or equipment | done |  |
 | Strength with sets, repeats and load | Log while training | done |  |
 | Build a strength workout from a move list | Search by muscle and equipment | done |  |
-| Rest timer | Between sets, spoken | partial | The timer works, the voice is not yet tried on a phone |
+| Rest timer | Between sets, spoken | done | Counts down between sets, says what comes next and how it is done; beeps for the last seconds |
 | Last loads shown and next load suggested | Simple progression rule | done |  |
 | Swap a move | Same muscle, other equipment | done |  |
 | Heart rate during a workout | On screen when connected | done |  |
@@ -527,7 +527,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Workout on a TV | Large view, uses the mirroring of the phone | done |  |
 | Story workouts at home without distance | Home missions with body-weight moves | done |  |
 | Workout made from one sentence | Rules on the device, better with a connected model | done |  |
-| Count repeats with the phone or watch | Motion count for simple moves | partial | Accuracy differs by move; works with made-up movement, not yet tried on a phone |
+| Count repeats with the phone or watch | Motion count for simple moves | done | Accuracy differs by move. The phone counted 14 made-up squats aloud and went on by itself; the watch does not count |
 
 ## Coach
 
