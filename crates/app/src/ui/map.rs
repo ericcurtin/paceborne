@@ -185,13 +185,18 @@ impl Chart {
     fn clear(w: f64, h: f64, panel: (f64, f64)) -> Margin {
         let edge = if h < 320.0 { 26.0 } else { 40.0 };
         let mut m = Margin::all(edge);
+        // The names of the makers lie along the lower edge, in two lines on a phone.
+        if h >= 200.0 {
+            m.bottom = 56.0;
+        }
         if panel.1 > 0.0 {
-            m.top = 84.0;
+            // A phone has its clock above the heading.
+            m.top = if w >= WIDE { 84.0 } else { 108.0 };
             // A tall map has more room above the card than beside it.
             if w >= WIDE && w > h {
                 m.left = panel.0 + 56.0;
             } else {
-                m.bottom = (panel.1 + 44.0).min(h * 0.7);
+                m.bottom = (panel.1 + 60.0).min(h * 0.7);
             }
         }
         m

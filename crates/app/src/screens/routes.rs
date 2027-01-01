@@ -148,7 +148,10 @@ pub fn Hillside(values: Vec<Option<f64>>, units: Units) -> Element {
     if !low.is_finite() {
         return rsx! {};
     }
-    // A flat route should look flat.
+    if high - low < 5.0 {
+        return rsx! { p { class: "fine", "Flat, about {units.height(low)} above the sea." } };
+    }
+    // A route with small hills should look so.
     let top = high.max(low + 40.0);
     rsx! {
         div { class: "hills",
