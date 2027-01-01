@@ -64,11 +64,20 @@
 table.plain :is(td, th):not(:first-child) { padding-left: .75rem; }
 table.plain td:not(:first-child) { white-space: nowrap; }
 /* Large text in a small card: a long value may go over two lines, and letters grow less. */
-.card:has(> :is(.trend-table, .plain-table, table.plain, .sizes)) { container-type: inline-size; }
+.card:has(:is(.trend-table, .plain-table, table.plain, .sizes)) { container-type: inline-size; }
 @container (max-width: 15rem) {
   :is(.trend-table, .plain-table, table.plain) :is(td, tbody th, td:not(:first-child)) { white-space: normal; font-size: min(1em, 8.4cqw); }
   :is(.trend-table, .plain-table, table.plain) thead th { font-size: min(.8125rem, 7cqw); }
   table.plain :is(td, th):not(:first-child) { padding-left: 2cqw; }
+}
+/* Laps have too many columns for that: the name and its bar stand above the values. */
+@container (max-width: 15rem) {
+  table.plain:has(.meter.lap), table.plain:has(.meter.lap) :is(thead, tbody) { display: block; }
+  table.plain:has(.meter.lap) tr { display: flex; flex-wrap: wrap; border-top: 1px solid var(--line); padding: .375rem 0; }
+  table.plain:has(.meter.lap) thead tr { border-top: 0; }
+  table.plain:has(.meter.lap) :is(th, td) { border: 0; padding: .125rem 0; flex: 1 1 auto; text-align: right; font-size: min(.9375rem, 9cqw); }
+  table.plain:has(.meter.lap) :is(th, td):first-child { flex: 1 0 100%; text-align: left; }
+  table.plain:has(.meter.lap) :is(th, td):nth-child(2) { text-align: left; }
 }
 
 .score-parts { list-style: none; padding: 0; margin: .25rem 0 0; display: grid; gap: 1rem; }
