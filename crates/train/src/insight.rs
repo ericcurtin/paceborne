@@ -11,6 +11,7 @@ use crate::{
     fitness::Loads,
     grade,
     race::{self, Prediction, Shown},
+    rest::{self, Fall},
     totals::Entry,
     vo2::{self, Estimate},
     zones::{intensity_minutes, intensity_minutes_by_sport, IntensityMinutes, Zones},
@@ -48,6 +49,8 @@ pub struct Insight {
     pub flat_speed: Option<f64>,
     /// How the heart kept up, for long even sessions.
     pub drift: Option<Drift>,
+    /// How quickly the heart calmed down after an effort.
+    pub rest: Option<Fall>,
 }
 
 /// Changes when the activity or what is known about the person changes. Small changes of the
@@ -151,6 +154,7 @@ impl Insight {
                 .filter(|_| a.summary.moving_s > 0.0)
                 .map(|d| d / a.summary.moving_s),
             drift: drift(a.sport, points),
+            rest: rest::fall(points, who.in_sport(a.sport).max_heart().map(|m| m.value)),
         }
     }
 }
@@ -187,6 +191,19 @@ pub fn loads(all: &[Insight]) -> Loads {
             *out.entry(i.entry.day).or_default() += effort.score;
         }
     }
+    out
+}
+
+/// A value of the outings of the same sort before one of them, the newest first.
+pub fn before<'a, T>(all: &'a [Insight], id: &str, of: impl Fn(&Insight) -> Option<T>) -> Vec<(&'a Insight, T)> {
+    let Some(this) = all.iter().find(|i| i.id == id) else { return Vec::new() };
+    let sort = |s: Sport| (s.is_ride(), s.is_run());
+    let mut out: Vec<_> = all
+        .iter()
+        .filter(|i| i.id != id && i.entry.day <= this.entry.day && sort(i.entry.sport) == sort(this.entry.sport))
+        .filter_map(|i| Some((i, of(i)?)))
+        .collect();
+    out.sort_by_key(|(i, _)| std::cmp::Reverse(i.entry.day));
     out
 }
 

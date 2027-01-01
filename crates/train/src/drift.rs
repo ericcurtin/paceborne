@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Whether the heart kept in step with the pace or the power of a long even session.
 
-use crate::{grade, insight::Insight, step_s};
+use crate::{grade, step_s};
 use paceborne_core::{sport::Sport, track::Point};
 use serde::{Deserialize, Serialize};
 
@@ -86,19 +86,6 @@ pub fn drift(sport: Sport, points: &[Point]) -> Option<Drift> {
     let each = |half| sum(half, 3) / sum(half, 2);
     let out = Drift { first: each(a), second: each(b) };
     (out.first > 0.0 && out.second > 0.0 && out.first.is_finite() && out.second.is_finite()).then_some(out)
-}
-
-/// The even long sessions of the same sort as `id` before it, the newest first.
-pub fn before<'a>(all: &'a [Insight], id: &str) -> Vec<(&'a Insight, Drift)> {
-    let Some(this) = all.iter().find(|i| i.id == id) else { return Vec::new() };
-    let sort = |s: Sport| (s.is_ride(), s.is_run());
-    let mut out: Vec<_> = all
-        .iter()
-        .filter(|i| i.id != id && i.entry.day <= this.entry.day && sort(i.entry.sport) == sort(this.entry.sport))
-        .filter_map(|i| Some((i, i.drift?)))
-        .collect();
-    out.sort_by_key(|(i, _)| std::cmp::Reverse(i.entry.day));
-    out
 }
 
 #[cfg(test)]

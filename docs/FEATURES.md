@@ -17,11 +17,11 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 |---|---|
 | done | 475 |
 | partial | 18 |
-| planned | 22 |
+| planned | 23 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
-| **total** | **555** |
+| **total** | **556** |
 
 Nothing in Paceborne costs money.
 
@@ -150,6 +150,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Climb detection and category | Climbs found from height data, open rule | done |  |
 | Effort score per activity | Training impulse from heart rate, or perceived effort | done |  |
 | Heart rate against pace over a long session | Two halves compared, metres or kilojoules for each heartbeat | done | For long even sessions, beside the ones before |
+| Heart after the effort | Fall of the heart rate in the first minute, beside earlier outings | planned |  |
 | Effort for the week with a suggested range | Week band from the last weeks | done |  |
 | Weekly load target that follows readiness and plan | Target with reason shown | done |  |
 | Training state: too little, keeping, improving, too much | From seven days against four weeks | done | Described as a trend, not as injury risk |

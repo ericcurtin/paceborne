@@ -26,9 +26,11 @@ use paceborne_core::{
 use paceborne_train::{
     best::power_by_second,
     courses,
-    drift::{self, Drift},
+    drift::Drift,
     effort::{weighted_power, work_kj, Method},
-    facts, insight, ride,
+    facts, insight,
+    rest::{self, Fall},
+    ride,
     zones::Zones,
 };
 
@@ -172,6 +174,7 @@ pub fn Extra(id: String) -> Element {
             }
         }
         if let Some(d) = i.drift { Heart { id: id.clone(), drift: d } }
+        if let Some(f) = i.rest { Calmed { id: id.clone(), fall: f } }
         if let Some(z) = zones.filter(|_| timed > 60.0) {
             section { class: "card",
                 h2 { "Heart-rate zones" }
@@ -223,7 +226,7 @@ fn Heart(id: String, drift: Drift) -> Element {
     let sport = all.iter().find(|i| i.id == id).map_or(Sport::Run, |i| i.entry.sport);
     let each = |d: Drift| if sport.is_ride() { format!("{:.0} J", d.mean() * 1000.0) } else { units.step(d.mean()) };
     let percent = |d: Drift| signed(d.percent());
-    let before = drift::before(&all, &id);
+    let before = insight::before(&all, &id, |i| i.drift);
     rsx! {
         section { class: "card",
             h2 { "Heart against " if sport.is_ride() { "power" } else { "pace" } }
@@ -240,6 +243,34 @@ fn Heart(id: String, drift: Drift) -> Element {
                 }
             }
             Why { topic: "drift" }
+        }
+    }
+}
+
+/// How quickly the heart calmed down after an effort, beside the ones before.
+#[component]
+fn Calmed(id: String, fall: Fall) -> Element {
+    let app = use_context::<App>();
+    let training = use_context::<Training>();
+    let all = training.all.read();
+    let before = insight::before(&all, &id, |i| i.rest);
+    let words = rest::words(fall, &before.iter().map(|b| b.1).collect::<Vec<_>>());
+    rsx! {
+        section { class: "card",
+            h2 { "Heart after the effort" }
+            dl { class: "stats",
+                Stat { name: "In the first minute", value: signed(f64::from(-fall.beats())), unit: "bpm" }
+                Stat { name: "From and to", value: "{fall.from} \u{2192} {fall.to}", unit: "bpm" }
+            }
+            if let Some(words) = words { p { "{words}" } }
+            for (i, f) in before.into_iter().take(4) {
+                button { key: "{i.id}", class: "reached", onclick: { let id = i.id.clone(); move |_| app.open(Screen::Activity(id.clone())) },
+                    span { "{day_name(i.entry.day)}" }
+                    b { "{signed(f64::from(-f.beats()))} bpm" }
+                    span { "{f.from} \u{2192} {f.to}" }
+                }
+            }
+            Why { topic: "heart-rest" }
         }
     }
 }

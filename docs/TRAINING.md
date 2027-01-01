@@ -120,6 +120,18 @@ Whether your heart kept in step with your pace or power in a long even session, 
 
 **Limits.** Heat, little water, coffee, hills and wind move it as much as your endurance does. A single session says little; several under like conditions say more.
 
+### Heart after the effort
+
+How many beats per minute your heart rate falls in the first minute after a hard part. A heart that is fit and rested calms down quickly.
+
+**How.** Every moment is looked at where you had been at work hard for a minute and then went at half the speed or less, or stood still. The heart rate a minute later is taken from the one at that moment, and the largest fall counts.
+
+**Formula.** `fall = heart rate at the end of the effort - heart rate 60 s later; an effort is at least 80 % of your maximum heart rate, or 145 bpm when that is not known`
+
+**Source.** Cole and others 1999, N Engl J Med 341:1351-1357, for the fall in the first minute. Buchheit 2014, Front Physiol 5:73, on following it from week to week.
+
+**Limits.** Let the recording go on for a minute after you stop, or nothing can be measured. It falls more after a harder effort and when you stand, and less in the heat, so compare like with like. Sensors at the wrist are often late. It is no medical test.
+
 ### Weighted power
 
 The even power that would have been about as tiring as your uneven ride.
