@@ -12,6 +12,7 @@ use paceborne_session::Music;
 use paceborne_store::profile::Headset;
 use paceborne_tracker::{
     link::{now_ms, socket},
+    steps::Paces,
     Device, DeviceState, Host, Launch, Order,
 };
 use std::{
@@ -149,6 +150,26 @@ fn sensor(ms: i64, input: Input) {
 #[no_mangle]
 extern "system" fn Java_io_github_ericcurtin_paceborne_Native_steps(_: JNIEnv, _: JClass, count: jint) {
     sensor(now_ms(), Input::Steps(count.max(0) as u32));
+}
+
+/// The acceleration with its time, from a phone without a step sensor.
+#[no_mangle]
+extern "system" fn Java_io_github_ericcurtin_paceborne_Native_moved(
+    _: JNIEnv,
+    _: JClass,
+    nanos: jlong,
+    x: jfloat,
+    y: jfloat,
+    z: jfloat,
+) {
+    static PACES: Mutex<Option<Paces>> = Mutex::new(None);
+    let steps = safe(0, || {
+        let mut paces = PACES.lock().unwrap_or_else(PoisonError::into_inner);
+        paces.get_or_insert_with(Paces::default).feel(nanos as f64 / 1e9, [x, y, z].map(f64::from))
+    });
+    if steps > 0 {
+        sensor(now_ms(), Input::Steps(steps));
+    }
 }
 
 #[no_mangle]

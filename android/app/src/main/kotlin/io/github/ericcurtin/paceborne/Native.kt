@@ -44,6 +44,9 @@ object Native {
 
     @JvmStatic external fun steps(count: Int)
 
+    /** The acceleration, from a phone without a step sensor. */
+    @JvmStatic external fun moved(nanos: Long, x: Float, y: Float, z: Float)
+
     @JvmStatic external fun pressure(hpa: Float)
 
     /** A value from a Bluetooth sensor; the short number names the characteristic. */

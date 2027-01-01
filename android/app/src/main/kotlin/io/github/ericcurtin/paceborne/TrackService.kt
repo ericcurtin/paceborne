@@ -127,8 +127,11 @@ class TrackService : Service(), LocationListener, SensorEventListener {
         }
         if (launch.optBoolean("share_heart")) pulse = Pulse(this, handler).also { it.open() }
         val manager = getSystemService(SensorManager::class.java)
-        if (Build.VERSION.SDK_INT < 29 || has(Manifest.permission.ACTIVITY_RECOGNITION)) {
-            manager.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR)?.let { manager.registerListener(this, it, 0, 0, handler) }
+        val feet = manager.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR)
+        if (feet == null) {
+            manager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { manager.registerListener(this, it, 20_000, 0, handler) }
+        } else if (Build.VERSION.SDK_INT < 29 || has(Manifest.permission.ACTIVITY_RECOGNITION)) {
+            manager.registerListener(this, feet, 0, 0, handler)
         }
         manager.getDefaultSensor(Sensor.TYPE_PRESSURE)?.let {
             manager.registerListener(this, it, 2_000_000, 0, handler)
@@ -239,6 +242,7 @@ class TrackService : Service(), LocationListener, SensorEventListener {
     override fun onSensorChanged(event: SensorEvent) {
         when (event.sensor.type) {
             Sensor.TYPE_STEP_DETECTOR -> Native.steps(1)
+            Sensor.TYPE_ACCELEROMETER -> Native.moved(event.timestamp, event.values[0], event.values[1], event.values[2])
             // Some phones send far more often than asked.
             Sensor.TYPE_PRESSURE -> if (event.timestamp - pressed > 1_800_000_000) {
                 pressed = event.timestamp
