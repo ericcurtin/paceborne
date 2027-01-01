@@ -2,11 +2,12 @@
 //! One function for each rule. A rule returns nothing when it does not apply or when a value is missing.
 
 use crate::advice::{Action, Advice, Known};
-use chrono::{Datelike as _, Days};
+use chrono::{Datelike as _, Days, NaiveDate};
 use paceborne_core::{units::duration, Sport};
 use paceborne_drive::facts::What;
 use paceborne_train::fitness::balance;
 use paceborne_words::say;
+use std::collections::BTreeSet;
 
 type Rule = fn(&Known) -> Option<Advice>;
 
@@ -81,16 +82,53 @@ run a little faster."
     })
 }
 
-fn jump(k: &Known) -> Option<Advice> {
+/// Ten days or more without training that have not ended, or ended within the last two weeks.
+struct Pause {
+    days: i64,
+    /// The last day of training before it.
+    from: NaiveDate,
+    ended: bool,
+}
+
+fn pause(k: &Known) -> Option<Pause> {
+    const LEAST: i64 = 10;
+    let days: BTreeSet<NaiveDate> = k.facts.entries.iter().map(|e| e.day).filter(|d| *d <= k.today).collect();
+    let mut later = None;
+    for day in days.into_iter().rev() {
+        let gap = (later.unwrap_or(k.today) - day).num_days();
+        if gap >= LEAST {
+            return Some(Pause { days: gap, from: day, ended: later.is_some() });
+        }
+        if (k.today - day).num_days() >= 14 {
+            return None;
+        }
+        later = Some(day);
+    }
+    None
+}
+
+/// The effort of the last seven days and of a usual week, when the first is far beyond the second. The weeks of a
+/// break are no usual ones. Then those before it count, and even one of them is a lot at once.
+fn beyond_usual(k: &Known) -> Option<(f64, f64)> {
     let first = *k.loads.keys().next()?;
     let b = balance(k.loads, k.today);
-    (first + Days::new(28) <= k.today && b.usual > 0.0 && b.week > b.usual * 1.5).then(|| Advice {
+    let (until, usual, most) = match pause(k) {
+        Some(p) if !p.ended => return None,
+        Some(p) => (p.from, balance(k.loads, p.from).usual, 1.0),
+        None => (k.today, b.usual, 1.5),
+    };
+    (first + Days::new(28) <= until && usual > 0.0 && b.week > usual * most).then_some((b.week, usual))
+}
+
+fn jump(k: &Known) -> Option<Advice> {
+    beyond_usual(k).map(|(week, usual)| Advice {
         key: "jump",
         title: "A lot at once",
         text: "Your last seven days were much harder than your usual week. Give your body two or three easy days to catch up."
             .into(),
-        because: vec![say!("Effort of 7 days {:.0}, usual are {:.0}", b.week, b.usual)],
-        rule: "More than one and a half times the mean week of the last four. How well this foretells injuries is disputed \
+        because: vec![say!("Effort of 7 days {week:.0}, usual are {usual:.0}")],
+        rule: "More than one and a half times the mean week of the last four, or after a break more than the mean week \
+before it. How well this foretells injuries is disputed \
 (Impellizzeri and others 2020, Int J Sports Physiol Perform 15:907-913), so take it as a hint.",
         action: Action::ChangePlan,
         weight: 4,
@@ -167,16 +205,18 @@ at the weekend too."
 }
 
 fn comeback(k: &Known) -> Option<Advice> {
-    let last = k.facts.entries.iter().filter(|e| e.day <= k.today).map(|e| e.day).max()?;
-    let count = k.facts.entries.len();
-    let days = (k.today - last).num_days();
-    (count >= 5 && (10..=365).contains(&days)).then(|| Advice {
+    let Pause { days, ended, .. } = pause(k)?;
+    (k.facts.entries.len() >= 5 && days <= 365 && beyond_usual(k).is_none()).then(|| Advice {
         key: "comeback",
         title: "Welcome back",
         text: "Begin with half of what was normal before the break, at a pace at which you can talk. After two weeks you will \
 feel the old legs again."
             .into(),
-        because: vec![say!("The last training was {days} days ago")],
+        because: vec![if ended {
+            say!("There were {days} days without training before")
+        } else {
+            say!("The last training was {days} days ago")
+        }],
         rule: "Ten days or more without training. Endurance falls within two to four weeks without it (Mujika and Padilla \
 2000, Sports Med 30:79-87).",
         action: Action::EasyRun,

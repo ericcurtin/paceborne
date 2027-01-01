@@ -105,6 +105,41 @@ fn looks_at_the_runs() {
     assert_eq!(keys(&known(&old, &none)), ["comeback"]);
 }
 
+/// Runs every other day, and the effort of each of them.
+fn training(days: impl Iterator<Item = i64>, effort: impl Fn(i64) -> f64) -> (Facts, Loads) {
+    let days: Vec<i64> = days.filter(|n| n % 2 == 0).collect();
+    let loads = days.iter().map(|n| (day(*n), effort(*n))).collect();
+    let sets = Numbers::from([(day(3), 6.0)]);
+    (Facts::new(days.into_iter().map(|n| run(n, 6.0)).collect()).with(What::Sets, sets), loads)
+}
+
+#[test]
+fn a_break_and_too_much_are_never_said_together() {
+    let said = |(facts, loads): (Facts, Loads)| {
+        let all = advise(&known(&facts, &loads), &Muted::new(), 9);
+        all.iter().map(|a| (a.key, a.because[0].clone())).collect::<Vec<_>>()
+    };
+    let only = |key, because: &str| vec![(key, because.to_string())];
+    // The break goes on.
+    assert_eq!(said(training(20..60, |_| 50.0)), only("comeback", "The last training was 20 days ago"));
+    // A careful return is no jump, although four weeks with a break in them make a small mean.
+    let back = |n: i64| !(5..24).contains(&n);
+    let careful = training((0..60).filter(|n| back(*n)), |n| if n < 5 { 25.0 } else { 50.0 });
+    assert_eq!(said(careful), only("comeback", "There were 20 days without training before"));
+    // Somebody who does at once more than before the break hears that, and no welcome.
+    let wild = training((0..60).filter(|n| back(*n)), |n| if n < 5 { 90.0 } else { 50.0 });
+    assert_eq!(said(wild), only("jump", "Effort of 7 days 270, usual are 175"));
+    // Two weeks later the break is forgotten.
+    let long_ago = training((0..80).filter(|n| *n < 15 || *n > 40), |_| 50.0);
+    assert!(said(long_ago).iter().all(|(key, _)| *key != "comeback"));
+}
+
+#[test]
+fn a_break_without_a_usual_week_before_it_is_a_welcome() {
+    let (facts, loads) = training((0..40).filter(|n| *n < 3 || *n > 25), |_| 60.0);
+    assert_eq!(keys(&known(&facts, &loads)), ["comeback"]);
+}
+
 #[test]
 fn sleep_movement_mood_and_water() {
     let none = Loads::new();
