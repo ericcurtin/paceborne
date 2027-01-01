@@ -104,6 +104,7 @@ pub fn Live() -> Element {
             if let (Some(speed), false) = (live.pace, locked()) { Machine { speed, units, outdoor: live.sport.is_outdoor() } }
             if status.steers { Trainer { load: status.load, watts: live.power } }
             if let Some(race) = &state.race { super::segments::RaceStrip { race: race.clone(), units } }
+            if let Some((plan, arrived)) = state.way.as_ref().filter(|w| !w.is_off).and_then(|w| Some((w.plan?, w.finished))) { super::pacing::PlanStrip { plan, arrived, sport: live.sport, units } }
             if let Some(way) = &state.way { super::live_map::NextTurn { way: way.clone(), units } }
             if state.mission.is_none() && turns(state) { super::live_map::TurnRound {} }
             if let Some(mission) = &state.mission { MissionPanel { mission: mission.clone(), line: status.line, state: state.clone() } }

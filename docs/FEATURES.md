@@ -17,11 +17,11 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 |---|---|
 | done | 475 |
 | partial | 18 |
-| planned | 20 |
+| planned | 21 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
-| **total** | **553** |
+| **total** | **554** |
 
 Nothing in Paceborne costs money.
 
@@ -135,6 +135,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Route coloured by pace, heart rate or height | Colour choice on the map | done |  |
 | Lap and workout analysis | Bars per lap with target against actual | done |  |
 | Race view with split bars and projected finish | Own view when tagged as a race | done |  |
+| Race by a plan that knows the hills | Live gap to an even-effort plan on a route, with the time at the end | planned |  |
 | Cadence and stride length | From phone, sensor or import | done | Cadence and step length on the page of an activity |
 | Ground contact time, vertical movement and ratio | Shown when a sensor or file has them | needs a sensor | A phone in a pocket cannot measure this well |
 | Form compared with your own range | Personal range after ten runs | needs a sensor | Same sensors as above |

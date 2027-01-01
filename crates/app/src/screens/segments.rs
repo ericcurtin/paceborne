@@ -615,7 +615,7 @@ pub fn CutPage(id: String, route: bool) -> Element {
 }
 
 /// The seconds between two times, for reading at a glance.
-fn versus(ahead: f64) -> (&'static str, String) {
+pub fn versus(ahead: f64) -> (&'static str, String) {
     let s = ahead.abs().round();
     let size = if s < 60.0 { format!("{s} s") } else { clock(s) };
     match s {

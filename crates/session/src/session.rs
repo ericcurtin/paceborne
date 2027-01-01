@@ -23,6 +23,7 @@ use paceborne_story::{
 };
 use paceborne_train::{
     athlete::Athlete,
+    pacing::{Against, Pacer},
     zones::{self, Intensity},
 };
 use serde::{Deserialize, Serialize};
@@ -79,6 +80,8 @@ pub struct Plan {
     pub gear: Option<String>,
     /// The route to follow.
     pub course: Option<Course>,
+    /// Seconds in which the whole route is to be done, by a plan that knows its hills.
+    pub course_s: Option<f64>,
     /// The segments that count when the runner comes over them.
     pub races: Vec<Race>,
     /// Places to cross a road. Nobody is chased there.
@@ -114,6 +117,7 @@ impl Default for Plan {
             hold: None,
             gear: None,
             course: None,
+            course_s: None,
             races: Vec::new(),
             crossings: Vec::new(),
         }
@@ -191,6 +195,8 @@ pub struct WayState {
     /// The next cue and the metres to it.
     pub next: Option<(Cue, f64)>,
     pub finished: bool,
+    /// How it goes against the plan for the time.
+    pub plan: Option<Against>,
 }
 
 /// The present pass over a segment, or the last one for a short time.
@@ -428,6 +434,7 @@ pub struct Session {
     /// The second of motion up to which intensity minutes are counted, and their number.
     intense: (f64, f64),
     follower: Option<Follower>,
+    pacer: Option<Pacer>,
     runners: Vec<Runner>,
     arrived: bool,
     /// Since when nobody moves, in seconds of the recording, and how often that was said.
@@ -472,6 +479,10 @@ impl Session {
             goal_said: (false, false),
             intense: (0.0, 0.0),
             follower: plan.course.clone().filter(|c| c.places.len() > 1).map(Follower::new),
+            pacer: plan.course.as_ref().zip(plan.course_s).and_then(|(c, seconds)| {
+                let way: Vec<_> = c.places.iter().map(|p| (p.dist, p.alt.map(f64::from))).collect();
+                Pacer::new(plan.settings.sport, &way, seconds)
+            }),
             runners: plan.races.iter().map(Runner::new).collect(),
             arrived: false,
             still: None,
@@ -568,6 +579,7 @@ impl Session {
             back: back.map_or((0.0, 0.0), |(p, b)| (p.distance(b), p.bearing(b))),
             next: now.next.and_then(|(i, meters)| Some((follower.cue(i)?.clone(), meters))),
             finished: self.arrived,
+            plan: self.pacer.as_ref().and_then(Pacer::against),
         })
     }
 
@@ -600,7 +612,12 @@ impl Session {
     fn guide_along(&mut self, live: &Live, out: &mut Vec<Effect>) {
         let (Some(pos), Some(accuracy)) = (live.pos, live.accuracy) else { return };
         let Some(follower) = &mut self.follower else { return };
-        for news in follower.update(live.elapsed_s, pos, f64::from(accuracy)) {
+        let heard = follower.update(live.elapsed_s, pos, f64::from(accuracy));
+        let now = follower.progress();
+        if let Some(pacer) = self.pacer.as_mut().filter(|_| !now.is_off && !self.arrived) {
+            pacer.update(live.elapsed_s, now.done);
+        }
+        for news in heard {
             let turn = |i| follower.cue(i).map(|c| c.turn).unwrap_or_default();
             let (clips, buzz) = match news {
                 News::Soon { cue, meters } => (cues::turn_soon(turn(cue), meters, self.plan.units), None),
@@ -612,7 +629,11 @@ impl Session {
                 News::Back => (cues::one("back-on-route"), Some(Buzz::Short)),
                 News::Finished => {
                     self.arrived = true;
-                    (cues::one("arrived"), Some(Buzz::Long))
+                    let mut clips = cues::one("arrived");
+                    clips.extend(
+                        self.pacer.as_ref().and_then(Pacer::against).map(|p| cues::gap(p.ahead)).unwrap_or_default(),
+                    );
+                    (clips, Some(Buzz::Long))
                 }
             };
             out.extend(buzz.map(Effect::Buzz));
@@ -893,7 +914,10 @@ impl Session {
         let (seconds, meters) = (live.moving_s - self.last_cue.0, live.meters - self.last_cue.1);
         self.last_cue = (live.moving_s, live.meters);
         let split = (seconds > 0.0 && meters > 0.0).then_some(meters / seconds);
-        let clips = cues::progress(live, split, self.plan.units, &self.plan.cues);
+        let mut clips = cues::progress(live, split, self.plan.units, &self.plan.cues);
+        if !self.arrived {
+            clips.extend(self.pacer.as_ref().and_then(Pacer::against).map(|p| cues::gap(p.ahead)).unwrap_or_default());
+        }
         self.wait(clips);
     }
 

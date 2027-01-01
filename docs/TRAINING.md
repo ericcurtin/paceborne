@@ -338,6 +338,8 @@ Somebody who already does more keeps that amount and adds up to a tenth.
 
 A route has a button for a plan with a time for every kilometre or mile. The time you choose is shared out by the energy that running or walking costs on each slope (Minetti and others 2002), so that the effort stays even. Downhill gives back at most 12 % of the time, because the legs have to brake: that limit is our own judgement. The proposed time comes from the race predictions, or else from your last activity of that sport. Heat, wind and the ground are not in it.
 
+When you follow the route with this plan, the live screen shows how far you are ahead of the plan or behind it, and the voice says it with every announcement. The clock starts after the first 20 metres of the way, so waiting at the start costs nothing. The time at the end assumes that the rest takes the same effort as the part before it.
+
 ## Commutes
 
 For activities tagged as a commute, on foot or by bike, the training log estimates the CO2 that a car would have given off: 167 g for every kilometre, an average car in the factors of the UK government for 2024. Nobody knows whether you would have taken a car.

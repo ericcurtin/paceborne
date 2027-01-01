@@ -2,6 +2,7 @@
 //! Whole runs, second by second, on a made-up route.
 
 use paceborne_core::{filter::Fix, geo::Pos, recorder::Command, workout, Point, Sport};
+use paceborne_formats::course::Course;
 use paceborne_route::{segment::Effort, Segment};
 use paceborne_session::*;
 use paceborne_story::director::{Plan as Length, Sound};
@@ -421,6 +422,35 @@ fn a_segment_is_raced_against_the_best_time() {
     let (end, against_last, _) = race(best, slower);
     assert!(against_last.other && against_last.ahead.unwrap() > on.ahead.unwrap() + 20.0, "{against_last:?}");
     assert!(!end.other && (end.ahead.unwrap() - 18.2).abs() < 4.0, "{end:?}");
+}
+
+#[test]
+fn a_route_is_run_by_the_plan() {
+    let start = Pos::new(46.0, 7.0);
+    let course = Course::new("Lane", Sport::Run, [(start, None), (start.moved(200.0, 2000.0), None)]);
+    let mut host = Host::new(Plan { course: Some(course.clone()), course_s: Some(700.0), ..Plan::default() });
+    host.command(Command::Start);
+    // Waiting at the start costs nothing.
+    host.go(60, 0.0);
+    host.go(300, 3.3);
+    let on = host.session.state().way.unwrap().plan.unwrap();
+    assert!((on.ahead - 46.0).abs() < 10.0 && (on.likely.unwrap() - 606.0).abs() < 20.0, "{on:?}");
+    assert!((on.speed.unwrap() - 2000.0 / 700.0).abs() < 0.05, "{on:?}");
+    host.go(330, 3.3);
+    let way = host.session.state().way.unwrap();
+    assert!(way.finished && (way.plan.unwrap().ahead - 94.0).abs() < 15.0, "{way:?}");
+    let said = |host: &Host| -> Vec<String> {
+        host.effects.iter().filter_map(|e| if let Effect::Cue(c) = e { Some(c.join(" ")) } else { None }).collect()
+    };
+    let heard = said(&host);
+    assert!(heard.iter().any(|c| c.contains("distance") && c.contains("ahead-by")), "{heard:?}");
+    assert!(heard.iter().any(|c| c.starts_with("arrived ahead-by")), "{heard:?}");
+    // Without a time there is nothing to compare with.
+    let mut host = Host::new(Plan { course: Some(course), ..Plan::default() });
+    host.command(Command::Start);
+    host.go(330, 3.3);
+    assert_eq!(host.session.state().way.unwrap().plan, None);
+    assert!(said(&host).iter().all(|c| !c.contains("ahead-by")));
 }
 
 #[test]

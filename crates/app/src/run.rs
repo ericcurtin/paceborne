@@ -132,6 +132,8 @@ pub fn plan(app: App, choice: &Choice) -> Plan {
         gear: paceborne_diary::gear::usual(&app.store().borrow().kept().unwrap_or_default(), choice.sport)
             .map(|g| g.id.clone()),
         course: choice.sport.is_outdoor().then(|| consume_context::<Atlas>().book.course()).flatten(),
+        // The slopes of a plan are those of running and walking.
+        course_s: consume_context::<Atlas>().book.goal().filter(|_| choice.sport.is_run() || choice.sport.is_walk()),
         races: consume_context::<Atlas>().segments.races(choice.sport),
         crossings: crate::screens::crossings::crossings(app),
     }

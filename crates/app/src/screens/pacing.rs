@@ -1,22 +1,29 @@
 // SPDX-License-Identifier: Apache-2.0
 //! A time for every kilometre of a route, for the day of a race.
 
-use super::training::Training;
+use super::{segments::versus, training::Training};
 use crate::{
     model::{today, App},
     ui::{
-        icons::Icon,
+        icons::{Glyph, Icon},
         parts::{Row, Sheet, Stepper},
     },
 };
 use dioxus::prelude::*;
-use paceborne_core::units::clock;
+use paceborne_core::{
+    units::{clock, Units},
+    Sport,
+};
 use paceborne_formats::course::Course;
-use paceborne_train::{insight, pacing, race};
+use paceborne_train::{
+    insight,
+    pacing::{self, Against},
+    race,
+};
 
 /// Opens the plan. Only running and walking are known well enough.
 #[component]
-pub fn PacingRow(course: Course) -> Element {
+pub fn PacingRow(course: Course, onfollow: EventHandler<f64>) -> Element {
     let mut open = use_signal(|| false);
     if !(course.sport.is_run() || course.sport.is_walk()) || course.meters() < 1000.0 {
         return rsx! {};
@@ -25,7 +32,7 @@ pub fn PacingRow(course: Course) -> Element {
         div { class: "rows",
             Row { icon: Icon::Flag, title: "Plan for a race", text: "A time for every part, with the hills", onclick: move |()| open.set(true) }
         }
-        if open() { Pacing { course, onclose: move |()| open.set(false) } }
+        if open() { Pacing { course, onfollow, onclose: move |()| open.set(false) } }
     }
 }
 
@@ -40,7 +47,7 @@ fn first(app: App, course: &Course) -> f64 {
 }
 
 #[component]
-fn Pacing(course: Course, onclose: EventHandler<()>) -> Element {
+fn Pacing(course: Course, onfollow: EventHandler<f64>, onclose: EventHandler<()>) -> Element {
     let app = use_context::<App>();
     let units = app.profile.read().units;
     let mut time = use_signal(|| first(app, &course));
@@ -58,6 +65,8 @@ fn Pacing(course: Course, onclose: EventHandler<()>) -> Element {
         Sheet { title: "Plan for a race", onclose,
             Stepper { label: "Time to reach", text: clock(time()), onstep: move |d: i32| time.with_mut(|t| *t = (*t + f64::from(d) * step).clamp(60.0, 172_800.0)) }
             p { class: "muted", "{units.rate(course.sport, Some(course.meters() / time()))} {units.rate_name(course.sport)} on average" }
+            button { class: "button lamp full", onclick: move |_| { onclose.call(()); onfollow.call(time()) }, Glyph { icon: Icon::Go, size: 20 } "Follow this plan" }
+            p { class: "fine", "You see and hear on the way whether you are ahead of it." }
             div { class: "pacing",
                 div { class: "pacing-row head", span { "To" } span { "Height" } span { "{units.rate_name(course.sport)}" } span { "Clock" } }
                 for (i, p) in parts.iter().enumerate() {
@@ -77,7 +86,29 @@ fn Pacing(course: Course, onclose: EventHandler<()>) -> Element {
     }
 }
 
-fn rise(meters: f64, units: paceborne_core::Units) -> String {
+/// How it goes against the plan for the time, while recording.
+#[component]
+pub fn PlanStrip(plan: Against, arrived: bool, sport: Sport, units: Units) -> Element {
+    let (tone, gap) = versus(plan.ahead);
+    rsx! {
+        div { class: "duel",
+            div { class: "duel-line",
+                b { class: "duel-name", "Plan for {clock(plan.goal_s)}" }
+                b { class: "duel-gap {tone}", "{gap}" }
+            }
+            div { class: "duel-line muted",
+                if arrived {
+                    if let Some(took) = plan.likely { span { "The whole way in {clock(took.round())}" } }
+                } else {
+                    span { if let Some(speed) = plan.speed { "Now {units.rate(sport, Some(speed))} {units.rate_name(sport)}" } }
+                    span { if let Some(likely) = plan.likely { "About {clock(likely.round())} at the end" } }
+                }
+            }
+        }
+    }
+}
+
+fn rise(meters: f64, units: Units) -> String {
     let sign = if meters >= 0.5 {
         "+"
     } else if meters <= -0.5 {

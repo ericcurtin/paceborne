@@ -3,6 +3,7 @@
 
 use crate::grade::factor;
 use paceborne_core::Sport;
+use serde::{Deserialize, Serialize};
 
 /// One kilometre or mile, or the rest of it at the end.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -66,9 +67,110 @@ pub fn even(sport: Sport, way: &[(f64, Option<f64>)], seconds: f64, long: f64) -
     parts
 }
 
+/// Metres between the marks of a plan that is followed.
+const MARK: f64 = 50.0;
+/// The clock of the race starts when this much of the way is done.
+const LINE: f64 = 20.0;
+
+/// Says on the way how far ahead of the plan somebody is.
+#[derive(Clone, Debug)]
+pub struct Pacer {
+    parts: Vec<Part>,
+    seconds: f64,
+    /// The moment and the planned second at which the clock started.
+    from: Option<(f64, f64)>,
+    at: f64,
+    now: f64,
+}
+
+/// The state against the plan.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Against {
+    /// The planned time for the whole way.
+    pub goal_s: f64,
+    /// Seconds ahead of the plan, below 0 behind it.
+    pub ahead: f64,
+    /// The time at the end with the same effort from here on. Nothing on the first metres.
+    pub likely: Option<f64>,
+    /// The planned speed for the next stretch, in metres a second.
+    pub speed: Option<f64>,
+}
+
+impl Pacer {
+    pub fn new(sport: Sport, way: &[(f64, Option<f64>)], seconds: f64) -> Option<Pacer> {
+        let parts = even(sport, way, seconds, MARK);
+        (!parts.is_empty()).then_some(Pacer { parts, seconds, from: None, at: 0.0, now: 0.0 })
+    }
+
+    /// The planned seconds to a place.
+    fn planned(&self, meters: f64) -> f64 {
+        let i = ((meters / MARK) as usize).min(self.parts.len() - 1);
+        let p = self.parts[i];
+        let share = (meters - i as f64 * MARK) / p.meters.max(1e-6);
+        p.at - p.seconds * (1.0 - share.clamp(0.0, 1.0))
+    }
+
+    /// A new place on the way, at a second of the recording.
+    pub fn update(&mut self, now: f64, meters: f64) {
+        if self.from.is_none() || (meters < LINE && self.at < LINE) {
+            self.from = Some((now, self.planned(meters)));
+        }
+        (self.at, self.now) = (meters, now);
+    }
+
+    pub fn against(&self) -> Option<Against> {
+        let (began, skipped) = self.from?;
+        let (planned, took) = (self.planned(self.at) - skipped, self.now - began);
+        let rest = self.seconds - self.planned(self.at);
+        // Over the next 200 metres, so that it does not jump about.
+        let to = (self.at + 4.0 * MARK).min(self.parts.iter().map(|p| p.meters).sum());
+        let needs = self.planned(to) - self.planned(self.at);
+        Some(Against {
+            goal_s: self.seconds - skipped,
+            ahead: planned - took,
+            likely: (planned > 120.0).then(|| took + rest * took / planned),
+            speed: (needs > 1.0).then(|| (to - self.at) / needs),
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_pacer_knows_the_hills() {
+        let way = [(0.0, Some(0.0)), (1000.0, Some(50.0)), (2000.0, Some(0.0)), (3000.0, Some(0.0))];
+        let parts = even(Sport::Run, &way, 900.0, 1000.0);
+        let mut pacer = Pacer::new(Sport::Run, &way, 900.0).unwrap();
+        assert_eq!(pacer.against(), None);
+        // Waiting at the start costs nothing.
+        pacer.update(0.0, 0.0);
+        pacer.update(300.0, 2.0);
+        pacer.update(300.0 + parts[0].seconds, 1000.0);
+        let top = pacer.against().unwrap();
+        assert!(top.ahead.abs() < 2.0 && (top.likely.unwrap() - 900.0).abs() < 3.0, "{top:?}");
+        assert!(top.speed.unwrap() > 1000.0 / parts[0].seconds, "quicker down than up");
+        // Slower than planned on the way down.
+        pacer.update(330.0 + parts[1].at, 2000.0);
+        let down = pacer.against().unwrap();
+        assert!((down.ahead + 30.0).abs() < 2.0 && down.likely.unwrap() > 935.0, "{down:?}");
+        pacer.update(310.0 + 900.0, 3000.0);
+        let end = pacer.against().unwrap();
+        assert!((end.ahead + 10.0).abs() < 2.0 && (end.likely.unwrap() - 910.0).abs() < 3.0 && end.speed.is_none());
+    }
+
+    #[test]
+    fn a_way_can_be_joined_later() {
+        let way = [(0.0, None), (4000.0, None)];
+        let mut pacer = Pacer::new(Sport::Run, &way, 1200.0).unwrap();
+        pacer.update(10.0, 1000.0);
+        pacer.update(310.0, 2000.0);
+        let now = pacer.against().unwrap();
+        assert!(now.ahead.abs() < 0.1 && (now.goal_s - 900.0).abs() < 0.1 && (now.likely.unwrap() - 900.0).abs() < 0.1);
+        assert!(Pacer::new(Sport::Run, &[], 1200.0).is_none());
+    }
 
     #[test]
     fn a_flat_race_is_even() {

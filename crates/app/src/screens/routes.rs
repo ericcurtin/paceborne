@@ -232,9 +232,11 @@ pub fn RoutePage(id: String) -> Element {
     };
     let follow = {
         let id = id.clone();
-        move |_| {
+        move |seconds: Option<f64>| {
             let mut chosen = atlas.book.chosen;
+            let mut paced = atlas.book.paced;
             chosen.set(Some(id.clone()));
+            paced.set(seconds.map(|s| (id.clone(), s)));
             let sport = atlas.book.get(&id).map(|r| r.course.sport);
             if let Some(sport) = sport {
                 app.set(|p| p.last_sport = sport);
@@ -265,9 +267,9 @@ pub fn RoutePage(id: String) -> Element {
             if let Some(up) = route.up {
                 p { class: "muted", "Estimated effort: " b { "{effort(&route, up).name()}" } }
             }
-            super::pacing::PacingRow { course: route.course.clone() }
+            super::pacing::PacingRow { course: route.course.clone(), onfollow: { let follow = follow.clone(); move |s| follow(Some(s)) } }
             div { class: "actions",
-                button { class: "button lamp", onclick: follow, Glyph { icon: Icon::Go, size: 20 } "Follow" }
+                button { class: "button lamp", onclick: move |_| follow(None), Glyph { icon: Icon::Go, size: 20 } "Follow" }
                 if !route.course.cues.is_empty() {
                     button { class: "button second", onclick: move |_| cues.set(true), if route.course.cues.iter().all(|c| c.turn.is_way()) { {crate::ui::counted(route.course.cues.len(), "turn", "turns")} } else { "Turns and places" } }
                 }
@@ -780,35 +782,38 @@ pub fn ChosenRoute() -> Element {
     let units = app.profile.read().units;
     let mut chosen = atlas.book.chosen;
     let mut asks = use_signal(|| false);
+    let mut paced = atlas.book.paced;
+    let goal = atlas.book.goal();
     let route = chosen.read().as_deref().and_then(|id| atlas.book.get(id));
     let has_turns = route.as_ref().is_some_and(|r| r.course.cues.iter().any(|c| c.turn.is_way()));
     let turns = if has_turns { ", with turns" } else { "" };
     rsx! {
-        div { class: "rows",
-            match &route {
-                Some(r) => rsx! {
-                    div { class: "row",
-                        span { class: "route-thumb", "aria-hidden": "true", RouteShape { points: r.line(), small: true } }
-                        span { class: "row-text", b { "{r.course.name}" } span { "{facts(r, units)}{turns}" } }
-                        button { class: "icon-button", "aria-label": "Without this route", onclick: move |_| chosen.set(None), Glyph { icon: Icon::Close, size: 22 } }
-                    }
-                },
-                None => rsx! { Row { icon: Icon::Route, title: "Follow a route", text: "The coach tells you the turns", onclick: move |()| {
-                    if atlas.book.routes.peek().is_empty() { app.open(Screen::Map(Page::Routes)) } else { asks.set(true) }
-                } } },
+            div { class: "rows",
+                match &route {
+                    Some(r) => rsx! {
+                        div { class: "row",
+                            span { class: "route-thumb", "aria-hidden": "true", RouteShape { points: r.line(), small: true } }
+                                span { class: "row-text", b { "{r.course.name}" } span { "{facts(r, units)}{turns}" }
+                                if let Some(s) = goal { span { class: "tone-move", "Planned for {clock(s)}" } } }
+                            button { class: "icon-button", "aria-label": "Without this route", onclick: move |_| { chosen.set(None); paced.set(None); }, Glyph { icon: Icon::Close, size: 22 } }
+                            }
+                    },
+                    None => rsx! { Row { icon: Icon::Route, title: "Follow a route", text: "The coach tells you the turns", onclick: move |()| {
+                        if atlas.book.routes.peek().is_empty() { app.open(Screen::Map(Page::Routes)) } else { asks.set(true) }
+                    } } },
+                }
             }
-        }
-        if *asks.read() {
-            Sheet { title: "Follow a route", onclose: move |()| asks.set(false),
-                div { class: "rows flat",
-                    for r in atlas.book.routes.read().iter() {
-                        {
-                            let id = r.id.clone();
-                            rsx! { Row { key: "{r.id}", icon: Icon::Route, title: r.course.name.clone(), text: facts(r, units), onclick: move |()| { chosen.set(Some(id.clone())); asks.set(false); } } }
+            if *asks.read() {
+                Sheet { title: "Follow a route", onclose: move |()| asks.set(false),
+                    div { class: "rows flat",
+                        for r in atlas.book.routes.read().iter() {
+                            {
+                                let id = r.id.clone();
+                                rsx! { Row { key: "{r.id}", icon: Icon::Route, title: r.course.name.clone(), text: facts(r, units), onclick: move |()| { chosen.set(Some(id.clone())); asks.set(false); } } }
+                            }
                         }
                     }
                 }
             }
         }
-    }
 }

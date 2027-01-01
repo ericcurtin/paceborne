@@ -135,13 +135,15 @@ pub struct Book {
     pub routes: Signal<Vec<Saved>>,
     /// The route for the next recording.
     pub chosen: Signal<Option<String>>,
+    /// A time to reach on a route: its name tag and the seconds.
+    pub paced: Signal<Option<(String, f64)>>,
 }
 
 impl Book {
     pub fn create(app: App) -> Book {
         let sample = *app.sample.peek();
         let routes = if sample { crate::town::routes() } else { app.store().borrow().get(KEY).unwrap_or_default() };
-        Book { app, routes: Signal::new(routes), chosen: Signal::new(None) }
+        Book { app, routes: Signal::new(routes), chosen: Signal::new(None), paced: Signal::new(None) }
     }
 
     /// Reads the kept routes again, as after bringing back a backup.
@@ -168,6 +170,12 @@ impl Book {
     /// The route for the next recording.
     pub fn course(self) -> Option<Course> {
         self.get(self.chosen.peek().as_deref()?).map(|r| r.course)
+    }
+
+    /// The seconds to reach on the route for the next recording.
+    pub fn goal(self) -> Option<f64> {
+        let chosen = self.chosen.read();
+        self.paced.read().as_ref().filter(|p| chosen.as_ref() == Some(&p.0)).map(|p| p.1)
     }
 
     fn change(mut self, change: impl FnOnce(&mut Vec<Saved>)) -> bool {
