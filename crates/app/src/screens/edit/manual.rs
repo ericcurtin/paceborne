@@ -25,20 +25,16 @@ fn number(text: &str) -> Option<f64> {
     text.trim().replace(',', ".").parse().ok().filter(|v: &f64| v.is_finite() && *v >= 0.0)
 }
 
-/// An hour ago, as the first guess for the start: what is typed in later has ended by now.
-fn before(now: NaiveTime) -> String {
-    let (hour, minute) = if now.hour() == 0 { (0, 0) } else { (now.hour() - 1, now.minute()) };
-    format!("{hour:02}:{minute:02}")
-}
-
 /// An activity that was not recorded.
 #[component]
 pub fn Manual() -> Element {
     let app = use_context::<App>();
     let units = app.profile.read().units;
     let mut sport = use_signal(|| app.profile.peek().last_sport);
-    let mut day = use_signal(|| today().to_string());
-    let mut time = use_signal(|| before(Local::now().time()));
+    // An hour ago, as the first guess for the start: what is typed in later has ended by now.
+    let guess = use_hook(|| Local::now() - chrono::TimeDelta::hours(1));
+    let mut day = use_signal(|| guess.date_naive().to_string());
+    let mut time = use_signal(|| guess.format("%H:%M").to_string());
     let mut length = use_signal(String::new);
     let mut way = use_signal(String::new);
     let mut heart = use_signal(String::new);
@@ -177,8 +173,6 @@ mod tests {
         assert_eq!(seconds("1:05"), Some(3900.0));
         assert_eq!((seconds("42:10"), seconds("9:30")), (Some(2530.0), Some(34_200.0)));
         assert_eq!(seconds("1:02:30"), Some(3750.0));
-        let at = |h, m| before(NaiveTime::from_hms_opt(h, m, 0).unwrap());
-        assert_eq!((at(13, 37), at(0, 20)), ("12:37".into(), "00:00".into()));
         assert_eq!((seconds("1:75"), seconds(""), seconds("0"), seconds("99999999999")), (None, None, None, None));
         assert_eq!((number("5,25"), number("-1"), number("nan")), (Some(5.25), None, None));
     }

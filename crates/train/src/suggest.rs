@@ -238,7 +238,7 @@ fn judge(facts: &Facts) -> (Level, String) {
         {
             (Level::Hard, "You are rested, and this week has room for something harder.")
         }
-        () => (Level::Steady, "A usual day: long enough to count, easy enough to talk."),
+        () => (Level::Steady, "Long enough to count, easy enough to talk."),
     };
     (level, reason.into())
 }

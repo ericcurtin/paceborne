@@ -17,7 +17,11 @@ use crate::{
 };
 use chrono::Datelike;
 use dioxus::prelude::*;
-use paceborne_core::{sport::Rate, units::clock, Point, Sport};
+use paceborne_core::{
+    sport::Rate,
+    units::{clock, count},
+    Point, Sport,
+};
 use paceborne_train::{
     best::power_by_second,
     courses,
@@ -92,7 +96,7 @@ pub fn PowerCard(sport: Sport, points: Memo<Vec<Point>>) -> Element {
                 Stat { name: if work.is_some() { "Average" } else { "Average, estimate" }, value: "{mean.round()}", unit: "W" }
                 if let Some(w) = weighted { Stat { name: "Weighted", value: "{w.round()}", unit: "W" } }
                 if let Some(s) = share { Stat { name: "Of your threshold", value: "{(s * 100.0).round()}", unit: "%" } }
-                if let Some(k) = work { Stat { name: "Work", value: "{k.round()}", unit: "kJ" } }
+                if let Some(k) = work { Stat { name: "Work", value: count(k.round() as i64), unit: "kJ" } }
             }
             if work.is_some() {
                 p { class: "fine", "In the weighted power hard parts count more, as they do for the body: the mean over 30 seconds, to the fourth power, averaged." }

@@ -408,11 +408,11 @@ pub fn Film(id: String) -> Element {
                 div {
                     section { class: "card form",
                         label { class: "field",
-                            span { "The video begins at " b { "{when(begin())}" } }
+                            span { "The video begins " b { if begin() == 0 { "at the start" } else if begin() < 0 { "{clock(-begin() as f64)} before the start" } else { "{clock(begin() as f64)} after the start" } } }
                             input { r#type: "range", min: "0", max: "{last_s}", step: "1", value: "{begin()}", "aria-valuetext": "{when(begin())}",
                                 oninput: move |e| if let Ok(v) = e.value().parse() { begin.set(v) } }
                         }
-                        Stepper { label: "Second by second", text: if begin() == 0 { "At the start".into() } else if begin() < 0 { format!("{} before the start", clock(-begin() as f64)) } else { format!("{} after the start", clock(begin() as f64)) },
+                        Stepper { label: "Second by second", text: when(begin()),
                             onstep: move |by: i32| { let next = (begin() + i64::from(by)).clamp(-86_400, last_s); begin.set(next) } }
                         p { class: "fine", "{hint}" }
                         div { class: "field", span { "Size" }

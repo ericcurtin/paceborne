@@ -104,12 +104,15 @@ pub fn CoachPage() -> Element {
         if (12 * 60..18 * 60).contains(&k.minute) {
             note.title = note.title.replace("Good morning", "Good afternoon");
         }
+        if k.minute < 4 * 60 {
+            note.title = note.title.replace("Good morning", "Hello");
+        }
         let list = advise(t, &settings.muted, 5);
         // The card below says it already.
         note.lines.retain(|line| list.iter().all(|a| a.text != *line));
         (note, list)
     });
-    let greets = if late { wanted.evening } else { wanted.morning };
+    let greets = !note.lines.is_empty() && if late { wanted.evening } else { wanted.morning };
     let trained = k.facts.entries.iter().rfind(|e| wanted.after && e.day == k.today && e.moving_s >= 300.0);
     let after = trained.map(|e| (e.id.clone(), e.sport, told(daily, k, |t| notes::after(t, e, units))));
     let forecast = forecast.read();

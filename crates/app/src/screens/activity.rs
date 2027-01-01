@@ -191,7 +191,7 @@ pub fn ActivityPage(id: String) -> Element {
                         show: |v: f64| format!("{} /min", v.round()) }
                 }
                 if has(&power) {
-                    Chart { title: "Power", values: power, tone: "lamp", low: "", seconds: s.elapsed_s, at,
+                    Chart { title: "Power", values: power, tone: "lamp", low: s.avg_power.map_or_else(String::new, |w| format!("{} W on average", w.round())), seconds: s.elapsed_s, at,
                         show: |v: f64| format!("{} W", v.round()) }
                 }
             }

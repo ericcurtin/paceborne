@@ -200,6 +200,7 @@ pub fn marks(camera: &Camera, way: &[(Pos, f64)], units: Units, room: f64) -> Ve
     let px = long / camera.meters_per_px();
     let step = [1, 2, 5, 10, 20, 50, 100, 200, 500].into_iter().find(|s| f64::from(*s) * px >= room).unwrap_or(1000);
     let mut out = Vec::new();
+    let mut taken = Vec::new();
     let mut i = 1;
     let mut put = |kind, pos: Pos, heading: f64, always: bool| {
         let (x, y) = camera.screen(pos);
@@ -216,8 +217,13 @@ pub fn marks(camera: &Camera, way: &[(Pos, f64)], units: Units, room: f64) -> Ve
         let (a, b) = (way[i - 1], way[i]);
         let part = if b.1 > a.1 { ((want - a.1) / (b.1 - a.1)).clamp(0.0, 1.0) } else { 0.0 };
         // The very end has its own mark.
-        if last.1 - want > long * 0.08 {
-            put(MarkKind::Distance(n), between(a.0, b.0, part), a.0.bearing(b.0), false);
+        let pos = between(a.0, b.0, part);
+        let (x, y) = camera.screen(pos);
+        // On a second lap or the way back, a mark on top of another one would hide both numbers.
+        let free = taken.iter().all(|t: &(f64, f64)| (t.0 - x).hypot(t.1 - y) >= 22.0);
+        if last.1 - want > long * 0.08 && free {
+            taken.push((x, y));
+            put(MarkKind::Distance(n), pos, a.0.bearing(b.0), false);
         }
     }
     let start = way.iter().find(|w| w.0.distance(first.0) > 10.0).map_or(0.0, |w| first.0.bearing(w.0));
@@ -334,6 +340,10 @@ mod tests {
         let round = [(HOME, 0.0), (HOME.moved(0.0, 900.0), 900.0), (HOME, 1800.0)];
         assert_eq!(marks(&camera(), &round, Units::Metric, 60.0).last().unwrap().kind, MarkKind::Loop);
         assert!(marks(&c, &[], Units::Metric, 60.0).is_empty());
+        let twice: Vec<(Pos, f64)> =
+            (0..=200_i32).map(|i| (way[(100 - (i - 100).abs()) as usize].0, f64::from(i) * 100.0)).collect();
+        let there_and_back = marks(&c, &twice, Units::Metric, 60.0);
+        assert_eq!(there_and_back.iter().filter(|m| matches!(m.kind, Distance(_))).count(), 5);
         assert!(arrows(&c, &way.iter().map(|w| w.0).collect::<Vec<_>>(), 60.0).matches('M').count() > 3);
     }
 }

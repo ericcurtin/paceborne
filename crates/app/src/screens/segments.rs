@@ -66,6 +66,9 @@ fn facts(m: &Mine, units: Units) -> String {
     text
 }
 
+/// With fewer segments than this the list is short enough to read without a choice.
+const MANY: usize = 5;
+
 #[component]
 pub fn SegmentList() -> Element {
     let app = use_context::<App>();
@@ -90,6 +93,8 @@ pub fn SegmentList() -> Element {
         }
         if all.len() > 1 {
             div { class: "rows", Row { icon: Icon::Map, title: "All on one map", text: "Touch a line to open it", onclick: move |()| app.open(Screen::Map(Page::SegmentMap)) } }
+        }
+        if all.len() >= MANY {
             div { class: "field", span { "Length" } Segments { label: "Length", options: LONG.map(String::from).to_vec(), chosen: long(), onchange: move |i| long.set(i) } }
             div { class: "field", span { "Ground" } Segments { label: "Ground", options: STEEP.map(String::from).to_vec(), chosen: steep(), onchange: move |i| steep.set(i) } }
             div { class: "field", span { "Surface" } Segments { label: "Surface", options: SURFACE.map(String::from).to_vec(), chosen: surface(), onchange: move |i| surface.set(i) } }

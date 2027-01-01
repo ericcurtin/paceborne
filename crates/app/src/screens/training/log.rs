@@ -47,7 +47,7 @@ fn Commutes(year: i32) -> Element {
     let times = if n == 1 { "Once".to_string() } else { format!("{n} times") };
     rsx! {
         section { class: "card",
-            p { class: "muted", "Ways to work this year" }
+            p { class: "muted", if year == today().year() { "Ways to work this year" } else { "Ways to work last year" } }
             p { "{times}, {units.distance_named(meters)}. In an average car that would have been about {meters / 1e6 * CAR_GRAMS:.0} kg of carbon dioxide, an estimate." }
         }
     }
@@ -83,7 +83,11 @@ pub fn Log() -> Element {
     let from = (week_of(now) - Days::new((*weeks.read() - 1) * 7)).max(week_of(first));
     let list = log(&entries, from, now, Weekday::Mon);
     let streak = week_streak(&entries, Weekday::Mon, now);
-    let year = sum(entries.iter().filter(|e| e.day >= Period::Year.start(now, Weekday::Mon)));
+    // The first days of a year have little to show, so the year before stays until something is in.
+    let begins = Period::Year.start(now, Weekday::Mon);
+    let fresh = entries.iter().any(|e| e.day >= begins) || begins <= first;
+    let shown = if fresh { begins } else { Period::Year.start(begins - Days::new(1), Weekday::Mon) };
+    let year = sum(entries.iter().filter(|e| e.day >= shown));
     let month = *view.read() == 1;
     let period = if month { Period::Month } else { Period::Year };
     let mut periods = by_period(&entries, period, Weekday::Mon, now);
@@ -93,7 +97,7 @@ pub fn Log() -> Element {
         Head { title: "Training log" }
         Working {}
         section { class: "card",
-            p { class: "muted", "This year" }
+            p { class: "muted", if fresh { "This year" } else { "Last year" } }
             dl { class: "stats",
                 Stat { name: "Distance", value: units.distance(year.meters), unit: units.long_name() }
                 Stat { name: "Time", value: if year.moving_s < 36_000.0 { duration(year.moving_s) } else { format!("{:.0} h", year.moving_s / 3600.0) } }
@@ -103,7 +107,7 @@ pub fn Log() -> Element {
             }
             if streak.open && streak.now > 0 { p { class: "fine", "This week still needs one activity to count." } }
         }
-        Commutes { year: today().year() }
+        Commutes { year: shown.year() }
         if sports.len() > 1 {
             div { class: "chips", role: "group", "aria-label": "Sport",
                 button { class: "chip", style: "padding-left:1rem", "aria-pressed": "{only.read().is_none()}", onclick: move |_| only.set(None), "All" }
@@ -153,10 +157,12 @@ pub fn Log() -> Element {
                     button { key: "{start}", class: "log-period", onclick: move |_| look_for(app, training, start.format(if month { "%B %Y" } else { "%Y" }).to_string(), *only.peek()),
                         span { class: "section-head", style: "margin:0",
                             b { if month { "{start.format(\"%B %Y\")}" } else { "{start.format(\"%Y\")}" } }
-                            span { class: "fine", if t.count == 1 { "1 activity" } else { "{t.count} activities" } }
+                            span { class: "fine",
+                                match t.count { 0 => "No activity".into(), 1 => "1 activity".into(), n => format!("{n} activities") }
+                            }
                         }
                         span { class: "meter", i { style: "width:{t.moving_s / most * 100.0:.0}%" } }
-                        span { class: "muted", "{line(&t, units)}" }
+                        if t.count > 0 { span { class: "muted", "{line(&t, units)}" } }
                     }
                 }
             }
