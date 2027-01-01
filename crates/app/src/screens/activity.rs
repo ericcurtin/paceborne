@@ -251,7 +251,7 @@ fn WentOn(activity: Activity, points: Memo<Vec<Point>>) -> Element {
             p { class: "muted",
                 if before > 0 { "The first {clock(f64::from(before))} " } else { "The last {clock(f64::from(after))} " }
                 if before > 0 && after > 0 { "and the last {clock(f64::from(after))} " }
-                if e.driven { "do not look like a {activity.sport.name().to_lowercase()}." } else { "went by without getting anywhere." }
+                if e.driven { "do not look like the rest." } else { "went by without getting anywhere." }
             }
             button { class: "button second", onclick: move |_| app.open(Screen::Change(activity.id.clone())), "Look at it" }
         }

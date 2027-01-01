@@ -184,7 +184,7 @@ pub fn Change(id: String) -> Element {
             },
             _ => rsx! {
                 if near.is_empty() {
-                    Empty { icon: Icon::Info, title: "Nothing to join", text: "There is no other {a.sport.name().to_lowercase()} within a day of this one." }
+                    Empty { icon: Icon::Info, title: "Nothing to join", text: "No other activity of this sport is within a day of this one." }
                 } else {
                     div { class: "rows",
                         for b in near {

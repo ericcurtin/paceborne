@@ -418,7 +418,7 @@ fn Hints(stage: Stage) -> Element {
     let Some(e) = stage.step.find() else { return rsx! {} };
     rsx! {
         details { class: "more",
-            summary { "How {e.name.to_lowercase()} goes" }
+            summary { "How it is done" }
             ol { class: "how", for h in e.how { li { key: "{h}", "{h}" } } }
             p { class: "fine", "{level_name(e.level)}. {e.works}" }
         }
