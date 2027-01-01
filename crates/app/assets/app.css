@@ -86,7 +86,7 @@ small { font-size: .8125em; }
 .head .icon-button { width: min(2.75rem, 14vw); }
 .head-text { flex: 1; min-width: 0; }
 .head h1 { font-size: min(1.25rem, 8vw); overflow-wrap: anywhere; hyphens: auto; }
-.head p { color: var(--soft); font-size: .875rem; }
+.head p { color: var(--soft); font-size: .875rem; overflow-wrap: anywhere; }
 .head-actions { display: flex; }
 .card .head-actions { flex-wrap: wrap; }
 .tab-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding-top: .25rem; }
@@ -217,7 +217,7 @@ a.row { color: inherit; text-decoration: none; }
 .bars.sleep .bar.strong i { background: var(--sleep); }
 .goal-line { position: absolute; left: 0; right: 0; border-top: 1.5px dashed var(--hold); }
 .bars-names { display: flex; gap: .3125rem; margin-top: .375rem; }
-.bars-names span { flex: 1; display: flex; justify-content: center; font-size: .75rem; color: var(--soft); white-space: nowrap; min-width: 0; }
+.bars-names span { flex: 1; display: flex; justify-content: center; font-size: min(.75rem, 3.4vw); color: var(--soft); white-space: nowrap; min-width: 0; }
 .bars-names span:last-child:nth-child(n+10) { justify-content: flex-end; }
 .bars-names .strong { color: var(--ink); font-weight: 640; }
 .split { display: grid; grid-template-columns: min(2.25rem, 11vw) minmax(0, 1fr) min(4rem, 22vw) min(3.75rem, 22vw); align-items: center; gap: min(.625rem, 2.8vw); min-height: 2.25rem; font-size: min(.9375rem, 5.6vw); }
