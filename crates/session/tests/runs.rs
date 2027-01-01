@@ -5,39 +5,12 @@ use paceborne_core::{filter::Fix, geo::Pos, recorder::Command, workout, Point, S
 use paceborne_formats::course::Course;
 use paceborne_route::{segment::Effort, Segment};
 use paceborne_session::*;
-use paceborne_story::director::{Plan as Length, Sound};
-
-const MISSION: &str = r#"mission test
-title The Test Run
-want rope
-scene start
-  IONA: Hello.
-scene 30%
-  IONA: They are close.
-  chase walkers 45
-  win
-    IONA: Well done.
-  lose
-    IONA: Never mind.
-  end
-scene 60%
-  choice way 20 "Left" "Right"
-  a
-    IONA: Left.
-  b
-    IONA: Right.
-  end
-scene end
-  IONA: Home.
-"#;
 
 struct Host {
     session: Session,
     ms: i64,
     pos: Pos,
     journal: Option<Journal>,
-    /// Ends of the sounds that are playing.
-    playing: Vec<(i64, u32)>,
     effects: Vec<Effect>,
 }
 
@@ -48,7 +21,6 @@ impl Host {
             ms: 1_750_000_000_000,
             pos: Pos::new(46.0, 7.0),
             journal: None,
-            playing: vec![],
             effects: vec![],
         }
     }
@@ -58,11 +30,6 @@ impl Host {
             journal.add(self.ms, &input).unwrap();
         }
         let effects = self.session.input(self.ms, &input);
-        for e in &effects {
-            if let Effect::Story { number, .. } = e {
-                self.playing.push((self.ms + 8000, *number));
-            }
-        }
         self.effects.extend(effects);
     }
 
@@ -80,166 +47,21 @@ impl Host {
                 self.give(SessionInput::Sensor(paceborne_core::Input::Steps(2 + i % 2)));
             }
             self.give(SessionInput::Sensor(paceborne_core::Input::Tick));
-            let (now, ended): (Vec<_>, Vec<_>) = self.playing.drain(..).partition(|p| p.0 > self.ms);
-            self.playing = now;
-            for (_, number) in ended {
-                self.give(SessionInput::Played(number));
-            }
         }
     }
-
-    fn said(&self) -> Vec<String> {
-        let mut out = Vec::new();
-        for e in &self.effects {
-            if let Effect::Story { sounds, .. } = e {
-                out.extend(sounds.iter().filter_map(|s| match s {
-                    Sound::Voice { text, .. } => Some(text.clone()),
-                    _ => None,
-                }));
-            }
-        }
-        out
-    }
-}
-
-fn story_plan() -> Plan {
-    Plan {
-        mission: Some(MissionPlan {
-            mission: paceborne_story::parse(MISSION).unwrap(),
-            length: Length::Seconds(1200.0),
-            chase: Default::default(),
-            flags: Default::default(),
-            from_scene: 0,
-            seed: 3,
-        }),
-        ..Plan::default()
-    }
-}
-
-#[test]
-fn a_walk_through_a_mission() {
-    let mut host = Host::new(story_plan());
-    host.go(5, 0.0);
-    host.command(Command::Start);
-    host.go(1300, 1.4);
-    host.command(Command::Finish);
-    assert_eq!(host.said(), ["Hello.", "They are close.", "Never mind.", "Right.", "Home."]);
-    let r = host.session.recording();
-    assert!((r.activity.summary.meters - 1820.0).abs() < 30.0, "{:?}", r.activity.summary);
-    let outcome = &r.outcomes[0];
-    assert!(outcome.finished && outcome.caught == 1);
-    assert_eq!(r.activity.title(), "The Test Run");
-    // The coach speaks once for the kilometre, and never while the story does.
-    let cues = host.effects.iter().filter_map(|e| match e {
-        Effect::Cue(c) if c.contains(&"distance".to_string()) => Some(c),
-        _ => None,
-    });
-    assert_eq!(cues.count(), 1);
-}
-
-#[test]
-fn nobody_is_chased_near_a_crossing() {
-    let mut plan = story_plan();
-    let start = Pos::new(46.0, 7.0);
-    plan.crossings = (0..20).map(|n| start.moved(200.0, f64::from(n) * 100.0)).collect();
-    let mut host = Host::new(plan);
-    host.command(Command::Start);
-    host.go(1300, 1.4);
-    assert_eq!(host.said(), ["Hello.", "They are close.", "Well done.", "Right.", "Home."]);
-    assert_eq!(host.session.recording().outcomes[0].caught, 0);
-}
-
-#[test]
-fn a_supply_run_ends_when_the_runner_does() {
-    let mut plan = story_plan();
-    let text =
-        "mission shelf\ntitle The Shelf\nkind supply\nscene start\n  NUALA: One short.\nscene 50%\n  ROZ: A washer.\n\
-                scene end\n  NUALA: All there.\n";
-    plan.mission.as_mut().unwrap().mission = paceborne_story::parse(text).unwrap();
-    let mut host = Host::new(plan);
-    host.command(Command::Start);
-    host.go(3000, 1.4);
-    let state = host.session.state().mission.unwrap();
-    assert!(state.open && !state.finished && state.items > 10, "{state:?}");
-    host.command(Command::Finish);
-    host.go(20, 0.0);
-    let said = host.said();
-    assert_eq!((said[0].as_str(), said.last().unwrap().as_str()), ("One short.", "All there."));
-    assert!(said.iter().filter(|s| *s == "A washer.").count() > 5, "{said:?}");
-    assert!(host.session.recording().outcomes[0].finished);
-}
-
-#[test]
-fn missions_follow_one_another() {
-    let dir = std::env::temp_dir().join(format!("paceborne-row-{}", std::process::id()));
-    let path = dir.join("run.journal");
-    let mut plan = story_plan();
-    let first = plan.mission.clone().unwrap();
-    let text = "mission second\ntitle The Way On\nscene start\n  if way-b\n    IONA: You came by the right.\n  end\n\
-                scene 50%\n  IONA: Half of it.\nscene end\n  IONA: That was all.\n";
-    plan.then = vec![MissionPlan { mission: paceborne_story::parse(text).unwrap(), ..first }];
-    let mut host = Host::new(plan.clone());
-    host.journal = Some(Journal::create(&path, &plan).unwrap());
-    host.command(Command::Start);
-    assert_eq!(host.session.state().mission.unwrap().then.as_deref(), Some("The Way On"));
-    host.go(1230, 1.4);
-    let state = host.session.state().mission.unwrap();
-    assert!(state.finished && state.id == "test", "{state:?}");
-    host.go(120, 1.4);
-    let state = host.session.state().mission.unwrap();
-    assert_eq!((state.id.as_str(), state.finished, state.scene, state.then), ("second", false, 1, None));
-    // The two of them end after 40 minutes, with the pause between them.
-    host.go(1070, 1.4);
-    assert_eq!(host.said()[4..], ["Home.", "You came by the right.", "Half of it.", "That was all."]);
-    host.go(300, 1.4);
-    host.command(Command::Finish);
-    let r = host.session.recording();
-    assert_eq!(r.activity.title(), "The Test Run and The Way On");
-    assert!(r.outcomes.len() == 2 && r.outcomes.iter().all(|o| o.finished), "{:?}", r.outcomes);
-    assert_eq!(r.activity.extra["more_missions"][0]["mission"], "second");
-    let (again, ..) = journal::replay(&std::fs::read(&path).unwrap()).unwrap();
-    assert_eq!(again.recording(), r);
-    std::fs::remove_dir_all(dir).unwrap();
-}
-
-#[test]
-fn the_radio_plays_until_the_run_ends() {
-    let mut plan = story_plan();
-    let first = plan.mission.clone().unwrap();
-    let programme = |id: &str| {
-        MissionPlan {
-        mission: paceborne_story::parse(&format!(
-            "mission {id}\ntitle Programme {id}\nkind radio\nscene start\n  DILYS: This is {id}.\nscene end\n  DILYS: Good night.\n"
-        ))
-        .unwrap(),
-        length: Length::Seconds(300.0),
-        ..first.clone()
-    }
-    };
-    plan.radio = vec![programme("one"), programme("two")];
-    let mut host = Host::new(plan);
-    host.command(Command::Start);
-    host.go(1230, 1.4);
-    host.go(480, 1.4);
-    assert_eq!(host.said()[4..], ["Home.", "This is one.", "Good night.", "This is two."]);
-    host.command(Command::Finish);
-    let r = host.session.recording();
-    assert_eq!(r.activity.title(), "The Test Run");
-    let ids: Vec<&str> = r.outcomes.iter().map(|o| &*o.mission).collect();
-    assert_eq!(ids, ["test", "one"]);
 }
 
 #[test]
 fn a_run_that_was_killed_goes_on() {
     let dir = std::env::temp_dir().join(format!("paceborne-journal-{}", std::process::id()));
     let path = dir.join("run.journal");
-    let plan = story_plan();
+    let plan = Plan { goal: Some(Target::Meters(3000.0)), ..Plan::default() };
     let mut host = Host::new(plan.clone());
     host.journal = Some(Journal::create(&path, &plan).unwrap());
     host.command(Command::Start);
     host.go(500, 2.8);
     let before = host.session.state();
-    let (ms, pos, playing) = (host.ms, host.pos, host.playing.clone());
+    let (ms, pos) = (host.ms, host.pos);
     drop(host);
     // The last line was written only in part.
     {
@@ -249,16 +71,72 @@ fn a_run_that_was_killed_goes_on() {
     let (session, last, journal) = Journal::restore(&path).unwrap().unwrap();
     assert_eq!(last, ms);
     assert_eq!(session.state(), before);
-    let mut host = Host { session, ms, pos, journal: Some(journal), playing, effects: vec![] };
+    let mut host = Host { session, ms, pos, journal: Some(journal), effects: vec![] };
     host.go(800, 2.8);
     host.command(Command::Finish);
-    assert!(host.said().contains(&"Home.".to_string()));
+    assert!(host.effects.iter().any(|e| matches!(e, Effect::Cue(c) if c.contains(&"goal-reached".to_string()))));
     let r = host.session.recording();
     assert!((r.activity.summary.meters - 1300.0 * 2.8).abs() < 50.0);
     // The journal holds the whole run now.
     let (again, ..) = journal::replay(&std::fs::read(&path).unwrap()).unwrap();
     assert_eq!(again.recording(), r);
     std::fs::remove_dir_all(dir).unwrap();
+}
+
+/// What version 0.1.133 wrote during a mission.
+fn old_journal(kind: &str, sport: Sport, seconds: i64, speed: f64) -> Vec<u8> {
+    let mut plan = serde_json::to_value(Plan { id: "old".into(), ..Plan::default() }).unwrap();
+    plan["settings"]["sport"] = serde_json::to_value(sport).unwrap();
+    plan["mission"] = serde_json::json!({
+        "mission": {"id": "s01m04", "title": "The Long Wall", "kind": kind, "scenes": [{"at": "Start", "beats": []}]},
+        "length": {"Seconds": 1800.0}, "chase": {"on": true}, "flags": ["way-a"], "from_scene": 0, "seed": 7,
+    });
+    plan["then"] = serde_json::json!([plan["mission"]]);
+    plan["radio"] = serde_json::json!([plan["mission"]]);
+    plan["crossings"] = serde_json::json!([{"lat": 46.0, "lon": 7.0}]);
+    plan["cues"]["loud"] = serde_json::json!({"story": 80, "cues": 90, "effects": 70, "music": 60});
+    let mut out = format!("{plan}\n");
+    let mut pos = Pos::new(46.0, 7.0);
+    for s in 0..=seconds {
+        let ms = 1_750_000_000_000 + s * 1000;
+        let mut line = |input: &SessionInput| {
+            out += &serde_json::to_string(&(ms, input)).unwrap();
+            out.push('\n');
+        };
+        if s == 0 {
+            line(&SessionInput::Sensor(paceborne_core::Input::Do(Command::Start)));
+            continue;
+        }
+        if speed > 0.0 {
+            pos = pos.moved(200.0, speed);
+            let fix = Fix { pos, alt: Some(400.0), accuracy: 6.0, speed: Some(speed as f32) };
+            line(&SessionInput::Sensor(paceborne_core::Input::Fix(fix)));
+            line(&SessionInput::Sensor(paceborne_core::Input::Heart(150)));
+        }
+        line(&SessionInput::Sensor(paceborne_core::Input::Steps(if speed > 0.0 { 3 } else { 0 })));
+        line(&SessionInput::Sensor(paceborne_core::Input::Tick));
+        if s % 20 == 0 {
+            out += &format!("[{ms},{{\"played\":{}}}]\n[{ms},{{\"choose\":1}}]\n[{ms},\"skip\"]\n", s / 20);
+        }
+    }
+    out.into_bytes()
+}
+
+#[test]
+fn a_mission_of_an_older_version_goes_on_as_a_run() {
+    let bytes = old_journal("story", Sport::Run, 600, 3.0);
+    let (session, last, good) = journal::replay(&bytes).unwrap();
+    assert_eq!((last, good), (1_750_000_600_000, bytes.len()));
+    let r = session.recording();
+    assert!((r.activity.summary.meters - 1800.0).abs() < 30.0, "{:?}", r.activity.summary);
+    assert_eq!((r.activity.summary.avg_heart, r.activity.id.as_str()), (Some(150.0), "old"));
+    assert!(r.activity.summary.moving_s > 590.0 && r.points.len() > 500);
+    assert!(r.activity.name.is_empty() && r.activity.extra.is_empty(), "{:?}", r.activity);
+    assert_eq!((session.plan().cues.loud.cues, session.plan().cues.loud.music), (90, 60));
+
+    // Nobody moves in a room, and the time counts all the same.
+    let (session, ..) = journal::replay(&old_journal("home", Sport::Strength, 600, 0.0)).unwrap();
+    assert_eq!(session.recording().activity.summary.moving_s, 600.0);
 }
 
 #[test]
@@ -339,32 +217,6 @@ fn energy_and_hard_minutes_are_goals_too() {
     }
     // Journals of older versions named them the same.
     assert_eq!(serde_json::from_str::<Target>("{\"Meters\":5000.0}").unwrap(), Target::Meters(5000.0));
-}
-
-#[test]
-fn a_session_at_home_goes_on_without_a_step() {
-    let text = "mission h\ntitle H\nkind home\nminutes 5\nscene start\n  IONA: Sit back.\n  move squat 40\n\
-        \u{20} IONA: Rest.\n  effort easy 20\n  move wall-push-up 30\nscene end\n  IONA: Done.\n";
-    let mut plan = story_plan();
-    plan.settings.sport = Sport::Strength;
-    plan.settings.auto_pause = true;
-    plan.mission.as_mut().unwrap().mission = paceborne_story::parse(text).unwrap();
-    let mut host = Host::new(plan);
-    host.command(Command::Start);
-    host.go(20, 0.0);
-    let mission = |h: &Host| h.session.state().mission.unwrap();
-    let now = mission(&host);
-    assert_eq!(now.exercise.as_ref().map(|e| (e.key.as_str(), e.seconds)), Some(("squat", 40)));
-    assert_eq!(now.coming.as_deref(), Some("wall-push-up"));
-    // The first exercise is left out, and the rest comes at once.
-    host.give(SessionInput::Skip);
-    host.go(15, 0.0);
-    let now = mission(&host);
-    assert!(now.exercise.is_some_and(|e| e.rest && e.key.is_empty()));
-    host.go(70, 0.0);
-    assert!(mission(&host).finished);
-    assert_eq!(host.said(), ["Sit back.", "Rest.", "Done."]);
-    assert_eq!(host.session.state().live.moving_s, 105.0);
 }
 
 #[test]
@@ -530,7 +382,7 @@ fn a_run_that_ended_indoors_asks_too() {
 }
 
 #[test]
-fn a_story_goes_on_at_the_speed_set_by_hand() {
+fn a_treadmill_goes_at_the_speed_set_by_hand() {
     let mut plan = Plan { goal: Some(Target::Meters(1000.0)), ..Plan::default() };
     plan.settings.sport = Sport::Treadmill;
     plan.settings.pace = Some(2.5);

@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-use super::{
-    daily::Daily,
-    story::{next_mission, Coast},
-    train::ActivityRow,
-};
+use super::{daily::Daily, train::ActivityRow};
 use crate::{
     model::{date_of, today, week_of, App, Screen},
     run,
@@ -67,7 +63,6 @@ pub fn Today() -> Element {
                 }
             }
             div {
-                NextMission {}
                 super::daily::aims::Strip {}
                 if !app.has_health() && crate::system::IS_PHONE {
                     button { class: "card press", onclick: move |_| app.open(Screen::Connect),
@@ -189,26 +184,6 @@ fn Week() -> Element {
                 span { class: "muted", if all.is_empty() { "Nothing recorded yet" } else { "{units.distance_named(meters)} \u{b7} {duration(seconds)}" } }
             }
             Bars { bars }
-        }
-    }
-}
-
-#[component]
-fn NextMission() -> Element {
-    let app = use_context::<App>();
-    let Some((mission, left)) = next_mission(&app.story.read()) else { return rsx! {} };
-    let id = mission.id.clone();
-    let open = id.clone();
-    rsx! {
-        section { class: "scene",
-            Coast {}
-            p { class: "over", if left > 0 { "Go on with your mission" } else { "Your next mission" } }
-            h2 { "{mission.title}" }
-            p { "{mission.summary}" }
-            div { class: "actions",
-                button { class: "button lamp", onclick: move |_| app.open(Screen::Start(Some(id.clone()))), Glyph { icon: Icon::Go, size: 20 } "Start, {mission.minutes} min" }
-                button { class: "button small second", style: "background:rgb(255 255 255/.16);color:#fff;min-height:3.25rem", onclick: move |_| app.open(Screen::Mission(open.clone())), "About" }
-            }
         }
     }
 }

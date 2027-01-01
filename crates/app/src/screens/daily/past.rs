@@ -250,7 +250,6 @@ mod tests {
         let given = Given {
             profile: store.profile().unwrap(),
             activities: Vec::new(),
-            story: store.story().unwrap(),
             now_ms: midnight(today) + 20 * 3_600_000,
             offset_min: 0,
         };

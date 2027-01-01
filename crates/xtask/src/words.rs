@@ -165,8 +165,7 @@ fn gather() -> Result<Vec<Found>> {
         }
     }
     files.sort();
-    let mut all = packs()?;
-    all.extend(foods()?);
+    let mut all = foods()?;
     for path in files {
         let file = path.strip_prefix(&crates).unwrap_or(&path).to_string_lossy().into_owned();
         let text = fs::read_to_string(&path).map_err(|e| format!("{file}: {e}"))?;
@@ -176,17 +175,6 @@ fn gather() -> Result<Vec<Found>> {
         all.extend(look.all.into_iter().filter(|f| !ignored.contains(&f.text)));
     }
     Ok(all)
-}
-
-/// What the packs of voices are called in `assets.toml`.
-fn packs() -> Result<Vec<Found>> {
-    let file = "assets.toml";
-    let text = fs::read_to_string(root().join(file)).map_err(|e| format!("{file}: {e}"))?;
-    let names = text.lines().zip(1..).filter_map(|(l, line)| {
-        let text = l.strip_prefix("what = \"")?.strip_suffix('"')?;
-        Some(Found { text: text.into(), kind: Kind::Value, file: file.into(), line })
-    });
-    Ok(names.collect())
 }
 
 /// The foods of the table with their portions, and the simple dishes with how they are made.

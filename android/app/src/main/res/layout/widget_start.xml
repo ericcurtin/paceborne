@@ -31,30 +31,6 @@
             android:textColor="@color/lamp_ink" />
     </LinearLayout>
     <LinearLayout
-        android:id="@+id/mission"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1"
-        android:layout_marginStart="8dp"
-        android:background="@drawable/widget_sunk"
-        android:contentDescription="@string/next_mission_about"
-        android:gravity="center"
-        android:minHeight="48dp"
-        android:orientation="vertical">
-        <ImageView
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:contentDescription="@null"
-            android:src="@drawable/ic_story"
-            android:tint="@color/ink" />
-        <TextView
-            style="@style/Small"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/mission"
-            android:textColor="@color/ink" />
-    </LinearLayout>
-    <LinearLayout
         android:id="@+id/drink"
         android:layout_width="0dp"
         android:layout_height="match_parent"

@@ -30,12 +30,9 @@ pub fn words(state: &State, title: &str, shown: Shown) -> Vec<u8> {
     };
     let on = !matches!(live.phase, Phase::Ready | Phase::Finished);
     let speed = live.speed.filter(|_| live.phase == Phase::Running).or(live.avg_speed);
-    let chase = state.mission.as_ref().and_then(|m| m.chase.as_ref());
     let mut title = title.to_string();
     let mut lines = Vec::new();
     if !on {
-    } else if let Some(c) = chase {
-        lines.push(say!(">Go faster: {} s", c.left.ceil()));
     } else if let Some((name, line)) = state.way.as_ref().and_then(|w| way(w, state)) {
         title = name;
         lines.push(line);
@@ -46,7 +43,7 @@ pub fn words(state: &State, title: &str, shown: Shown) -> Vec<u8> {
         title = say!("{} \u{b7} {} of {}", short(&w.label, 20), w.index, w.of);
         lines.extend(step(w));
     }
-    if let (true, Some((goal, side)), None) = (on, state.hold, chase) {
+    if let (true, Some((goal, side))) = (on, state.hold) {
         lines.push(hold(goal, side, state));
     }
     if live.meters > 0.0 || speed.is_some() {
@@ -143,7 +140,6 @@ pub fn alert(buzz: Buzz) -> &'static [u8] {
     match buzz {
         Buzz::Short => b"!short",
         Buzz::Long => b"!long",
-        Buzz::Alarm => b"!alarm",
     }
 }
 

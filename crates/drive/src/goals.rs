@@ -7,7 +7,7 @@ use paceborne_core::Units;
 use paceborne_health::stats::quantile;
 use paceborne_train::totals::{day_streak, Period, Streak};
 use paceborne_words::say;
-use serde::{Deserialize, Serialize};
+use serde::{de::DeserializeOwned, Deserialize, Deserializer, Serialize};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -52,6 +52,13 @@ pub struct Goal {
     pub what: What,
     pub every: Every,
     pub target: f64,
+}
+
+/// Reads a saved list and leaves out what this version does not know, so that one such entry does not cost
+/// all the others.
+pub fn known<'de, T: DeserializeOwned, D: Deserializer<'de>>(from: D) -> Result<Vec<T>, D::Error> {
+    let all = Vec::<serde_json::Value>::deserialize(from)?;
+    Ok(all.into_iter().filter_map(|v| serde_json::from_value(v).ok()).collect())
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
@@ -144,7 +151,7 @@ fn step(what: What) -> f64 {
         What::Sleep | What::Minutes => 15.0,
         What::Energy => 25.0,
         What::Active | What::Calm | What::Ascent => 5.0,
-        What::Floors | What::Hours | What::Sets | What::Missions | What::Activities => 1.0,
+        What::Floors | What::Hours | What::Sets | What::Activities => 1.0,
     }
 }
 
@@ -226,6 +233,13 @@ impl Target {
 mod tests {
     use super::*;
     use crate::facts::tests::{date, entry, even};
+
+    #[test]
+    fn a_goal_this_version_does_not_know_costs_no_other() {
+        let saved = r#"[{"what":"missions","every":"week","target":2},{"what":"steps","every":"day","target":8000}]"#;
+        let goals: Vec<Goal> = known(&mut serde_json::Deserializer::from_str(saved)).unwrap();
+        assert_eq!(goals, [Goal { what: What::Steps, every: Every::Day, target: 8000.0 }]);
+    }
 
     #[test]
     fn a_week_goal_says_what_is_left() {

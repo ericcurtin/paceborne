@@ -66,7 +66,6 @@ struct Glance: Decodable {
     var week: String
     var week_part: Int
     var session: Next?
-    var mission: Next?
     var sport: String
     var locked: Bool
 
@@ -118,7 +117,7 @@ private struct TodayView: View {
     @Environment(\.widgetFamily) private var family
     let glance: Glance?
 
-    private var next: Glance.Next { glance?.session ?? glance?.mission ?? .init(title: String(localized: "Start a recording"), text: glance?.sport ?? "Paceborne", open: "start") }
+    private var next: Glance.Next { glance?.session ?? .init(title: String(localized: "Start a recording"), text: glance?.sport ?? "Paceborne", open: "start") }
     private var steps: String { glance?.steps ?? "–" }
     private var stepsPart: Double { Double(glance?.steps_part ?? 0) / 100 }
     private var week: String { glance.map { String(localized: "Week: \($0.week)") } ?? String(localized: "No values yet") }
@@ -202,7 +201,7 @@ struct StartWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "start", provider: Moments()) { _ in StartView() }
             .configurationDisplayName("Start and log")
-            .description("Start a recording or the next mission, and write down water or weight.")
+            .description("Start a recording, and write down water or weight.")
             .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
@@ -216,7 +215,6 @@ private struct StartView: View {
         } else {
             HStack(spacing: 8) {
                 Link(destination: link("start")) { one("Start", "play.fill", first: true) }
-                Link(destination: link("story")) { one("Mission", "headphones") }
                 Link(destination: link("daily:water")) { one("Water", "drop.fill") }
                 Link(destination: link("daily:weight")) { one("Weight", "scalemass.fill") }
             }

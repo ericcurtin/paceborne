@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Asks a service for one page. Only things that somebody switched on come here.
 
-use std::{sync::Arc, time::Duration};
-use ureq::tls::{TlsConfig, TlsProvider};
+use std::{io::Read, sync::Arc, time::Duration};
+use ureq::{
+    config::ConfigBuilder,
+    tls::{TlsConfig, TlsProvider},
+    typestate::AgentScope,
+};
 
 pub struct Ask {
     pub url: String,
@@ -22,13 +26,16 @@ impl Default for Ask {
 
 // The provider that also builds for phones with nothing but a C compiler.
 #[allow(deprecated)]
-fn agent(seconds: u64) -> ureq::Agent {
+fn config() -> ConfigBuilder<AgentScope> {
     let tls = TlsConfig::builder()
         .provider(TlsProvider::Rustls)
         .unversioned_rustls_crypto_provider(Arc::new(rustls::crypto::ring::default_provider()))
         .build();
-    ureq::Agent::config_builder()
-        .tls_config(tls)
+    ureq::Agent::config_builder().tls_config(tls)
+}
+
+fn agent(seconds: u64) -> ureq::Agent {
+    config()
         .http_status_as_error(false)
         // Another address is not the one that was agreed to.
         .max_redirects(0)
@@ -73,4 +80,40 @@ pub async fn fetch(ask: Ask) -> Result<(u16, String), String> {
         })
         .map_err(|e| e.to_string())?;
     answer.await.unwrap_or_else(|_| Err("There was no answer.".into()))
+}
+
+/// A download counts as lost when nothing has come for so long.
+pub const SILENT: Duration = Duration::from_secs(45);
+
+/// Why what came could not be kept.
+#[derive(Debug)]
+pub enum KeepError {
+    Io,
+    Damaged,
+}
+
+impl From<std::io::Error> for KeepError {
+    fn from(_: std::io::Error) -> KeepError {
+        KeepError::Io
+    }
+}
+
+#[derive(Debug)]
+pub enum Trouble {
+    /// No connection, or it broke.
+    Network,
+    Keep(KeepError),
+}
+
+/// Asks for a file of the project's releases and hands on what comes.
+pub fn download(url: &str, keep: impl FnOnce(&mut dyn Read) -> Result<(), KeepError>) -> Result<(), Trouble> {
+    let agent = config()
+        .https_only(true)
+        .user_agent("paceborne")
+        .timeout_connect(Some(Duration::from_secs(15)))
+        .timeout_recv_response(Some(Duration::from_secs(30)))
+        .build()
+        .new_agent();
+    let answer = agent.get(url).call().map_err(|_| Trouble::Network)?;
+    keep(&mut answer.into_body().into_reader()).map_err(Trouble::Keep)
 }

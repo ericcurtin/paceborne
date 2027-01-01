@@ -166,7 +166,7 @@ pub fn SessionPage(id: u32) -> Element {
     let start = move |_| {
         let mut next = training.next;
         next.set(Some(ready.clone()));
-        app.open(Screen::Start(None));
+        app.open(Screen::Start);
     };
     rsx! {
         Head { title: session.kind.name(), sub: "{day_name(day)} \u{b7} about {duration(session.minutes * 60.0)}" }

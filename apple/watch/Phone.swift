@@ -81,7 +81,6 @@ final class Phone: NSObject, ObservableObject, WCSessionDelegate {
 
     private func buzz(_ kind: String) {
         switch kind {
-        case "!alarm": WKInterfaceDevice.current().play(.failure)
         case "!long": WKInterfaceDevice.current().play(.notification)
         default: WKInterfaceDevice.current().play(.click)
         }

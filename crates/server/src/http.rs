@@ -53,7 +53,7 @@ dispatch! {
     Threads NewThread Read Write GetSentRoute LeaveThread
     Clubs SetClub GetClub JoinClub SetRole EndClub
     Events SetEvent Come EndEvent
-    Challenges SetChallenge JoinChallenge GetBoard GetTold EndChallenge SetWeek Weeks
+    Challenges SetChallenge JoinChallenge GetBoard EndChallenge SetWeek Weeks
     AddSegment Segments GetSegment SetDangerous EndSegment Heat
     StartLive SendLive EndLive Lives
     Tell Reports Decide

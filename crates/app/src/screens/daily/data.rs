@@ -140,14 +140,9 @@ impl Daily {
             if *self.turn.peek() != turn {
                 return;
             }
+            let of = *app.news.peek();
             let (now_ms, offset_min) = now();
-            let given = Given {
-                profile,
-                activities: app.activities.peek().clone(),
-                story: app.story.peek().clone(),
-                now_ms,
-                offset_min,
-            };
+            let given = Given { profile, activities: app.activities.peek().clone(), now_ms, offset_min };
             let settings = self.settings.peek().clone();
             let work = move |store: &mut Store| {
                 let diary = Diary::read(store, today());
@@ -188,7 +183,6 @@ impl Daily {
         let given = Given {
             profile: self.app.profile.peek().clone(),
             activities: self.app.activities.peek().clone(),
-            story: Default::default(),
             now_ms,
             offset_min,
         };

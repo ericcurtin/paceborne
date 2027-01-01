@@ -260,7 +260,7 @@ photos.csv         one line for each photo: its activity, when and where, and wh
 health/            measured values by kind, one line for each, as CSV; sleep.csv has the nights
 diary.json         what was entered by hand: water, meals, weight, moods and so on
 lists.json         medicines, foods, recipes, workouts, gear, heart traces and other lists
-settings.json      the settings and the progress in the story
+settings.json      the settings
 
 Times are in UTC. Metres, seconds, kilograms and litres are used everywhere.
 ";

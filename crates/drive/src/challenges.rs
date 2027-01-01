@@ -104,13 +104,6 @@ pub const CHALLENGES: &[Challenge] = &[
         days: 28,
         rule: Rule::Days(What::Sets, 10.0, 8),
     },
-    Challenge {
-        key: "story-week",
-        name: "Three missions",
-        text: "Three missions of the story in a week.",
-        days: 7,
-        rule: Rule::Sum(What::Missions, 3.0),
-    },
 ];
 
 pub fn find(key: &str) -> Option<&'static Challenge> {

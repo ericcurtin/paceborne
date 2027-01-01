@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 [package]
 name = "paceborne-session"
-description = "One run from start to end: recorder, story, workout, spoken cues and the journal that survives a crash"
+description = "One run from start to end: recorder, workout, spoken cues and the journal that survives a crash"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -11,11 +11,9 @@ repository.workspace = true
 publish = false
 
 [dependencies]
-paceborne-words.workspace = true
 paceborne-core.workspace = true
 paceborne-formats.workspace = true
 paceborne-route.workspace = true
-paceborne-story.workspace = true
 paceborne-train.workspace = true
 serde.workspace = true
 serde_json.workspace = true

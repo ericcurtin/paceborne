@@ -22,11 +22,10 @@ pub fn ActivityRow(activity: Activity) -> Element {
     if activity.sport.rate() != Rate::None && s.avg_speed.is_some() {
         text += &say!(" \u{b7} {}\u{a0}{}", units.rate(activity.sport, s.avg_speed), units.rate_name(activity.sport));
     }
-    let story = activity.extra.contains_key("mission");
     let id = activity.id.clone();
     rsx! {
         button { class: "row", onclick: move |_| app.open(Screen::Activity(id.clone())),
-            span { class: if story { "badge lamp" } else { "badge" }, Glyph { icon: if story { Icon::Story } else { sport(activity.sport) }, size: 22 } }
+            span { class: "badge", Glyph { icon: sport(activity.sport), size: 22 } }
             span { class: "row-text", b { "{activity.title()}" } span { "{text}" } }
             span { class: "row-value",
                 if s.meters >= 10.0 { "{units.distance_named(s.meters)}" } else { "{duration(s.moving_s)}" }
@@ -45,7 +44,7 @@ fn Begin() -> Element {
             div {
                 div { class: "card",
                     Empty { icon: Icon::Run, title: "Nothing recorded yet", text: "Your runs, walks and rides will be listed here, week by week.",
-                        button { class: "button lamp", onclick: move |_| app.open(Screen::Start(None)), "Record something" }
+                        button { class: "button lamp", onclick: move |_| app.open(Screen::Start), "Record something" }
                         button { class: "button second", onclick: move |_| app.open(Screen::NewActivity), "Add one by hand" }
                     }
                 }

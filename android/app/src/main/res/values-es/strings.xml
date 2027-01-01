@@ -3,7 +3,7 @@
     <string name="widget_today">Hoy</string>
     <string name="widget_today_about">Pasos, sueño, preparación, agua, tu semana y lo que viene</string>
     <string name="widget_start">Empezar y anotar</string>
-    <string name="widget_start_about">Empieza una grabación o una misión y anota agua o peso</string>
+    <string name="widget_start_about">Empieza una grabación y anota agua o peso</string>
     <string name="tile_start">Empezar</string>
     <string name="recording">Grabación</string>
     <string name="recording_about">Tiempo y distancia mientras se graba una actividad</string>
@@ -28,7 +28,7 @@
     <string name="alarm_more">9 minutos más</string>
     <string name="alarm_stop">Parar</string>
     <string name="listening">Escuchar</string>
-    <string name="listening_about">Botones para una misión o un sonido que suena sin carrera</string>
+    <string name="listening_about">Botones para una sesión guiada o un sonido que suena sin carrera</string>
     <string name="card">Tarjeta de emergencia</string>
     <string name="card_about">La tarjeta en la pantalla de bloqueo, si la has activado</string>
     <string name="card_tap">Toca para leerla. El teléfono sigue bloqueado.</string>
@@ -56,15 +56,12 @@
     <string name="ready">Prepar.</string>
     <string name="water">Agua</string>
     <string name="weight">Peso</string>
-    <string name="mission">Misión</string>
     <string name="running">Correr</string>
     <string name="no_value">aún sin valor</string>
     <string name="week">Semana: %1$s</string>
     <string name="week_sample">96 de 150 min</string>
     <string name="start_recording">Empezar a grabar</string>
     <string name="start_last">Empezar con el último deporte, tras tres segundos</string>
-    <string name="next_mission">Misión siguiente</string>
-    <string name="next_mission_about">La misión siguiente</string>
     <string name="log_water">Anotar agua</string>
     <string name="log_glass">Anotar 250 ml de agua</string>
     <string name="log_weight">Anotar peso</string>

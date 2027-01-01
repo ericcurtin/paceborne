@@ -102,7 +102,7 @@ object Widgets {
             views.setProgressBar(R.id.week_bar, 100, glance.optInt("week_part"), false)
             views.setOnClickPendingIntent(R.id.week_box, TrackService.open(context, "today"))
         }
-        val next = glance?.takeIf { open }?.let { it.optJSONObject("session") ?: it.optJSONObject("mission") }
+        val next = glance?.takeIf { open }?.optJSONObject("session")
         views.setTextViewText(R.id.next, next?.text("title") ?: context.getString(R.string.start_recording))
         views.setTextViewText(R.id.next_text, next?.text("text") ?: if (open) glance?.text("sport").orEmpty() else "Paceborne")
         views.setOnClickPendingIntent(R.id.next_box, TrackService.open(context, next?.text("open") ?: "go"))
@@ -113,7 +113,6 @@ object Widgets {
     private fun start(context: Context): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_start)
         views.setOnClickPendingIntent(R.id.go, TrackService.open(context, "go"))
-        views.setOnClickPendingIntent(R.id.mission, TrackService.open(context, "story"))
         views.setOnClickPendingIntent(R.id.weigh, TrackService.open(context, "daily:weight"))
         val drink = Intent(context, DrinkReceiver::class.java)
         views.setOnClickPendingIntent(R.id.drink, PendingIntent.getBroadcast(context, 0, drink, PendingIntent.FLAG_IMMUTABLE))
@@ -139,7 +138,6 @@ object Widgets {
         try {
             manager.dynamicShortcuts = listOf(
                 one("go", context.getString(R.string.tile_start), R.drawable.ic_go),
-                one("story", context.getString(R.string.next_mission), R.drawable.ic_story),
                 one("daily:water", context.getString(R.string.log_water), R.drawable.ic_water),
                 one("daily:weight", context.getString(R.string.log_weight), R.drawable.ic_scale),
             )

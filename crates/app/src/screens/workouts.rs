@@ -528,7 +528,7 @@ fn Editor(first: Own) -> Element {
                 let mut next = training.next;
                 next.set(Some((o.sport, o.workout.clone())));
                 app.replace(Screen::Workouts(Page::Edit(o.id)));
-                app.open(Screen::Start(None));
+                app.open(Screen::Start);
             }, Glyph { icon: Icon::Go } "Start" }
         }
         if let Some((place, step)) = open.read().and_then(|p| Some((p, step_at(&now.workout, p)?))) {

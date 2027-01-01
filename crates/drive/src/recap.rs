@@ -174,7 +174,7 @@ fn summary(r: &Recap, units: Units) -> String {
 
 /// What a picture of the time can say, the most telling first: what it is, its name, number and unit.
 pub fn figures(r: &Recap, units: Units) -> Vec<(What, String, String, String)> {
-    const FIRST: [What; 6] = [What::Activities, What::Meters, What::Minutes, What::Ascent, What::Steps, What::Missions];
+    const FIRST: [What; 5] = [What::Activities, What::Meters, What::Minutes, What::Ascent, What::Steps];
     let mut lines: Vec<&Line> = r.lines.iter().collect();
     lines.sort_by_key(|l| FIRST.iter().position(|f| *f == l.what).unwrap_or(FIRST.len()));
     lines

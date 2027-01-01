@@ -62,12 +62,12 @@ fn action(app: App, a: Action) -> Option<(&'static str, EventHandler<()>)> {
     let go = |screen: Screen| EventHandler::new(move |()| app.open(screen.clone()));
     Some(match a {
         Action::None => return None,
-        Action::EasyRun => ("Start an easy run", go(Screen::Start(None))),
+        Action::EasyRun => ("Start an easy run", go(Screen::Start)),
         Action::Walk => (
             "Start a walk",
             EventHandler::new(move |()| {
                 app.set(|p| p.last_sport = Sport::Walk);
-                app.open(Screen::Start(None));
+                app.open(Screen::Start);
             }),
         ),
         Action::ChangePlan => ("Look at the plan", go(Screen::Train)),

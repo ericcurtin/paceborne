@@ -2,7 +2,7 @@
 "Today" = "Heute";
 "Steps, sleep, readiness, water, the week goal and what comes next." = "Schritte, Schlaf, Bereitschaft, Wasser, das Wochenziel und was als Nächstes kommt.";
 "Start and log" = "Starten und eintragen";
-"Start a recording or the next mission, and write down water or weight." = "Eine Aufzeichnung oder die nächste Mission starten, Wasser oder Gewicht eintragen.";
+"Start a recording, and write down water or weight." = "Eine Aufzeichnung starten, Wasser oder Gewicht eintragen.";
 "Steps" = "Schritte";
 "Steps: %@" = "Schritte: %@";
 "%@ steps" = "%@ Schritte";
@@ -10,7 +10,6 @@
 "Readiness" = "Bereitschaft";
 "Water" = "Wasser";
 "Weight" = "Gewicht";
-"Mission" = "Mission";
 "Start" = "Start";
 "Start a recording" = "Aufzeichnung starten";
 "Week: %@" = "Woche: %@";

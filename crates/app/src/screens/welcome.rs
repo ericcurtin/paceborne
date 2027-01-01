@@ -23,8 +23,8 @@ pub fn Welcome() -> Element {
     rsx! {
         div { class: "screen",
             Mark { size: 64 }
-            h1 { "Run, walk, sleep, and carry the lamp oil" }
-            p { class: "muted", "Paceborne records your activities, keeps your health data in one place, and plays an adventure in your headphones while you move." }
+            h1 { "Move well, sleep well" }
+            p { class: "muted", "Paceborne records your activities, plans your training, and keeps your health data in one place." }
             ul { class: "steps",
                 li { div { b { "It is yours. " } "Everything stays on this device. There is no account, no advertising and nothing to buy." } }
                 li { div { b { "It asks when it needs something. " } "You choose what it may use, at the moment it is useful." } }

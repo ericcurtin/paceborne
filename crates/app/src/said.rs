@@ -59,7 +59,7 @@ pub fn act(mut app: App, what: &str) {
             } else {
                 // The start screen asks for what is missing.
                 app.set(|p| p.last_sport = sport);
-                app.open(Screen::Start(None));
+                app.open(Screen::Start);
             }
         }
         "start" => app.open(Screen::Live),

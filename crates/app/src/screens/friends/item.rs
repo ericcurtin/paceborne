@@ -80,7 +80,6 @@ pub fn ItemPage(id: String) -> Element {
                         if !a.note.is_empty() { p { class: "prose", "{a.note}" } }
                         if let Some(gear) = &a.gear { p { class: "fine", "With {gear}" } }
                         if a.race { p { class: "fine", "A race" } }
-                        for title in super::season::titles(&a.missions) { p { key: "{title}", class: "fine", "With the mission \u{201c}{title}\u{201d}" } }
                     }
                     if item.line.len() > 1 { Tracks { id: item.id.clone(), way: item.activity.as_ref().filter(|a| a.sport.is_outdoor()).map(|a| (a.name.clone(), a.sport)) } }
                     if together { Together { item: item.clone() } }

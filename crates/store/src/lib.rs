@@ -9,7 +9,6 @@ mod migrate;
 pub mod people;
 mod photos;
 pub mod profile;
-pub mod progress;
 pub mod sync;
 mod wipe;
 
@@ -17,7 +16,6 @@ pub use copy::Take;
 pub use health::{Mark, COUNTER};
 pub use photos::{Photo, BODY};
 pub use profile::Profile;
-pub use progress::{MissionDone as MissionProgress, StoryProgress, Walk};
 pub use wipe::{Part, Span};
 
 use paceborne_core::{
@@ -95,10 +93,6 @@ impl Store {
         self.get("profile")
     }
 
-    pub fn story(&self) -> Result<StoryProgress> {
-        self.get("story")
-    }
-
     /// Adds or replaces an activity. Its points are only touched when they are given.
     pub fn save(&self, activity: &Activity, points: Option<&[Point]>) -> Result {
         self.db.execute(
@@ -117,17 +111,12 @@ impl Store {
         Ok(())
     }
 
-    /// Saves a run together with what the story gained by it, or neither.
-    pub fn save_recording(&mut self, recording: &Recording, now_ms: i64) -> Result {
+    /// Saves a run together with what was learned from it, or neither.
+    pub fn save_recording(&mut self, recording: &Recording) -> Result {
         let tx = self.db.transaction()?;
         {
             let this = Borrowed(&tx);
             this.insert(&recording.activity, &recording.points)?;
-            if !recording.outcomes.is_empty() {
-                let mut story: StoryProgress = this.get("story")?;
-                recording.outcomes.iter().for_each(|o| story.add(o, now_ms));
-                this.put("story", &story)?;
-            }
             if let Some(stride) = recording.learned_stride {
                 let mut profile: Profile = this.get("profile")?;
                 profile.learn_stride(recording.activity.sport, stride);
@@ -227,7 +216,6 @@ pub fn favourites(activities: &[Activity]) -> Vec<Sport> {
 mod tests {
     use super::*;
     use paceborne_core::floors::Climbed;
-    use paceborne_story::director::Outcome;
 
     const QUARTER: i64 = 900_000;
 
@@ -237,12 +225,6 @@ mod tests {
             points: (0..10)
                 .map(|i| Point { t: i * 1000, dist: f64::from(i), moving: true, ..Point::default() })
                 .collect(),
-            outcomes: vec![Outcome {
-                mission: "s01m01".into(),
-                finished: true,
-                items: [("rope".to_string(), 2)].into(),
-                ..Outcome::default()
-            }],
             learned_stride: Some(1.1),
             floors: [1000, 2000, QUARTER + 1].map(|ms| Climbed { ms: start_ms + ms, floors: 1 }).to_vec(),
         }
@@ -268,8 +250,8 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("paceborne-store-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let mut store = Store::open(&dir).unwrap();
-        store.save_recording(&recording("a", 1000), 5).unwrap();
-        store.save_recording(&recording("b", 2000), 6).unwrap();
+        store.save_recording(&recording("a", 1000)).unwrap();
+        store.save_recording(&recording("b", 2000)).unwrap();
         health::save_floors(&store.db, "b", &recording("b", 2000).floors).unwrap();
         let floors = store.readings_of(paceborne_health::Kind::Floors, 0, 2 * QUARTER).unwrap();
         assert_eq!(
@@ -282,8 +264,6 @@ mod tests {
         let all = store.activities().unwrap();
         assert_eq!(all.iter().map(|a| a.id.as_str()).collect::<Vec<_>>(), ["b", "a"]);
         assert_eq!(store.points("a").unwrap(), recording("a", 0).points);
-        let story = store.story().unwrap();
-        assert_eq!((story.missions["s01m01"].times, story.base.items["rope"]), (2, 4));
         assert!(store.profile().unwrap().stride_for(Sport::Run) > 1.0);
         store.delete("a", 10).unwrap();
         assert!(store.activity("a").unwrap().is_none());
@@ -306,7 +286,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         let (a, mut b) = (Store::open(&dir).unwrap(), Store::open(&dir).unwrap());
         let before = a.version().unwrap();
-        b.save_recording(&recording("x", 1), 1).unwrap();
+        b.save_recording(&recording("x", 1)).unwrap();
         assert_ne!(a.version().unwrap(), before);
         assert_eq!(a.activities().unwrap().len(), 1);
         drop((a, b));

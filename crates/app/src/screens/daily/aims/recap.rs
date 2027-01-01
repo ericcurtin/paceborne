@@ -117,7 +117,7 @@ pub fn RecapPage() -> Element {
 
 /// Values about the body are left out until they are asked for.
 fn is_plain(what: What) -> bool {
-    matches!(what, What::Activities | What::Meters | What::Minutes | What::Ascent | What::Steps | What::Missions)
+    matches!(what, What::Activities | What::Meters | What::Minutes | What::Ascent | What::Steps)
 }
 
 /// The time as a picture to send to others.

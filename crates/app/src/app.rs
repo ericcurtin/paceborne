@@ -241,7 +241,6 @@ fn Main(app: App) -> Element {
     screens::daily::provide(app);
     screens::training::advice::follow_readiness(training, use_context());
     let data = screens::data::provide(app, atlas);
-    crate::voices::provide();
     crate::ready::provide();
     use_hook(|| crate::night::take_in(app));
     let watch = Watch::provide(app);
@@ -301,7 +300,7 @@ fn Main(app: App) -> Element {
     }
     let shell = match screen {
         _ if live => "shell is-live",
-        Screen::Start(_) => "shell is-start",
+        Screen::Start => "shell is-start",
         _ => "shell",
     };
     rsx! {
@@ -317,15 +316,10 @@ fn Main(app: App) -> Element {
                         match screen {
                             Screen::Today => rsx! { screens::today::Today {} },
                             Screen::Train => rsx! { screens::train::Train {} },
-                            Screen::Story => rsx! { screens::story::Story {} },
                             Screen::Health => rsx! { screens::health::Health {} },
-                            Screen::Start(mission) => rsx! { screens::start::Start { mission } },
+                            Screen::Start => rsx! { screens::start::Start {} },
                             Screen::Live => rsx! { screens::live::Live {} },
                             Screen::Activity(id) => rsx! { screens::activity::ActivityPage { id } },
-                            Screen::Mission(id) => rsx! { screens::story::MissionPage { id } },
-                            Screen::Base => rsx! { screens::story::BasePage {} },
-                            Screen::Codex => rsx! { screens::story::CodexPage {} },
-                            Screen::Series(id) => rsx! { screens::story::SeriesPage { id } },
                             Screen::Settings => rsx! { screens::settings::SettingsPage {} },
                             Screen::People => rsx! { screens::people::PeoplePage {} },
                             Screen::About => rsx! { screens::settings::About {} },
@@ -348,14 +342,12 @@ fn Main(app: App) -> Element {
                             Screen::Gear => rsx! { screens::edit::gear::GearPage {} },
                             Screen::Training(page) => rsx! { screens::training::TrainingPage { page } },
                             Screen::Music => rsx! { screens::music::MusicPage {} },
-                            Screen::Voices => rsx! { screens::voices::VoicesPage {} },
                             Screen::Map(page) => rsx! { screens::maps::MapScreen { page } },
                             Screen::Kind(kind) => rsx! { screens::daily::kind::KindPage { kind } },
                             Screen::Sleep => rsx! { screens::daily::sleep::SleepPage {} },
                             Screen::Daily(page) => rsx! { screens::daily::DailyPage { page } },
                             Screen::Friends(page) => rsx! { screens::friends::FriendsPage { page } },
                             Screen::Workouts(page) => rsx! { screens::workouts::Workouts { page } },
-                            Screen::Builder(page) => rsx! { screens::builder::Builder { page } },
                         }
                     }
                 }
@@ -435,7 +427,6 @@ async fn listen(
             .and_then(crate::ui::pictures::take)
             .filter(|files| !files.is_empty())
             .map(|files| online.takes(files))
-            .map(|files| screens::builder::take(app, files))
             .map(|files| screens::daily::diary::clinic::take(app, files))
             .map(|files| screens::workouts::take(app, training, files))
             .filter(|files| !files.is_empty());
@@ -573,7 +564,7 @@ fn keys(app: App, e: &KeyboardEvent) {
 fn tab_icon(tab: &Screen) -> Icon {
     match tab {
         Screen::Train => Icon::Train,
-        Screen::Story => Icon::Story,
+        Screen::Map(_) => Icon::Route,
         Screen::Health => Icon::Health,
         _ => Icon::Today,
     }
@@ -600,7 +591,7 @@ fn Nav() -> Element {
             }
         }
     };
-    let [today, train, story, health] = Screen::TABS;
+    let [today, train, routes, health] = Screen::TABS;
     rsx! {
         nav { class: "nav", "aria-label": "Main",
             div { class: "brand", "aria-hidden": "true",
@@ -617,11 +608,11 @@ fn Nav() -> Element {
                 onpointerup: move |_| press.up(),
                 onpointerleave: move |_| press.up(),
                 onpointercancel: move |_| press.up(),
-                onclick: move |_| if press.was_held() {} else if on { app.open(Screen::Live) } else { app.open(Screen::Start(None)) },
+                onclick: move |_| if press.was_held() {} else if on { app.open(Screen::Live) } else { app.open(Screen::Start) },
                 Glyph { icon: if on { Icon::Pulse } else { Icon::Go }, size: 28 }
                 span { class: "wide", if on { "Recording" } else { "Start" } }
             }
-            {tab(story)}
+            {tab(routes)}
             {tab(health)}
             button { class: "tab wide last", onclick: move |_| app.open(Screen::Settings),
                 Glyph { icon: Icon::Settings }

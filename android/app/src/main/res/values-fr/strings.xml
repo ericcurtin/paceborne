@@ -3,7 +3,7 @@
     <string name="widget_today">Aujourd’hui</string>
     <string name="widget_today_about">Pas, sommeil, disponibilité, eau, ta semaine et la suite</string>
     <string name="widget_start">Démarrer et noter</string>
-    <string name="widget_start_about">Démarre un enregistrement ou une mission, note l’eau ou le poids</string>
+    <string name="widget_start_about">Démarre un enregistrement, note l’eau ou le poids</string>
     <string name="tile_start">Démarrer</string>
     <string name="recording">Enregistrement</string>
     <string name="recording_about">Temps et distance pendant l’enregistrement d’une activité</string>
@@ -28,7 +28,7 @@
     <string name="alarm_more">Encore 9 minutes</string>
     <string name="alarm_stop">Arrêter</string>
     <string name="listening">Écoute</string>
-    <string name="listening_about">Boutons pour une mission ou un son joué sans course</string>
+    <string name="listening_about">Boutons pour une séance guidée ou un son joué sans course</string>
     <string name="card">Carte d’urgence</string>
     <string name="card_about">La carte sur l’écran verrouillé, si tu l’as activée</string>
     <string name="card_tap">Touche pour la lire. Le téléphone reste verrouillé.</string>
@@ -56,15 +56,12 @@
     <string name="ready">Dispo.</string>
     <string name="water">Eau</string>
     <string name="weight">Poids</string>
-    <string name="mission">Mission</string>
     <string name="running">Course</string>
     <string name="no_value">pas encore de valeur</string>
     <string name="week">Semaine : %1$s</string>
     <string name="week_sample">96 sur 150 min</string>
     <string name="start_recording">Démarrer l’activité</string>
     <string name="start_last">Démarrer avec le dernier sport, après trois secondes</string>
-    <string name="next_mission">Mission suivante</string>
-    <string name="next_mission_about">La mission suivante</string>
     <string name="log_water">Noter l’eau</string>
     <string name="log_glass">Noter 250 ml d’eau</string>
     <string name="log_weight">Noter le poids</string>

@@ -32,14 +32,13 @@ pub mod badges;
 pub mod beat;
 pub mod challenges;
 pub mod recap;
-pub mod tale;
 pub mod targets;
 pub mod thirty_days;
 
 /// The app counts weeks from Monday.
 pub const WEEK: Weekday = Weekday::Mon;
 
-const KINDS: [What; 13] = [
+const KINDS: [What; 12] = [
     What::Steps,
     What::Active,
     What::Sleep,
@@ -52,7 +51,6 @@ const KINDS: [What; 13] = [
     What::Minutes,
     What::Calm,
     What::Sets,
-    What::Missions,
 ];
 const TIMES: [Every; 4] = [Every::Day, Every::Week, Every::Month, Every::Year];
 
@@ -182,7 +180,6 @@ pub fn AimsPage() -> Element {
                         } else {
                             Row { icon: Icon::Route, tone: "move", title: "Go on a journey", text: "Your steps move you through made-up country", onclick: move |()| open(app, Page::Challenges) }
                         }
-                        tale::TaleRow {}
                         for m in thirty::Move::ALL {
                             if let Some(t) = thirty_days::taken(&settings.challenges, m) { Row { key: "{m.key()}", icon: Icon::Gym, title: "Thirty days of {m.name().to_lowercase()}", text: thirty_days::line(&t), onclick: move |()| open(app, Page::Thirty(m.key().into())) } }
                         }

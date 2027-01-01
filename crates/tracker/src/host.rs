@@ -23,8 +23,8 @@ use std::{
 const JOURNAL: &str = "run.journal";
 /// The folder for lines that the phone speaks.
 pub const SPOKEN: &str = "spoken";
-/// After this many seconds the last scene is cut off.
-const LAST_SCENE: i64 = 240;
+/// After this many seconds the last words are cut off.
+const LAST_WORDS: i64 = 60;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -65,8 +65,6 @@ pub struct Status {
     pub state: State,
     /// The activity, once it is saved.
     pub saved: Option<String>,
-    /// The line of `state.mission.lines` that is heard now.
-    pub line: Option<usize>,
     /// What the coach says now.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub said: Option<String>,
@@ -280,17 +278,12 @@ impl Host {
             journal.remove()?;
             return Ok(None);
         }
-        let told = session.is_speaking();
         let host = Host::with(dir, session, Some(journal));
         {
             let mut inner = lock(&host.inner);
             if inner.session.phase() == Phase::Finished {
                 inner.ended_ms = Some(last);
             }
-        }
-        if told {
-            // The scene that was playing is lost with the old process; the story goes on after it.
-            host.skip_speech(last);
         }
         Ok(Some(host))
     }
@@ -309,7 +302,7 @@ impl Host {
             live.start_ms + (live.elapsed_s * 1000.0) as i64
         };
         host.command(last, Command::Finish);
-        host.close(last)?;
+        host.close()?;
         let saved = host.status().saved;
         Ok(saved)
     }
@@ -325,9 +318,7 @@ impl Host {
         let mut player = Player::new(voices(dir));
         let loud = session.plan().cues.loud;
         let part = |percent: u8| f32::from(percent.min(100)) / 100.0;
-        (player.story_gain, player.cue_gain) = (part(loud.story), part(loud.cues));
-        (player.effect_gain, player.music_gain) = (part(loud.effects), part(loud.effects));
-        player.own_gain = part(loud.music);
+        (player.cue_gain, player.own_gain) = (part(loud.cues), part(loud.music));
         let coach = session.plan().cues.coach;
         player.pitch = coach.pitch();
         player.voices().set_phone(coach == Coach::Phone);
@@ -402,43 +393,29 @@ impl Host {
         lock(&self.inner).tell(&wrist::message(&["!short", line]));
     }
 
-    fn skip_speech(&self, ms: i64) {
-        let number = lock(&self.inner).session.speech_number();
-        if let Some(number) = number {
-            self.input(ms, SessionInput::Played(number));
-        }
-    }
-
     pub fn sensor(&self, ms: i64, input: Input) {
         self.input(ms, SessionInput::Sensor(input));
     }
 
     /// The button of the headset has something to do here, and is not left to the music.
     pub fn wants_button(&self, does: Headset) -> bool {
-        let inner = lock(&self.inner);
-        let on = matches!(inner.session.phase(), Phase::Running | Phase::Paused | Phase::Resting);
-        let asks = inner.session.state().mission.is_some_and(|m| m.choice.is_some());
-        drop(inner);
-        on && (does != Headset::Music || asks || self.playing().is_some())
+        let phase = lock(&self.inner).session.phase();
+        let on = matches!(phase, Phase::Running | Phase::Paused | Phase::Resting);
+        on && (does != Headset::Music || self.playing().is_some())
     }
 
-    /// The button was pressed, once or more in a row. While the story asks, the number of presses
-    /// is the answer.
+    /// The button was pressed, once or more in a row.
     pub fn pressed(&self, ms: i64, times: usize, does: Headset) {
-        let state = lock(&self.inner).session.state();
-        let still = state.live.phase == Phase::Paused;
+        let still = lock(&self.inner).session.phase() == Phase::Paused;
         let pause = if still { Command::Resume } else { Command::Pause };
-        match (state.mission.and_then(|m| m.choice), does, times) {
-            (_, _, 0) => {}
-            (Some(choice), _, n) => {
-                self.input(ms, SessionInput::Choose((n - 1).min(choice.options.len().saturating_sub(1))))
-            }
-            (None, Headset::Music, n) => match self.playing() {
+        match (does, times) {
+            (_, 0) => {}
+            (Headset::Music, n) => match self.playing() {
                 Some(_) if n > 1 => self.music(MusicAsk::Next),
                 Some(own) => self.music(if own.stopped { MusicAsk::Go } else { MusicAsk::Stop }),
                 None => {}
             },
-            (None, Headset::Lap, 1) | (None, Headset::Pause, 2..) if !still => self.command(ms, Command::Lap),
+            (Headset::Lap, 1) | (Headset::Pause, 2..) if !still => self.command(ms, Command::Lap),
             _ => self.command(ms, pause),
         }
     }
@@ -517,24 +494,15 @@ impl Host {
                         inner.tell(crate::wrist::alert(*buzz));
                     }
                     Effect::Cue(clips) | Effect::Turn(clips) => inner.read_along(ms, clips),
-                    _ => {}
                 }
             }
             effects
         };
         let mut player = lock(&self.player);
-        if matches!(input, SessionInput::Sensor(Input::Do(Command::Finish))) {
-            player.cut();
-        }
-        if matches!(input, SessionInput::Skip) {
-            player.skip();
-        }
         for effect in effects {
             match effect {
-                Effect::Story { number, sounds } => player.story(number, sounds),
                 Effect::Cue(clips) => player.cue(&clips),
                 Effect::Turn(clips) => player.cue_now(&clips),
-                Effect::Near(near) => player.near(near),
                 Effect::Buzz(_) => {}
             }
         }
@@ -542,10 +510,6 @@ impl Host {
 
     /// Call it about once a second. Returns what the host has to do.
     pub fn tick(&self, ms: i64) -> Vec<Order> {
-        let done = lock(&self.player).take_done();
-        for number in done {
-            self.input(ms, SessionInput::Played(number));
-        }
         self.sensor(ms, Input::Tick);
         let (runs, steps) = {
             let inner = lock(&self.inner);
@@ -559,11 +523,9 @@ impl Host {
             if !lock(&self.inner).saved && self.save().is_ok() {
                 lock(&self.inner).saved = true;
             }
-            let quiet = !lock(&self.player).is_active() && lock(&self.inner).session.is_told();
-            if quiet || ms - ended > LAST_SCENE * 1000 {
-                lock(&self.inner).session.close_story();
+            if !lock(&self.player).is_active() || ms - ended > LAST_WORDS * 1000 {
                 // When it cannot be saved now, the journal stays for the next start.
-                let _ = self.close(ms);
+                let _ = self.close();
                 lock(&self.inner).orders.push(Order::Close);
             }
         }
@@ -573,21 +535,22 @@ impl Host {
         std::mem::take(&mut inner.orders)
     }
 
-    /// Saves the activity alone; the story follows when its last scene was heard.
+    /// Saves the activity while the last words are still heard.
     fn save(&self) -> Result<(), StoreError> {
         let recording = lock(&self.inner).session.recording();
-        Store::open(&self.dir)?.save(&recording.activity, Some(&recording.points))
+        Store::open(&self.dir)?.save_recording(&recording)
     }
 
     /// Saves everything and removes the journal.
-    pub fn close(&self, ms: i64) -> Result<(), StoreError> {
+    pub fn close(&self) -> Result<(), StoreError> {
         lock(&self.player).stop();
         let mut inner = lock(&self.inner);
         if inner.closed {
             return Ok(());
         }
-        let recording = inner.session.recording();
-        Store::open(&self.dir)?.save_recording(&recording, ms)?;
+        if !inner.saved {
+            Store::open(&self.dir)?.save_recording(&inner.session.recording())?;
+        }
         (inner.saved, inner.closed) = (true, true);
         if let Some(journal) = inner.journal.take() {
             journal.remove()?;
@@ -607,18 +570,13 @@ impl Host {
     }
 
     /// Lets the next run begin: one that was thrown away is over, one that has ended is saved without
-    /// the rest of its last scene. False while a run is on.
-    pub fn make_room(&self, ms: i64) -> bool {
-        let mut inner = lock(&self.inner);
-        if inner.closed {
-            return true;
-        }
-        if inner.ended_ms.is_none() {
-            return false;
-        }
-        inner.session.close_story();
-        drop(inner);
-        self.close(ms).is_ok()
+    /// the rest of its last words. False while a run is on.
+    pub fn make_room(&self) -> bool {
+        let (closed, ended) = {
+            let inner = lock(&self.inner);
+            (inner.closed, inner.ended_ms.is_some())
+        };
+        closed || ended && self.close().is_ok()
     }
 
     /// Throws the run away.
@@ -721,16 +679,12 @@ impl Host {
 
     pub fn status(&self) -> Status {
         // One lock at a time, always.
-        let (line, music) = {
-            let player = lock(&self.player);
-            (player.now(), player.playing())
-        };
+        let music = self.playing();
         let inner = lock(&self.inner);
         let saved = inner.saved.then(|| inner.session.plan().id.clone());
         Status {
             state: inner.session.state(),
             saved,
-            line: line.and_then(|(number, index)| inner.session.line(number, index)),
             said: inner.said.as_ref().map(|(text, ..)| text.clone()),
             held: inner.held,
             devices: inner.devices.clone(),
@@ -746,29 +700,12 @@ impl Host {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use paceborne_session::MissionPlan;
-    use paceborne_story::director::Plan as Length;
 
     fn folder(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("paceborne-host-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
-    }
-
-    fn plan() -> Plan {
-        let mission = paceborne_story::library::library().mission("s01m01").unwrap().clone();
-        Plan {
-            mission: Some(MissionPlan {
-                mission,
-                length: Length::Seconds(900.0),
-                chase: Default::default(),
-                flags: Default::default(),
-                from_scene: 0,
-                seed: 1,
-            }),
-            ..Plan::default()
-        }
     }
 
     /// Seconds with steps but no positions. Sound is taken as fast as it comes.
@@ -786,23 +723,22 @@ mod tests {
     }
 
     #[test]
-    fn a_run_is_saved_once_with_its_story() {
+    fn a_run_is_saved_once() {
         let dir = folder("run");
         let mut ms = 1_760_000_000_000;
-        let host = Host::begin(&dir, plan(), ms).unwrap();
+        let host = Host::begin(&dir, Plan::default(), ms).unwrap();
         host.command(ms, Command::Start);
         go(&host, &mut ms, 1000);
         assert!(Host::is_waiting(&dir) && host.status().saved.is_none() && !host.is_closed());
         host.command(ms, Command::Finish);
-        assert!(go(&host, &mut ms, 300), "the last scene ends");
+        assert!(go(&host, &mut ms, 300), "the last words end");
         assert!(host.is_closed());
         assert!(!Host::is_waiting(&dir));
         let store = Store::open(&dir).unwrap();
         let all = store.activities().unwrap();
         assert_eq!(all.len(), 1);
         assert_eq!(Some(&all[0].id), host.status().saved.as_ref());
-        assert!(store.story().unwrap().is_done("s01m01"));
-        assert_eq!(all[0].extra["mission"]["finished"], true);
+        assert_eq!(all[0].summary.steps, Some(2000));
         std::fs::remove_dir_all(dir).unwrap();
     }
 
@@ -894,23 +830,13 @@ mod tests {
     }
 
     #[test]
-    fn the_button_of_a_headset_ends_laps_pauses_and_answers() {
+    fn the_button_of_a_headset_ends_laps_and_pauses() {
         let dir = folder("button");
         let mut ms = 1_760_000_000_000;
-        let text = "mission t\ntitle T\nscene start\n  IONA: Well?\n  choice way 60 \"Left\" \"Right\"\n  a\n    IONA: Left.\n  b\n    IONA: Right.\n  end\nscene end\n  IONA: Home.\n";
-        let mut plan = plan();
-        plan.mission.as_mut().unwrap().mission = paceborne_story::format::parse(text).unwrap();
-        let host = Host::begin(&dir, plan, ms).unwrap();
+        let host = Host::begin(&dir, Plan::default(), ms).unwrap();
         assert!(!host.wants_button(Headset::Lap));
         host.command(ms, Command::Start);
-        let asks = || host.status().state.mission.is_some_and(|m| m.choice.is_some());
-        while !asks() {
-            assert!(!host.wants_button(Headset::Music));
-            go(&host, &mut ms, 1);
-        }
-        assert!(host.wants_button(Headset::Music));
-        host.pressed(ms, 2, Headset::Music);
-        assert!(!asks() && !host.wants_button(Headset::Music));
+        assert!(!host.wants_button(Headset::Music) && host.wants_button(Headset::Lap));
         go(&host, &mut ms, 30);
         let lap = || host.status().state.live.lap;
         let phase = || host.status().state.live.phase;
@@ -934,7 +860,7 @@ mod tests {
     fn the_button_of_a_headset_is_for_the_music_of_the_app() {
         let dir = folder("button-music");
         let mut ms = 1_760_000_000_000;
-        let mut plan = plan();
+        let mut plan = Plan::default();
         plan.cues.music = paceborne_session::Music::Beat { rate: Some(170) };
         let host = Host::begin(&dir, plan, ms).unwrap();
         host.command(ms, Command::Start);
@@ -957,17 +883,17 @@ mod tests {
     fn a_run_that_is_over_makes_room() {
         let dir = folder("room");
         let mut ms = 1_760_000_000_000;
-        let host = Host::begin(&dir, plan(), ms).unwrap();
+        let host = Host::begin(&dir, Plan::default(), ms).unwrap();
         host.command(ms, Command::Start);
         go(&host, &mut ms, 200);
-        assert!(!host.make_room(ms), "it is on");
+        assert!(!host.make_room(), "it is on");
         host.command(ms, Command::Finish);
-        assert!(host.make_room(ms) && !Host::is_waiting(&dir));
+        assert!(host.make_room() && !Host::is_waiting(&dir));
         assert_eq!(Store::open(&dir).unwrap().activities().unwrap().len(), 1);
         let host = Host::begin(&dir, Plan::default(), ms).unwrap();
         host.command(ms, Command::Start);
         host.discard();
-        assert!(host.make_room(ms) && !Host::is_waiting(&dir));
+        assert!(host.make_room() && !Host::is_waiting(&dir));
         assert_eq!(Store::open(&dir).unwrap().activities().unwrap().len(), 1);
         std::fs::remove_dir_all(dir).unwrap();
     }
@@ -976,7 +902,7 @@ mod tests {
     fn a_killed_run_is_resumed_or_saved() {
         let dir = folder("kill");
         let mut ms = 1_760_000_000_000;
-        let host = Host::begin(&dir, plan(), ms).unwrap();
+        let host = Host::begin(&dir, Plan::default(), ms).unwrap();
         host.command(ms, Command::Start);
         go(&host, &mut ms, 200);
         let before = host.status().state.live;
@@ -989,7 +915,6 @@ mod tests {
         let id = Host::save_left(&dir).unwrap().unwrap();
         let store = Store::open(&dir).unwrap();
         assert!(store.activity(&id).unwrap().unwrap().summary.moving_s > 290.0);
-        assert!(!store.story().unwrap().is_done("s01m01"));
         assert!(Host::save_left(&dir).unwrap().is_none());
         std::fs::remove_dir_all(dir).unwrap();
     }
@@ -997,7 +922,7 @@ mod tests {
     #[test]
     fn a_run_that_never_began_leaves_nothing() {
         let dir = folder("none");
-        let host = Host::begin(&dir, plan(), 5).unwrap();
+        let host = Host::begin(&dir, Plan::default(), 5).unwrap();
         drop(host);
         assert!(Host::resume(&dir).unwrap().is_none() && !Host::is_waiting(&dir));
         std::fs::remove_dir_all(dir).unwrap();

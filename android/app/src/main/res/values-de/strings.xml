@@ -3,7 +3,7 @@
     <string name="widget_today">Heute</string>
     <string name="widget_today_about">Schritte, Schlaf, Bereitschaft, Wasser, deine Woche und was als Nächstes kommt</string>
     <string name="widget_start">Starten und eintragen</string>
-    <string name="widget_start_about">Eine Aufzeichnung oder Mission starten, Wasser oder Gewicht eintragen</string>
+    <string name="widget_start_about">Eine Aufzeichnung starten, Wasser oder Gewicht eintragen</string>
     <string name="tile_start">Start</string>
     <string name="recording">Aufzeichnung</string>
     <string name="recording_about">Zeit und Strecke, während eine Aktivität aufgezeichnet wird</string>
@@ -28,7 +28,7 @@
     <string name="alarm_more">Noch 9 Minuten</string>
     <string name="alarm_stop">Stopp</string>
     <string name="listening">Hören</string>
-    <string name="listening_about">Knöpfe für eine Mission oder einen Klang ohne Lauf</string>
+    <string name="listening_about">Knöpfe für eine geführte Einheit oder einen Klang ohne Lauf</string>
     <string name="card">Notfallkarte</string>
     <string name="card_about">Die Karte auf dem Sperrbildschirm, wenn du sie eingeschaltet hast</string>
     <string name="card_tap">Tippe, um sie zu lesen. Das Telefon bleibt gesperrt.</string>
@@ -56,15 +56,12 @@
     <string name="ready">Bereit</string>
     <string name="water">Wasser</string>
     <string name="weight">Gewicht</string>
-    <string name="mission">Mission</string>
     <string name="running">Laufen</string>
     <string name="no_value">noch kein Wert</string>
     <string name="week">Woche: %1$s</string>
     <string name="week_sample">96 von 150 min</string>
     <string name="start_recording">Aufzeichnung starten</string>
     <string name="start_last">Mit der letzten Sportart starten, nach drei Sekunden</string>
-    <string name="next_mission">Nächste Mission</string>
-    <string name="next_mission_about">Die nächste Mission</string>
     <string name="log_water">Wasser eintragen</string>
     <string name="log_glass">250 ml Wasser eintragen</string>
     <string name="log_weight">Gewicht eintragen</string>

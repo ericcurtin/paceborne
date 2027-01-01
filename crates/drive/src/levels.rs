@@ -21,7 +21,6 @@ pub const RULES: &[Rule] = &[
     Rule { what: What::Minutes, each: 0.5, most: 45.0, text: "1 point for 2 minutes of an activity" },
     Rule { what: What::Sets, each: 2.0, most: 40.0, text: "2 points for a set" },
     Rule { what: What::Calm, each: 1.0, most: 15.0, text: "1 point for a calm minute" },
-    Rule { what: What::Missions, each: 20.0, most: 20.0, text: "20 points for a mission" },
 ];
 /// Points for a night of seven to nine hours.
 pub const NIGHT: f64 = 20.0;

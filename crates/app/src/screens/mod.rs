@@ -1,11 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 pub mod activity;
 pub mod allowed;
-pub mod builder;
 pub mod certificate;
 pub mod compare;
 pub mod connect;
-pub mod crossings;
 pub mod daily;
 pub mod data;
 pub mod edit;
@@ -37,7 +35,6 @@ pub mod segments;
 pub mod sensors;
 pub mod settings;
 pub mod start;
-pub mod story;
 pub mod symbol;
 pub mod tags;
 pub mod today;
@@ -45,7 +42,6 @@ mod trails;
 pub mod train;
 pub mod training;
 pub mod values;
-pub mod voices;
 pub mod weather;
 pub mod welcome;
 pub mod workouts;

@@ -304,7 +304,7 @@ pub fn Setting(off: bool) -> Element {
             h2 { "Your other devices" }
             match state {
                 None => rsx! {
-                    p { "A phone and a computer can have the same activities, health values, diary and story. They meet in a folder or on your own server, and everything there is encrypted." }
+                    p { "A phone and a computer can have the same activities, health values, and diary. They meet in a folder or on your own server, and everything there is encrypted." }
                     button { class: "button second", disabled: off, onclick: move |_| begins.set(true), Glyph { icon: Icon::Plus, size: 20 } "Join the devices" }
                 },
                 Some(state) => rsx! {
@@ -384,9 +384,9 @@ fn Join(onclose: EventHandler<()>) -> Element {
             form { class: "form", onsubmit: go,
                 Segments { label: "Which device this is", options: vec!["The first device".into(), "One more device".into()], chosen: usize::from(more_now), onchange: move |i| more.set(i == 1) }
                 if more_now {
-                    p { "Activities, health values and the diary of all devices come together. The settings and the story of the others count, those of this device go." }
+                    p { "Activities, health values and the diary of all devices come together. The settings of the others count, those of this device go." }
                 } else {
-                    p { "Begin with the device that has your story and your settings." }
+                    p { "Begin with the device that has your settings." }
                 }
                 if !system::IS_PHONE {
                     Segments { label: "Where they meet", options: vec!["In a folder".into(), "On my server".into()], chosen: usize::from(on), onchange: move |i| on_server.set(i == 1) }

@@ -140,18 +140,6 @@ pub const LADDERS: &[Ladder] = &[
             (5000.0, "Made of oak"),
         ],
     },
-    Ladder {
-        key: "missions",
-        what: What::Missions,
-        scope: Scope::Ever,
-        steps: &[
-            (1.0, "First mission"),
-            (10.0, "Known voice"),
-            (25.0, "Trusted runner"),
-            (50.0, "Keeper of the roads"),
-            (100.0, "Legend"),
-        ],
-    },
 ];
 
 #[derive(Clone, Debug, PartialEq, Serialize)]

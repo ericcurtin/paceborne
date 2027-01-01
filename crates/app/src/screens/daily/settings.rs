@@ -1,24 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 //! What somebody chose about the daily health. It stays on this device.
 
-use chrono::{NaiveDate, Weekday};
+use chrono::Weekday;
 use paceborne_diary::{body, cycle, glucose};
 use paceborne_drive::{
     challenges,
-    goals::{Goal, Target},
+    goals::{self, Goal, Target},
     reminders,
 };
 use paceborne_gym::Gear;
 use paceborne_health::found::Least;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
-
-/// The slow story: the day on which somebody began it, and how many parts they have read.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-pub struct Tale {
-    pub from: NaiveDate,
-    pub read: usize,
-}
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -47,14 +40,15 @@ pub struct Settings {
     pub lookup: paceborne_food::lookup::Settings,
     /// What the meal ideas are without.
     pub leave_out: Vec<paceborne_food::ideas::Holds>,
+    #[serde(deserialize_with = "goals::known")]
     pub goals: Vec<Goal>,
     /// What to reach once, by a day, and own bests to beat.
+    #[serde(deserialize_with = "goals::known")]
     pub targets: Vec<Target>,
     pub challenges: Vec<challenges::Taken>,
     /// Finished challenges that were taken off the list, each with the day on which it was done.
     pub won: Vec<challenges::Taken>,
     pub journey: Option<challenges::Taken>,
-    pub tale: Option<Tale>,
     pub muted: paceborne_coach::advice::Muted,
     pub chat: paceborne_coach::chat::Settings,
     /// What an assistant on this device may ask for.
@@ -144,7 +138,6 @@ impl Default for Settings {
             challenges: Vec::new(),
             won: Vec::new(),
             journey: None,
-            tale: None,
             muted: paceborne_coach::advice::Muted::new(),
             chat: paceborne_coach::chat::Settings::default(),
             open: paceborne_coach::open::Settings::default(),

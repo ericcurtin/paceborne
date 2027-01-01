@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: Apache-2.0
+# The voice of the coach.
+kokoro = "bf_emma"
+speed = 1.0
+
+# Cues that are not understood when they are said like the others. `word` in models.py says what the values mean.
+[say]
+half = { text = "half,", speed = 1.0 }
+in = { text = "In,", speed = 1.0, start = 0.04 }
+n-4 = { text = "Four,", speed = 1.0, like = 150 }
+n-19 = { text = "nineteen,", speed = 0.9 }
+halfway = { text = "half way...", speed = 1.1 }
+mile-number = { text = "Mile,", speed = 1.1 }
+mile = { text = "Mile,", speed = 1.1 }
+walk-for = { text = "Walk four,", speed = 0.9, like = 150 }
+watts = { text = "watts.", speed = 0.9 }
+count-four = { text = "Four!", speed = 1.0 }
+back-on-route = { text = "Back on route.", speed = 1.0 }
+sensor-lost = { text = "Sensor: lost", speed = 1.1 }

@@ -107,8 +107,6 @@ pub enum Page {
     /// Own bests to beat by a date.
     Beat,
     Journey(String),
-    /// The slow story.
-    Tale,
     /// Thirty days of one move.
     Thirty(String),
     Recap,
@@ -179,7 +177,6 @@ impl Page {
             Page::Challenges => "Challenges",
             Page::Beat => "Beat your own best",
             Page::Journey(_) => "Journey",
-            Page::Tale => aims::tale::NAME,
             Page::Thirty(_) => "Thirty days",
             Page::Recap => "Look back",
             Page::Reminders => "Reminders",
@@ -249,7 +246,6 @@ impl Page {
             "challenges" => Page::Challenges,
             "beat" => Page::Beat,
             "journey" => Page::Journey(rest.into()),
-            "tale" => Page::Tale,
             "thirty" => Page::Thirty(rest.into()),
             "recap" => Page::Recap,
             "reminders" => Page::Reminders,
@@ -325,7 +321,6 @@ pub fn DailyPage(page: Page) -> Element {
         Page::Challenges => rsx! { aims::challenges::ChallengesPage {} },
         Page::Beat => rsx! { aims::beat::BeatPage {} },
         Page::Journey(kind) => rsx! { aims::challenges::JourneyPage { kind } },
-        Page::Tale => rsx! { aims::tale::TalePage {} },
         Page::Thirty(kind) => rsx! { aims::thirty_days::ThirtyPage { kind } },
         Page::Recap => rsx! { aims::recap::RecapPage {} },
         Page::Reminders => rsx! { remind::RemindersPage {} },

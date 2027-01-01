@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-//! Small parts that the effects and the music are built from.
+//! Small parts that the music is built from.
 
 use std::f32::consts::TAU;
 
@@ -81,12 +81,6 @@ pub fn pluck(t: f32, attack: f32, decay: f32) -> f32 {
     }
 }
 
-/// 1 inside, with soft edges.
-pub fn fade(t: f32, length: f32, edge_in: f32, edge_out: f32) -> f32 {
-    let x = (t / edge_in.max(1e-4)).min((length - t) / edge_out.max(1e-4)).clamp(0.0, 1.0);
-    x * x * (3.0 - 2.0 * x)
-}
-
 pub fn sine(hz: f32, t: f32) -> f32 {
     (TAU * (hz * t).fract()).sin()
 }
@@ -107,28 +101,5 @@ pub fn render(seconds: f32, mut f: impl FnMut(f32) -> (f32, f32)) -> Stereo {
 pub fn level(mut sound: Stereo, peak: f32) -> Stereo {
     let max = sound.iter().fold(0.0f32, |m, x| m.max(x.abs())).max(1e-6);
     sound.iter_mut().for_each(|x| *x *= peak / max);
-    sound
-}
-
-/// A few decaying echoes on both sides, for size.
-pub fn room(mut sound: Stereo, amount: f32, seconds: f32) -> Stereo {
-    let dry = sound.len();
-    sound.resize(dry + samples(seconds) * 2, 0.0);
-    // Comb filters of unequal lengths, crossing the sides.
-    let mut wet = vec![0.0; sound.len()];
-    for (ms, side) in [(29.7, 0), (37.1, 1), (41.1, 0), (43.7, 1), (53.3, 0), (59.9, 1)] {
-        let d = samples(ms / 1000.0);
-        let back = 0.001f32.powf(ms / 1000.0 / seconds);
-        let mut line = vec![0.0f32; d];
-        let mut dull = 0.0;
-        for (i, frame) in sound.chunks(2).enumerate() {
-            let out = line[i % d];
-            dull += (out - dull) * 0.45;
-            line[i % d] = (frame[0] + frame[1]) * 0.5 + dull * back;
-            wet[i * 2 + side] += out;
-            wet[i * 2 + 1 - side] += out * 0.35;
-        }
-    }
-    sound.iter_mut().zip(wet).for_each(|(s, w)| *s += w * amount * 0.25);
     sound
 }

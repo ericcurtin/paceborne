@@ -7,7 +7,6 @@ Clips that something follows (`level`) are spoken with an open end, those that c
 one. So joined clips sound like one sentence and not like a list.
 """
 import argparse
-import json
 import pathlib
 import pickle
 import random
@@ -17,8 +16,8 @@ import numpy as np
 import soundfile
 
 import sound
-from models import Shelf, limit
-from words import Judge
+from models import Kokoro, Whisper, limit
+from words import Judge, cues
 
 GAP = 0.06
 # The mark after a clip that something follows, and after one that closes a sentence. A comma keeps the end open.
@@ -64,13 +63,11 @@ def main():
     p.add_argument("--rounds", type=int, default=10)
     a = p.parse_args()
     limit()
-    voice = tomllib.loads((pathlib.Path(__file__).parent / "voices.toml").read_text())["voices"]["coach"]
+    voice = tomllib.loads((pathlib.Path(__file__).parent / "coach.toml").read_text())
     clips = pathlib.Path(a.work) / "clips"
     clips.mkdir(parents=True, exist_ok=True)
-    lines = [l for l in map(json.loads, open(pathlib.Path(a.work) / "lines.jsonl")) if l["mission"] == "cue"]
-    shelf, judge = Shelf(a.models), Judge(f"{a.models}/whisper")
-    texts = {l["clip"][4:]: l["text"] for l in lines}
-    styles = {l["clip"][4:]: l["style"] for l in lines}
+    speaker, listener, judge = Kokoro(f"{a.models}/kokoro"), Whisper(f"{a.models}/whisper"), Judge(f"{a.models}/whisper")
+    texts, styles = cues()
     joined = list(map(tuple, sentences(styles, texts)))
     gap = np.zeros(int(GAP * sound.RATE))
     made, tries, alone, heard, bad = {}, dict.fromkeys(texts, 0), {}, {}, list(texts)
@@ -86,20 +83,20 @@ def main():
                 marks = OPEN if styles[i] == "level" else CLOSED
                 way = {"text": texts[i] + marks[tries[i] % len(marks)], "speed": SPEEDS[(tries[i] // len(marks) + tries[i]) % len(SPEEDS)]}
                 way |= voice["say"].get(i, {})
-                x = shelf.get("kokoro").word(**way | {"voice": voice["kokoro"], "speed": voice["speed"] * way["speed"]})
-                made[i] = sound.finish(x, "", f"cue-{i}", cue=True)
+                x = speaker.word(**way | {"voice": voice["kokoro"], "speed": voice["speed"] * way["speed"]})
+                made[i] = sound.finish(x)
                 if len(made[i]) < sound.RATE // 8:
                     # Nothing was said. Silence is not understood, so the clip is made again.
                     made[i] = np.zeros(sound.RATE // 4)
                 tries[i] += 1
-            alone |= dict(zip(again, shelf.get("whisper").hear([made[i] for i in again])))
+            alone |= dict(zip(again, listener.hear([made[i] for i in again])))
             state.write_bytes(pickle.dumps((made, tries, alone, heard, bad)))
             again = [i for i in again if judge.differences(texts[i], alone[i])]
             print(f"  {len(again)} not understood alone:", *(f"{i}={alone[i]!r}" for i in again[:40]), flush=True)
             if not again:
                 break
         changed = [s for s in joined if set(s) & set(bad) or s not in heard]
-        text = shelf.get("whisper").hear([np.concatenate([part for i in s for part in (made[i], gap)]) for s in changed])
+        text = listener.hear([np.concatenate([part for i in s for part in (made[i], gap)]) for s in changed])
         heard |= dict(zip(changed, text))
         right, wrong = {}, {}
         for s in joined:

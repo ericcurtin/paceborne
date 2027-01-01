@@ -62,7 +62,7 @@ pub fn Stat(name: String, value: String, #[props(default)] unit: String) -> Elem
     }
 }
 
-/// Paragraphs with `*slanted*` and `**heavy**` words, as in the texts of the story.
+/// Paragraphs with `*slanted*` and `**heavy**` words.
 #[component]
 pub fn Prose(text: String) -> Element {
     rsx! {

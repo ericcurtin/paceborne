@@ -68,18 +68,18 @@ class App : Application() {
         const val CARD = "card"
         const val PLAY = "play"
 
-        /** Copies the voices out of the package once for each version. */
+        /** Copies the coach's voice out of the package once for each version, in place of whatever voices were there. */
         fun unpackVoices(context: Context) {
             val dir = File(context.filesDir, "voices").apply { mkdirs() }
             val mark = File(dir, "version")
             if (mark.isFile && mark.readText() == BuildConfig.VERSION_NAME) return
-            for (name in context.assets.list("").orEmpty().filter { it.endsWith(".pack") }) {
-                // Packs of the app come first in the order of names, downloaded ones win over them.
-                val to = File(dir, "0-$name")
+            val inside = context.assets.list("").orEmpty().filter { it.endsWith(".pack") }
+            for (name in inside) {
                 val part = File(dir, "$name.part")
                 context.assets.open(name).use { from -> part.outputStream().use { from.copyTo(it) } }
-                part.renameTo(to)
+                part.renameTo(File(dir, name))
             }
+            dir.listFiles().orEmpty().filter { it.name !in inside }.forEach { it.deleteRecursively() }
             mark.writeText(BuildConfig.VERSION_NAME)
         }
     }

@@ -68,16 +68,32 @@ impl Journal {
     }
 }
 
+/// The plan in the first line. Versions up to 0.1.133 kept sessions for a room in `mission`, and the
+/// clock of those never stood still.
+fn plan(line: &[u8]) -> Option<Plan> {
+    let whole: serde_json::Value = serde_json::from_slice(line).ok()?;
+    let in_a_room = whole["mission"]["mission"]["kind"] == "home";
+    let mut plan: Plan = serde_json::from_value(whole).ok()?;
+    plan.settings.auto_pause &= !in_a_room;
+    Some(plan)
+}
+
 /// Plays a journal. Also gives the time of the last input and the length of the sound part.
 pub fn replay(bytes: &[u8]) -> Option<(Session, i64, usize)> {
     let end = bytes.iter().position(|b| *b == b'\n')?;
-    let plan: Plan = serde_json::from_slice(&bytes[..end]).ok()?;
-    let mut session = Session::new(plan);
+    let mut session = Session::new(plan(&bytes[..end])?);
     let (mut at, mut last) = (end + 1, 0);
     while let Some(length) = bytes[at..].iter().position(|b| *b == b'\n') {
-        let Ok((ms, input)) = serde_json::from_slice::<(i64, SessionInput)>(&bytes[at..at + length]) else { break };
-        session.input(ms, &input);
-        last = ms;
+        let line = &bytes[at..at + length];
+        match serde_json::from_slice::<(i64, SessionInput)>(line) {
+            Ok((ms, input)) => {
+                session.input(ms, &input);
+                last = ms;
+            }
+            // A whole line is an input of another version, which changes nothing here.
+            Err(_) if serde_json::from_slice::<(i64, serde_json::Value)>(line).is_ok() => {}
+            Err(_) => break,
+        }
         at += length + 1;
     }
     Some((session, last, at))

@@ -14,8 +14,6 @@ use std::{path::PathBuf, sync::Arc};
 pub enum Ask {
     Status,
     Do(Command),
-    Choose(usize),
-    Skip,
     Music(MusicAsk),
     Hold(bool),
     /// How hard the connected trainer is.
@@ -47,8 +45,6 @@ pub fn answer(host: &Host, ask: &Ask) -> Status {
     match ask {
         Ask::Status => {}
         Ask::Do(command) => host.input(ms, SessionInput::Sensor(Input::Do(*command))),
-        Ask::Choose(option) => host.input(ms, SessionInput::Choose(*option)),
-        Ask::Skip => host.input(ms, SessionInput::Skip),
         Ask::Music(ask) => host.music(*ask),
         Ask::Hold(held) => host.hold(*held),
         Ask::Load(load) => host.load(*load),

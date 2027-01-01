@@ -223,7 +223,6 @@ class TrackService : Service(), LocationListener, SensorEventListener {
         @Suppress("DEPRECATION")
         val vibrator = getSystemService(VIBRATOR_SERVICE) as Vibrator
         val times = when (kind) {
-            "alarm" -> longArrayOf(0, 180, 90, 180, 90, 360)
             "long" -> longArrayOf(0, 420)
             else -> longArrayOf(0, 90)
         }

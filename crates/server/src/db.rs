@@ -105,6 +105,9 @@ CREATE TABLE files(
 ", "ALTER TABLE people ADD COLUMN heavy INTEGER;", "
 ALTER TABLE messages ADD COLUMN route TEXT;
 ALTER TABLE messages ADD COLUMN course TEXT;
+", "
+DELETE FROM challenges WHERE json_extract(body, '$.aim') = 'season';
+UPDATE items SET activity = json_remove(activity, '$.missions') WHERE json_type(activity, '$.missions') IS NOT NULL;
 "];
 
 pub fn prepare(db: &mut Connection) -> Result<()> {

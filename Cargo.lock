@@ -3605,7 +3605,6 @@ dependencies = [
  "paceborne-setup",
  "paceborne-social",
  "paceborne-store",
- "paceborne-story",
  "paceborne-tracker",
  "paceborne-train",
  "paceborne-words",
@@ -3647,13 +3646,10 @@ name = "paceborne-audio"
 version = "0.1.0"
 dependencies = [
  "opus-decoder",
- "paceborne-story",
  "serde",
  "serde_json",
- "sha2 0.11.3",
  "symphonia",
  "thiserror 2.0.27",
- "toml 1.2.3+spec-1.1.0",
 ]
 
 [[package]]
@@ -3724,6 +3720,7 @@ dependencies = [
  "paceborne-train",
  "paceborne-words",
  "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -3896,9 +3893,7 @@ dependencies = [
  "paceborne-core",
  "paceborne-formats",
  "paceborne-route",
- "paceborne-story",
  "paceborne-train",
- "paceborne-words",
  "serde",
  "serde_json",
 ]
@@ -3931,17 +3926,7 @@ dependencies = [
  "paceborne-diary",
  "paceborne-health",
  "paceborne-session",
- "paceborne-story",
  "rusqlite",
- "serde",
- "serde_json",
- "thiserror 2.0.27",
-]
-
-[[package]]
-name = "paceborne-story"
-version = "0.1.0"
-dependencies = [
  "serde",
  "serde_json",
  "thiserror 2.0.27",
@@ -3957,7 +3942,6 @@ dependencies = [
  "paceborne-formats",
  "paceborne-session",
  "paceborne-store",
- "paceborne-story",
  "paceborne-words",
  "serde",
  "serde_json",

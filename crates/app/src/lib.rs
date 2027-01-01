@@ -37,7 +37,6 @@ pub mod system;
 mod tour;
 mod town;
 mod ui;
-mod voices;
 mod ways;
 
 /// Starts the app, and returns when it is closed.
@@ -55,7 +54,8 @@ pub fn run() {
         return;
     }
     marks::mark("library runs");
-    if let Err(e) = unpack_voices(&options.data_dir.clone().unwrap_or_else(system::data_dir)) {
+    let home = options.data_dir.clone().unwrap_or_else(system::data_dir);
+    if let Err(e) = unpack_voices(&home, INSIDE, version()) {
         eprintln!("The recorded voices could not be unpacked: {e}");
     }
     app::launch(options);
@@ -63,25 +63,65 @@ pub fn run() {
 
 include!(concat!(env!("OUT_DIR"), "/packs.rs"));
 
-/// Writes the voices that come with this version to where downloaded ones are too. On Android the
-/// recording service does this.
-fn unpack_voices(dir: &std::path::Path) -> std::io::Result<()> {
+/// Writes the coach's voice that comes with this version to the data folder, in place of whatever voices
+/// were there. On Android the recording service does this.
+fn unpack_voices(dir: &std::path::Path, inside: &[(&str, &[u8])], version: &str) -> std::io::Result<()> {
     let dir = dir.join("voices");
     let mark = dir.join("version");
-    if INSIDE.is_empty() || std::fs::read_to_string(&mark).is_ok_and(|v| v == version()) {
+    if inside.is_empty() || std::fs::read_to_string(&mark).is_ok_and(|v| v == version) {
         return Ok(());
     }
     std::fs::create_dir_all(&dir)?;
-    for (name, bytes) in INSIDE {
+    for (name, bytes) in inside {
         let part = dir.join(format!("{name}.part"));
         std::fs::write(&part, bytes)?;
-        // Packs of the app come first in the order of names, downloaded ones win over them.
-        std::fs::rename(&part, dir.join(format!("0-{name}")))?;
+        std::fs::rename(&part, dir.join(name))?;
     }
-    std::fs::write(mark, version())
+    for entry in std::fs::read_dir(&dir)?.flatten() {
+        if !inside.iter().any(|(name, _)| entry.file_name() == *name) {
+            let old = entry.path();
+            if old.is_dir() {
+                std::fs::remove_dir_all(old)?
+            } else {
+                std::fs::remove_file(old)?
+            }
+        }
+    }
+    std::fs::write(mark, version)
 }
 
 /// The version of the package, or of the source when it was built by hand.
+pub const VERSION: &str = match option_env!("PACEBORNE_VERSION") {
+    Some(version) => version,
+    None => env!("CARGO_PKG_VERSION"),
+};
+
 pub fn version() -> &'static str {
-    option_env!("PACEBORNE_VERSION").unwrap_or(env!("CARGO_PKG_VERSION"))
+    VERSION
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs;
+
+    #[test]
+    fn a_new_version_replaces_all_voices_once() {
+        let home = std::env::temp_dir().join(format!("paceborne-voices-{}", std::process::id()));
+        let dir = home.join("voices");
+        fs::create_dir_all(dir.join("more")).unwrap();
+        for old in ["voices-0123.pack", "voices-4567.pack.part", "more/voices-89ab.pack"] {
+            fs::write(dir.join(old), "old").unwrap();
+        }
+        fs::write(dir.join("version"), "0.1.133").unwrap();
+        let coach: &[(&str, &[u8])] = &[("voices-coach.pack", b"new")];
+        unpack_voices(&home, coach, "0.1.134").unwrap();
+        let mut left: Vec<_> = fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name()).collect();
+        left.sort();
+        assert_eq!(left, ["version", "voices-coach.pack"]);
+        fs::write(dir.join("voices-coach.pack"), "kept").unwrap();
+        unpack_voices(&home, coach, "0.1.134").unwrap();
+        assert_eq!(fs::read(dir.join("voices-coach.pack")).unwrap(), b"kept");
+        fs::remove_dir_all(home).unwrap();
+    }
 }

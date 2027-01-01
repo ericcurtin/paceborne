@@ -35,7 +35,6 @@ paceborne-session = { path = "crates/session" }
 paceborne-social = { path = "crates/social" }
 paceborne-setup = { path = "crates/setup" }
 paceborne-store = { path = "crates/store" }
-paceborne-story = { path = "crates/story" }
 paceborne-tracker = { path = "crates/tracker" }
 paceborne-train = { path = "crates/train" }
 paceborne-words = { path = "crates/words" }

@@ -596,9 +596,9 @@ fn Forget(off: bool, running: bool, onbackup: EventHandler<()>) -> Element {
             Sheet { title: "Delete everything", onclose: move |()| all.set(false),
                 div { class: "form",
                     if super::people::has_others(data.app) {
-                        p { "All of your activities, health values, the diary, the story, friends and settings go. The others on this device keep theirs, and the app changes to one of them. Only a backup or a joined device could bring yours back." }
+                        p { "All of your activities, health values, the diary, friends and settings go. The others on this device keep theirs, and the app changes to one of them. Only a backup or a joined device could bring yours back." }
                     } else {
-                        p { "All activities, health values, the diary, the story, friends and settings on this device go, and Paceborne closes. Only a backup or a joined device could bring them back." }
+                        p { "All activities, health values, the diary, friends and settings on this device go, and Paceborne closes. Only a backup or a joined device could bring them back." }
                     }
                     button { class: "button", onclick: move |_| { all.set(false); onbackup.call(()) }, Glyph { icon: Icon::Lock, size: 20 } "Make a backup first" }
                     button { class: "button bad", onclick: move |_| { all.set(false); data.erase() }, "Yes, delete everything" }
@@ -649,7 +649,7 @@ fn Stretch(onclose: EventHandler<()>) -> Element {
                             onchange: move |on| if on { parts.write().push(part) } else { parts.write().retain(|p| *p != part) } }
                     }
                 }
-                p { class: "fine", "Medicines, records and the story belong to no day and stay. This cannot be taken back." }
+                p { class: "fine", "Medicines and records belong to no day and stay. This cannot be taken back." }
                 button { class: "button bad", disabled: none, onclick: move |_| { onclose.call(()); data.forget_between(chosen.clone(), span.clone()) }, "Delete for good" }
                 button { class: "button second", onclick: move |_| onclose.call(()), "Keep it" }
             }

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""The models: a voice designer, a speaker, a listener, and two judges of voices. All openly licensed, see NOTICE-voices.md."""
+"""The models: one speaks, one listens. Both openly licensed, see NOTICE-voices.md."""
 import gc
 import re
 
@@ -14,90 +14,6 @@ GIGABYTES = 12
 def limit():
     whole = torch.cuda.get_device_properties(0).total_memory
     torch.cuda.set_per_process_memory_fraction(GIGABYTES * 2**30 / whole)
-
-
-class Shelf:
-    """Holds the two big models that were used last. Loading and compiling one takes minutes."""
-
-    def __init__(self, folder):
-        self.folder, self.big, self.small = folder, {}, {}
-
-    def get(self, name):
-        if name in ("ecapa", "accent"):
-            if name not in self.small:
-                self.small[name] = Ecapa(f"{self.folder}/{name}", accents=name == "accent")
-            return self.small[name]
-        if name not in self.big:
-            if len(self.big) == 2:
-                del self.big[next(iter(self.big))]
-            gc.collect()
-            torch.cuda.empty_cache()
-            self.big[name] = {"whisper": Whisper, "kokoro": Kokoro}.get(name, Qwen)(f"{self.folder}/{name}")
-        self.big[name] = self.big.pop(name)
-        return self.big[name]
-
-
-class Qwen:
-    """Qwen3-TTS. `qwen-design` makes a voice from a description, `qwen-base` speaks with a given voice."""
-
-    def __init__(self, folder):
-        from qwen_tts import Qwen3TTSModel
-
-        import fast
-
-        self.model = Qwen3TTSModel.from_pretrained(folder, device_map="cuda:0", dtype=torch.bfloat16, attn_implementation="sdpa")
-        fast.quicken(self.model.model)
-
-    def batches(self, texts, most, run):
-        """Short texts go many at a time, long ones few. Fewer when the memory does not suffice."""
-        order = sorted(range(len(texts)), key=lambda i: len(texts[i]))
-        out, at = [None] * len(texts), 0
-        while at < len(order):
-            n = min(most, len(order) - at)
-            some = order[at : at + n]
-            try:
-                for i, x in zip(some, run(some, 60 + int(1.8 * max(len(texts[i]) for i in some)))):
-                    out[i] = np.asarray(x, np.float64)
-            except torch.OutOfMemoryError:
-                if most == 1:
-                    raise
-                most = max(1, min(most, n) // 2)
-                gc.collect()
-                torch.cuda.empty_cache()
-                continue
-            at += n
-        torch.cuda.empty_cache()
-        return out
-
-    def design(self, texts, descriptions, seed, heat=0.9):
-        torch.manual_seed(seed)
-
-        def run(some, longest):
-            return self.model.generate_voice_design(
-                text=[texts[i] for i in some], instruct=[descriptions[i] for i in some], language=["English"] * len(some),
-                temperature=heat, max_new_tokens=longest)[0]
-
-        with torch.inference_mode():
-            return self.batches(texts, 24, run)
-
-    def voice(self, x, text, person=None):
-        """A voice from a recording. `person` is a second recording that says who speaks, when `x` only says how."""
-        make = lambda x, t: self.model.create_voice_clone_prompt(ref_audio=(x.astype(np.float32), RATE), ref_text=t)[0]
-        voice = make(x, text)
-        if person is not None:
-            voice.ref_spk_embedding = make(person, text).ref_spk_embedding
-        return voice
-
-    def speak(self, texts, voices, seed, heat=0.8):
-        torch.manual_seed(seed)
-
-        def run(some, longest):
-            return self.model.generate_voice_clone(
-                text=[texts[i] for i in some], language=["English"] * len(some), voice_clone_prompt=[voices[i] for i in some],
-                temperature=heat, max_new_tokens=longest)[0]
-
-        with torch.inference_mode():
-            return self.batches(texts, 24, run)
 
 
 class Whisper:
@@ -157,41 +73,6 @@ def split(x, most=28.0):
     return split(x[:cut], most) + split(x[cut:], most)
 
 
-class Ecapa:
-    """ECAPA-TDNN: who speaks (`ecapa`), or with `accent` also which accent of English."""
-
-    def __init__(self, folder, accents=False):
-        from speechbrain.lobes.features import Fbank
-        from speechbrain.lobes.models.ECAPA_TDNN import ECAPA_TDNN, Classifier
-
-        load = lambda name: torch.load(f"{folder}/{name}", map_location="cpu", weights_only=True)
-        self.bank = Fbank(n_mels=80).cuda()
-        self.net = ECAPA_TDNN(80, channels=[1024] * 4 + [3072], kernel_sizes=[5, 3, 3, 3, 1], dilations=[1, 2, 3, 4, 1],
-                              attention_channels=128, lin_neurons=192)
-        self.net.load_state_dict(load("embedding_model.ckpt"))
-        self.net.cuda().eval()
-        if accents:
-            self.head = Classifier(192, out_neurons=16)
-            self.head.load_state_dict(load("classifier.ckpt"))
-            self.head.cuda().eval()
-            rows = [line.split("=>") for line in open(f"{folder}/accent_encoder.txt") if "=>" in line and "starting" not in line]
-            self.names = {int(b): a.strip().strip("'") for a, b in rows}
-
-    def raw(self, x):
-        with torch.inference_mode():
-            f = self.bank(torch.tensor(to16(x))[None].cuda())
-            return self.net(f - f.mean(1, keepdim=True))
-
-    def person(self, x):
-        v = self.raw(x)[0, 0].float().cpu().numpy()
-        return v / np.linalg.norm(v)
-
-    def accent(self, x):
-        with torch.inference_mode():
-            p = (self.head(self.raw(x))[0, 0] * 30).softmax(-1).cpu().numpy()
-        return {self.names[i]: float(v) for i, v in enumerate(p)}
-
-
 class Kokoro:
     """Kokoro-82M. It tells when each word begins and ends."""
 
@@ -207,13 +88,8 @@ class Kokoro:
         model = KModel(repo_id=name, config=f"{folder}/config.json", model=f"{folder}/kokoro-v1_0.pth").cuda().eval()
         self.folder, self.pipeline = folder, KPipeline(lang_code="b", repo_id=name, model=model)
 
-    def say(self, text, voice, speed):
-        """Two voices joined with `+` are mixed in equal parts. A British one keeps its accent in the mixture."""
-        pack = torch.stack([torch.load(f"{self.folder}/voices/{v}.pt", weights_only=True) for v in voice.split("+")]).mean(0)
-        return next(self.pipeline(text, voice=pack, speed=speed)).audio.cpu().numpy().astype(np.float64)
-
     def word(self, text, voice, speed, start=-0.03, like=None):
-        """Like `say`, but cut close to the first and the last word. Kokoro breathes out loud after many a short text.
+        """Speaks a text, cut close to the first and the last word. Kokoro breathes out loud after many a short text.
 
         The clip begins `start` seconds from the first word. The voice has a manner for each length of text; `like`
         takes the one for a text of so many sounds."""

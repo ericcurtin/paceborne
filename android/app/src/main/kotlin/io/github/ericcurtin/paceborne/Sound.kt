@@ -24,7 +24,7 @@ class Sound(private val context: Context, private val handler: Handler, private 
         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
         .build()
 
-    // A call holds the story; it goes on where it was when the call ends.
+    // A call holds the sound; it goes on where it was when the call ends.
     private val focus = AudioFocusRequest.Builder(
         when (other) {
             // The app plays music itself, so the other player ends.
@@ -56,7 +56,7 @@ class Sound(private val context: Context, private val handler: Handler, private 
     /** The focus was taken for good, so it has to be asked for again. */
     private var wait = false
 
-    /** Without headphones the story would talk to the whole street. */
+    /** Without headphones the coach would talk to the whole street. */
     private val unplugged = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             Native.hold(true)

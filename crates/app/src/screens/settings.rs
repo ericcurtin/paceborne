@@ -12,7 +12,6 @@ use dioxus::prelude::*;
 use paceborne_core::Units;
 use paceborne_session::{Coach, Every};
 use paceborne_store::profile::{OtherSound, Sex, Theme};
-use paceborne_story::chase::HowMany;
 use paceborne_words::{meant, rsx, say, Lang};
 
 /// The voices for the cues. The deeper and the brighter one are made from the recording.
@@ -195,38 +194,19 @@ pub fn SettingsPage() -> Element {
                     Switch { title: "Start, pause and signals", on: cues.events, onchange: move |on| app.set(|p| p.cues.events = on) }
                 }
                 section { class: "card",
-                    h2 { "Story" }
+                    h2 { "Sound" }
                     div { class: "field", span { "Your music player, while somebody speaks" }
                         Segments { label: "Music", options: vec!["Quieter".into(), "Pauses".into(), "Unchanged".into()],
                             chosen: match p.other_sound { OtherSound::Lower => 0, OtherSound::Pause => 1, OtherSound::Mix => 2 },
                             onchange: move |i| app.set(|p| p.other_sound = [OtherSound::Lower, OtherSound::Pause, OtherSound::Mix][i]) }
                     }
-                    Loudness { name: "Voices of the story", value: cues.loud.story, onchange: move |v| app.set(|p| p.cues.loud.story = v) }
                     Loudness { name: "The coach", value: cues.loud.cues, onchange: move |v| app.set(|p| p.cues.loud.cues = v) }
-                    Loudness { name: "Effects and music of the story", value: cues.loud.effects, onchange: move |v| app.set(|p| p.cues.loud.effects = v) }
                     p { class: "fine", "For the next recording. The buttons of the phone change everything together." }
-                    div { class: "field", span { "Chases" }
-                        Segments { label: "Chases", options: vec!["Off".into(), "Few".into(), "Normal".into(), "Many".into()],
-                            chosen: match (p.chase.on, p.chase.many) { (false, _) => 0, (_, HowMany::Few) => 1, (_, HowMany::Normal) => 2, (_, HowMany::Many) => 3 },
-                            onchange: move |i: usize| app.set(|p| {
-                                p.chase.on = i > 0;
-                                p.chase.many = [p.chase.many, HowMany::Few, HowMany::Normal, HowMany::Many][i];
-                            }) }
-                    }
-                    div { class: "field", span { "In a chase, faster than before by" }
-                        Segments { label: "Chase", options: vec!["5 %".into(), "10 %".into(), "15 %".into(), "25 %".into()],
-                            chosen: [0.05, 0.10, 0.15, 0.25].iter().position(|t| (t - p.chase.threshold).abs() < 0.01).unwrap_or(2),
-                            onchange: move |i: usize| app.set(|p| p.chase.threshold = [0.05, 0.10, 0.15, 0.25][i]) }
-                    }
                 }
                 div { class: "rows",
                     Row { icon: Icon::Song, title: "Music for the whole run", text: "A beat at your steps, or your own files", value: super::music::name(cues.music), onclick: move |()| app.open(Screen::Music) }
-                    Row { icon: Icon::Voice, title: "Voices", text: "Load the voices of more missions", onclick: move |()| app.open(Screen::Voices) }
                 }
                 div { class: "rows",
-                    Switch { title: "A higher pulse counts too", text: "In a chase, with a heart-rate sensor", on: p.chase.heart, onchange: move |on| app.set(|p| p.chase.heart = on) }
-                    Switch { title: "Quicker steps count too", text: "In a chase, for a treadmill or a room", on: p.chase.steps, onchange: move |on| app.set(|p| p.chase.steps = on) }
-                    Row { icon: Icon::Alert, title: "Crossings", text: "No chase begins near them", onclick: move |()| app.open(Screen::Map(super::maps::Page::Crossings)) }
                     Switch { title: "Words on the screen", text: "Read along with what is said", on: p.captions, onchange: move |on| app.set(|p| p.captions = on) }
                 }
                 div { class: "rows",
@@ -259,8 +239,8 @@ pub fn About() -> Element {
         section { class: "card prose",
             p { "Paceborne is free software under the Apache licence, version 2.0. Its source is at github.com/ericcurtin/paceborne." }
             p { "It is not a medical device and gives no diagnosis. If something about your health worries you, see a doctor." }
-            p { "All data stays in the app's own folder on this device. Nothing leaves it by itself. Some parts use the internet after you switch them on: maps, the weather, more voices, the search for packaged food, an assistant that you connect, and a server for friends. Each one says what it sends." }
-            p { "The people, places and events of the story are invented. The voices are made by a computer. The music and effects are made by the app's own code." }
+            p { "All data stays in the app's own folder on this device. Nothing leaves it by itself. Some parts use the internet after you switch them on: maps, the weather, ready routes, the search for packaged food, an assistant that you connect, and a server for friends. Each one says what it sends." }
+            p { "The voice of the coach is made by a computer. The sounds are made by the app's own code." }
         }
         section { class: "card prose",
             h2 { "Made with" }

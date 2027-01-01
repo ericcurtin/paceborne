@@ -10,8 +10,8 @@ use std::path::Path;
 pub const KEY: &str = "sync";
 
 /// The settings that belong to the person. All others belong to the device.
-const SHARED: &str = "('profile', 'story', 'athlete', 'training', 'daily', 'tags', 'segments', 'routes', \
-     'own-workouts', 'own-missions', 'crossings', 'hidden-places')";
+const SHARED: &str = "('profile', 'athlete', 'training', 'daily', 'tags', 'segments', 'routes', \
+     'own-workouts', 'hidden-places')";
 
 /// Neither these, nor what every device works out by itself.
 fn is_shared(row: &str) -> String {
@@ -67,7 +67,7 @@ fn keys(db: &Connection, sql: &str) -> Result<Vec<String>> {
 
 impl Store {
     /// The first time, or once more after a pause. What was there before anybody kept count of the
-    /// changes counts as old. `second`: another device was first, and its settings and story stay.
+    /// changes counts as old. `second`: another device was first, and its settings stay.
     pub fn begin_sync(&mut self, second: bool) -> Result {
         let tx = self.db.transaction_with_behavior(Immediate)?;
         for (what, table, key) in NAMED {
@@ -219,6 +219,8 @@ impl Store {
             )?;
         }
         copy_named(&tx, "packet", "main", "won")?;
+        // The other device may still have an older version of the app.
+        tx.execute_batch(crate::migrate::PLAIN)?;
         take_days(&tx)?;
         let count =
             |sql: &str| -> Result<usize> { Ok(tx.query_row(sql, [], |r| r.get::<_, i64>(0))?.unsigned_abs() as usize) };

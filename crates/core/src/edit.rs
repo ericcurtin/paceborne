@@ -99,12 +99,10 @@ fn steps(points: &[Point]) -> Option<u32> {
     (known > all * 0.9).then_some(steps.round() as u32)
 }
 
-/// Two parts, before and after a moment. What the story gained stays with the first.
+/// Two parts, before and after a moment. A workout stays with the first.
 pub fn split(activity: &Activity, points: &[Point], at: u32) -> Option<(Part, Part)> {
     let first = crop(activity, points, 0, at)?;
     let mut second = crop(activity, points, at, u32::MAX)?;
-    second.0.extra.remove("mission");
-    second.0.extra.remove("more_missions");
     second.0.extra.remove("workout");
     Some((first, second))
 }
@@ -275,10 +273,10 @@ mod tests {
     #[test]
     fn two_parts_and_together_again() {
         let (mut a, points) = run("a", 1_000_000);
-        a.extra.insert("mission".into(), "x".into());
+        a.extra.insert("workout".into(), "x".into());
         let (x, y) = split(&a, &points, 300_000).unwrap();
         assert_eq!((x.0.laps.len(), y.0.laps.len()), (1, 1));
-        assert!(x.0.extra.contains_key("mission") && !y.0.extra.contains_key("mission"));
+        assert!(x.0.extra.contains_key("workout") && !y.0.extra.contains_key("workout"));
         let (whole, all) = join(vec![y, x]).unwrap();
         assert_eq!((whole.summary.meters, whole.summary.moving_s), (1800.0, 600.0));
         assert_eq!((whole.start_ms, whole.summary.steps, whole.laps.len()), (a.start_ms, Some(1600), 2));

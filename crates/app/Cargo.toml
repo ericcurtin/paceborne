@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 [package]
 name = "paceborne-app"
-description = "Health, activity and story running in one private app"
+description = "Health and activity in one private app"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -40,7 +40,6 @@ paceborne-session.workspace = true
 paceborne-setup.workspace = true
 paceborne-social.workspace = true
 paceborne-store.workspace = true
-paceborne-story.workspace = true
 paceborne-tracker.workspace = true
 paceborne-train.workspace = true
 base64 = "0.22"

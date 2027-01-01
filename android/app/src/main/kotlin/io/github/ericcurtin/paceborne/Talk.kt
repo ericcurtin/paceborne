@@ -36,19 +36,18 @@ class Talk(context: Context, private val dir: File, private val lines: JSONArray
             override fun onError(id: String) = Unit
         })
         // Only voices that work without a network: what is said stays on the phone.
-        val voices: List<Voice> = try {
+        val voice: Voice? = try {
             engine.voices.orEmpty().filter {
                 it.locale.language == "en" && !it.isNetworkConnectionRequired &&
                     TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in it.features
-            }.sortedBy { it.name }
+            }.minByOrNull { it.name }
         } catch (_: RuntimeException) {
-            emptyList()
+            null
         }
+        if (voice != null) engine.setVoice(voice)
+        engine.setSpeechRate(1.05f)
         for (i in 0 until lines.length()) {
             val line = lines.getJSONObject(i)
-            if (voices.isNotEmpty()) engine.setVoice(voices[line.getInt("voice") % voices.size])
-            engine.setPitch(line.getDouble("pitch").toFloat())
-            engine.setSpeechRate(line.getDouble("rate").toFloat())
             val clip = line.getString("clip")
             engine.synthesizeToFile(line.getString("text"), Bundle(), File(dir, "$clip.part"), clip)
         }

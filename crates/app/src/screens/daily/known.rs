@@ -26,7 +26,7 @@ use paceborne_health::{
     stress::{self, Tension},
     Figure, History, Kind, Numbers, Reading, Score, Sleep, Span,
 };
-use paceborne_store::{profile::Sex, Profile, Store, StoryProgress};
+use paceborne_store::{profile::Sex, Profile, Store};
 use paceborne_train::{
     effort,
     fitness::Loads,
@@ -47,7 +47,6 @@ pub(super) const HEART_DAYS: u64 = 42;
 pub struct Given {
     pub profile: Profile,
     pub activities: Vec<Activity>,
-    pub story: StoryProgress,
     pub now_ms: i64,
     pub offset_min: i32,
 }
@@ -372,7 +371,7 @@ impl Known {
         let burnt: f64 = sport.iter().filter_map(|a| a.summary.kcal).sum();
         let energy = energy::day(&body, f64::from(minute) / 1440.0, walked, burnt);
 
-        let facts = facts(&histories, &nights, &moved, &hours, given, diary, entries);
+        let facts = facts(&histories, &nights, &moved, &hours, diary, entries);
         let past = Past::read(store);
         let facts = past.before(facts, today);
         Known {
@@ -432,14 +431,12 @@ fn facts(
     nights: &[Night],
     active: &BTreeMap<NaiveDate, Active>,
     hours: &BTreeMap<NaiveDate, Vec<f64>>,
-    given: &Given,
     diary: &Diary,
     entries: Vec<totals::Entry>,
 ) -> Facts {
     let of = |kind: Kind| histories.get(&kind).map(History::numbers).unwrap_or_default();
     let sum = |days: &mut Numbers, day: NaiveDate, v: f64| *days.entry(day).or_default() += v;
-    let (mut water, mut calm, mut sets, mut missions) =
-        (Numbers::new(), Numbers::new(), Numbers::new(), Numbers::new());
+    let (mut water, mut calm, mut sets) = (Numbers::new(), Numbers::new(), Numbers::new());
     for e in &diary.entries {
         match &e.item {
             paceborne_diary::Item::Water(d) => sum(&mut water, e.day(), d.water_ml()),
@@ -449,9 +446,6 @@ fn facts(
     }
     for l in &diary.logs {
         sum(&mut sets, l.day, l.sets.len() as f64);
-    }
-    for m in given.story.missions.values().filter(|m| m.times > 0) {
-        sum(&mut missions, paceborne_train::day_at(m.last_ms, given.offset_min), 1.0);
     }
     let moved = |h: &Vec<f64>| h.iter().filter(|s| **s >= active::HOUR_STEPS).count() as f64;
     Facts::new(entries)
@@ -468,5 +462,4 @@ fn facts(
         .with(What::Water, water)
         .with(What::Calm, calm)
         .with(What::Sets, sets)
-        .with(What::Missions, missions)
 }

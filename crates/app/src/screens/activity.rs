@@ -27,7 +27,6 @@ use paceborne_core::{
 };
 use paceborne_diary::gear::{Gear, Sort};
 use paceborne_files::give::{file_name, Format};
-use paceborne_story::{base::item_name, director::Outcome};
 use paceborne_tracker::link::now_ms;
 use paceborne_train::{
     best::{climbs, fastest, Climb, RIDES, RUNS},
@@ -110,11 +109,6 @@ pub fn ActivityPage(id: String) -> Element {
     let best = quick.read().map_or(0.0, |q| q.meters / whole(q.seconds));
     let best = parts.iter().filter(|p| p.meters > units.long() * 0.98).filter_map(|p| p.speed()).fold(best, f64::max);
     let when = local(a.start_ms, a.offset_min).said("%a, %-d %B %Y, %H:%M");
-    let mut outcomes: Vec<Outcome> =
-        a.extra.get("mission").and_then(|m| serde_json::from_value(m.clone()).ok()).into_iter().collect();
-    if let Some(more) = a.extra.get("more_missions") {
-        outcomes.extend(serde_json::from_value::<Vec<Outcome>>(more.clone()).unwrap_or_default());
-    }
     let pace = thin(&points, |p| p.speed.map(f64::from).filter(|v| *v > 0.3));
     let heart = thin(&points, |p| p.heart.map(f64::from));
     let height = thin(&points, |p| p.alt.map(f64::from));
@@ -159,7 +153,7 @@ pub fn ActivityPage(id: String) -> Element {
                         if let Some(k) = s.kcal { Stat { name: "Energy, est.", value: count(k.round() as i64), unit: "kcal" } }
                     }
                     tags::Tags { activity: a.clone() }
-                    if certificate::earned(app, &a) {
+                    if certificate::earned(&a) {
                         button { class: "button second", onclick: { let id = a.id.clone(); move |_| app.open(Screen::Certificate(id.clone())) }, Glyph { icon: Icon::Medal, size: 20 } "Certificate" }
                     }
                     if !a.note.is_empty() { p { class: "prose", "{a.note}" } }
@@ -186,7 +180,6 @@ pub fn ActivityPage(id: String) -> Element {
                 if let Some(view) = race { Race { activity: a.clone(), view } }
                 if app.fresh.read().as_ref() == Some(&a.id) || a.start_ms > now_ms() - 7 * 86_400_000 { WentOn { activity: a.clone(), points: track } }
                 super::training::extra::InShort { id: a.id.clone(), points: track, found }
-                for outcome in outcomes { StoryResult { key: "{outcome.mission}", outcome } }
                 if a.sport.is_run() && local(a.start_ms, a.offset_min).date_naive() == today() { super::daily::gym::BesideRun { after: true } }
                 photos::Photos { activity: a.clone(), photos }
                 if let Some(first) = points.iter().find_map(|p| p.pos).filter(|_| a.sport.is_outdoor()) {
@@ -385,38 +378,6 @@ fn Splits(sport: Sport, points: Memo<Vec<Point>>, meters: f64) -> Element {
                         span { if let Some(h) = p.heart { "{h.round()} bpm" } }
                     }
                 }
-            }
-        }
-    }
-}
-
-#[component]
-fn StoryResult(outcome: Outcome) -> Element {
-    let app = use_context::<App>();
-    let Some(mission) = super::builder::find(app, &outcome.mission) else { return rsx! {} };
-    let id = mission.id.clone();
-    rsx! {
-        section { class: "card",
-            div { class: "section-head", style: "margin:0",
-                h2 { "{mission.title}" }
-                span { class: "muted", if outcome.finished { "Finished" } else { "To be continued" } }
-            }
-            dl { class: "stats",
-                if outcome.escaped + outcome.caught > 0 {
-                    Stat { name: "Chases", value: "{outcome.escaped} of {outcome.escaped + outcome.caught}", unit: "escaped" }
-                }
-                Stat { name: "Brought home", value: "{outcome.items.values().sum::<u32>()}", unit: if outcome.items.values().sum::<u32>() == 1 { "thing" } else { "things" } }
-            }
-            if !outcome.items.is_empty() {
-                div { class: "items",
-                    for (item, n) in &outcome.items { span { key: "{item}", class: "item", "{n} \u{d7} {item_name(item)}" } }
-                }
-            }
-            div { class: "actions",
-                if !outcome.items.is_empty() {
-                    button { class: "button small second", onclick: move |_| app.open(Screen::Base), "Use them at Harrow Light" }
-                }
-                button { class: "button small second", onclick: move |_| app.open(Screen::Mission(id.clone())), "Read the mission" }
             }
         }
     }

@@ -1,11 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Encodes clips and collects them in one file. See README.md for the format.
+"""Encodes the coach's clips and collects them in one file. See README.md for the format.
 
-pack.py --work DIR --name first --missions cue,s01m01,s01m02 [--release assets-1 --assets assets.toml --what TEXT [--inside]]
-pack.py --work DIR --name references --references
-pack.py --unpack voices-NAME.pack DIR
+pack.py --work DIR
+pack.py --unpack voices-coach.pack DIR
 
-Stops when a line of these missions has no good clip.
+Stops when a cue has no good clip. Prints the entry for assets.toml.
 """
 import argparse
 import concurrent.futures
@@ -13,6 +12,8 @@ import hashlib
 import json
 import pathlib
 import subprocess
+
+from words import cues
 
 MAGIC = b"PBPACK1\n"
 
@@ -46,41 +47,25 @@ def unpack(data):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--work")
-    p.add_argument("--name")
-    p.add_argument("--missions", default="")
-    p.add_argument("--begins", default="", help="how the numbers of the missions begin, when that is shorter to say in the list")
-    p.add_argument("--references", action="store_true", help="pack the recordings the voices are made from, without loss")
     p.add_argument("--unpack", nargs=2, metavar=("PACK", "DIR"))
-    p.add_argument("--release")
-    p.add_argument("--assets")
-    p.add_argument("--what", default="", help="what people read about the pack")
-    p.add_argument("--inside", action="store_true", help="the pack goes into the app itself")
     a = p.parse_args()
     if a.unpack:
         for name, blob in unpack(pathlib.Path(a.unpack[0]).read_bytes()).items():
             (pathlib.Path(a.unpack[1]) / name).write_bytes(blob)
         return
     work = pathlib.Path(a.work)
-    if a.references:
-        blobs = {f.name: f.read_bytes() for f in sorted((work / "refs").iterdir())}
-    else:
-        missions = a.missions.split(",")
-        names = [l["clip"] for l in map(json.loads, open(work / "lines.jsonl")) if l["mission"] in missions]
-        paths = [work / "clips" / f"{n}.wav" for n in names]
-        missing = [p.stem for p in paths if not p.exists()]
-        if missing or not names:
-            raise SystemExit(f"{len(missing)} of {len(names)} clips are missing: {' '.join(missing[:20])}")
-        with concurrent.futures.ThreadPoolExecutor(8) as pool:
-            blobs = dict(zip(names, pool.map(encode, paths)))
+    names = [f"cue-{name}" for name in cues()[0]]
+    paths = [work / "clips" / f"{n}.wav" for n in names]
+    missing = [p.stem for p in paths if not p.exists()]
+    if missing:
+        raise SystemExit(f"{len(missing)} of {len(names)} clips are missing: {' '.join(missing[:20])}")
+    with concurrent.futures.ThreadPoolExecutor(8) as pool:
+        blobs = dict(zip(names, pool.map(encode, paths)))
     data = pack(blobs)
     assert unpack(data) == blobs
-    out = work / f"voices-{a.name}.pack"
+    out = work / "voices-coach.pack"
     out.write_bytes(data)
-    digest = hashlib.sha256(data).hexdigest()
-    print(f"{out.name}: {len(blobs)} clips, {len(data)} bytes, sha256 {digest}")
-    if a.assets:
-        with open(a.assets, "a") as f:
-            f.write(f'\n[[asset]]\nname = "{out.name}"\nwhat = "{a.what}"\nrelease = "{a.release}"\nsha256 = "{digest}"\nsize = {len(data)}\n' + f"missions = {json.dumps(a.begins.split(',') if a.begins else missions)}\n" + "inside = true\n" * a.inside)
+    print(f'name = "{out.name}"\nsha256 = "{hashlib.sha256(data).hexdigest()}"\nsize = {len(data)}')
 
 
 if __name__ == "__main__":

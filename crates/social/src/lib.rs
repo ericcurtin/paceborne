@@ -65,6 +65,14 @@ mod tests {
     }
 
     #[test]
+    fn what_another_version_sent_is_left_out() {
+        let sent = r#"[{"id":"a","aim":"longest","missions":["x"]},{"id":"b","aim":"season"},{"id":"c"}]"#;
+        let Known(all) = serde_json::from_str::<Known<Challenge>>(sent).unwrap();
+        assert_eq!(all.iter().map(|c| c.id.as_str()).collect::<Vec<_>>(), ["a", "c"]);
+        assert_eq!(serde_json::to_string(&Known(vec![1, 2])).unwrap(), "[1,2]");
+    }
+
+    #[test]
     fn finds_who_is_called() {
         assert_eq!(called("Well done @robin, and @Kim. Not me@example.org, not @ and @robin again"), ["robin", "kim"]);
     }

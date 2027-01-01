@@ -19,7 +19,7 @@ import org.json.JSONObject
 
 /**
  * Stands for what the page plays. Without it Android lets no sound begin once the screen is dark, so a
- * mission would end after its first part. The page does all the playing and hears of the buttons here.
+ * guided session would end after its first part. The page does all the playing and hears of the buttons here.
  */
 class PlayService : Service() {
     private val handler = Handler(Looper.getMainLooper())

@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //! A made-up person for the sample mode, and the clock of a run in this process.
 
-use crate::{
-    screens::daily::settings::{Settings, Tale},
-    town,
-};
+use crate::{screens::daily::settings::Settings, town};
 use paceborne_core::{filter::Fix, geo::Pos, track::Activity, Command, Input, Phase, Sport};
 use paceborne_diary::rhythm;
 use paceborne_drive::{
@@ -25,7 +22,7 @@ use paceborne_health::{
 use paceborne_session::Plan;
 use paceborne_store::{
     profile::{Sensor, Sex},
-    MissionProgress, Profile, Store, StoreError, StoryProgress,
+    Profile, Store, StoreError,
 };
 use paceborne_tracker::{link::now_ms, Host, Order};
 use std::{
@@ -63,22 +60,8 @@ pub fn fill(store: &mut Store) -> Result<(), StoreError> {
         newest = Some(a).filter(|a| a.sport == Sport::Run).or(newest);
     }
     if let Some(run) = newest {
-        store.save(&Activity { name: "The Last of the Oil".into(), ..run }, None)?;
+        store.save(&Activity { name: "Out along the quay".into(), ..run }, None)?;
     }
-    let mut story = StoryProgress { escaped: 5, caught: 2, ..StoryProgress::default() };
-    for (n, id) in ["s01m01", "s01m02", "s01m03"].into_iter().enumerate() {
-        let done = MissionProgress { times: 1, last_ms: midnight - (n as i64 * 4) * DAY, next_scene: 0 };
-        story.missions.insert(id.into(), done);
-    }
-    for (item, n) in
-        [("lamp-oil", 5), ("tins", 7), ("timber", 4), ("rope", 2), ("copper", 4), ("batteries", 1), ("books", 2)]
-    {
-        story.base.items.insert(item.into(), n);
-    }
-    story.base.built.insert("lamp".into(), 1);
-    story.base.built.insert("kitchen".into(), 1);
-    story.codex.extend(["drift".into(), "low-harrow".into()]);
-    store.put("story", &story)?;
     daily(store)
 }
 
@@ -129,7 +112,6 @@ fn daily(store: &mut Store) -> Result<(), StoreError> {
         challenges: vec![taken("month-distance", 12), taken("push-up:12", 5)],
         won: vec![taken("water", 40)],
         journey: Some(taken("pass", 9)),
-        tale: Some(Tale { from: crate::model::today() - chrono::Days::new(5), read: 3 }),
         cycle: paceborne_diary::cycle::Mode::Natural,
         ..Settings::default()
     };
@@ -287,8 +269,6 @@ pub fn run(host: Host, sensors: &[Sensor], sample: bool) -> Arc<Host> {
     let connected = (connected, (!sample).then(|| crate::ios::sensors(&host)));
     let _ = std::thread::Builder::new().name("track".into()).spawn(move || {
         let mut meters = 0.0;
-        // Whether something is behind the runner now, and how often it was. Every third time it is too fast.
-        let (mut behind, mut chases) = (false, 0);
         let way = town::loop_for(5000.0, false);
         let haste = haste(sample);
         let (begun, mut next) = (now_ms(), Instant::now());
@@ -309,11 +289,7 @@ pub fn run(host: Host, sensors: &[Sensor], sample: bool) -> Arc<Host> {
             let status = given.status();
             if sample && status.state.live.phase != Phase::Paused {
                 let walks = status.state.live.sport.is_walk();
-                let chased = status.state.mission.as_ref().is_some_and(|m| m.chase.is_some());
-                chases += u32::from(chased && !behind);
-                behind = chased;
-                let quick = chased && chases % 3 != 0;
-                let speed = if walks { 1.4 } else { 2.8 } * if quick { 1.22 } else { 1.0 };
+                let speed = if walks { 1.4 } else { 2.8 };
                 meters += speed;
                 let (pos, alt) = match &course {
                     Some(course) => {
@@ -327,10 +303,9 @@ pub fn run(host: Host, sensors: &[Sensor], sample: bool) -> Arc<Host> {
                     ms,
                     Input::Fix(Fix { pos, alt: Some(alt as f32), accuracy: 4.0, speed: Some(speed as f32) }),
                 );
-                let more = u32::from(quick && meters as u64 % 4 == 0);
-                given.sensor(ms, Input::Steps(if walks { 2 } else { 3 } + more));
+                given.sensor(ms, Input::Steps(if walks { 2 } else { 3 }));
                 given.sensor(ms, Input::Pressure((1013.25 * (1.0 - alt / 44_330.77).powf(5.2559)) as f32));
-                given.sensor(ms, Input::Heart(if quick { 162 } else { 138 + (meters / 90.0).sin() as u8 }));
+                given.sensor(ms, Input::Heart(138 + (meters / 90.0).sin() as u8));
             }
             let orders = given.tick(ms);
             #[cfg(target_os = "ios")]

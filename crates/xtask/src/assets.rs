@@ -13,9 +13,6 @@ pub struct Asset {
     pub release: String,
     pub sha256: String,
     pub size: u64,
-    /// Goes into the app itself; the others are fetched by the app when somebody wants them.
-    #[serde(default)]
-    pub inside: bool,
 }
 
 #[derive(Default, Deserialize)]
@@ -57,9 +54,18 @@ pub fn download(url: &str, to: &PathBuf, sha256: &str) -> Result {
 
 /// Fetches what goes into the app and returns the paths.
 pub fn fetch() -> Result<Vec<PathBuf>> {
+    let dir = root().join("generated/assets");
+    let assets = list()?;
+    // Packs of an older list would go into the packages too.
+    for old in fs::read_dir(&dir).into_iter().flatten().flatten().map(|e| e.path()) {
+        let listed = assets.iter().any(|a| old.file_name().is_some_and(|n| n == &a.name[..]));
+        if old.extension().is_some_and(|e| e == "pack") && !listed {
+            fs::remove_file(&old).map_err(|e| format!("{}: {e}", old.display()))?;
+        }
+    }
     let mut out = Vec::new();
-    for asset in list()?.into_iter().filter(|a| a.inside) {
-        let to = root().join("generated/assets").join(&asset.name);
+    for asset in assets {
+        let to = dir.join(&asset.name);
         let url = format!("{}/releases/download/{}/{}", env!("CARGO_PKG_REPOSITORY"), asset.release, asset.name);
         download(&url, &to, &asset.sha256)?;
         if fs::metadata(&to).map(|m| m.len()).ok() != Some(asset.size) {

@@ -159,5 +159,5 @@ pub fn AdviceCard() -> Element {
 fn begin(app: App, training: Training, sport: Sport, workout: paceborne_core::workout::Workout) {
     let mut next = training.next;
     next.set(Some((sport, workout)));
-    app.open(Screen::Start(None));
+    app.open(Screen::Start);
 }

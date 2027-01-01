@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 [package]
 name = "paceborne-audio"
-description = "Voices from packs, effects and music made by code, and the player that mixes them"
+description = "The voice of the coach, music made by code or from files, and the player that mixes them"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -11,11 +11,8 @@ repository.workspace = true
 publish = false
 
 [dependencies]
-paceborne-story.workspace = true
 opus-decoder = "0.1.1"
 serde.workspace = true
 serde_json.workspace = true
-sha2 = "0.11"
 symphonia = { version = "0.6.1", default-features = false, features = ["aac", "alac", "flac", "isomp4", "mp3", "ogg", "pcm", "vorbis", "wav"] }
 thiserror.workspace = true
-toml = "1"

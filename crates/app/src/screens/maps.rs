@@ -48,8 +48,6 @@ pub enum Page {
     Save,
     /// Places that are left out of what is shared.
     Private,
-    /// Places to cross a road, where nobody is chased.
-    Crossings,
     Segments,
     SegmentMap,
     Segment(String),
@@ -85,7 +83,6 @@ impl Page {
             Page::Offline => "Saved maps",
             Page::Save => "Save an area",
             Page::Private => "Private places",
-            Page::Crossings => "Crossings",
             Page::Segments | Page::SegmentMap => "Segments",
             Page::Heat => "Where you have been",
             Page::Trails => "Trails near you",
@@ -109,7 +106,6 @@ impl Page {
             "offline" => Page::Offline,
             "save" => Page::Save,
             "private" => Page::Private,
-            "crossings" => Page::Crossings,
             "segments" => Page::Segments,
             "segment-map" => Page::SegmentMap,
             "heat" => Page::Heat,
@@ -144,7 +140,6 @@ pub fn MapScreen(page: Page) -> Element {
         Page::Offline => rsx! { super::offline::Offline {} },
         Page::Save => rsx! { super::offline::SaveArea {} },
         Page::Private => rsx! { super::private::Private {} },
-        Page::Crossings => rsx! { super::crossings::Crossings {} },
         Page::Heat => rsx! { super::heat::HeatPage {} },
         Page::Trails => rsx! { super::trails::TrailsPage {} },
         Page::Ready => rsx! { super::ready::ReadyPage {} },

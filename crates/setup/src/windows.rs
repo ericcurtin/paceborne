@@ -97,7 +97,7 @@ fn shortcut(program: &Path, link: &Path) -> WinResult<()> {
         let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
         let shell: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER)?;
         shell.SetPath(&HSTRING::from(program))?;
-        shell.SetDescription(&HSTRING::from("Health, activity and story running"))?;
+        shell.SetDescription(&HSTRING::from("Health, activity and training"))?;
         shell.cast::<IPersistFile>()?.Save(&HSTRING::from(link), true)
     }
 }

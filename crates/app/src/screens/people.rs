@@ -99,7 +99,7 @@ pub fn PeoplePage() -> Element {
     };
     rsx! {
         Head { title: "People on this device" }
-        p { class: "muted", "Everybody has activities, health values, a story, friends and settings of their own. Voices, maps and music are shared. Nobody needs an account." }
+        p { class: "muted", "Everybody has activities, health values, friends and settings of their own. Maps and music are shared. Nobody needs an account." }
         if running {
             p { class: "warn-text", "While something is being recorded, nobody else can take over." }
         }
@@ -137,7 +137,7 @@ pub fn PeoplePage() -> Element {
         if let Some((number, name)) = asked() {
             Sheet { title: if name.is_empty() { "Take out the person without a name".into() } else { say!("Take out: {name}") }, onclose: move |()| asked.set(None),
                 div { class: "form",
-                    p { "Everything of this person goes: activities, health values, the diary and the story. A backup made before, under Your data, could bring it back." }
+                    p { "Everything of this person goes: activities, health values and the diary. A backup made before, under Your data, could bring it back." }
                     button { class: "button bad", onclick: move |_| {
                         asked.set(None);
                         if let Err(e) = people::remove(&app.dir(), number) { app.warn(say!("This did not work: {e}.")); }

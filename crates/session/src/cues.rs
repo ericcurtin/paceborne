@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 //! What the coach's voice says during a run, as a list of short recorded clips. The clips are
-//! listed in `story/cues.txt`.
+//! listed in `cues.txt`.
 
 use paceborne_core::{
     sport::{Rate, Sport},
@@ -9,7 +9,6 @@ use paceborne_core::{
     Live,
 };
 use paceborne_formats::course::{Cue, Turn};
-use paceborne_story::format::clip_id;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
@@ -79,17 +78,14 @@ pub enum Music {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Loud {
-    pub story: u8,
     pub cues: u8,
-    /// Effects, music and the pursuers.
-    pub effects: u8,
     /// Own music and the beat.
     pub music: u8,
 }
 
 impl Default for Loud {
     fn default() -> Self {
-        Loud { story: 100, cues: 100, effects: 100, music: 100 }
+        Loud { cues: 100, music: 100 }
     }
 }
 
@@ -298,6 +294,15 @@ pub fn turn_now(at: Turn) -> Clips {
     turn(at).map(one).unwrap_or_default()
 }
 
+/// The name of a clip with these words. It changes when they do.
+fn place_id(words: &str) -> String {
+    let mut hash = 0xcbf2_9ce4_8422_2325_u64;
+    for byte in words.bytes() {
+        hash = (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3);
+    }
+    format!("place-{:010x}", hash >> 24)
+}
+
 /// The words at a place on the route, with the name of their clip. No voice pack has them, so the
 /// speech engine of the phone says them.
 pub fn place(cue: &Cue) -> Option<(String, String)> {
@@ -309,7 +314,7 @@ pub fn place(cue: &Cue) -> Option<(String, String)> {
     let note = if cue.note.trim() == name { "" } else { cue.note.trim() };
     let words = [name, note].into_iter().filter(|s| !s.is_empty()).collect::<Vec<_>>().join(". ");
     let words: String = words.chars().take(200).collect();
-    (!words.is_empty()).then(|| (clip_id("place", "coach", "", &words), words))
+    (!words.is_empty()).then(|| (place_id(&words), words))
 }
 
 /// "One hundred and fifty metres. Turn left."
@@ -325,8 +330,7 @@ pub fn turn_soon(at: Turn, meters: f64, units: Units) -> Clips {
 
 /// The clips to read instead of hearing them: "Distance 5.2 kilometres. Time 31 minutes."
 pub fn words(clips: &[String]) -> String {
-    let texts: HashMap<&str, &str> =
-        include_str!("../../../story/cues.txt").lines().filter_map(|l| l.split_once(": ")).collect();
+    let texts: HashMap<&str, &str> = include_str!("../cues.txt").lines().filter_map(|l| l.split_once(": ")).collect();
     let mut out = String::new();
     let mut whole: Option<u32> = None;
     let mut clips = clips.iter().map(String::as_str).peekable();
@@ -467,7 +471,7 @@ mod tests {
 
     #[test]
     fn everything_that_is_said_was_recorded() {
-        let lines = include_str!("../../../story/cues.txt");
+        let lines = include_str!("../cues.txt");
         let recorded: Vec<&str> = lines.lines().filter_map(|l| Some(l.split_once(": ")?.0)).collect();
         for clip in all() {
             assert!(recorded.contains(&clip.as_str()), "{clip}");

@@ -21,8 +21,7 @@ use paceborne_core::{
     Command, Field, Phase,
 };
 use paceborne_device::Load;
-use paceborne_session::{MissionState, Notice, State, Target};
-use paceborne_story::{base::item_name, library::library};
+use paceborne_session::{Notice, State, Target};
 use paceborne_tracker::{link::Ask, DeviceState, Status};
 use paceborne_words::{rsx, say};
 
@@ -90,7 +89,7 @@ pub fn Live() -> Element {
                         Keeping { goal, side, sport: live.sport, units }
                     }
                     if let Some(w) = &state.workout {
-                        div { class: "live-story",
+                        div { class: "live-part",
                             header { b { "{w.label}" } span { "{w.index} of {w.of}" } }
                             p { class: "big",
                                 match w.left {
@@ -112,11 +111,10 @@ pub fn Live() -> Element {
                     if let Some(race) = &state.race { super::segments::RaceStrip { race: race.clone(), units } }
                     if let Some((plan, arrived)) = state.way.as_ref().filter(|w| !w.is_off).and_then(|w| Some((w.plan?, w.finished))) { super::pacing::PlanStrip { plan, arrived, sport: live.sport, units } }
                     if let Some(way) = &state.way { super::live_map::NextTurn { way: way.clone(), units } }
-                    if state.mission.is_none() && turns(state) { super::live_map::TurnRound {} }
-                    if state.mission.is_none() { News { state: state.clone() } }
-                    if let Some(mission) = &state.mission { MissionPanel { mission: mission.clone(), line: status.line, state: state.clone() } }
+                    if turns(state) { super::live_map::TurnRound {} }
+                    News { state: state.clone() }
                     if let Some(playing) = status.music.clone().filter(|_| !ended) { super::music::Strip { playing } }
-                    if run::uses_gps(app, live.sport) && state.mission.is_none() && state.workout.is_none() { super::live_map::LiveCard {} }
+                    if run::uses_gps(app, live.sport) && state.workout.is_none() { super::live_map::LiveCard {} }
                 }
             }
             if locked() && !ended { Unlock { onopen: move |()| locked.set(false) } } else { Controls { phase: live.phase, ended, parts: state.workout.is_some(), lengths: live.lengths, onlock: move |()| locked.set(true) } }
@@ -137,7 +135,7 @@ fn Towards(target: Target, done: f64, seconds: f64, units: Units) -> Element {
     // The first few hundred metres say nothing about the rest.
     let finish = matches!(target, Target::Meters(m) if done > 400.0 && done < m).then(|| seconds / done * all);
     rsx! {
-        div { class: "live-story",
+        div { class: "live-part",
             header { b { if share >= 100.0 { "Goal reached" } else { "Goal" } } span { "{text}" } }
             div { class: "meter", i { class: if share >= 100.0 { "full" }, style: "width:{share:.0}%" } }
             if let Some(finish) = finish { p { class: "muted", "At this average pace: {clock(finish)} in all" } }
@@ -214,7 +212,7 @@ fn Machine(speed: f64, units: Units, outdoor: bool) -> Element {
     let step = move |by| run::tell(app, Ask::Pace(step_speed(units, speed as f32, by)));
     let text = machine_speed(units, speed);
     rsx! {
-        div { class: "live-story trainer", role: "group", "aria-label": "Set speed",
+        div { class: "live-part trainer", role: "group", "aria-label": "Set speed",
             div { class: "steer",
                 button { class: "side", "aria-label": "Slower", onclick: move |_| step(-1), Glyph { icon: Icon::Minus, size: 28 } }
                 p { role: "status", b { "{text}" } }
@@ -243,7 +241,7 @@ fn Trainer(load: Option<Load>, watts: Option<u16>) -> Element {
         Load::Slope(s) => (format!("{s:.1}").replace('-', "\u{2212}"), "% slope"),
     };
     rsx! {
-        div { class: "live-story trainer", role: "group", "aria-label": "Trainer",
+        div { class: "live-part trainer", role: "group", "aria-label": "Trainer",
             Segments { label: "Trainer", options: vec!["Slope".to_string(), "Watts".to_string()], chosen: usize::from(!slope), onchange: other }
             div { class: "steer",
                 button { class: "side", "aria-label": "Easier", onclick: move |_| tell(shown.step(false)), Glyph { icon: Icon::Minus, size: 28 } }
@@ -276,7 +274,7 @@ fn device_icon(app: App, address: &str) -> Icon {
 #[component]
 fn Top(status: Status) -> Element {
     let live = &status.state.live;
-    let title = status.state.mission.as_ref().map_or_else(|| live.sport.name().to_string(), |m| m.title.clone());
+    let title = live.sport.name();
     let (tone, text) = match live.accuracy {
         Some(a) if a <= 12.0 => ("good", "GPS"),
         Some(_) => ("", "GPS weak"),
@@ -325,7 +323,7 @@ fn Top(status: Status) -> Element {
             } else if run::uses_gps(app, live.sport) || live.by_steps {
                 span { class: "signal {tone}", Glyph { icon: Icon::Signal, size: 16 } "{text}" }
             }
-            if run::uses_gps(app, live.sport) && (status.state.mission.is_some() || status.state.workout.is_some()) {
+            if run::uses_gps(app, live.sport) && status.state.workout.is_some() {
                 button { class: "signal press", onclick: move |_| app.open(Screen::Map(Page::Live)), Glyph { icon: Icon::Map, size: 16 } "Map" }
             }
             for d in shown {
@@ -355,16 +353,6 @@ fn turns(state: &State) -> bool {
 
 fn notice(n: &Notice, units: Units) -> Option<String> {
     Some(match n {
-        Notice::Found(item, 1) => format!("+ {}", item_name(item)),
-        Notice::Found(item, n) => format!("+ {n} {}", item_name(item)),
-        Notice::Lost(item) => say!("Lost: {}", item_name(item)),
-        Notice::Escaped => "You got away".into(),
-        Notice::Caught => "They caught up".into(),
-        Notice::Unseen => "Nobody saw how fast you were".into(),
-        Notice::CalledOff => "They turned back. Mind the road.".into(),
-        Notice::Codex(page) => {
-            say!("New page: {}", library().codex.iter().find(|p| p.id == *page).map_or(page.as_str(), |p| &p.title))
-        }
         Notice::TurnRound => "Turn round here".into(),
         Notice::Drink => "Time to drink".into(),
         Notice::Lap(n, meters, seconds) => say!("Lap {n}: {} in {}", units.distance_named(*meters), clock(*seconds)),
@@ -375,101 +363,18 @@ fn notice(n: &Notice, units: Units) -> Option<String> {
 #[component]
 fn News(state: State) -> Element {
     // Turning round has a sign of its own.
-    let own = state.mission.is_none();
     let news: Vec<String> = state
         .notices
         .iter()
-        .filter(|(t, n)| state.live.moving_s - t < 25.0 && !(own && *n == Notice::TurnRound))
+        .filter(|(t, n)| state.live.moving_s - t < 25.0 && *n != Notice::TurnRound)
         .filter_map(|n| notice(&n.1, state.units))
         .collect();
-    if own && news.is_empty() {
+    if news.is_empty() {
         return rsx! {};
     }
     rsx! {
-        div { class: if own { "live-notes own" } else { "live-notes" }, "aria-live": "polite",
+        div { class: "live-notes own", "aria-live": "polite",
             for (i, text) in news.iter().enumerate() { span { key: "{i}-{text}", class: "note", "{text}" } }
-        }
-    }
-}
-
-#[component]
-fn MissionPanel(mission: MissionState, line: Option<usize>, state: State) -> Element {
-    let app = use_context::<App>();
-    let units = state.units;
-    if let Some(chase) = &mission.chase {
-        // The bar is the lead over them.
-        let lead = ((1.0 - chase.closeness) * 100.0).clamp(2.0, 100.0);
-        return rsx! {
-            div { class: "chase", role: "alert",
-                h2 { span { "Go faster" } span { "{chase.left.ceil()} s" } }
-                div { class: "track", i { style: "width:{lead:.0}%" } }
-                p { "{units.height(f64::from(chase.gap))} ahead of them. Hold {units.rate(state.live.sport, Some(f64::from(chase.target)))} {units.rate_name(state.live.sport)} or quicker." }
-                if state.live.pace.is_some() && app.profile.read().chase.steps {
-                    p { "Quicker steps count too." }
-                } else if state.live.heart.is_some() && app.profile.read().chase.heart {
-                    p { "A higher pulse counts too." }
-                }
-            }
-        };
-    }
-    if let Some(choice) = &mission.choice {
-        let left = (choice.until_s - state.live.moving_s).max(0.0).ceil();
-        let how = if crate::system::IS_PHONE {
-            "Touch one, speed up for the first, or press your headset button once or twice."
-        } else {
-            "Touch one, or speed up for the first."
-        };
-        return rsx! {
-            div { class: "live-story choice",
-                p { b { "Which way? " } "{how} {left} s" }
-                button { class: "button lamp", onclick: move |_| run::tell(app, Ask::Choose(0)), "{choice.options[0]}" }
-                button { class: "button second", onclick: move |_| run::tell(app, Ask::Choose(1)), "{choice.options[1]}" }
-            }
-        };
-    }
-    if let Some(exercise) = &mission.exercise {
-        let left = (exercise.until_s - state.live.moving_s).max(0.0).ceil();
-        let e = paceborne_gym::find(&exercise.key);
-        let next = mission.coming.as_deref().filter(|_| exercise.rest).and_then(paceborne_gym::find);
-        return rsx! {
-            div { class: "live-story",
-                header { b { if let Some(e) = e { "{e.name}" } else if let Some(next) = next { "Next: {next.name}" } else if exercise.rest { "Take it easy" } else { "As the voice says" } } span { "{left} s" } }
-                if let Some(e) = e.or(next) { div { class: "live-figure", super::daily::gym::figure::Figure { key: "{e.key}", exercise: e.key, height: 200 } } }
-                div { class: "meter", i { style: "width:{100.0 - left / f64::from(exercise.seconds.max(1)) * 100.0:.0}%" } }
-                button { class: "button second", onclick: move |_| run::tell(app, Ask::Skip), if exercise.rest { "Go on now" } else { "Leave it out" } }
-            }
-        };
-    }
-    let captions = app.profile.read().captions;
-    let said = line.and_then(|i| mission.lines.get(i)).filter(|_| captions && mission.speaking).cloned();
-    rsx! {
-        div { class: "live-story",
-            header { b { if mission.finished { "Mission finished" } else if mission.open { "On until you stop" } else { "Part {mission.scene.max(1)} of {mission.scenes}" } } span { "{mission.items} found" }
-                if mission.speaking && !mission.finished {
-                    button { class: "text-button", onclick: move |_| run::tell(app, Ask::Skip), "Skip this scene" }
-                }
-            }
-            if !mission.open { div { class: "meter", i { style: "width:{mission.progress * 100.0:.0}%" } } }
-            if let Some(e) = mission.coming.as_deref().and_then(paceborne_gym::find) {
-                div { class: "live-figure", super::daily::gym::figure::Figure { key: "{e.key}", exercise: e.key, height: 160 } }
-            }
-            div { key: "{line:?}", class: "caption",
-                if let Some((who, text)) = said {
-                    b { "{library().person(&who).map_or(who.as_str(), |p| p.name.as_str())}" }
-                    "{text}"
-                } else if mission.speaking {
-                    span { class: "muted", "Listening" }
-                } else if let Some(next) = mission.then.as_ref().filter(|_| mission.finished) {
-                    span { class: "muted", "\u{201c}{next}\u{201d} begins soon. Your own music until then." }
-                } else if mission.finished && !state.live.sport.is_outdoor() && state.live.sport.rate() == Rate::None {
-                    span { class: "muted", "The story is told. Finish whenever you like." }
-                } else if mission.finished {
-                    span { class: "muted", "The story is told. Run on for as long as you like." }
-                } else {
-                    span { class: "muted", "Your own music now. The story goes on by itself." }
-                }
-            }
-            News { state }
         }
     }
 }
@@ -488,7 +393,7 @@ fn Controls(phase: Phase, ended: bool, parts: bool, lengths: Option<usize>, onlo
     if ended {
         return rsx! {
             div { class: "push",
-                p { class: "muted", style: "text-align:center;padding-bottom:.75rem", role: "status", "Saving. The last scene plays to its end." }
+                p { class: "muted", style: "text-align:center;padding-bottom:.75rem", role: "status", "Saving" }
             }
         };
     }

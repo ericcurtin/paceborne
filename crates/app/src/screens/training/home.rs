@@ -163,7 +163,6 @@ pub fn Links(#[props(default)] first: bool) -> Element {
     rsx! {
         div { class: "rows",
             Row { icon: Icon::Gym, title: "Workouts", text: "Strength, stretching and yoga with a moving figure", onclick: move |()| app.open(Screen::Daily(crate::screens::daily::Page::Workouts)) }
-            crate::screens::routes::RoutesRow {}
             if !first {
                 Row { icon: Icon::Clock, title: "Records", text: "Best times, longest and highest", onclick: move |()| open(Page::Records) }
                 Row { icon: Icon::Run, title: "Race times", text: "From 5 km to the marathon", onclick: move |()| open(Page::Races) }

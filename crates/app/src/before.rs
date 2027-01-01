@@ -13,6 +13,7 @@ use paceborne_words::value;
 use std::path::Path;
 
 pub const FILE: &str = "first-page.html";
+const VERSION: &str = crate::VERSION;
 /// A page of this age needs no word about it.
 const NEW: chrono::Duration = chrono::Duration::minutes(15);
 
@@ -23,15 +24,14 @@ const SWAP: &str = "<script>new MutationObserver((_, watch) => {
   watch.disconnect();
   const screen = main.querySelector('.screen');
   if (screen) screen.style.animation = 'none';
-  // The last advice stays, a little paler, until today's is worked out.
-  const [last, next] = ['#before .advice', '#main .advice.is-coming'].map((one) => document.querySelector(one));
-  if (last && next) { next.innerHTML = last.innerHTML; next.classList.add('is-last'); next.inert = true; }
   document.getElementById('before')?.remove();
 }).observe(document.getElementById('main'), { childList: true, subtree: true });</script>";
 
 /// What is on the page now, without what cannot be kept as text.
 const LOOK: &str = "const page = document.getElementById('main').cloneNode(true);
   for (const one of page.querySelectorAll('script, iframe, video, audio, .toast, .shade')) one.remove();
+  // Advice holds for the values it was made from, so only its place is kept.
+  for (const one of page.querySelectorAll('.advice')) { one.replaceChildren(); one.classList.add('is-coming'); }
   return page.querySelector('.shell .screen') ? page.innerHTML : '';";
 
 /// The page of the app with the kept one in it.
@@ -44,12 +44,14 @@ pub fn into_index(index: &str, dir: &Path) -> String {
 }
 
 fn read(kept: &str) -> Option<(DateTime<FixedOffset>, &str)> {
-    let (at, page) = kept.split_once('\n')?;
+    let (head, page) = kept.split_once('\n')?;
+    // The page of another version may have other tabs.
+    let at = head.strip_suffix(VERSION)?;
     // Own pages have no scripts, so one with a script was not written here.
     if page.is_empty() || page.contains("<script") {
         return None;
     }
-    Some((DateTime::parse_from_rfc3339(at).ok()?, page))
+    Some((DateTime::parse_from_rfc3339(at.trim_end()).ok()?, page))
 }
 
 /// Values that are not from just now say when they were seen.
@@ -109,7 +111,7 @@ async fn keep(app: App) {
     if page.is_empty() || !plain() {
         return;
     }
-    let (dir, text) = (app.dir(), format!("{at}\n{page}"));
+    let (dir, text) = (app.dir(), format!("{at} {VERSION}\n{page}"));
     let Ok(who) = people::now(&dir) else { return };
     let _ = tokio::task::spawn_blocking(move || {
         let _one = people::stay();
@@ -131,7 +133,7 @@ mod tests {
     #[test]
     fn the_kept_page_stands_before_the_real_one() {
         let at = Local::now().to_rfc3339();
-        let kept = format!("{at}\n<p>7,412 steps</p>");
+        let kept = format!("{at} {VERSION}\n<p>7,412 steps</p>");
         let (at, page) = read(&kept).unwrap();
         let index = with(INDEX, &sign(at), page);
         assert!(index.starts_with("<body><div id=\"before\" inert aria-hidden=\"true\"><p>7,412 steps</p></div><div id=\"main\"></div><script>"));
@@ -156,6 +158,13 @@ mod tests {
         {
             assert!(read(kept).is_none(), "{kept}");
         }
+        let at = "2026-12-31T20:00:00+00:00";
+        assert!(read(&format!("{at} {VERSION}\n<p>a</p>")).is_some());
+        for other in
+            [format!("{at}\n<p>a</p>"), format!("{at} 0.0.1-old\n<p>a</p>"), format!("{at} {VERSION}\n<script>a")]
+        {
+            assert!(read(&other).is_none(), "{other}");
+        }
         let dir = std::env::temp_dir().join("paceborne-no-such-folder");
         assert_eq!(into_index(INDEX, &dir), INDEX);
     }
@@ -164,7 +173,7 @@ mod tests {
     fn a_page_is_kept_and_forgotten() {
         let dir = std::env::temp_dir().join(format!("paceborne-before-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(dir.join(FILE), format!("{}\n<b>word</b>", Local::now().to_rfc3339())).unwrap();
+        std::fs::write(dir.join(FILE), format!("{} {VERSION}\n<b>word</b>", Local::now().to_rfc3339())).unwrap();
         assert!(into_index(INDEX, &dir).contains("<b>word</b>"));
         forget(&dir);
         assert_eq!(into_index(INDEX, &dir), INDEX);

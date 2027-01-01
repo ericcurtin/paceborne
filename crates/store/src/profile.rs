@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 use paceborne_core::{field, recorder::step_length, splits::Body, track::Activity, units::Scales, Field, Sport, Units};
 use paceborne_session::{CueSettings, Every};
-use paceborne_story::ChaseSettings;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -23,7 +22,7 @@ pub enum Sex {
     Unsaid,
 }
 
-/// What happens to other sound while a mission or the coach speaks.
+/// What happens to other sound while the coach speaks.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum OtherSound {
@@ -91,7 +90,6 @@ pub struct Profile {
     /// Gym machines nearby can read the measured heart rate during a recording.
     pub share_heart: bool,
     pub cues: CueSettings,
-    pub chase: ChaseSettings,
     pub other_sound: OtherSound,
     pub headset: Headset,
     pub captions: bool,
@@ -117,10 +115,6 @@ pub struct Profile {
     pub lock: bool,
     /// Notifications say nothing about what they are for.
     pub plain_notices: bool,
-    /// The radio show plays on after the last mission of a run.
-    pub radio_after: bool,
-    /// The word about traffic was read, before the first run with a story.
-    pub minds_traffic: bool,
     /// The values on the screen during a recording.
     pub fields: Vec<Field>,
     /// Indoor sports whose speed is set by hand, with the last one in metres per second.
@@ -208,7 +202,6 @@ impl Default for Profile {
             keep_screen: false,
             share_heart: false,
             cues: CueSettings::default(),
-            chase: ChaseSettings::default(),
             other_sound: OtherSound::Lower,
             headset: Headset::Music,
             captions: true,
@@ -224,8 +217,6 @@ impl Default for Profile {
             health_write: false,
             lock: false,
             plain_notices: false,
-            radio_after: false,
-            minds_traffic: false,
             fields: field::USUAL.to_vec(),
             by_hand: BTreeMap::new(),
             pool_m: 25.0,

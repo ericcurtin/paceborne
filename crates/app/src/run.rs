@@ -6,7 +6,6 @@ use crate::{
     model::{App, Screen},
     system,
 };
-use chrono::Timelike as _;
 use dioxus::prelude::*;
 use paceborne_core::{
     recorder::Settings,
@@ -14,13 +13,12 @@ use paceborne_core::{
     workout::{Goal, Workout},
     Command, Phase, Sport,
 };
-use paceborne_session::{cues::Every, MissionPlan, Plan, Target};
-use paceborne_story::{chase::ChaseSettings, director::Plan as Length, time_of_day};
+use paceborne_session::{cues::Every, Plan, Target};
 use paceborne_tracker::{
-    link::{now_ms, Ask, Link},
+    link::{Ask, Link},
     Host, Launch, Status,
 };
-use std::{collections::BTreeSet, time::Duration};
+use std::time::Duration;
 use tokio::sync::Notify;
 
 /// Wakes `follow`, which otherwise asks for nothing.
@@ -35,15 +33,6 @@ pub fn stir() {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Choice {
     pub sport: Sport,
-    pub mission: Option<String>,
-    pub from_scene: usize,
-    /// Missions that follow it, each as long as the first.
-    pub then: Vec<String>,
-    /// Programmes of the radio for the rest of the run.
-    pub radio: Vec<String>,
-    /// How long the mission is.
-    pub length: Option<Length>,
-    /// Without a mission.
     pub goal: Option<Target>,
     /// Turn round at half of the goal.
     pub and_back: bool,
@@ -55,18 +44,7 @@ pub struct Choice {
 impl Choice {
     /// Just go, without a goal.
     pub fn free(sport: Sport) -> Choice {
-        Choice {
-            sport,
-            mission: None,
-            from_scene: 0,
-            then: Vec::new(),
-            radio: Vec::new(),
-            length: None,
-            goal: None,
-            and_back: false,
-            workout: None,
-            hold: None,
-        }
+        Choice { sport, goal: None, and_back: false, workout: None, hold: None }
     }
 }
 
@@ -80,32 +58,8 @@ pub fn uses_gps(app: App, sport: Sport) -> bool {
     sport.is_outdoor() && !app.profile.read().no_gps.contains(&sport)
 }
 
-/// The marks that a mission can ask about: what was done before, and the time of the day.
-pub fn marks(app: App) -> BTreeSet<String> {
-    let mut marks = app.story.peek().flags.clone();
-    marks.insert(time_of_day(chrono::Local::now().hour()).into());
-    marks
-}
-
 pub fn plan(app: App, choice: &Choice) -> Plan {
     let profile = app.profile.peek();
-    let mission = |id: &str, from_scene| {
-        let mission = crate::screens::builder::find(app, id)?;
-        let length = choice.length.unwrap_or(Length::Seconds(f64::from(mission.minutes) * 60.0));
-        Some(MissionPlan {
-            length,
-            // Intervals are hard enough without chases.
-            chase: ChaseSettings { on: profile.chase.on && choice.workout.is_none(), ..profile.chase },
-            flags: marks(app),
-            from_scene,
-            seed: now_ms() as u64,
-            mission,
-        })
-    };
-    let then = choice.then.iter().filter_map(|id| mission(id, 0)).collect();
-    let own = |m: MissionPlan| MissionPlan { length: Length::Seconds(f64::from(m.mission.minutes) * 60.0), ..m };
-    let radio = choice.radio.iter().filter_map(|id| mission(id, 0)).map(own).collect();
-    let mission = choice.mission.as_deref().and_then(|id| mission(id, choice.from_scene));
     Plan {
         id: String::new(),
         settings: Settings {
@@ -131,11 +85,8 @@ pub fn plan(app: App, choice: &Choice) -> Plan {
         cues: profile.cues.clone(),
         body: profile.body(crate::model::year()),
         offset_min: system::offset_min(),
-        goal: choice.goal.filter(|_| mission.is_none()),
+        goal: choice.goal,
         and_back: choice.and_back,
-        mission,
-        then,
-        radio,
         workout: choice.workout.clone(),
         hold: choice.hold,
         gear: paceborne_diary::gear::usual(&app.store().borrow().kept().unwrap_or_default(), choice.sport)
@@ -144,7 +95,6 @@ pub fn plan(app: App, choice: &Choice) -> Plan {
         // The slopes of a plan are those of running and walking.
         course_s: consume_context::<Atlas>().book.goal().filter(|_| choice.sport.is_run() || choice.sport.is_walk()),
         races: consume_context::<Atlas>().segments.races(choice.sport),
-        crossings: crate::screens::crossings::crossings(app),
     }
 }
 
@@ -228,11 +178,7 @@ fn clear(app: App) -> bool {
 
 pub fn begin(app: App, choice: &Choice) {
     let sport = choice.sport;
-    let mission = choice.mission.as_deref().and_then(|id| crate::screens::builder::find(app, id));
-    // Exercises in the kitchen do not choose the sport of the next run.
-    if mission.is_none_or(|m| m.kind != paceborne_story::Kind::Home) {
-        app.set(|p| p.last_sport = sport);
-    }
+    app.set(|p| p.last_sport = sport);
     begin_plan(app, plan(app, choice));
 }
 
@@ -381,7 +327,7 @@ pub async fn follow(mut app: App) {
                 if let Some(id) = saved {
                     show_result(app, &id);
                 }
-                // What the story gained is saved after its last words.
+                // The voice has said its last words.
                 if closed {
                     app.link.set(None);
                     app.live.set(None);
@@ -390,7 +336,7 @@ pub async fn follow(mut app: App) {
             }
             None => {
                 silent += 1;
-                // The service has closed after the last words of the story.
+                // The service has closed after the last words.
                 if silent >= 6 {
                     app.link.set(None);
                     app.live.set(None);
@@ -413,12 +359,12 @@ fn show_result(app: App, id: &str) {
     if *app.sample.peek() {
         if let Some(Link::Here(host)) = &*app.link.peek() {
             let recording = host.recording();
-            let _ = app.store().borrow_mut().save_recording(&recording, chrono::Utc::now().timestamp_millis());
+            let _ = app.store().borrow_mut().save_recording(&recording);
         }
     }
     app.reload();
     let mut path = app.path;
-    path.write().retain(|s| !matches!(s, Screen::Start(_)));
+    path.write().retain(|s| *s != Screen::Start);
     let mut fresh = app.fresh;
     fresh.set(Some(id.into()));
     app.replace(Screen::Activity(id.into()));

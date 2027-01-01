@@ -120,8 +120,6 @@
 	, connexions ou applis partenaires.
 , due now
 	, à prendre maintenant
-, from tomorrow on
-	, à partir de demain
 , in training. A race or a run at full effort makes it better.
 	, à l’entraînement. Une compétition ou une course à fond la rendrait plus juste.
 , left out
@@ -254,8 +252,6 @@
 	1 pain croustillant
 1 croissant
 	1 croissant
-1 crossing. Touch it to remove it, or the map to mark another one.
-	1 carrefour. Touche-le pour le retirer, ou la carte pour en marquer un autre.
 1 crust
 	1 fond de tarte
 1 cucumber
@@ -434,8 +430,6 @@
 	1 mini-taco
 1 miniature box
 	1 mini-boîte
-1 mission
-	1 mission
 1 muffin
 	1 muffin
 1 mushrooms
@@ -664,8 +658,6 @@
 	2 points pour une série
 20 minutes for legs and core, easy
 	20 minutes for legs and core, easy
-20 points for a mission
-	20 points pour une mission
 20 points for a night of 7 to 9 hours
 	20 points pour une nuit de 7 à 9 heures
 20 seconds more
@@ -704,8 +696,6 @@
 	>Plus doux
 >Faster
 	>Plus vite
->Go faster: {1} s
-	>Plus vite : {1} s
 >It is {1} away
 	>Il est à {1}
 >Slower
@@ -744,16 +734,12 @@ A bit tired
 	Un peu de fatigue
 A break at the desk that nobody notices.
 	Une pause au bureau que personne ne remarque.
-A brighter light brings more people in.
-	Une lumière plus vive fait venir plus de monde.
 A brisk walk counts
 	La marche rapide compte
 A calendar for your period
 	Un calendrier pour tes règles
 A calm line through weights that jump up and down with water, salt and meals.
 	Une ligne calme à travers des poids qui montent et descendent au gré de l’eau, du sel et des repas.
-A chair, a bell, and somebody awake in it.
-	Une chaise, une cloche, et quelqu’un d’éveillé dessus.
 A change of weight that you did not want is a reason to see a doctor.
 	Un changement de poids que tu n’as pas voulu est une raison de consulter un médecin.
 A climb has at least 20 m of height and 2 % of slope. It ends when more than a tenth of the height is lost again. Steep climbs count more than long ones.
@@ -832,12 +818,6 @@ A heart rate is between 30 and 230.
 	Un pouls se situe entre 30 et 230.
 A high fever, or a fever that stays, is a reason to call a doctor.
 	Une forte fièvre, ou une fièvre qui dure, est une raison d’appeler un médecin.
-A higher pulse counts too
-	Un pouls plus élevé compte aussi
-A higher pulse counts too.
-	Un pouls plus élevé compte aussi.
-A hint
-	Un indice
 A hormone of the thyroid. It is read together with TSH.
 	Une hormone de la thyroïde. On la lit avec la TSH.
 A laboratory test can differ by several points in either direction. The direction over months says more than a single number.
@@ -890,8 +870,6 @@ A mineral that nerves, muscles and the balance of water depend on.
 	Un minéral dont dépendent les nerfs, les muscles et l’équilibre de l’eau dans le corps.
 A missed long or hard session moves when its week has room, and is let go when not. Nothing is done twice. On a day with sore legs or low readiness, hard becomes easy or moves. On a trip, long and hard sessions go to a day at home when the week has one, and become short and easy when not. When you are ill, three days are free and a gentle week follows. After a week or more away, the next two weeks start lower.
 	Une séance longue ou dure manquée est déplacée si sa semaine a de la place, et abandonnée sinon. Rien n’est fait deux fois. Un jour de courbatures ou de faible disponibilité, une séance dure devient facile ou est déplacée. En voyage, les séances longues et dures passent à un jour à la maison si la semaine en a un, et deviennent sinon courtes et faciles. Quand tu es malade, trois jours sont libres et une semaine douce suit. Après une semaine d’absence ou plus, les deux semaines suivantes commencent plus bas.
-A mission is a short text: who says what, and when. Start with the example, or open one that a friend sent you. The voice of the phone reads it.
-	Une mission est un texte court : qui dit quoi, et quand. Pars de l’exemple, ou ouvre celle qu’un ami t’a envoyée. La voix du téléphone la lit.
 A month
 	Un mois
 A month needs ten nights before anything can be said about it.
@@ -904,8 +882,6 @@ A new goal
 	Un nouvel objectif
 A new one, at least {1} characters
 	Un nouveau, au moins {1} caractères
-A new version is there, {1}
-	Une nouvelle version est disponible, {1}
 A night within half an hour of the times that you set gets a star. Leave it empty if you do not want that.
 	Une nuit à moins d’une demi-heure des horaires que tu as fixés reçoit une étoile. Laisse vide si tu n’en veux pas.
 A normal day. Train as planned.
@@ -926,8 +902,8 @@ A pattern needs a breath in and a breath out.
 	Un rythme a besoin d’une inspiration et d’une expiration.
 A person
 	Une personne
-A phone and a computer can have the same activities, health values, diary and story. They meet in a folder or on your own server, and everything there is encrypted.
-	Un téléphone et un ordinateur peuvent avoir les mêmes activités, valeurs de santé, journal et histoire. Ils se retrouvent dans un dossier ou sur ton propre serveur, et tout y est chiffré.
+A phone and a computer can have the same activities, health values, and diary. They meet in a folder or on your own server, and everything there is encrypted.
+	Un téléphone et un ordinateur peuvent avoir les mêmes activités, valeurs de santé et journal. Ils se retrouvent dans un dossier ou sur ton propre serveur, et tout y est chiffré.
 A phone cannot take a heart trace. If your watch can, bring in the export of Apple Health: its traces and its notices about your rhythm come along.
 	Un téléphone ne peut pas faire de tracé cardiaque. Si ta montre le peut, importe l’export d’Apple Health : ses tracés et ses alertes sur ton rythme viennent avec.
 A picture that belongs to this post
@@ -968,18 +944,12 @@ A ride
 	Une sortie vélo
 A run
 	Une course
-A run is not finished yet. Do this after it.
-	Une course n’est pas encore terminée. Fais-le après.
 A run is not finished yet. The files can be changed after it.
 	Une course n’est pas encore terminée. Tu pourras modifier les fichiers après.
-A run is not finished yet. Voices can be changed after it.
-	Une course n’est pas encore terminée. Tu pourras changer les voix après.
 A run more than 10 percent longer than the longest of the 30 days before went along with more injuries in a large group of runners (Schuster Brandt Frandsen and others 2025, Br J Sports Med 59:1203-1210).
 	Une course plus longue de plus de 10 % que la plus longue des 30 jours précédents allait de pair avec davantage de blessures dans un grand groupe de coureurs (Schuster Brandt Frandsen et autres 2025, Br J Sports Med 59:1203-1210).
 A score is compared with your own usual values, and those need some days first. Each score says what is missing and does not guess.
 	Un score est comparé à tes propres valeurs habituelles, et il faut d’abord quelques jours pour les connaître. Chaque score dit ce qui manque et ne devine pas.
-A season of the story, run by all together
-	Une saison de l’histoire, courue tous ensemble
 A segment
 	Un segment
 A segment is at least 100 m long.
@@ -988,16 +958,12 @@ A server that you choose gets only what you share.
 	Un serveur de ton choix ne reçoit que ce que tu partages.
 A short, easy start. Tomorrow you should want to go again.
 	Un début court et facile. Demain, tu dois avoir envie d’y retourner.
-A side mission
-	Une mission secondaire
 A simple dish from this app, worked out from the table of common foods. An estimate
 	Un plat simple de cette appli, calculé à partir de la table des aliments courants. Une estimation
 A single value says little. If yours is often 140/90 or higher at rest, talk to a doctor.
 	Une seule valeur dit peu de chose. Si la tienne est souvent de 140/90 ou plus au repos, parles-en à un médecin.
 A slow crossing to an island, with one lamp on deck.
 	Une lente traversée vers une île, avec une lampe sur le pont.
-A slow story that moves with the steps of your day
-	Une histoire lente, qui avance avec les pas de ta journée
 A soft tone at every change
 	Un son doux à chaque changement
 A sore knee, a bad back, an illness. It is shown before each workout.
@@ -1006,8 +972,6 @@ A sound when a goal is reached
 	Un son quand un objectif est atteint
 A span ends before it begins.
 	Une période se termine avant de commencer.
-A special, {1}
-	Une mission spéciale, {1}
 A speed
 	Une vitesse
 A station goes by without a stop. One lamp, one bench with snow on it, one clock. It is later than you thought, and that is fine.
@@ -1028,8 +992,6 @@ A streak that ends today
 	Une série qui finit ce soir
 A stretch of time
 	Une période
-A supply run
-	Une course de ravitaillement
 A thousand kilometres
 	Mille kilomètres
 A tile is only there on days with a value.
@@ -1170,8 +1132,8 @@ Activities and health
 	Activités et santé
 Activities by day of the week
 	Activités par jour de la semaine
-Activities, health values and the diary of all devices come together. The settings and the story of the others count, those of this device go.
-	Les activités, les valeurs de santé et le journal de tous les appareils sont réunis. Les réglages et l’histoire des autres sont conservés, ceux de cet appareil disparaissent.
+Activities, health values and the diary of all devices come together. The settings of the others count, those of this device go.
+	Les activités, les valeurs de santé et le journal de tous les appareils sont réunis. Les réglages des autres sont conservés, ceux de cet appareil disparaissent.
 Activity
 	Activité
 Activity deleted
@@ -1348,8 +1310,8 @@ All
 	Tout
 All activities
 	Toutes les activités
-All activities, health values, the diary, the story, friends and settings on this device go, and Paceborne closes. Only a backup or a joined device could bring them back.
-	Toutes les activités, les valeurs de santé, le journal, l’histoire, les amis et les réglages de cet appareil disparaissent, et Paceborne se ferme. Seule une sauvegarde ou un appareil associé pourrait les faire revenir.
+All activities, health values, the diary, friends and settings on this device go, and Paceborne closes. Only a backup or a joined device could bring them back.
+	Toutes les activités, les valeurs de santé, le journal, les amis et les réglages de cet appareil disparaissent, et Paceborne se ferme. Seule une sauvegarde ou un appareil associé pourrait les faire revenir.
 All are off until you switch them on. On this device they are shown while Paceborne is open.
 	Tous sont désactivés tant que tu ne les actives pas. Sur cet appareil, ils s’affichent tant que Paceborne est ouvert.
 All are off until you switch them on. They work without a network. The phone may show one some minutes late to save power.
@@ -1362,8 +1324,8 @@ All cholesterol apart from the HDL part.
 	Tout le cholestérol, sauf la partie HDL.
 All cholesterol together. Its parts, LDL and HDL, say more than the sum.
 	Tout le cholestérol réuni. Ses parties, LDL et HDL, en disent plus que la somme.
-All data stays in the app's own folder on this device. Nothing leaves it by itself. Some parts use the internet after you switch them on: maps, the weather, more voices, the search for packaged food, an assistant that you connect, and a server for friends. Each one says what it sends.
-	Toutes les données restent dans le dossier de l’appli sur cet appareil. Rien n’en sort tout seul. Certaines parties utilisent internet une fois que tu les as activées : les cartes, la météo, d’autres voix, la recherche d’aliments emballés, un assistant que tu connectes et un serveur pour les amis. Chacune dit ce qu’elle envoie.
+All data stays in the app's own folder on this device. Nothing leaves it by itself. Some parts use the internet after you switch them on: maps, the weather, ready routes, the search for packaged food, an assistant that you connect, and a server for friends. Each one says what it sends.
+	Toutes les données restent dans le dossier de l’appli sur cet appareil. Rien n’en sort tout seul. Certaines parties utilisent internet une fois que tu les as activées : les cartes, la météo, les parcours prêts, la recherche d’aliments emballés, un assistant que tu connectes et un serveur pour les amis. Chacune dit ce qu’elle envoie.
 All data stays on this device and on the others. From now on changes stay where they are made, and the files of this device are removed from the meeting place.
 	Toutes les données restent sur cet appareil et sur les autres. À partir de maintenant, les modifications restent là où elles sont faites, et les fichiers de cet appareil sont supprimés du point de rencontre.
 All day on foot
@@ -1394,8 +1356,8 @@ All of this activity lies in your private places.
 	Cette activité se trouve entièrement dans tes lieux privés.
 All of this route lies in your private places.
 	Tout ce parcours se trouve dans tes lieux privés.
-All of your activities, health values, the diary, the story, friends and settings go. The others on this device keep theirs, and the app changes to one of them. Only a backup or a joined device could bring yours back.
-	Toutes tes activités, tes valeurs de santé, le journal, l’histoire, les amis et les réglages disparaissent. Les autres personnes sur cet appareil gardent les leurs, et l’appli passe à l’une d’elles. Seule une sauvegarde ou un appareil associé pourrait faire revenir les tiens.
+All of your activities, health values, the diary, friends and settings go. The others on this device keep theirs, and the app changes to one of them. Only a backup or a joined device could bring yours back.
+	Toutes tes activités, tes valeurs de santé, le journal, les amis et les réglages disparaissent. Les autres personnes sur cet appareil gardent les leurs, et l’appli passe à l’une d’elles. Seule une sauvegarde ou un appareil associé pourrait faire revenir les tiens.
 All on one map
 	Tous sur une carte
 All out
@@ -1608,8 +1570,6 @@ Another file
 	Autre fichier
 Another folder
 	Autre dossier
-Another mission
-	Une autre mission
 Another one
 	Une autre
 Another order for every run
@@ -1710,8 +1670,6 @@ As it is
 	Tel quel
 As it is on the prescription, such as 1 tablet, 50 mg
 	Comme sur l’ordonnance, par exemple 1 comprimé, 50 mg
-As long as the route
-	Aussi longue que le parcours
 As long as you like
 	Aussi longtemps que tu veux
 As needed
@@ -1728,8 +1686,6 @@ As the packet says. Leave empty what it does not say.
 	Comme sur l’emballage. Laisse vide ce qui n’y figure pas.
 As the phone
 	Comme le téléphone
-As the voice says
-	Suis la voix
 As usual
 	Comme d’habitude
 Ask
@@ -1776,8 +1732,6 @@ At an address that you enter. You see what is sent.
 	À une adresse que tu saisis. Tu vois ce qui est envoyé.
 At bedtime
 	Au coucher
-At home, without a run
-	À la maison, sans courir
 At least {1} characters.
 	Au moins {1} caractères.
 At least {1} characters. Each device asks for it once.
@@ -1956,8 +1910,6 @@ Banana with kefir
 	Banane au kéfir
 Bananas, dried
 	Bananes séchées
-Bandages
-	Bandages
 Banister, Calvert, Savage, Bach 1975, Aust J Sports Med 7:57-61. Morton, Fitz-Clarke, Banister 1990, J Appl Physiol 69:1171-1177.
 	Banister, Calvert, Savage, Bach 1975, Aust J Sports Med 7:57-61. Morton, Fitz-Clarke, Banister 1990, J Appl Physiol 69:1171-1177.
 Barbecue sauce
@@ -1978,8 +1930,6 @@ Batch number
 	Numéro de lot
 Battelino and others 2019, Diabetes Care 42:1593-1603.
 	Battelino et autres 2019, Diabetes Care 42:1593-1603.
-Batteries
-	Piles
 Battery saving is off for Paceborne. Good.
 	L’économie de batterie est désactivée pour Paceborne. Parfait.
 Battery settings of this phone
@@ -2012,8 +1962,6 @@ Bed, medicines, water and more, all off at first
 	Coucher, médicaments, eau et plus, tous désactivés au départ
 Bed, training, water and more
 	Coucher, entraînement, eau et plus encore
-Beds
-	Lits
 Beef
 	Bœuf
 Beef fillet steak, grilled
@@ -2070,12 +2018,8 @@ Before the race, your runs promised about {1}, between {2} and {3}.
 	Avant la course, tes sorties laissaient espérer environ {1}, entre {2} et {3}.
 Before you do
 	Avant de te lancer
-Before you go
-	Avant de partir
 Before you go out
 	Avant de sortir
-Before you set off
-	Avant de te lancer
 Before, {1}
 	Avant ({1})
 Before: {1},
@@ -2096,8 +2040,8 @@ Begin with half of what was normal before the break, at a pace at which you can 
 	Commence par la moitié de ce qui était normal avant la pause, à une allure où tu peux parler. Au bout de deux semaines, tu retrouveras tes jambes d’avant.
 Begin with that.
 	Commence par là.
-Begin with the device that has your story and your settings.
-	Commence par l’appareil qui contient ton histoire et tes réglages.
+Begin with the device that has your settings.
+	Commence par l’appareil qui contient tes réglages.
 Begins at
 	Commence à
 Begins at {1}
@@ -2178,14 +2122,6 @@ Best: {1}, {2}
 	Record : {1}, {2:low}
 Better estimates of distance from steps and of energy. Leave out what you like; it can be changed later in Settings.
 	De meilleures estimations de la distance d’après les pas, et de l’énergie. Laisse de côté ce que tu veux ; tu pourras le modifier plus tard dans les réglages.
-Better reception, more broadcasts.
-	Une meilleure réception, plus d’émissions.
-Between its parts you hear the music that you chose in the settings.
-	Entre ses parties, tu entends la musique choisie dans les réglages.
-Between its parts you hear your own music: start it now in your usual player.
-	Entre ses parties, tu entends ta propre musique : lance-la maintenant dans ton lecteur habituel.
-Between the parts the runner hears their own music. The part is put in the right order.
-	Entre les parties, on entend sa propre musique. La partie est placée au bon endroit.
 Between two tasks
 	Entre deux tâches
 Between your resting and your maximum heart rate
@@ -2258,8 +2194,6 @@ Bluetooth sensor
 	Capteur Bluetooth
 Boat
 	Bateau
-Boat shed
-	Hangar à bateaux
 Body
 	Corps
 Body composition
@@ -2280,8 +2214,6 @@ Boil the eggs for seven to nine minutes. Butter the bread and put eggs and tomat
 	Fais cuire les œufs sept à neuf minutes. Beurre le pain et pose dessus les œufs et la tomate.
 Boiled sweets
 	Bonbons durs
-Books
-	Livres
 Born in {1}
 	Naissance : {1}
 Borscht
@@ -2296,8 +2228,6 @@ Both sides of the hips stay level.
 	Les deux côtés du bassin restent à la même hauteur.
 Both took the same time.
 	Les deux ont mis le même temps.
-Both ways of every choice and chase are here.
-	Les deux issues de chaque choix et de chaque poursuite sont ici.
 Bottom, back of the thighs
 	Fessiers, arrière des cuisses
 Bottom, back of the thighs, core
@@ -2406,8 +2336,6 @@ Bring the hips forward and stand up.
 	Ramène les hanches vers l’avant et redresse-toi.
 Bring them up again. Bent knees make it easier.
 	Remonte-les. Avec les genoux fléchis, c’est plus facile.
-Bring things home from your runs to build it up.
-	Rapporte des choses de tes courses pour l’agrandir.
 Bring your activities along
 	Emporte tes activités
 Bring your arms forward and roll up, one bone of the back after the other.
@@ -2424,8 +2352,6 @@ Broccoli, boiled
 	Brocoli, cuit
 Broccoli, raw
 	Brocoli, cru
-Brought home
-	Rapporté
 Brought in
 	Importé
 Brown water joins the clear one. For a while they flow side by side.
@@ -2688,10 +2614,6 @@ Chapel Lane
 	Chapel Lane
 Chard, boiled
 	Blettes, cuites
-Chase
-	Poursuite
-Chases
-	Poursuites
 Chat deleted
 	Chat supprimé
 Chatting all the way
@@ -2852,10 +2774,6 @@ Chocolate, milk
 	Chocolat au lait
 Chocolate, white
 	Chocolat blanc
-Choice
-	Choix
-Choices
-	Choix
 Choose
 	Choisir
 Choose 1 to 60 minutes.
@@ -2946,18 +2864,12 @@ Clam chowder
 	Soupe crémeuse aux palourdes
 Clams, cooked
 	Palourdes, cuites
-Clean, if you do not ask how old.
-	Propres, si tu ne demandes pas leur âge.
 Clear
 	Modéré
 Clear (see-through)
 	Transparent
-Clear a piece of ground first.
-	Déblaie d’abord un terrain.
 Clear and stretchy
 	Claire et élastique
-Clear it
-	Déblayer
 Clear sky
 	Ciel dégagé
 Clear what was looked at
@@ -3036,8 +2948,6 @@ Code
 	Code
 Code from the log of the server
 	Code du journal du serveur
-Codex
-	Codex
 Coffee
 	Café
 Coffee late
@@ -3126,8 +3036,6 @@ Cooper Street
 	Cooper Street
 Copied
 	Copié
-Copper wire
-	Fil de cuivre
 Copy
 	Copier
 Copying
@@ -3152,8 +3060,6 @@ Cornflour
 	Fécule de maïs
 Correct
 	Corriger
-Cottages
-	Maisonnettes
 Cough
 	Toux
 Could you have done more?
@@ -3246,12 +3152,6 @@ Crop, divide, join or correct
 	Rogner, diviser, assembler ou corriger
 Cross-country skiing
 	Ski de fond
-Crossing marked.
-	Carrefour marqué.
-Crossing removed.
-	Carrefour retiré.
-Crossings
-	Carrefours
 Crouch down and put your hands on the ground.
 	Accroupis-toi et pose les mains au sol.
 Crunch
@@ -3418,8 +3318,6 @@ Delete this list
 	Supprimer cette liste
 Delete this medicine
 	Supprimer ce médicament
-Delete this mission?
-	Supprimer cette mission ?
 Delete this recipe
 	Supprimer cette recette
 Delete this record
@@ -3512,8 +3410,6 @@ Do I sleep longer after many steps?
 	Est-ce que je dors plus longtemps après beaucoup de pas ?
 Do as many as you can do well, one time. The thirty days start from there, grow slowly and have a rest day after every three.
 	Fais-en autant que tu peux, proprement, une seule fois. Les trente jours partent de là, augmentent doucement et prévoient un jour de repos tous les trois jours.
-Do it again
-	La refaire
 Do it now
 	Synchroniser
 Do it today
@@ -3548,8 +3444,6 @@ Done, {1}
 	Réussi, {1}
 Done.
 	C’est fait.
-Doors, floors and firewood.
-	Portes, planchers et bois de chauffage.
 Dose
 	Dose
 Double sigh
@@ -3638,14 +3532,8 @@ Each heartbeat
 	Par battement
 Each kind of exercise has a value from a public compendium that says how many times the energy of sitting it takes. The values stand for sessions with short pauses, so up to a minute of pause for each set counts like the set.
 	Chaque type d’exercice a une valeur, tirée d’un recueil public, qui dit combien de fois l’énergie de la position assise il demande. Ces valeurs correspondent à des séances avec de courtes pauses : jusqu’à une minute de pause par série compte donc comme la série elle-même.
-Each level: {1}.
-	Chaque niveau : {1}.
 Each line is 5 seconds. One box is 0.2 seconds wide and 0.5 millivolts high. The words above are those of the watch.
 	Chaque ligne dure 5 secondes. Un carreau fait 0,2 seconde de large et 0,5 millivolt de haut. Les mots ci-dessus viennent de la montre.
-Each mission has to be run once, by anybody who takes part. The others can hear or read it afterwards.
-	Chaque mission doit être courue une fois, peu importe par qui. Les autres peuvent ensuite l’écouter ou la lire.
-Each mission leaves one here once you have run it.
-	Chaque mission en laisse une ici une fois que tu l’as courue.
 Each new weight moves the line about a tenth of the way after one day, and more after a gap. The change a week is measured over the last four weeks and shown only with its range. The energy for a goal takes 7700 kcal for each kilogram.
 	Chaque nouveau poids déplace la ligne d’environ un dixième de l’écart après un jour, et davantage après une interruption. L’évolution par semaine est mesurée sur les quatre dernières semaines et n’est montrée qu’avec sa fourchette. L’énergie pour un objectif compte 7 700 kcal par kilogramme.
 Each part takes half a second to 20 seconds.
@@ -3714,8 +3602,6 @@ Edit, share or delete
 	Modifier, partager ou supprimer
 Eel, cooked
 	Anguille, cuite
-Effects and music of the story
-	Effets et musique de l’histoire
 Effort
 	Effort
 Effort guessed from the sport and the time: {1} of {2} activities of the last six weeks.
@@ -3762,10 +3648,6 @@ Eight days with ten sets or more in 28 days.
 	Huit jours avec dix séries ou plus en 28 jours.
 Eight runs, eight stations
 	Huit courses, huit stations
-Eight weeks to half an hour
-	Une demi-heure en huit semaines
-Eight weeks to half an hour, run {1}
-	Une demi-heure en huit semaines, course {1}
 Eight weeks with dumbbells
 	Huit semaines d’haltères
 Elapsed
@@ -3786,8 +3668,6 @@ Emergency contacts
 	Contacts d’urgence
 Empanada with beef
 	Empanada au bœuf
-Empty shelves. Everything you find on a mission ends up here.
-	Des étagères vides. Tout ce que tu trouves pendant une mission arrive ici.
 Enchilada with chicken
 	Enchilada au poulet
 Encrypting
@@ -3872,8 +3752,6 @@ English muffin
 	Muffin anglais
 English muffin, wholemeal
 	Muffin anglais complet
-Enough for
-	Assez pour
 Enter a number above zero.
 	Saisis un nombre supérieur à zéro.
 Enter a number from 0 to 200.
@@ -3900,8 +3778,6 @@ Entry deleted
 	Entrée supprimée
 Epley 1985, Poundage Chart, Boyd Epley Workout, Lincoln, Nebraska.
 	Epley 1985, Poundage Chart, Boyd Epley Workout, Lincoln, Nebraska.
-Escapes
-	Échappées
 Espresso
 	Expresso
 Estimate
@@ -3960,14 +3836,10 @@ Every activity becomes a dot here. The larger the dot, the longer it took.
 	Chaque activité devient un point ici. Plus le point est gros, plus elle a duré.
 Every activity counts here: by its heart rate, its power or its pace, or by your word on how hard it felt.
 	Chaque activité compte ici : d’après son pouls, sa puissance ou son allure, ou d’après ce que tu dis de sa dureté.
-Every building is taken down, and all that it cost goes back into the store. The missions you finished stay finished.
-	Tous les bâtiments sont démontés, et tout ce qu’ils ont coûté retourne dans la réserve. Les missions terminées le restent.
 Every day
 	Tous les jours
 Every day is about as hard as the last. Make easy days easier, or take one off.
 	Chaque jour est à peu près aussi dur que le précédent. Rends les jours faciles plus faciles, ou prends un jour de repos.
-Every day on which you were out in the last week lifts the spirits, up to four. A week of rest takes nothing away that was built.
-	Chaque jour de la semaine passée où tu as mis le nez dehors remonte le moral, jusqu’à quatre. Une semaine de repos n’enlève rien à ce qui est construit.
 Every drink counts with the water in it. Wine and spirits do not count, because alcohol drives water out.
 	Chaque boisson compte pour l’eau qu’elle contient. Le vin et les alcools forts ne comptent pas, car l’alcool fait perdre de l’eau.
 Every early minute costs sleep, so a short time is better.
@@ -3992,8 +3864,6 @@ Every one
 	Chaque entier
 Every outdoor activity adds its way to this map. What you take often glows stronger.
 	Chaque activité en extérieur ajoute son itinéraire à cette carte. Ce que tu prends souvent brille plus fort.
-Every piece of ground is taken.
-	Tous les terrains sont pris.
 Every quarter of an hour, also when the app is closed
 	Tous les quarts d’heure, même quand l’appli est fermée
 Every sport
@@ -4012,22 +3882,16 @@ Every {1} days
 	Tous les {1} jours
 Everybody
 	Tout le monde
-Everybody borrows them. Nobody returns them.
-	Tout le monde les emprunte. Personne ne les rend.
-Everybody has activities, health values, a story, friends and settings of their own. Voices, maps and music are shared. Nobody needs an account.
-	Chacun a ses propres activités, valeurs de santé, histoire, amis et réglages. Les voix, les cartes et la musique sont communes. Personne n’a besoin d’un compte.
+Everybody has activities, health values, friends and settings of their own. Maps and music are shared. Nobody needs an account.
+	Chacun a ses propres activités, valeurs de santé, amis et réglages. Les cartes et la musique sont communes. Personne n’a besoin d’un compte.
 Everybody is the whole server, and whoever gets the link.
 	Tout le monde, c’est tout le serveur et toute personne qui reçoit le lien.
 Everybody on the server sees the segment. Choose no part where racing is dangerous, such as roads with traffic or crossings.
 	Tout le monde sur le serveur voit le segment. Ne choisis pas de partie où faire la course est dangereux, comme des routes avec de la circulation ou des croisements.
 Everybody sees it
 	Tout le monde le voit
-Everybody sleeps better behind it.
-	Tout le monde dort mieux derrière elle.
 Everybody who can open the app can change to the others. Whoever does not want that sets a lock under Settings: it then asks first, and this page shows no week.
 	Toute personne qui peut ouvrir l’appli peut passer aux autres. Si tu ne le veux pas, mets un verrou dans les réglages : l’appli demande alors d’abord, et cette page ne montre pas de semaine.
-Everybody who wants to live here can.
-	Tous ceux qui veulent vivre ici le peuvent.
 Everything between two days
 	Tout entre deux jours
 Everything here stays on this device. Write down only what helps you.
@@ -4036,16 +3900,14 @@ Everything in it was here already.
 	Tout ce qu’il contient était déjà là.
 Everything is as it was in the backup.
 	Tout est de nouveau comme dans la sauvegarde.
-Everything is back in the store
-	Tout est revenu dans la réserve
 Everything is deleted.
 	Tout est supprimé.
 Everything is in one archive. It is not encrypted: whoever has it can read it.
 	Tout est dans une seule archive. Elle n’est pas chiffrée : qui l’a peut la lire.
 Everything of this device is there now. Go on with the next device.
 	Tout ce qui vient de cet appareil y est maintenant. Passe à l’appareil suivant.
-Everything of this person goes: activities, health values, the diary and the story. A backup made before, under Your data, could bring it back.
-	Tout ce qui est à cette personne disparaît : activités, valeurs de santé, journal et histoire. Une sauvegarde faite avant, sous « Tes données », pourrait le faire revenir.
+Everything of this person goes: activities, health values and the diary. A backup made before, under Your data, could bring it back.
+	Tout ce qui est à cette personne disparaît : activités, valeurs de santé et journal. Une sauvegarde faite avant, sous « Tes données », pourrait le faire revenir.
 Everything stays on this device. There is no account, no advertising and nothing to buy.
 	Tout reste sur cet appareil. Il n’y a pas de compte, pas de publicité et rien à acheter.
 Everything that can be kept from it is here already.
@@ -4056,8 +3918,6 @@ Everything the server has about me
 	Tout ce que le serveur sait de moi
 Everything within this distance is left out of what you share.
 	Tout ce qui est à moins de cette distance est retiré de ce que tu partages.
-Everything you heard on a run is kept. Listen to it again, or read it.
-	Tout ce que tu as entendu en courant est gardé. Réécoute-le, ou lis-le.
 Everything you shared, wrote and measured there is deleted at once and does not come back. What is on this device stays.
 	Tout ce que tu y as partagé, écrit et mesuré est supprimé aussitôt et ne revient pas. Ce qui est sur cet appareil reste.
 Examples
@@ -4068,8 +3928,6 @@ Exercises
 	Exercices
 Exercises for recovery
 	Exercices de rééducation
-Extras
-	Bonus
 FIT, or a file of an indoor cycling program
 	FIT, ou le fichier d’un programme de vélo en intérieur
 Fair
@@ -4088,6 +3946,8 @@ Farther away
 	Plus loin
 Fast
 	Rapide
+Fast minutes
+	Minutes rapides
 Fast part
 	Partie rapide
 Fast parts found
@@ -4150,8 +4010,6 @@ Fetching: {1}
 	Récupération : {1}
 Fever
 	Fièvre
-Few
-	Peu
 Few steps
 	Peu de pas
 Fewer training days are needed for that.
@@ -4216,8 +4074,6 @@ First
 	D’abord
 First 5 km
 	Premiers 5 km
-First build: {1}.
-	À construire d’abord : {1}.
 First day
 	Premier jour
 First day of the last period
@@ -4232,8 +4088,6 @@ First hundred floors
 	Les cent premiers étages
 First mill
 	Le premier moulin
-First mission
-	Première mission
 First part
 	Première partie
 First quiet minutes
@@ -4392,8 +4246,6 @@ For an estimate of our own: {1}
 	Pour notre propre estimation : {1}
 For bed. It ends without a word that wakes you.
 	Pour le lit. Cela se termine sans un mot qui te réveille.
-For boats, nets and ladders.
-	Pour les bateaux, les filets et les échelles.
 For each length of time a window slides over the seconds of the ride, and the highest mean counts.
 	Pour chaque durée, une fenêtre glisse sur les secondes de la sortie, et la moyenne la plus haute compte.
 For every five minutes the app looks whether you were in the same state, asleep or awake, 24 hours earlier. Only pairs of nights in a row that are both known count, at least six.
@@ -4418,8 +4270,6 @@ For how long
 	Pour combien de temps
 For how long?
 	Pour combien de temps ?
-For meetings, dancing, and arguments about the piano.
-	Pour les réunions, la danse et les disputes au sujet du piano.
 For nearly every app and watch
 	Pour presque toutes les applis et montres
 For older devices, with turns
@@ -4430,16 +4280,12 @@ For places without a connection
 	Pour les endroits sans connexion
 For runners who can run 30 minutes and want to be quicker over 5 km.
 	Pour qui peut courir 30 minutes et veut aller plus vite sur 5 km.
-For special days
-	Pour les jours spéciaux
 For sums such as steps, the day is cut into quarters of an hour, and in each of them only the most trusted source that saw something counts. For single values the newest of the most trusted source counts. You choose the order of the sources. Values that no living person can have are left out.
 	Pour les sommes comme les pas, la journée est découpée en quarts d’heure, et dans chacun seule compte la source la plus fiable qui a vu quelque chose. Pour les valeurs isolées, c’est la plus récente de la source la plus fiable qui compte. Tu choisis l’ordre des sources. Les valeurs qu’aucune personne vivante ne peut avoir sont laissées de côté.
 For the next recording.
 	Pour le prochain enregistrement.
 For the next recording. The buttons of the phone change everything together.
 	Pour le prochain enregistrement. Les boutons du téléphone changent tout à la fois.
-For these days of the year
-	Pour ces jours de l’année
 For these sports
 	Pour ces sports
 For this, a finished cycle and twenty days with sleep, pulse or temperature are needed.
@@ -4472,8 +4318,6 @@ Found from your pace, as there were no laps.
 	Repéré d’après ton allure, car il n’y avait pas de tours.
 Found from your power, as there were no laps.
 	Repéré d’après ta puissance, car il n’y avait pas de tours.
-Four beds and one very stubborn doctor.
-	Quatre lits et une médecin très têtue.
 Four corners
 	Quatre coins
 Four hours and more in the saddle, step by step.
@@ -4484,8 +4328,6 @@ Four or five words that do not belong together are good and easy to keep. Write 
 	Quatre ou cinq mots sans rapport entre eux, c’est sûr et facile à retenir. Note-les : sans eux, la sauvegarde ne vaut rien.
 Four things that you can touch. Touch one of them.
 	Quatre choses que tu peux toucher. Touches-en une.
-Four walls, a door that shuts, and somebody else on the other side of it.
-	Quatre murs, une porte qui ferme, et quelqu’un d’autre de l’autre côté.
 Four weeks before, on average: {1}
 	Les quatre semaines d’avant, en moyenne : {1}
 Four weeks in a row. Slow, but in a row.
@@ -4558,16 +4400,12 @@ From coast to coast
 	D’une côte à l’autre
 From hands and knees, lift your hips up and back.
 	À quatre pattes, pousse les hanches vers le haut et l’arrière.
-From here the islands are within reach.
-	D’ici, les îles sont à portée.
 From last time
 	De la dernière fois
 From sixteen on
 	Dès seize ans
 From the air
 	Vu du ciel
-From the beginning
-	Depuis le début
 From the feet to the head, one place after the other.
 	Des pieds à la tête, un endroit après l’autre.
 From the files of another app or a watch
@@ -4688,8 +4526,6 @@ Get ready
 	Prépare-toi
 Get stronger
 	Gagner en force
-Get them all, {1}
-	Tout charger, {1}
 Get {1}
 	Charger : {1}
 Getting ready
@@ -4748,20 +4584,10 @@ Go down into a half squat.
 	Descends en demi-squat.
 Go down until your chest nearly touches the ground, and push up.
 	Descends jusqu’à ce que la poitrine touche presque le sol, puis remonte.
-Go faster
-	Accélère
 Go on
 	Continuer
 Go on a journey
 	Partir en voyage
-Go on at part {1}
-	Reprendre à la partie {1}
-Go on now
-	Continuer
-Go on with your mission
-	Continuer ta mission
-Go on with “{1}”
-	Continuer « {1} »
 Go through the day once, as if you looked out of a train.
 	Parcours la journée une fois, comme si tu regardais par la fenêtre d’un train.
 Go to a later one, or bring in older data from your tracker.
@@ -4792,10 +4618,6 @@ Goals, challenges, journeys and the look back
 	Objectifs, défis, voyages et rétrospective
 Goblet squats
 	Goblet squats
-Goes on at part {1} of {2}
-	Reprend à la partie {1} sur {2}
-Goes straight to the infirmary.
-	Va directement à l’infirmerie.
 Going to bed when you are not sleepy rarely helps. If you often lie awake for long, a doctor can help.
 	Aller au lit sans avoir sommeil aide rarement. Si tu restes souvent longtemps sans dormir, un médecin peut t’aider.
 Goji berries, dried
@@ -4892,8 +4714,6 @@ Half an hour before your bedtime, or the one that fits your need for sleep
 	Une demi-heure avant ton heure de coucher, ou avant celle qui convient à ton besoin de sommeil
 Half an hour for arms with dumbbells
 	Half an hour for arms with dumbbells
-Half full is still full enough.
-	À moitié pleines, c’est encore bien assez.
 Half marathon
 	Semi-marathon
 Half mile
@@ -4916,8 +4736,6 @@ Ham, roasted
 	Jambon rôti
 Ham, sliced
 	Jambon en tranches
-Hand tools
-	Outils
 Handcycle
 	Handbike
 Hands a little wider than your shoulders, feet together.
@@ -4960,8 +4778,6 @@ Hard, but the last one is as quick as the first. Move easily in between.
 	Dur, mais la dernière fois est aussi rapide que la première. Entre les deux, bouge doucement.
 Harder
 	Plus dur
-Harrow Light
-	Harrow Light
 Has a lock and shows nothing here.
 	A un verrou et ne montre rien ici.
 Hash browns
@@ -4998,10 +4814,6 @@ Health record
 	Dossier de santé
 Health records
 	Dossier de santé
-Hear it again without a run. Every chase is won, and your choices stay as they were.
-	Réécoute-la sans courir. Chaque poursuite est gagnée, et tes choix restent ce qu’ils étaient.
-Hear where you found it
-	Écouter où tu l’as trouvé
 Heard
 	Dernier signal
 Heard {1}
@@ -5128,8 +4940,6 @@ Helps to show where many people go. Nobody can be told from it.
 	Aide à montrer où passent beaucoup de gens. Personne ne peut y être reconnu.
 Hemp seeds
 	Graines de chanvre
-Here
-	Ici
 Here most often in 90 days
 	Le plus souvent ici en 90 jours
 Here, touch
@@ -5240,16 +5050,12 @@ Hot chocolate, made with milk
 	Chocolat chaud, au lait
 Hot dog in a bun
 	Hot-dog dans un pain
-Hot meals, and a table long enough for everybody.
-	Des repas chauds et une table assez longue pour tout le monde.
 Hours
 	Heures
 Hours of sleep that you need
 	Heures de sommeil dont tu as besoin
 Hours with movement
 	Heures avec mouvement
-How
-	Comment
 How a plan is made
 	Comment se fait un plan
 How alike your times of sleep are from one day to the next. 100 means always the same.
@@ -5472,8 +5278,6 @@ Ideas
 	Idées
 If it goes on like this, you are there around {1}. That is an estimate.
 	Si cela continue ainsi, tu y seras vers le {1}. C’est une estimation.
-If it is broken, it comes here. If it works, it comes here later.
-	Si c’est cassé, ça vient ici. Si ça marche, ça viendra plus tard.
 If nothing happens here afterwards, copy the address of the last page of the browser into this field.
 	Si rien ne se passe ici ensuite, copie dans ce champ l’adresse de la dernière page du navigateur.
 If nothing happens when you touch it, Android has stopped asking.
@@ -5500,16 +5304,8 @@ If you were lost in thought, that is fine. The next step is here.
 	Si tu étais dans tes pensées, ce n’est pas grave. Le prochain pas est ici.
 Illness
 	Maladie
-Improve
-	Améliorer
 In 100 g
 	Pour 100 g
-In a chase, faster than before by
-	En poursuite, aller plus vite qu’avant de
-In a chase, for a treadmill or a room
-	En poursuite, sur un tapis de course ou dans une pièce
-In a chase, with a heart-rate sensor
-	En poursuite, avec un capteur cardiaque
 In a corner a snail is on its way up the glass. It has been on its way since the afternoon.
 	Dans un coin, un escargot remonte la vitre. Il est en route depuis l’après-midi.
 In a folder
@@ -5590,8 +5386,6 @@ In the next compartment somebody laughs in a dream, very quietly, and turns over
 	Dans le compartiment voisin, quelqu’un rit en rêvant, tout bas, et se retourne.
 In the range that the guideline aims for.
 	Dans la plage que vise la recommandation médicale.
-In the store
-	Dans la réserve
 In the usual band
 	Dans la plage habituelle
 In the weighted power hard parts count more, as they do for the body: the mean over 30 seconds, to the fourth power, averaged.
@@ -5616,8 +5410,6 @@ Indoor rowing
 	Rameur
 Ines Moreau
 	Ines Moreau
-Infirmary
-	Infirmerie
 Inline skating
 	Roller
 Instant noodles, dry
@@ -5720,20 +5512,14 @@ It does not say why. Season, illness and a new device can all be the reason. Day
 	Cela ne dit pas pourquoi. La saison, une maladie ou un nouvel appareil peuvent tous en être la raison. Les jours qui se suivent se ressemblent : le résultat paraît donc un peu plus sûr qu’il ne l’est.
 It ends by itself at {1}.
 	Cela s’arrête tout seul à {1}.
-It ends on the evening on which the missions begin.
-	Elle se termine le soir où commencent les missions.
 It ends with your activity, at {1} at the latest.
 	Cela s’arrête avec ton activité, à {1} au plus tard.
-It ends with your way of {1}.
-	Elle se termine avec ton itinéraire de {1}.
 It falls on the garden.
 	Elle tombe sur le jardin.
 It falls on the roof.
 	Elle tombe sur le toit.
 It follows how quickly you step. Off: always the same, to hold on to.
 	Elle suit ta cadence. Désactivé : toujours pareil, pour t’y tenir.
-It follows on “{1}”, which you have not heard.
-	Elle fait suite à « {1} », que tu n’as pas encore écoutée.
 It gets hot. Go early or late, slower than usual, and drink enough.
 	Il va faire très chaud. Pars tôt ou tard, plus lentement que d’habitude, et bois assez.
 It goes for everybody.
@@ -5748,12 +5534,8 @@ It has been running since before there was a path, and it will run until the mor
 	Elle coulait avant qu’il y ait un sentier, elle coulera jusqu’au matin, et tu peux lui laisser ce soin.
 It has no places, or it was deleted.
 	L’activité n’a pas de positions, ou elle a été supprimée.
-It has no title yet.
-	Elle n’a pas encore de titre.
 It has stopped sharing.
 	Il ne partage plus rien.
-It has {1} short parts. {2} steps open the next one, at most one more each day. Steps beyond that count for tomorrow, and a quiet day takes nothing away.
-	Elle compte {1} courtes parties. {2} pas ouvrent la suivante, une de plus par jour au maximum. Les pas en trop comptent pour demain, et un jour calme n’enlève rien.
 It holds no records that have a place here.
 	Il ne contient aucune donnée qui ait sa place ici.
 It is a game. When you are ill, rest.
@@ -5836,12 +5618,8 @@ It takes a run of at least 1.5 km at a good effort in the last three months.
 	Il faut une course d’au moins 1,5 km avec un bon effort au cours des trois derniers mois.
 It takes about five months of training with heart rate, or runs at a good effort.
 	Il faut environ cinq mois d’entraînement avec la fréquence cardiaque, ou des courses avec un bon effort.
-It takes about {1} minutes and stays in one room. Each exercise is shown while it is its turn.
-	Cela prend environ {1} minutes et se fait dans une seule pièce. Chaque exercice est montré quand vient son tour.
 It takes two steady runs of ten minutes or more, outdoors and with a heart-rate sensor, within six weeks.
 	Il faut deux courses régulières de dix minutes ou plus, en extérieur et avec un capteur cardiaque, en l’espace de six semaines.
-It was a putting green. Dilys has the scorecards.
-	On y jouait au golf. Dilys a gardé les cartes de score.
 It was another one
 	C’était une autre
 It was deleted, or it belongs to another device.
@@ -5866,8 +5644,6 @@ Jalapeño pepper
 	Piment jalapeño
 Jam
 	Confiture
-January, on the island of Saint Ebb's. Somebody new comes to the house of the Buttoners, and learns to walk beside people who do not answer.
-	Janvier, sur l’île de Saint Ebb’s. Quelqu’un de nouveau arrive à la maison des Buttoners et apprend à marcher à côté de gens qui ne répondent pas.
 Jelly sweets
 	Bonbons gélifiés
 Jelly, made with water
@@ -5952,10 +5728,6 @@ Keep up in the background
 	Rester à jour en arrière-plan
 Keep vaccinations, allergies, visits and laboratory values in one place. They stay on this device.
 	Garde vaccins, allergies, consultations et valeurs de laboratoire au même endroit. Ils restent sur cet appareil.
-Keeper of the roads
-	Garde des routes
-Keeps the light burning.
-	Garde la lumière allumée.
 Keeps your legs quick without making you tired.
 	Garde tes jambes rapides sans te fatiguer.
 Kefir
@@ -6008,8 +5780,6 @@ Kind of zones
 	Type de zones
 Kippers
 	Hareng fumé, kipper
-Kitchen
-	Cuisine
 Kitesurfing
 	Kitesurf
 Kiwi
@@ -6022,8 +5792,6 @@ Kneel with one foot in front of you.
 	Mets un genou à terre, l’autre pied devant toi.
 Kneel, sit on your heels and lean forward.
 	Mets-toi à genoux, assieds-toi sur les talons et penche-toi en avant.
-Known voice
-	Voix connue
 Kohlrabi, raw
 	Chou-rave, cru
 Kombucha
@@ -6032,8 +5800,6 @@ Kumquat
 	Kumquat
 Kung pao chicken
 	Poulet kung pao
-Labels long gone. Every meal is a surprise.
-	Les étiquettes ont disparu depuis longtemps. Chaque repas est une surprise.
 Labels may be off by a fifth and guesses of an amount by more. Labels give all sugar, not only the added part. In pregnancy, with diabetes or sick kidneys, ask your care team. If counting food worries you, switch it off and talk to a doctor.
 	Les étiquettes peuvent se tromper d’un cinquième, et les quantités estimées à l’œil de davantage. Les étiquettes donnent tout le sucre, pas seulement le sucre ajouté. En cas de grossesse, de diabète ou de maladie des reins, demande à ton équipe soignante. Si compter ce que tu manges t’angoisse, désactive cette fonction et parles-en à un médecin.
 Laboratory measurements say how much energy a metre costs at each slope. Every piece of your way is weighted by that. Slopes are taken over 60 metres, because measured heights waver.
@@ -6052,10 +5818,6 @@ Lamb shoulder, braised
 	Épaule d’agneau, braisée
 Lamb's lettuce
 	Mâche
-Lamp oil
-	Huile de lampe
-Lamp room
-	Salle de la lampe
 Land softly, and go straight into the next one.
 	Atterris en douceur et enchaîne directement.
 Language
@@ -6166,8 +5928,6 @@ Leave it empty to use what is advised for your age. Your need is what you sleep 
 	Laisse vide pour utiliser ce qui est conseillé pour ton âge. Ton besoin, c’est ce que tu dors après une semaine ou deux sans réveil.
 Leave it empty to use your usual time.
 	Laisse vide pour utiliser ton heure habituelle.
-Leave it out
-	Passer
 Leave out
 	Laisser de côté
 Leave out of the records
@@ -6208,8 +5968,6 @@ Leg swing
 	Balancier de jambe
 Leg to the side
 	Jambe sur le côté
-Legend
-	Légende
 Legs and core twice a week. Best on the days of a hard run, not before one.
 	Jambes et gainage deux fois par semaine. De préférence les jours de course dure, pas la veille.
 Legs and hips
@@ -6286,8 +6044,6 @@ Let the weights down slowly.
 	Redescends les poids lentement.
 Lets bones, tendons and lungs get used to running bit by bit.
 	Laisse les os, les tendons et les poumons s’habituer peu à peu à la course.
-Letters
-	Lettres
 Lettuce, green leaf
 	Laitue verte
 Lettuce, iceberg
@@ -6298,10 +6054,6 @@ Level
 	Niveau
 Level {1}
 	Niveau {1}
-Level {1} of {2}
-	Niveau {1} sur {2}
-Level, dry, and full of other people's nets.
-	Plat, sec et plein des filets des autres.
 Leys and others 2013, J Exp Soc Psychol 49:764-766. Logarithms for heart-rate variability: Plews and others 2013, Sports Med 43:773-781.
 	Leys et autres 2013, J Exp Soc Psychol 49:764-766. Logarithmes pour la variabilité de la fréquence cardiaque : Plews et autres 2013, Sports Med 43:773-781.
 Libraries with a choice of licences are used under the text shown here. Paceborne itself has the Apache licence 2.0.
@@ -6402,8 +6154,6 @@ Lime juice
 	Jus de citron vert
 Limits
 	Limites
-Line {1}: {2}.
-	Ligne {1} : {2}.
 Linseed
 	Graines de lin
 Linseed oil
@@ -6412,14 +6162,10 @@ Linux computer
 	Ordinateur Linux
 Liqueur, coffee
 	Liqueur de café
-Listen
-	Écouter
 Listen for snoring and noise
 	Écouter les ronflements et les bruits
 Listened
 	Écoute
-Listening
-	Écoute en cours
 Listens
 	Écoute
 Liver sausage
@@ -6438,12 +6184,6 @@ Load maps from the network?
 	Charger les cartes depuis le réseau ?
 Load one and follow it
 	Charges-en un et suis-le
-Load the voices of more missions
-	Charger les voix d’autres missions
-Loaded once when you ask for them. Nothing about you is sent.
-	Chargées une seule fois, quand tu les demandes. Rien sur toi n’est envoyé.
-Loaded so far
-	Déjà chargé
 Loading
 	Chargement
 Loading heights…
@@ -6504,8 +6244,6 @@ Long one before the rain
 	Une longue avant la pluie
 Long reach while sitting
 	Long étirement assis
-Long room
-	Grande salle
 Long run
 	Sortie longue
 Long run by the river
@@ -6622,8 +6360,6 @@ Looking it up
 	Recherche en cours
 Looking…
 	Recherche…
-Lookout
-	Poste de guet
 Loop
 	Boucle
 Loop to the {1}
@@ -6636,8 +6372,6 @@ Loquat
 	Nèfle du Japon
 Lost
 	Perdu
-Lost: {1}
-	Perdu : {1}
 Lotus root, boiled
 	Racine de lotus, cuite
 Louder than advised:
@@ -6798,8 +6532,6 @@ Map for planning. Enter adds a place in the middle.
 	Carte pour planifier. Entrée ajoute un lieu au centre.
 Map of all your ways
 	Carte de tous tes itinéraires
-Map of the crossings. Enter marks the middle, or removes the crossing there.
-	Carte des carrefours. Entrée marque le centre, ou retire le carrefour qui s’y trouve.
 Map of the private places. Enter chooses the middle.
 	Carte des lieux privés. Entrée choisit le centre.
 Map of the trail
@@ -6826,8 +6558,6 @@ Margarine
 	Margarine
 Mark as dangerous
 	Marquer comme dangereux
-Mark crossings
-	Marquer des carrefours
 Marked as dangerous. Your times are hidden, and nothing races you here.
 	Marqué comme dangereux. Tes temps sont masqués, et tu ne te mesures à rien ici.
 Marked as taken
@@ -6890,10 +6620,10 @@ Medicines
 	Médicaments
 Medicines and records
 	Médicaments et dossier
+Medicines and records belong to no day and stay. This cannot be taken back.
+	Les médicaments et les records n’appartiennent à aucun jour et restent. C’est irréversible.
 Medicines come without times. Open each one and set when you take it. Until then nothing is planned and nothing reminds you.
 	Les médicaments arrivent sans horaires. Ouvre chacun d’eux et indique quand tu le prends. D’ici là, rien n’est prévu et rien ne te le rappelle.
-Medicines, records and the story belong to no day and stay. This cannot be taken back.
-	Les médicaments, le dossier de santé et l’histoire ne sont liés à aucun jour et restent. C’est irréversible.
 Meditation
 	Méditation
 Medium
@@ -6994,20 +6724,6 @@ Miso soup
 	Soupe miso
 Missed
 	Manquée
-Mission
-	Mission
-Mission deleted
-	Mission supprimée
-Mission finished
-	Mission terminée
-Mission saved
-	Mission enregistrée
-Mission, {1} min
-	Mission, {1} min
-Missions
-	Missions
-Missions done, supplies and the base. Your own missions stay
-	Missions accomplies, provisions et base. Tes propres missions restent
 Mitterling and others 2015, Sleep 38:867-875, table 2: 100 healthy people from 19 to 77 years, one night each in a sleep laboratory.
 	Mitterling et autres 2015, Sleep 38:867-875, tableau 2 : 100 personnes en bonne santé de 19 à 77 ans, une nuit chacune dans un laboratoire du sommeil.
 Mix the cold bulgur with the vegetables, oil and lemon. Fresh herbs suit it.
@@ -7064,8 +6780,8 @@ More tense than usual
 	Plus de tension que d’habitude
 More than chance would do.
 	Plus que le simple hasard.
-More than one and a half times the mean week of the last four. How well this foretells injuries is disputed (Impellizzeri and others 2020, Int J Sports Physiol Perform 15:907-913), so take it as a hint.
-	Plus d’une fois et demie la semaine moyenne des quatre dernières. On ne s’accorde pas sur la capacité de ce chiffre à prévoir les blessures (Impellizzeri et autres 2020, Int J Sports Physiol Perform 15:907-913) ; prends-le donc comme un indice.
+More than one and a half times the mean week of the last four, or after a break more than the mean week before it. How well this foretells injuries is disputed (Impellizzeri and others 2020, Int J Sports Physiol Perform 15:907-913), so take it as a hint.
+	Plus d’une fois et demie la semaine moyenne des quatre dernières, ou après une pause plus que la semaine moyenne d’avant. On ne s’accorde pas sur la capacité de ce chiffre à prévoir les blessures (Impellizzeri et autres 2020, Int J Sports Physiol Perform 15:907-913) ; prends-le donc comme un indice.
 More than you are used to
 	Plus que d’habitude
 More training, about the same speed
@@ -7116,6 +6832,8 @@ Move up
 	Monter
 Move up to the lower legs. Feel what touches them.
 	Remonte vers le bas des jambes. Sens ce qui les touche.
+Move well, sleep well
+	Bien bouger, bien dormir
 Move your fingers, and open your eyes when you like.
 	Bouge les doigts, et ouvre les yeux quand tu veux.
 Move your hips back and down, as if there were a chair.
@@ -7274,10 +6992,6 @@ Neither. It is a set of rules on this device, and each piece of advice shows the
 	Ni l’un ni l’autre. C’est un ensemble de règles sur cet appareil, et chaque conseil montre les chiffres qui le justifient.
 Net lofts
 	Les cabanes à filets
-Nettle Bank
-	Le talus aux orties
-Nettles to the shoulder, good soil below.
-	Des orties jusqu’à l’épaule, de la bonne terre en dessous.
 Network, heights and storage
 	Réseau, altitudes et stockage
 Neuromuscular
@@ -7290,8 +7004,6 @@ Never at home
 	Jamais à la maison
 Never on
 	Jamais le
-Never run into a road because somebody in the story says so. Slow down or stop whenever you need to: the story goes on, and nobody minds. Keep the sound low enough to hear what comes up behind you.
-	Ne cours jamais sur une route parce que quelqu’un le dit dans l’histoire. Ralentis ou arrête-toi dès qu’il le faut : l’histoire continue, et personne ne t’en voudra. Garde le son assez bas pour entendre ce qui arrive derrière toi.
 Never seen here: {1}. Either no device measures it, or its app does not share it.
 	Jamais vu ici : {1}. Soit aucun appareil ne le mesure, soit son appli ne le partage pas.
 New activity files in this folder come in by themselves while Paceborne is open.
@@ -7308,14 +7020,10 @@ New medicine
 	Nouveau médicament
 New message
 	Nouveau message
-New mission
-	Nouvelle mission
 New on Merrow.
 	Débute sur Merrow.
 New own food
 	Nouvel aliment perso
-New page: {1}
-	Nouvelle page : {1}
 New recipe
 	Nouvelle recette
 New record
@@ -7354,10 +7062,6 @@ Next song
 	Titre suivant
 Next time you can also hold the button for a second.
 	La prochaine fois, tu peux aussi maintenir le bouton une seconde.
-Next year in a paper bag.
-	L’année prochaine dans un sac en papier.
-Next: {1}
-	À suivre : {1}
 Next: {1}, {2}. You have {3} per cent of it.
 	Prochain : {1}, {2}. Tu en as déjà {3} %.
 Night
@@ -7392,14 +7096,8 @@ No challenges
 	Aucun défi
 No change
 	Aucun changement
-No chase begins near them
-	Aucune poursuite ne commence près d’eux
-No chase begins within 150 m of a crossing. One that is going on ends when you come to it, and you got away. They stay on this device.
-	Aucune poursuite ne commence à moins de 150 m d’un carrefour. Une poursuite en cours s’arrête quand tu y arrives, et tu lui as échappé. Les carrefours restent sur cet appareil.
 No clubs
 	Aucun club
-No coal. Plenty of yard.
-	Pas de charbon. De la cour à revendre.
 No connection
 	Pas de connexion
 No connection to the map server.
@@ -7576,8 +7274,6 @@ Nobody gets off before the morning. Nobody gets on.
 	Personne ne descend avant le matin. Personne ne monte.
 Nobody has lived here for a hundred years. Fig trees grow out of the windows.
 	Personne ne vit ici depuis cent ans. Des figuiers sortent par les fenêtres.
-Nobody has run “{1}” yet. It is number {2} and takes {3} minutes.
-	Personne n’a encore couru « {1} ». C’est le numéro {2}, et elle dure {3} minutes.
 Nobody has started one on this server.
 	Personne n’en a encore créé sur ce serveur.
 Nobody is here yet. The first account owns the server.
@@ -7592,12 +7288,8 @@ Nobody made a segment within about 25 km of your last activity.
 	Personne n’a créé de segment à moins d’environ 25 km de ta dernière activité.
 Nobody noted
 	Personne de noté
-Nobody saw how fast you were
-	Personne n’a vu à quelle vitesse tu allais
 Nobody sees your place
 	Personne ne voit où tu es
-Nobody thought we would need it. Now we do.
-	Personne ne pensait qu’on en aurait besoin. Maintenant, si.
 Nobody with this name. Some people cannot be found: ask them for their name with the at sign.
 	Personne de ce nom. Certaines personnes ne peuvent pas être trouvées : demande-leur leur nom avec l’arobase.
 Nobody yet
@@ -7630,8 +7322,6 @@ None. Your home would be seen.
 	Aucun. On verrait où tu habites.
 Nopales, raw
 	Nopales, feuilles de cactus, crues
-Normal
-	Normal
 North
 	Nord
 North shore
@@ -7648,8 +7338,6 @@ Not as usual
 	Inhabituel
 Not begun
 	Pas encore commencé
-Not built
-	Pas construit
 Not connected
 	Non connecté
 Not counted
@@ -7698,14 +7386,10 @@ Not said
 	Non précisé
 Not sent while you are in one
 	Rien n’est envoyé tant que tu es dans l’un d’eux
-Not that. There is no hurry.
-	Ce n’est pas ça. Rien ne presse.
 Not this time: {1}
 	Pas cette fois : {1}
 Not understood, so it is not saved.
 	Pas compris, donc pas enregistré.
-Not yet right
-	Pas encore au point
 Note
 	Note
 Note bleeding and how you feel. From three periods on, the app says when the next one is likely.
@@ -7832,8 +7516,6 @@ Notifications are switched off for Paceborne, so nothing can be shown.
 	Les notifications sont désactivées pour Paceborne, rien ne peut donc s’afficher.
 Now all of it at once, from the feet to the head. One body, breathing.
 	Maintenant, tout à la fois, des pieds à la tête. Un corps qui respire.
-Now and then, go a little faster for about a minute. Works at walking pace.
-	De temps en temps, accélère un peu pendant une minute environ. Cela marche aussi au pas.
 Now breathe out slowly, as if through a straw.
 	Maintenant, expire lentement, comme dans une paille.
 Now drink something.
@@ -7974,14 +7656,10 @@ On this bike
 	Sur ce vélo
 On this device
 	Sur cet appareil
-On this device, {1}
-	Sur cet appareil, {1}
 On time
 	À l’heure
 On to the end
 	Continue jusqu’à l’arrivée
-On until you stop
-	Jusqu’à ton arrêt
 On {1} · {2}
 	Sur {1} · {2}
 On {1}, in your own account. The server sees how many files there are, how large and when they come, and nothing else.
@@ -8012,8 +7690,6 @@ One day on a line
 	Un jour sur une ligne
 One dose
 	Une dose
-One download is running. Wait for it, or stop it first.
-	Un téléchargement est en cours. Attends qu’il se termine, ou arrête-le d’abord.
 One drink is between 1 ml and 5 litres.
 	Une boisson va de 1 ml à 5 litres.
 One encrypted file with everything. Keep it somewhere else than on this device: it is the only copy when the device is lost.
@@ -8034,8 +7710,6 @@ One leg in circles
 	Cercles d’une jambe
 One line could not be read for certain and is left out.
 	Une ligne n’a pas pu être lue avec certitude et est laissée de côté.
-One line has no voice on this device and stays silent.
-	Une phrase n’a pas de voix sur cet appareil et reste muette.
 One minute
 	Une minute
 One minute for yourself
@@ -8044,8 +7718,6 @@ One minute of slow breathing
 	Une minute de respiration lente
 One minute of slow breathing?
 	Une minute de respiration lente ?
-One moment, the sound is being put together.
-	Un instant, le son se prépare.
 One moment.
 	Un instant.
 One moment…
@@ -8054,8 +7726,6 @@ One more breath.
 	Encore une respiration.
 One more device
 	Un appareil de plus
-One more person
-	Une personne de plus
 One mountain
 	Une montagne
 One of the bulbs goes out by itself, and it is better so.
@@ -8082,12 +7752,8 @@ One quicker run is needed
 	Il manque encore une course plus rapide
 One river, from the first drop to the salt water.
 	Un fleuve, de la première goutte jusqu’à l’eau salée.
-One room, eleven children, no agreement on anything.
-	Une salle, onze enfants, aucun accord sur quoi que ce soit.
 One round takes 3 to 40 seconds.
 	Un tour dure de 3 à 40 secondes.
-One route
-	Un parcours
 One segment
 	Un segment
 One serving
@@ -8160,8 +7826,6 @@ Open Food Facts contributors, Open Database License (ODbL) 1.0
 	Contributeurs d’Open Food Facts, Open Database License (ODbL) 1.0
 Open Food Facts does not know this product. You can type it in as an own food.
 	Open Food Facts ne connaît pas ce produit. Tu peux le saisir comme ton propre aliment.
-Open a file
-	Ouvrir un fichier
 Open food
 	Ouvrir l’alimentation
 Open for programs on this device
@@ -8170,8 +7834,6 @@ Open goals
 	Ouvrir les objectifs
 Open its settings
 	Ouvrir ses réglages
-Open parts
-	Parties ouvertes
 Open readiness
 	Ouvrir la disponibilité
 Open reminders
@@ -8228,10 +7890,6 @@ Opening the backup
 	Ouverture de la sauvegarde
 Opening the video…
 	Ouverture de la vidéo…
-Opens after “{1}”
-	S’ouvre après « {1} »
-Opens after “{1}”.
-	S’ouvre après « {1} ».
 Operation
 	Opération
 Operations
@@ -8298,6 +7956,8 @@ Our own weights. Variability and resting heart rate as signs of recovery: Buchhe
 	Notre propre pondération. La variabilité et la fréquence cardiaque au repos comme signes de récupération : Buchheit 2014, Front Physiol 5:73, et Plews et autres 2013, Sports Med 43:773-781. Entraînement : le modèle de fatigue de Banister, voir la page sur l’entraînement.
 Our own weights. What good sleep is: Ohayon and others 2017, Sleep Health 3:6-19. Stages by age: Ohayon and others 2004, Sleep 27:1255-1273.
 	Notre propre pondération. Ce qu’est un bon sommeil : Ohayon et autres 2017, Sleep Health 3:6-19. Phases selon l’âge : Ohayon et autres 2004, Sleep 27:1255-1273.
+Out along the quay
+	Le long du quai
 Out for
 	Dehors depuis
 Out now
@@ -8306,8 +7966,6 @@ Out of breath
 	Hors d’haleine
 Out of the door
 	Un pied dehors
-Out of the wind. Potatoes first, flowers later.
-	À l’abri du vent. D’abord les pommes de terre, les fleurs plus tard.
 Outdoor
 	Nature
 Outside
@@ -8382,8 +8040,8 @@ Paceborne is not a medical device. These numbers come from consumer devices and 
 	Paceborne n’est pas un dispositif médical. Ces chiffres viennent d’appareils grand public et peuvent être faux. Si quelque chose t’inquiète, consulte un médecin.
 Paceborne reads trackers through Health Connect, which is part of Android from version 14 on. Heart-rate sensors work here all the same.
 	Paceborne lit les trackers via Health Connect, intégré à Android depuis la version 14. Les capteurs cardiaques fonctionnent quand même ici.
-Paceborne records your activities, keeps your health data in one place, and plays an adventure in your headphones while you move.
-	Paceborne enregistre tes activités, rassemble tes données de santé au même endroit et joue une aventure dans tes écouteurs pendant que tu bouges.
+Paceborne records your activities, plans your training, and keeps your health data in one place.
+	Paceborne enregistre tes activités, planifie ton entraînement et rassemble tes données de santé au même endroit.
 Paceborne shows what the watch found and does not judge it. A watch can be wrong, and it cannot see a heart attack. Show a notice of an irregular rhythm to a doctor soon, even if you feel well. With pain in the chest, short breath, fainting, or a weak or numb side, call the emergency number now.
 	Paceborne montre ce que la montre a trouvé et ne le juge pas. Une montre peut se tromper, et elle ne peut pas voir une crise cardiaque. Montre rapidement à un médecin une alerte de rythme irrégulier, même si tu te sens bien. En cas de douleur dans la poitrine, d’essoufflement, d’évanouissement, ou de faiblesse ou d’engourdissement d’un côté du corps, appelle tout de suite le numéro d’urgence.
 Paceborne then asks {1} for the parts of the map that you look at
@@ -8400,8 +8058,6 @@ Paella
 	Paella
 Pages of friends
 	Pages des amis
-Pages open while you run the missions.
-	Les pages s’ouvrent à mesure que tu cours les missions.
 Pain
 	Douleurs
 Pain afterwards: first {1}, last {2} of 10.
@@ -8444,14 +8100,6 @@ Part of your plan
 	Fait partie de ton plan
 Part {1}
 	Partie {1}
-Part {1} is open
-	La partie {1} est ouverte
-Part {1} of {2}
-	Partie {1} sur {2}
-Part {1} of {2}, where you found it.
-	Partie {1} sur {2}, que tu as trouvée.
-Parts
-	Parties
 Parts of the map
 	Morceaux de carte
 Parts of the map are not on this device, so they are empty here.
@@ -8562,10 +8210,6 @@ People on this device
 	Personnes sur cet appareil
 People you follow stand here while they show you their position.
 	Les personnes que tu suis s’affichent ici tant qu’elles te montrent leur position.
-People, places and finds
-	Personnes, lieux et trouvailles
-People, places and what is known
-	Les gens, les lieux et ce qu’on en sait
 Pepper, black
 	Poivre noir
 Pepper, green
@@ -8704,12 +8348,8 @@ Plan for a race
 	Plan de course
 Plan for {1}
 	Plan pour {1}
-Plan one, or get a loop suggested
-	Planifies-en un, ou laisse-toi proposer une boucle
 Plank
 	Planche
-Planned
-	Prévu
 Planned for {1}
 	Prévu en {1}
 Planned now {1} {2}
@@ -8872,8 +8512,6 @@ Product
 	Produit
 Programmes
 	Programmes
-Progress in the story
-	Progression dans l’histoire
 Progress, now and three months ago
 	Progrès, maintenant et il y a trois mois
 Protein
@@ -8954,12 +8592,8 @@ Push-up on the knees
 	Pompe sur les genoux
 Push-ups
 	Pompes
-Put in
-	Insérer
 Put it among mine
 	L’ajouter aux miennes
-Put it in
-	Insérer
 Put it into your calendar
 	Le mettre dans ton calendrier
 Put on music that you like and step on the beat.
@@ -8982,8 +8616,6 @@ Put your feet flat on the ground and press them down a little.
 	Pose les pieds à plat sur le sol et appuie un peu.
 Put your forehead on the ground, your arms long or beside you.
 	Pose le front au sol, les bras tendus devant ou le long du corps.
-Puzzles
-	Énigmes
 Pâté, liver
 	Pâté de foie
 Quarter
@@ -9008,10 +8640,6 @@ Quiche with spinach
 	Quiche aux épinards
 Quick, 5:00
 	Rapide, 5:00
-Quicker steps count too
-	Des pas plus rapides comptent aussi
-Quicker steps count too.
-	Des pas plus rapides comptent aussi.
 Quiet
 	Silencieux
 Quiet city
@@ -9046,8 +8674,6 @@ Race
 	Compétition
 Race another person
 	Se mesurer à quelqu’un d’autre
-Race day
-	Jour de course
 Race my own time
 	Me mesurer à mon propre temps
 Race one of them
@@ -9060,12 +8686,6 @@ Race times
 	Temps en course
 Radicchio
 	Trévise, radicchio
-Radio after it
-	La radio ensuite
-Radio room
-	Salle radio
-Radios eat it by the metre.
-	Les radios en dévorent des mètres.
 Radish
 	Radis
 Rain
@@ -9124,8 +8744,6 @@ Reached with {1}.
 	Atteint avec {1}.
 Reached, {1}
 	Atteint, {1}
-Read
-	Lire
 Read about them
 	En savoir plus
 Read along with what is said
@@ -9134,16 +8752,12 @@ Read as: {1}.
 	Compris comme : {1}.
 Read by {1}, which you connected
 	Lu par {1}, que tu as connecté
-Read it
-	Lire
 Read now
 	Lire maintenant
 Read older data too
 	Lire aussi les données plus anciennes
 Read the health data now
 	Lire les données de santé maintenant
-Read the mission
-	Lire la mission
 Read {1}
 	Lu : {1}
 Readiness
@@ -9178,8 +8792,6 @@ Ready routes need the internet to load. Your own routes work without it.
 	Les parcours tout prêts ont besoin d’Internet pour être chargés. Les tiens fonctionnent sans.
 Ready routes show up here as soon as there are some. The app needs no update for that.
 	Les parcours tout prêts apparaissent ici dès qu’il y en a. L’app n’a pas besoin de mise à jour pour cela.
-Ready to run. {1} and {2} words, at most about {3} min of talk in {4} min.
-	La mission est prête. {1} et {2} {2|mot|mots}, au plus environ {3} min de paroles sur {4} min.
 Ready to start
 	Prêtes à démarrer
 Ready when you are
@@ -9196,8 +8808,6 @@ Recorded today
 	Enregistré aujourd’hui
 Recording
 	Enregistrement
-Recordings
-	Enregistrements
 Recordings with time, distance and route, and your weight, from now on and for your other apps. What you delete here stays there.
 	Les enregistrements avec temps, distance et parcours, et ton poids, à partir de maintenant et pour tes autres applis. Ce que tu supprimes ici reste là-bas.
 Records
@@ -9238,8 +8848,6 @@ Remove this device
 	Retirer cet appareil
 Remove {1}
 	Retirer {1}
-Removed.
-	Supprimé.
 Removed. What came from it is still here.
 	Retiré. Ce qui venait de lui est toujours ici.
 Removing the device
@@ -9366,16 +8974,10 @@ Roll up and down
 	Enrouler, dérouler
 Roll up slowly until you sit.
 	Enroule-toi lentement jusqu’à la position assise.
-Room for one more building.
-	De la place pour un bâtiment de plus.
 Room for what was looked at, in MB
 	Place pour les cartes vues, en Mo
-Room for {1} more buildings.
-	De la place pour {1} bâtiments de plus.
 Room in megabytes
 	Place en mégaoctets
-Rope
-	Corde
 Rope Walk
 	Rope Walk
 Rope ferry
@@ -9408,16 +9010,10 @@ Run and walk
 	Course et marche
 Run in the plank
 	Course en planche
-Run it again
-	La courir à nouveau
-Run it for all
-	La courir pour tous
 Run on the spot and bring your knees up to your hips.
 	Cours sur place en montant les genoux à hauteur des hanches.
 Run or walk regularly
 	Courir ou marcher régulièrement
-Run, walk, sleep, and carry the lamp oil
-	Cours, marche, dors et porte l’huile des lampes
 Running
 	Course à pied
 Running base
@@ -9442,10 +9038,6 @@ Runs the club
 	Dirige le club
 Rye flour
 	Farine de seigle
-Safety
-	Sécurité
-Sailcloth
-	Toile à voile
 Sailing
 	Voile
 Salami
@@ -9558,8 +9150,6 @@ Saving
 	Enregistre
 Saving {1}
 	Enregistrement : {1}
-Saving. The last scene plays to its end.
-	Enregistrement. La dernière scène va jusqu’au bout.
 Say how it felt, and it gets closer.
 	Dis comment tu l’as ressenti, et ce sera plus juste.
 Say how long and what for
@@ -9582,8 +9172,6 @@ Scallops, cooked
 	Noix de Saint-Jacques, cuites
 Scan with the camera
 	Scanner avec l’appareil photo
-School
-	École
 School Lane
 	School Lane
 Scone, American style
@@ -9598,8 +9186,6 @@ Sea
 	Mer
 Sea bass, cooked
 	Bar, cuit
-Sea wall
-	Digue
 Search
 	Recherche
 Search for it, describe the meal in a sentence, or use the barcode. Foods that are missing can be typed in from the packet.
@@ -9610,22 +9196,6 @@ Search, barcode, own foods and recipes
 	Recherche, code-barres, aliments et recettes perso
 Searching
 	Recherche
-Season
-	Saison
-Season 1, from mission 4
-	Saison 1, à partir de la mission 4
-Season 2
-	Saison 2
-Season 3
-	Saison 3
-Season 4
-	Saison 4
-Season 5
-	Saison 5
-Season {1}, mission {2}
-	Saison {1}, mission {2}
-Season {1}: {2}
-	Saison {1} : {2}
 Seated fold
 	Flexion assise
 Seaweed, laver (nori), raw
@@ -9650,8 +9220,6 @@ See what is sent
 	Voir ce qui est envoyé
 See what they see
 	Voir ce qu’ils voient
-Seeds
-	Graines
 Segment
 	Segment
 Segments
@@ -9776,8 +9344,6 @@ Share it no longer
 	Ne plus partager
 Share the route
 	Partager le parcours
-Share the run
-	Partager la course
 Share with friends
 	Partager avec des amis
 Share with people you know
@@ -9806,8 +9372,6 @@ Sharp left
 	Virage serré à gauche
 Sharp right
 	Virage serré à droite
-Sheep Field
-	Le pré aux moutons
 Shepherd's pie
 	Hachis parmentier
 Sherbet, orange
@@ -9834,8 +9398,6 @@ Short or broken
 	Court ou interrompu
 Short parts of less than 15 seconds are not found, nor are pyramids, where every part is different. Starts and ends can be off by a few seconds, as satellites need a moment to notice a change of pace. With the lap button or a workout you get the exact parts.
 	Les parties courtes de moins de 15 secondes ne sont pas trouvées, ni les pyramides, où chaque partie est différente. Le début et la fin peuvent être décalés de quelques secondes, car les satellites ont besoin d’un moment pour remarquer un changement d’allure. Avec la touche Tour ou une séance, tu obtiens les parties exactes.
-Short stories to run
-	Histoires courtes à courir
 Shortbread
 	Sablés, shortbread
 Shortcrust pastry
@@ -9896,8 +9458,6 @@ Shows your body the pace of the event when it is already tired.
 	Montre à ton corps l’allure de l’événement quand il est déjà fatigué.
 Side bend
 	Flexion latérale
-Side missions
-	Missions secondaires
 Side of the belly, back
 	Côté du ventre, dos
 Side of the belly, shoulders, hips
@@ -9998,14 +9558,8 @@ Skin temperature
 	Température de la peau
 Skip
 	Passer
-Skip this scene
-	Passer cette scène
 Skipped
 	Non pris
-Slack Water, the radio show
-	« Slack Water », l’émission de radio
-Slack Water, the show of the lamp room, plays until you stop.
-	« Slack Water », l’émission de la salle de la lampe, passe jusqu’à ce que tu arrêtes.
 Sled pull
 	Tirage de traîneau
 Sled push
@@ -10102,8 +9656,6 @@ So easy that you can speak in whole sentences. Walking up a hill is fine.
 	Si facile que tu peux parler en phrases complètes. Monter une côte en marchant, c’est très bien.
 So easy that you could go on for much longer. Your breath stays calm.
 	Si facile que tu pourrais continuer bien plus longtemps. Ton souffle reste calme.
-So far
-	Jusqu’ici
 So far. Usually {1} to {2}
 	Jusqu’ici. D’habitude {1} à {2}
 So you said, and the night of the tracker does not count.
@@ -10132,12 +9684,8 @@ Some weekdays
 	Certains jours de la semaine
 Somebody marked this place as dangerous, so times are no longer kept.
 	Quelqu’un a signalé cet endroit comme dangereux, les temps n’y sont donc plus gardés.
-Somebody speaks every few minutes, for as long as you are out.
-	Quelqu’un parle toutes les quelques minutes, tant que tu es dehors.
 Somen noodles, cooked
 	Nouilles somen, cuites
-Someone speaks
-	Quelqu’un parle
 Something easy fits better than something hard.
 	Quelque chose de facile convient mieux que quelque chose de dur.
 Something else
@@ -10146,8 +9694,6 @@ Something else for {1}
 	Remplacer {1}
 Something for your muscles
 	Quelque chose pour tes muscles
-Something found
-	Une trouvaille
 Something hurts. This part of the body is left out, and there are no jumps. No app can tell what is wrong: stop when it gets worse, and see a doctor or a physiotherapist when it stays.
 	Quelque chose te fait mal. Cette partie du corps est laissée de côté, et il n’y a pas de sauts. Aucune appli ne peut dire ce qui ne va pas : arrête si cela empire, et consulte un médecin ou un kinésithérapeute si cela persiste.
 Something in your diary may come in the next days.
@@ -10354,8 +9900,6 @@ Start easy. The blocks feel controlled, like the first half of the event.
 	Commence doucement. Les blocs restent maîtrisés, comme la première moitié de l’événement.
 Start it
 	Lancer
-Start it all the same
-	La démarrer quand même
 Start like for a push-up.
 	Commence comme pour une pompe.
 Start now
@@ -10366,10 +9910,6 @@ Start one
 	Démarrer
 Start slower than you want to. The second half is where the plan pays off.
 	Pars plus lentement que tu n’en as envie. C’est dans la deuxième moitié que le plan porte ses fruits.
-Start the base again
-	Recommencer la base
-Start the base again?
-	Recommencer la base ?
 Start the night
 	Démarrer la nuit
 Start today
@@ -10378,8 +9918,6 @@ Start without them
 	Démarrer sans elles
 Start, pause and signals
 	Départ, pause et signaux
-Start, {1} min
-	Démarrer, {1} min
 Starts at
 	Début
 Station in the valley
@@ -10472,8 +10010,6 @@ Stop before your shoulders hurt, and push up.
 	Arrête-toi avant d’avoir mal aux épaules, puis remonte.
 Stop here?
 	Arrêter ici ?
-Stop loading {1}
-	Arrêter le chargement : {1}
 Stop showing it
 	Ne plus la montrer
 Stop the music
@@ -10496,8 +10032,6 @@ Stopped before the first set
 	Arrêtée avant la première série
 Stopped early
 	Arrêté plus tôt
-Stopped.
-	Arrêté.
 Stopped. What was already brought in stays.
 	Arrêté. Ce qui est déjà importé reste.
 Stopped. What was loaded is kept.
@@ -10508,8 +10042,6 @@ Stopwatch, countdown, fasting timer, questions for a doctor
 	Chronomètre, minuteur, suivi du jeûne, questions pour un médecin
 Stories for the night
 	Histoires pour la nuit
-Story
-	Histoire
 Straight lines
 	Lignes droites
 Straight on
@@ -10618,8 +10150,6 @@ Sunflower seeds
 	Graines de tournesol
 Supple again
 	Retrouver la souplesse
-Supply runs, as long as you like
-	Courses de ravitaillement, aussi longues que tu veux
 Surface
 	Revêtement
 Surfing
@@ -10710,8 +10240,6 @@ Take back the answer for {1}
 	Annuler la réponse pour {1}
 Take everything out
 	Tout emporter
-Take it all down
-	Tout démonter
 Take it back
 	Retirer
 Take it easy
@@ -10830,8 +10358,6 @@ Tension
 	Tension nerveuse
 Tension through the day
 	La tension au fil de la journée
-Tents, coats and, once a year, sails.
-	Des tentes, des manteaux et, une fois par an, des voiles.
 Teriyaki chicken
 	Poulet teriyaki
 Teriyaki sauce
@@ -10854,14 +10380,10 @@ That is too fast for {1}. Look at the time and the distance.
 	C’est trop rapide pour ce sport ({1}). Vérifie la durée et la distance.
 That last hill! Same time next week?
 	Cette dernière côte ! Même heure la semaine prochaine ?
-That makes {1} minutes.
-	Cela fait {1} minutes.
 That two things come together does not mean that one makes the other.
 	Que deux choses aillent ensemble ne veut pas dire que l’une cause l’autre.
 That was a long one
 	C’était une longue course
-That was all of it.
-	C’était tout.
 That was all. The note only asks for one more thing.
 	C’était tout. Le mot ne demande plus qu’une chose.
 That was the first one of its kind here. Every number from now on has something to compare with.
@@ -10878,10 +10400,6 @@ The Great Round
 	Le grand tour
 The High Pass
 	Le Haut Col
-The Last of the Oil
-	The Last of the Oil
-The Man on the Left
-	L’homme de gauche
 The Shore Path
 	Le sentier du rivage
 The Warm Oven
@@ -10980,8 +10498,6 @@ The change could not be saved. Is the storage full?
 	La modification n’a pas pu être enregistrée. L’espace de stockage est-il plein ?
 The change of skin temperature in the night against your usual one. When a source sends the temperature itself, the change is worked out from your own 28 days before. It often rises with a fever, a warm room or late in the cycle.
 	L’écart de la température de la peau pendant la nuit par rapport à ta température habituelle. Quand une source envoie la température elle-même, l’écart est calculé à partir de tes 28 jours précédents. Il augmente souvent avec la fièvre, dans une chambre chaude ou en fin de cycle.
-The chases are made up. The traffic is real.
-	Les poursuites sont inventées. La circulation est réelle.
 The chat could not be saved.
 	Le chat n’a pas pu être enregistré.
 The chat is off
@@ -11002,10 +10518,6 @@ The clock was changed at this time. Choose another minute.
 	L’heure a changé à ce moment-là. Choisis une autre minute.
 The coach
 	Le coach
-The coach and season 1, missions 1 to 3
-	Le coach et la saison 1, missions 1 à 3
-The coach and the first three missions have their voices already. Voices for more of the story can be loaded here. Without them the {1}'s own voice reads the lines, or you read them on the screen.
-	Le coach et les trois premières missions ont déjà leurs voix. Tu peux charger ici des voix pour la suite de l’histoire. Sans elles, la voix de ton {1} lit les répliques, ou tu les lis à l’écran.
 The coach speaks and the phone vibrates outside {1} to {2} beats a minute. This needs a heart-rate sensor. The first three minutes are for getting there.
 	Le coach parle et le téléphone vibre quand tu sors de la plage de {1} à {2} battements par minute. Il faut pour cela un capteur cardiaque. Les trois premières minutes servent à y arriver.
 The coach speaks and the phone vibrates outside {1} to {2}, and once when you are back.
@@ -11016,16 +10528,12 @@ The coach tells you the turns
 	Le coach t’annonce les virages
 The coach's voice
 	La voix du coach
-The coal yard
-	La cour à charbon
 The compartment is not larger than it has to be. A bed, a lamp, a hook for the coat, and a window.
 	Le compartiment n’est pas plus grand qu’il ne faut. Un lit, une lampe, un crochet pour le manteau, et une fenêtre.
 The connection was lost. What was loaded is kept.
 	La connexion a été perdue. Ce qui est chargé est gardé.
 The cows wear bells of different size. It sounds like a slow song.
 	Les vaches portent des cloches de toutes les tailles. On dirait une chanson lente.
-The crossing could not be saved. Is the storage full?
-	Le carrefour n’a pas pu être enregistré. L’espace de stockage est-il plein ?
 The crossing takes fifty minutes. For fifty minutes nobody can want anything from you.
 	La traversée dure cinquante minutes. Pendant cinquante minutes, personne ne peut rien te demander.
 The cup is empty, and your hands are warm.
@@ -11076,24 +10584,18 @@ The dog has found a place beside your feet. He turns round twice and lies down w
 	Le chien a trouvé une place à côté de tes pieds. Il tourne deux fois sur lui-même et se couche avec un long soupir.
 The door sticks a little, then it lets you in. Inside it is warm, and it smells of earth and tomato leaves.
 	La porte coince un peu, puis elle te laisse entrer. À l’intérieur il fait chaud, et cela sent la terre et les feuilles de tomate.
-The download could not start.
-	Le téléchargement n’a pas pu démarrer.
 The download was damaged. Try it again.
 	Le téléchargement était endommagé. Réessaie.
 The effort of the last seven days is compared with your mean week of the last four. With four days of training or more it also says whether these days differ: from a ratio of 1.5 on they are rather alike, from 2 on hardly different.
 	L’effort des sept derniers jours est comparé à ta semaine moyenne des quatre dernières. À partir de quatre jours d’entraînement, cela dit aussi si ces jours diffèrent : à partir d’un rapport de 1,5, ils se ressemblent plutôt, à partir de 2, ils diffèrent à peine.
 The effort of your activity is guessed from the sport and the time.
 	L’effort de ton activité est deviné d’après le sport et la durée.
-The end. The courier's side of that evening is the first mission, The Last of the Oil.
-	Fin. Cette soirée vue par le coursier, c’est la première mission, The Last of the Oil.
 The engine becomes slower. The boat still glides, as if it had all night.
 	Le moteur ralentit. Le bateau glisse encore, comme s’il avait toute la nuit devant lui.
 The even power that would have been about as tiring as your uneven ride.
 	La puissance régulière qui aurait été à peu près aussi fatigante que ta sortie irrégulière.
 The event goes for everybody, with all its dates.
 	L’événement disparaît pour tout le monde, avec toutes ses dates.
-The far side of the wall
-	L’autre côté du mur
 The fast parts of an interval session, when you recorded it without pressing the lap button.
 	Les parties rapides d’une séance de fractionné, quand tu l’as enregistrée sans appuyer sur la touche Tour.
 The fastest
@@ -11120,8 +10622,6 @@ The files are about different people. Open them one after the other.
 	Les fichiers concernent des personnes différentes. Ouvre-les l’un après l’autre.
 The files are read on this device. Nothing is sent.
 	Les fichiers sont lus sur cet appareil. Rien n’est envoyé.
-The files come from this project's releases on GitHub, and only when you ask for them. GitHub sees the address of your connection, as every website does. Nothing about you, your runs or your health is sent. The voices are made by a computer. They are not recordings of actors.
-	Les fichiers viennent des publications de ce projet sur GitHub, et seulement quand tu les demandes. GitHub voit l’adresse de ta connexion, comme n’importe quel site web. Rien sur toi, tes courses ou ta santé n’est envoyé. Les voix sont créées par un ordinateur. Ce ne sont pas des enregistrements d’acteurs.
 The first day is left out when there are more than three, because first readings are often too high. A class is shown from six readings on three days. For values at home, high begins at 135 over 85, and a little raised at 120 over 70.
 	Le premier jour est laissé de côté quand il y en a plus de trois, car les premières mesures sont souvent trop élevées. Une catégorie s’affiche à partir de six mesures sur trois jours. Pour des valeurs prises à la maison, une tension est élevée à partir de 135 sur 85, et un peu élevée à partir de 120 sur 70.
 The first day of the last period is more than 44 weeks ago. Change it in the settings of this page, or go back to the calendar.
@@ -11134,8 +10634,6 @@ The first five have five minutes to warm up and five to cool down.
 	Les cinq premières ont cinq minutes d’échauffement et cinq de retour au calme.
 The first one
 	La première
-The first season together
-	La première saison ensemble
 The first set
 	La première série
 The first ten minutes are left out, as the heart needs them to settle. The rest is cut into two halves. For each, the metres on level ground, or the kilojoules on a ride with a power meter, are divided by the heartbeats. The drift is how much less a heartbeat brought in the second half.
@@ -11184,8 +10682,6 @@ The keeper has seen you for the last half hour. There is soup, she says, and it 
 	La gardienne te voit venir depuis une demi-heure. Il y a de la soupe, dit-elle, et ce n’est pas une question.
 The keeper lays one more log on the fire, for the socks.
 	La gardienne remet une bûche dans le feu, pour les chaussettes.
-The keepers' car park
-	Le parking des gardiens
 The key could not be saved.
 	La clé n’a pas pu être enregistrée.
 The key could not be saved. Is the storage full?
@@ -11278,6 +10774,8 @@ The longest activity
 	L’activité la plus longue
 The longest one
 	La plus longue
+The longest walk
+	La marche la plus longue
 The loudest moment had about {1} dB, the advice for single sounds is at most 45.
 	Le moment le plus bruyant a atteint environ {1} dB ; pour un bruit isolé, il est conseillé de ne pas dépasser 45.
 The lower back, then the upper back. Give away a little more weight.
@@ -11458,8 +10956,6 @@ The people of the club may take part.
 	Les membres du club peuvent participer.
 The people were tested in the United States and are not a sample of everybody. The table has ages from 20 to 79 and only women and men. Your value is an estimate, theirs were measured.
 	Ces personnes ont été testées aux États-Unis et ne représentent pas tout le monde. Le tableau va de 20 à 79 ans et ne connaît que les femmes et les hommes. Ta valeur est une estimation, les leurs ont été mesurées.
-The people, places and events of the story are invented. The voices are made by a computer. The music and effects are made by the app's own code.
-	Les personnes, les lieux et les événements de l’histoire sont inventés. Les voix sont faites par un ordinateur. La musique et les effets viennent du code de l’appli elle-même.
 The period was expected by {1}. A range from past cycles can be wrong.
 	Les règles étaient attendues au plus tard le {1}. Une période calculée d’après les cycles passés peut être fausse.
 The phone asks for these one after the other. You can say no; the recording then works with what is left.
@@ -11592,8 +11088,6 @@ The rules see only what was recorded or entered. An activity counts for the sess
 	Les règles ne voient que ce qui a été enregistré ou saisi. Une activité compte pour la séance de son jour, ou d’un jour voisin. Sur la page de la séance, tu peux en choisir une autre.
 The rules see only what was recorded or entered. How you feel counts more than a number.
 	Les règles ne voient que ce qui a été enregistré ou saisi. Ce que tu ressens compte plus qu’un chiffre.
-The run of {1}
-	La course : {1}
 The runners were trained and ran on a treadmill. On steep or rough descents most people cannot use the saved energy, so downhill pace looks slower than it felt. Wind and soft ground are not included.
 	Les coureurs étaient entraînés et couraient sur un tapis. Dans les descentes raides ou accidentées, la plupart des gens ne peuvent pas profiter de l’énergie économisée : l’allure en descente paraît donc plus lente que ce que tu as ressenti. Le vent et les sols mous ne sont pas pris en compte.
 The running recording with its pause button, and the reminders you switch on.
@@ -11614,8 +11108,6 @@ The saved area
 	La zone enregistrée
 The scale at
 	La balance à
-The school takes any of them.
-	L’école les prend tous.
 The sea
 	La mer
 The search for sensors did not start. Is Bluetooth switched on, and may Paceborne use it?
@@ -11668,8 +11160,6 @@ The share of the blood that is made of red cells. It also changes with how much 
 	La part du sang constituée de globules rouges. Elle change aussi selon ce que tu as bu.
 The share of the red blood pigment that sugar has bound to. It follows the blood sugar of about the last three months.
 	La part du pigment rouge du sang à laquelle du sucre s’est fixé. Elle suit la glycémie des trois derniers mois environ.
-The sheep were asked. They have moved over.
-	On a demandé aux moutons. Ils se sont poussés.
 The shortest run
 	La course la plus courte
 The shortest walk
@@ -11696,8 +11186,6 @@ The soup has barley in it, and more carrots than you would think possible. You e
 	Dans la soupe, il y a de l’orge, et plus de carottes que tu ne l’aurais cru possible. Tu la manges lentement, jusqu’au dessin au fond de l’assiette.
 The source sent no stages.
 	La source n’a pas envoyé de phases.
-The south green
-	Le green sud
 The spans are not equally long: {1} and {2} days.
 	Les périodes n’ont pas la même durée : {1} et {2} jours.
 The spring
@@ -11712,12 +11200,6 @@ The stones are warm until midnight. You can hear the mountain grumble.
 	Les pierres restent chaudes jusqu’à minuit. On entend la montagne grogner.
 The stored form of vitamin D. It is lower at the end of the winter.
 	La forme stockée de la vitamine D. Elle est plus basse à la fin de l’hiver.
-The story is told. Finish whenever you like.
-	L’histoire est racontée. Termine quand tu veux.
-The story is told. Run on for as long as you like.
-	L’histoire est racontée. Continue à courir aussi longtemps que tu veux.
-The story spreads over all of it.
-	L’histoire se répartit sur l’ensemble.
 The stove ticks while it cools down. It will stay warm for a long time.
 	Le poêle crépite en refroidissant. Il restera chaud longtemps.
 The study begins at 19 years.
@@ -11734,18 +11216,12 @@ The table begins at twelve years.
 	Le tableau commence à douze ans.
 The task before this one is over. Put it down.
 	La tâche d’avant est finie. Pose-la.
-The text
-	Le texte
-The text is gone then. Runs that you made with it stay.
-	Le texte sera perdu. Les courses que tu as faites avec restent.
 The time at which your body would like to sleep, shown as the middle of the night on free days.
 	L’heure à laquelle ton corps aimerait dormir, affichée comme le milieu de la nuit les jours libres.
 The time of day
 	L’heure
 The time over the distance is worked out from the average of an activity that is at least that long.
 	Le temps sur la distance est calculé à partir de la moyenne d’une activité au moins aussi longue.
-The top of the slip
-	Le haut de la cale
 The town goes past. Kitchens, staircases, a man who closes a window. Everybody is at the end of their day.
 	La ville défile. Des cuisines, des cages d’escalier, un homme qui ferme une fenêtre. Chacun est au bout de sa journée.
 The tracker was not worn, or its app did not pass the night on.
@@ -11778,34 +11254,10 @@ The video does not say when it was filmed. Move it until the values fit.
 	La vidéo ne dit pas quand elle a été filmée. Décale-la jusqu’à ce que les valeurs correspondent.
 The video is played once to make the new one. Leave this page open.
 	La vidéo est lue une fois pour créer la nouvelle. Laisse cette page ouverte.
-The voice also leads you through intervals. There are no chases then.
-	La voix te guide aussi dans des intervalles. Il n’y a alors pas de poursuites.
+The voice of the coach is made by a computer. The sounds are made by the app's own code.
+	La voix du coach est produite par un ordinateur. Les sons sont produits par le code de l’appli.
 The voice tells you at half of it to turn round.
 	À la moitié, la voix te dit de faire demi-tour.
-The voices could not be loaded. Try again later.
-	Les voix n’ont pas pu être chargées. Réessaie plus tard.
-The voices could not be removed.
-	Les voix n’ont pas pu être supprimées.
-The voices could not be saved. Is the storage full?
-	Les voix n’ont pas pu être enregistrées. Le stockage est-il plein ?
-The voices of the beginner course
-	Les voix du programme pour débuter
-The voices of the interval missions
-	Les voix des missions par intervalles
-The voices of the race missions
-	Les voix des missions de course
-The voices of the radio
-	Les voix de la radio
-The voices of the short series
-	Les voix des mini-séries
-The voices of the side stories
-	Les voix des histoires parallèles
-The voices of the special days
-	Les voix des jours spéciaux
-The voices of the supply runs and the workout at home
-	Les voix des courses de ravitaillement et de la séance à la maison
-The voices of this mission are not on this device. They are {1} to load.
-	Les voix de cette mission ne sont pas sur cet appareil. Il y a {1} à charger.
 The warm air under the window smells of wood and clean linen.
 	L’air chaud sous la fenêtre sent le bois et le linge propre.
 The water is almost flat. Every few breaths the bow lifts a little, and a little later it sinks.
@@ -11850,8 +11302,6 @@ The wheel turns for nobody. A kingfisher owns the place now.
 	La roue tourne pour personne. L’endroit appartient désormais à un martin-pêcheur.
 The wheels speak more slowly now, or you hear them more slowly.
 	Les roues parlent plus lentement maintenant, ou c’est toi qui les entends plus lentement.
-The whole season is told.
-	Toute la saison est racontée.
 The whole way
 	Tout l’itinéraire
 The whole way in {1}
@@ -11904,8 +11354,6 @@ Then the same to the other side. Let your arms swing along.
 	Puis la même chose de l’autre côté. Laisse les bras suivre le mouvement.
 Then {1} with {2}.
 	Ensuite {1} avec {2}.
-Then {1}.
-	Puis {1}.
 Then: {1}
 	Ensuite : {1}
 Then: {1}, {2}
@@ -11922,10 +11370,6 @@ There are no files yet.
 	Il n’y a pas encore de fichiers.
 There are no heights for this place, so the ground is flat.
 	Il n’y a pas d’altitudes pour cet endroit, le terrain est donc plat.
-There are no more voices yet.
-	Il n’y a pas encore d’autres voix.
-There are no steps yet. They come from the phone, a watch or another app.
-	Il n’y a pas encore de pas. Ils viennent du téléphone, d’une montre ou d’une autre appli.
 There are no values of the night yet. How do you feel? That is the best measure anyway.
 	Il n’y a pas encore de valeurs de la nuit. Comment te sens-tu ? C’est de toute façon la meilleure mesure.
 There are not enough values yet for a suggestion.
@@ -11934,8 +11378,6 @@ There are only {1} weeks until the event, and {2} or more are better. Take it as
 	Il n’y a que {1} {1|semaine|semaines} jusqu’à l’événement, et {2} ou plus valent mieux. Prends-le comme une journée pour le plaisir et non comme une journée pour un record.
 There is a gentle pull, and the platform begins to walk away.
 	Une douce secousse, et le quai commence à s’en aller.
-There is already a mission called “{1}”. Change the first line.
-	Il existe déjà une mission nommée « {1} ». Change la première ligne.
 There is no Paceborne server at this address (answer {1}).
 	Il n’y a pas de serveur Paceborne à cette adresse (réponse {1}).
 There is no Paceborne server for everybody. Somebody you know, or you, runs one: a club, a family, a group of friends.
@@ -11986,6 +11428,8 @@ There was no period for three months. If you are not pregnant, breast-feeding or
 	Il n’y a pas eu de règles depuis trois mois. Si tu n’es pas enceinte, que tu n’allaites pas et que tu n’approches pas de la ménopause, consulte un médecin.
 There was nothing in it that Paceborne can use.
 	Il ne contenait rien que Paceborne puisse utiliser.
+There were {1} days without training before
+	Il y a eu {1} jours sans entraînement avant
 These are facts from your own entries, not a judgement.
 	Ce sont des faits tirés de tes propres notes, pas un jugement.
 These numbers grow from nothing over about six weeks, so early ones look too low. Older activities that you bring in count too.
@@ -12000,8 +11444,6 @@ They are found by themselves in what you record or bring in. Then you can choose
 	Ils sont trouvés tout seuls dans ce que tu enregistres ou importes. Tu peux ensuite en choisir un à battre.
 They can be brought back
 	Elles peuvent être récupérées
-They caught up
-	Tu n’as pas pu leur échapper
 They choose Use a server in Settings, Friends, and enter these two. The code works once and for 30 days.
 	La personne choisit « Utiliser un serveur » dans Réglages, Amis, et saisit ces deux informations. Le code sert une seule fois et reste valable 30 jours.
 They count what is on this device. Nobody else sees them.
@@ -12020,8 +11462,6 @@ They meet on your server while Paceborne is open.
 	Ils se retrouvent sur ton serveur tant que Paceborne est ouvert.
 They no longer follow you.
 	Cette personne ne te suit plus.
-They share the route.
-	Elles se partagent le parcours.
 They stand on one leg and wait for a wind that suits them.
 	Elles se tiennent sur une patte et attendent un vent qui leur convienne.
 They stay on this device and find their place on the map by the time they were taken.
@@ -12032,8 +11472,6 @@ They stay out of your list and do not find out
 	Disparaît de ta liste sans en être averti
 They too want a good day. Wish them one.
 	Cette personne aussi veut passer une bonne journée. Souhaite-la-lui.
-They turned back. Mind the road.
-	Ils ont fait demi-tour. Attention à la route.
 They want to follow you
 	Demandes d’abonnement
 Thigh
@@ -12106,8 +11544,6 @@ This device
 	Cet appareil
 This device cannot make videos.
 	Cet appareil ne peut pas créer de vidéos.
-This device could not play it.
-	Cet appareil n’a pas pu le lire.
 This device does not tell how it moves, so count yourself.
 	Cet appareil n’indique pas ses mouvements, alors compte toi-même.
 This device goes its own way now. All data is still here.
@@ -12166,10 +11602,6 @@ This list does not check whether medicines go together. Ask your pharmacist.
 	Cette liste ne vérifie pas si les médicaments vont ensemble. Demande à ton pharmacien.
 This map data cannot be read.
 	Ces données de carte sont illisibles.
-This mission cannot be read. Line {1}: {2}.
-	Cette mission est illisible. Ligne {1} : {2}.
-This mission is gone
-	Cette mission n’existe plus
 This month
 	Ce mois-ci
 This music
@@ -12272,10 +11704,6 @@ Three kilometres. Good pace.
 	Trois kilomètres. Bonne allure.
 Three minutes
 	Trois minutes
-Three missions
-	Trois missions
-Three missions of the story in a week.
-	Trois missions de l’histoire en une semaine.
 Three questions to start with
 	Trois questions pour commencer
 Three slow breaths. Count them.
@@ -12312,8 +11740,6 @@ Tighten your bottom and move your hips forward.
 	Serre les fessiers et avance les hanches.
 Tilapia, cooked
 	Tilapia, cuit
-Timber
-	Bois
 Time
 	Temps
 Time asleep
@@ -12360,14 +11786,10 @@ Times
 	Épisodes
 Times awake
 	Réveils
-Times caught
-	Fois rattrapé
 Times that nobody could reach on their own strength are left out. A motor that helps a little is not noticed, so record rides with one as an e-bike ride.
 	Les temps que personne ne peut atteindre par sa seule force sont laissés de côté. Un moteur qui aide un peu ne se remarque pas, alors enregistre ces sorties comme sorties en vélo électrique.
 Times with snoring over the night
 	Moments de ronflement au cours de la nuit
-Tinned food
-	Conserves
 Tip forward while the other leg goes back. Head to heel is one line.
 	Bascule vers l’avant pendant que l’autre jambe part en arrière. De la tête au talon, tu formes une ligne.
 Tiramisu
@@ -12380,8 +11802,6 @@ To
 	À
 To a day
 	À une date
-To be continued
-	À suivre
 To bed, mean
 	Coucher, moyenne
 To choose from
@@ -12520,16 +11940,10 @@ Touch one that is off and the phone asks you. To take one back, touch it and swi
 	Touche un élément désactivé et le téléphone te demandera l’autorisation. Pour en retirer une, touche-la et désactive-la dans les réglages du téléphone. Si le téléphone ne demande plus rien, c’est aussi là que tu les trouveras.
 Touch one to bring it back.
 	Touche une activité pour la faire revenir.
-Touch one, or speed up for the first.
-	Touche un choix, ou accélère pour le premier.
-Touch one, speed up for the first, or press your headset button once or twice.
-	Touche un choix, accélère pour le premier, ou appuie une ou deux fois sur le bouton de ton casque.
 Touch the large Length button after every length, or let somebody at the edge do it. No sensor counts them.
 	Touche le grand bouton « Longueur » après chaque longueur, ou demande à quelqu’un au bord de le faire. Aucun capteur ne les compte.
 Touch the map to add places. Touch one again to take it away.
 	Touche la carte pour ajouter des lieux. Touche un lieu de nouveau pour le retirer.
-Touch the map where you cross a road.
-	Touche la carte là où tu traverses une route.
 Touch the map where you want to start.
 	Touche la carte là où tu veux partir.
 Touch the round button in the middle, choose the sport and start. Everything is written down each second, so nothing is lost when the phone stops the app.
@@ -12620,8 +12034,6 @@ Trust {1} more
 	Faire plus confiance à {1}
 Trust {1} more for this value
 	Faire plus confiance à {1} pour cette valeur
-Trusted runner
-	Valeur sûre
 Try again
 	Réessayer
 Try another word for it, or write it down as a food of your own.
@@ -12684,8 +12096,6 @@ Twenty seconds fast, ten seconds rest. Only when you are healthy and rested.
 	Vingt secondes rapides, dix secondes de repos. Seulement si tu es en bonne santé et en forme.
 Two bridges
 	Deux ponts
-Two cars, no wheels, one family of hens.
-	Deux voitures, aucune roue, une famille de poules.
 Two days ahead, when the calendar has enough cycles. The notice does not say what it is about
 	Deux jours avant, quand le calendrier contient assez de cycles. La notification ne dit pas de quoi il s’agit
 Two devices count my steps. Are they added?
@@ -12696,8 +12106,6 @@ Two harder days and one long one. With a plan, the plan sets the week.
 	Deux jours plus durs et un long. Avec un plan, c’est lui qui fixe la semaine.
 Two hours or more in the highest of four levels, from heart rate at rest. An estimate, and it cannot tell excitement from worry.
 	Deux heures ou plus au plus haut de quatre niveaux, d’après le pouls au repos. C’est une estimation, et elle ne distingue pas la joie des soucis.
-Two minutes on the spot make the first steps easier. Leave out what hurts.
-	Deux minutes sur place rendent les premiers pas plus faciles. Laisse de côté ce qui fait mal.
 Two minutes to arrive in your legs.
 	Deux minutes pour arriver dans tes jambes.
 Two of these happened at the same time, so they cannot be joined.
@@ -12790,8 +12198,6 @@ Until you press lap
 	Jusqu’à ce que tu appuies sur « Tour »
 Until you share something, the server gets your name there and nothing else.
 	Tant que tu ne partages rien, le serveur ne reçoit que le nom que tu y choisis.
-Until you stop
-	Jusqu’à ton arrêt
 Up
 	Montée
 Up Lantern Hill
@@ -12832,8 +12238,6 @@ Use the estimate again
 	Revenir à l’estimation
 Use the one that you agreed on with your doctor.
 	Prends celle que tu as convenue avec ton médecin.
-Use them at Harrow Light
-	Les utiliser à Harrow Light
 Use this phone beside the bed
 	Utiliser ce téléphone à côté du lit
 Uses the app now. The name can be changed in the settings.
@@ -12960,10 +12364,6 @@ Visits
 	Consultations
 Voice
 	Voix
-Voices
-	Voix
-Voices of the story
-	Voix de l’histoire
 Volleyball
 	Volley-ball
 Voss and others 2015, PLoS ONE 10:e0118308, tables 5 and 7.
@@ -12988,8 +12388,6 @@ Waiting for the answer. A small computer can take a minute or two.
 	En attente de la réponse. Un petit ordinateur peut mettre une minute ou deux.
 Waiting for your pulse
 	En attente de ton pouls
-Waits for its turn, {1}
-	En attente de son tour, {1}
 Wake the legs
 	Réveille les jambes
 Wakes you
@@ -13030,8 +12428,6 @@ Wall balls
 	Wall balls
 Wall sit
 	Chaise contre le mur
-Walled garden
-	Jardin clos
 Walls of dry stone hold up the trees. A dog walks with you to the last house.
 	Des murs de pierre sèche retiennent les arbres. Un chien t’accompagne jusqu’à la dernière maison.
 Walnut oil
@@ -13226,8 +12622,6 @@ What are you looking forward to?
 	Qu’est-ce qui te réjouit ?
 What are you up to? You may leave it empty.
 	Qu’as-tu prévu ? Tu peux laisser ce champ vide.
-What came before
-	Ce qui s’est passé avant
 What can wait until next week?
 	Qu’est-ce qui peut attendre la semaine prochaine ?
 What changed
@@ -13268,8 +12662,6 @@ What is allowed, and why
 	Ce qui est autorisé, et pourquoi
 What is done already is left out.
 	Ce qui est déjà fait est laissé de côté.
-What is found?
-	Que trouve-t-on ?
 What is needed
 	Ce qu’il faut
 What is not finished can wait outside until the morning.
@@ -13420,8 +12812,6 @@ When did I last swim?
 	When did I last swim?
 When did you feel most awake today?
 	À quel moment avais-tu le plus d’énergie aujourd’hui ?
-When does it begin?
-	À quel moment ?
 When it is all too much
 	Quand tout est trop
 When it was
@@ -13434,8 +12824,6 @@ When somebody reports something, it stands here.
 	Quand quelqu’un signale quelque chose, cela s’affiche ici.
 When the next period is likely, as a range and not as one day.
 	Quand les prochaines règles sont probables, sous forme de fourchette et non d’un seul jour.
-When the story asks you to choose, one press is the first answer and two are the second.
-	Quand l’histoire te demande de choisir, un appui donne la première réponse et deux la deuxième.
 When the tracker asks, allow it to share, and start.
 	Quand le tracker le demande, autorise-le à partager, puis démarre.
 When this stays, or you feel unwell, talk to a doctor.
@@ -13500,8 +12888,6 @@ Where they meet
 	Où ils se retrouvent
 Where this comes from
 	D’où ça vient
-Where values come from
-	D’où viennent les valeurs
 Where you are signed in
 	Où ta session est ouverte
 Where you go out
@@ -13540,8 +12926,6 @@ Which lengths of effort you are best at on a bike.
 	Les durées d’effort qui te réussissent le mieux à vélo.
 Which month did I climb the most?
 	Which month did I climb the most?
-Which music?
-	Quelle musique ?
 Which numbers you see, and their order
 	Quelles valeurs tu vois, et dans quel ordre
 Which one was it?
@@ -13552,14 +12936,10 @@ Which running paces are easy, steady or fast for you.
 	Quelles allures de course sont faciles, soutenues ou rapides pour toi.
 Which small thing made you smile?
 	Quelle petite chose t’a fait sourire ?
-Which sound?
-	Quel bruit ?
 Which voice
 	Quelle voix
 Which way the slopes face
 	Orientation des pentes
-Which way?
-	Quel chemin ?
 While something is being recorded, nobody else can take over.
 	Pendant un enregistrement, personne d’autre ne peut prendre la main.
 While the page of a recording is open. It uses more battery.
@@ -13584,16 +12964,12 @@ Who has the link sees your place
 	Toute personne qui a le lien voit où tu es
 Who may take part
 	Qui peut participer
-Who ran them
-	Qui les a courues
 Who sees it
 	Qui le voit
 Who sees my cycle?
 	Qui voit mon cycle ?
 Who sent what, and whom to trust first
 	Qui a envoyé quoi, et à qui se fier en premier
-Who speaks?
-	Qui parle ?
 Who was there last
 	Qui était là la dernière fois
 Who wins
@@ -13670,8 +13046,6 @@ With a code, each time it starts
 	Avec un code, à chaque démarrage
 With a dog
 	Avec un chien
-With a mission
-	Avec une mission
 With a threshold heart rate, zones are shares of it. Otherwise, with a resting heart rate, they are shares of the way from rest to maximum. With neither, they are shares of the maximum. If you do not know your maximum, it is estimated from your age.
 	Avec une fréquence cardiaque au seuil, les zones en sont des pourcentages. Sinon, avec une fréquence cardiaque au repos, ce sont des pourcentages de l’écart entre le repos et le maximum. Sans l’une ni l’autre, ce sont des pourcentages du maximum. Si tu ne connais pas ton maximum, il est estimé d’après ton âge.
 With an allergy, read the packets too. This list knows the foods, not how they were made.
@@ -13688,8 +13062,6 @@ With heart disease, chest pain, fainting or a new pain talk to a doctor before y
 	En cas de maladie cardiaque, de douleur dans la poitrine, d’évanouissement ou de douleur nouvelle, parle à un médecin avant de t’entraîner.
 With heart rate and age by a formula from laboratory tests, on foot by speed and weight (running costs more than walking from about 80 m a minute on), otherwise by a table for the kind of sport.
 	Avec la fréquence cardiaque et l’âge, par une formule issue de tests en laboratoire ; à pied, par la vitesse et le poids (courir coûte plus que marcher à partir d’environ 80 m par minute) ; sinon, par un tableau pour le type de sport.
-With intervals
-	Avec des intervalles
 With lines of equal height
 	Avec courbes de niveau
 With my followers or everybody
@@ -13700,8 +13072,6 @@ With the cycle
 	Avec le cycle
 With the fingerprint, face or code of this phone. Widgets show no values then
 	Avec l’empreinte, le visage ou le code de ce téléphone. Les widgets n’affichent alors aucune valeur
-With the mission “{1}”
-	Avec la mission « {1} »
 With the pieces the app can say when the packet runs out.
 	Avec le nombre d’unités, l’appli peut dire quand la boîte sera vide.
 With the pill or a hormonal coil, bleeding does not follow ovulation. No fertile days are shown.
@@ -13726,10 +13096,6 @@ With {1}
 	Avec {1}
 With {1}, about {2} kcal. An estimate.
 	Activité : {1}. Environ {2} kcal. Une estimation.
-With {1}.
-	Avec {1}.
-With “{1}” for company, and somebody from the Line at every bend.
-	Avec « {1} » pour compagnie, et quelqu’un de la Ligne à chaque virage.
 Within 50 km of where your last activity began. The server gets this place to look, and does not keep it.
 	À moins de 50 km du départ de ta dernière activité. Le serveur reçoit ce lieu pour chercher, et ne le garde pas.
 Without a map, and without your private places
@@ -13740,8 +13106,6 @@ Without a name
 	Sans nom
 Without a place on the map
 	Sans lieu sur la carte
-Without a run, wherever you are.
-	Sans courir, où que tu sois.
 Without any of these it knows only your question. Your name, places and routes are never sent.
 	Sans rien de tout cela, il ne connaît que ta question. Ton nom, tes lieux et tes parcours ne sont jamais envoyés.
 Without any of these you see the workouts that need none.
@@ -13804,24 +13168,18 @@ Workout saved
 	Séance enregistrée
 Workouts
 	Séances
-Workshop
-	Atelier
 World Health Organization 2000, Obesity: preventing and managing the global epidemic, Technical Report Series 894.
 	Organisation mondiale de la Santé 2000, Obesity: preventing and managing the global epidemic, Technical Report Series 894.
 Worn soles
 	Semelles usées
 Worries
 	Soucis
-Worth looking for: {1}.
-	À chercher en route : {1}.
 Wrist trackers and watches
 	Bracelets et montres
 Write
 	Écrire
 Write a comment
 	Écrire un commentaire
-Write a mission
-	Écrire une mission
 Write a question first.
 	Écris d’abord une question.
 Write a sentence such as: 20 minutes for legs, easy, without jumps. Fixed rules on this device choose the exercises, and you can ask for another one.
@@ -13852,8 +13210,6 @@ Write my recordings to Health
 	Écrire mes enregistrements dans Santé
 Write my recordings to Health Connect
 	Écrire mes enregistrements dans Health Connect
-Write one, or open one from a friend
-	Écris-en une, ou ouvre celle d’un ami
 Write other times
 	Noter d’autres heures
 Write something
@@ -13998,12 +13354,10 @@ You begin on the left, with the beans. They have only two leaves each, and hold 
 	Tu commences à gauche, par les haricots. Ils n’ont que deux feuilles chacun, et les tiennent levées comme des mains.
 You blocked this person. Neither of you sees the other.
 	Tu as bloqué cette personne. Aucun de vous ne voit l’autre.
-You can change it on the way. The story and the chases follow it.
-	Tu peux la changer en route. L’histoire et les poursuites s’y adaptent.
+You can change it on the way.
+	Tu peux la changer en route.
 You can lock the phone now. The night goes on with the screen off.
 	Tu peux verrouiller le téléphone maintenant. La nuit continue écran éteint.
-You can mark the crossings on your usual ways. No chase begins near them. Settings has the map for it.
-	Tu peux marquer les carrefours de tes itinéraires habituels. Aucune poursuite ne commence près d’eux. La carte pour cela se trouve dans les réglages.
 You can set it yourself. Otherwise it is the middle of the public advice for your age.
 	Tu peux le fixer toi-même. Sinon, c’est le milieu des recommandations officielles pour ton âge.
 You cheered
@@ -14052,8 +13406,6 @@ You get no more news about it.
 	Tu n’auras plus d’actualités à ce sujet.
 You get up at
 	Tu te lèves à
-You got away
-	Tu leur as échappé
 You got faster from one to the next.
 	Tu as accéléré de l’une à l’autre.
 You got more out of each heartbeat in the second half than in the first.
@@ -14076,22 +13428,10 @@ You have been on your feet since the morning, and the hut is not far now.
 	Tu marches depuis ce matin, et le refuge n’est plus très loin.
 You have been slower here lately.
 	Ces derniers temps, ton allure ici a baissé.
-You have enough for one piece of work.
-	Tu as de quoi faire un chantier.
-You have enough for {1} pieces of work.
-	Tu as de quoi faire {1} chantiers.
-You have finished every mission.
-	Tu as terminé toutes les missions.
 You have no result for this yet.
 	Tu n’as pas encore de résultat pour ça.
 You have no segments yet.
 	Tu n’as pas encore de segments.
-You have read it all
-	Tu as tout lu
-You have run all of it.
-	Tu as couru toute l’histoire.
-You have run “{1}”, and the others do not know it yet. Share the run, and all can hear what happened.
-	Tu as couru « {1} », et les autres ne le savent pas encore. Partage ta course, et tous pourront entendre ce qui s’est passé.
 You have trained today. What follows is only if you want more.
 	Tu as déjà fait une séance aujourd’hui. La suite, c’est seulement si tu en veux plus.
 You have {1} active minutes in seven days. 150 are advised.
@@ -14126,16 +13466,12 @@ You put your shoes under the bed. They will not be needed before the morning.
 	Tu ranges tes chaussures sous le lit. Tu n’en auras pas besoin avant le matin.
 You race {1} here: {2}.
 	Ici, tu te mesures à {1} : {2}.
-You ran it
-	Tu l’as courue
 You run often, but without any strength training. Ten minutes for legs and core, twice a week, are enough to begin with.
 	Tu cours souvent, mais sans aucun renforcement musculaire. Dix minutes pour les jambes et le gainage, deux fois par semaine, suffisent pour commencer.
 You see and hear on the way whether you are ahead of it.
 	En route, tu vois et entends si tu es en avance sur lui.
 You see those who show you their week. Yours is not sent.
 	Tu vois les personnes qui te montrent leur semaine. La tienne n’est pas envoyée.
-You set out {1}.
-	Tu as pris la route {1}.
 You sit down. The chair takes your back, then your shoulders, then your head.
 	Tu t’assieds. Le fauteuil accueille ton dos, puis tes épaules, puis ta tête.
 You slept less than you need for a while. Half an hour earlier for a few nights helps more than one long morning at the weekend.
@@ -14184,8 +13520,6 @@ Your activities and values on one page to look at on a computer or to put on a s
 	Tes activités et tes valeurs sur une page, à regarder sur un ordinateur ou à mettre sur ton propre serveur. Les notes, le journal et ton cycle n’y sont pas.
 Your activities stay. The sessions that are still planned go.
 	Tes activités restent. Les séances encore prévues disparaissent.
-Your answer
-	Ta réponse
 Your area {1}
 	Ta zone {1}
 Your arms run too.
@@ -14358,10 +13692,6 @@ Your maximum heart rate is needed. Enter it below, or your year of birth in the 
 	Il manque ta fréquence cardiaque maximale. Saisis-la ci-dessous, ou ton année de naissance dans les réglages.
 Your message
 	Ton message
-Your mission
-	Ta mission
-Your missions
-	Tes missions
 Your month of sleep
 	Ton mois de sommeil
 Your months
@@ -14376,8 +13706,6 @@ Your name, places and routes are never given out.
 	Ton nom, tes lieux et tes parcours ne sont jamais transmis.
 Your navigation app gets the place
 	Ton appli de navigation reçoit le lieu
-Your next mission
-	Ta prochaine mission
 Your nights begin at very different times. Pick a time that works on most days, and keep the time to get up at the weekend too.
 	Tes nuits commencent à des heures très différentes. Choisis une heure qui convient la plupart des jours, et lève-toi aussi à la même heure le week-end.
 Your number is mostly from the night and from a tracker, theirs from a rest by day and from an ECG. Healthy people differ by a factor of three and more, so a place beside this mean says nothing about your health. Your own weeks tell more.
@@ -14402,10 +13730,6 @@ Your own goal.
 	Ton propre objectif.
 Your own limits
 	Tes propres limites
-Your own mission
-	Ta propre mission
-Your own music now. The story goes on by itself.
-	Maintenant, ta propre musique. L’histoire continue d’elle-même.
 Your own notes about your mood
 	Tes propres notes sur ton humeur
 Your own rhythm
@@ -14470,8 +13794,6 @@ Your step in cm
 	Ton pas en cm
 Your step in inches
 	Ton pas en pouces
-Your steps are enough. It opens tomorrow.
-	Tes pas suffisent. Elle s’ouvre demain.
 Your steps move you through made-up country
 	Tes pas te font traverser un pays imaginaire
 Your steps show it, but you did not record it. The distance is an estimate.
@@ -14536,14 +13858,8 @@ Zoom in
 	Zoom avant
 Zoom out
 	Zoom arrière
-a choice has two texts in quotes
-	un choix a deux textes entre guillemets
-a codex page
-	une page du codex
 a day
 	par jour
-a drill is an exercise and how many times, 1 to 100
-	un drill, c’est un exercice et un nombre de fois, de 1 à 100
 a file on this device
 	un fichier sur cet appareil
 a half marathon
@@ -14554,16 +13870,10 @@ a minute
 	/min
 a month
 	par mois
-a pause lasts 0.1 to 30 seconds
-	une pause dure de 0.1 à 30 secondes
 a power in watts
 	une puissance en watts
-a scene is at start, 1% to 99%, or end
-	une scène se place à start, de 1% à 99%, ou à end
 a sensor worn for 14 days is needed. {1}% of that time is there.
 	il faut un capteur porté pendant 14 jours. {1} % de ce temps est disponible.
-a series has a short name of small letters, digits and dashes
-	une série a un nom court fait de petites lettres, de chiffres et de tirets
 a single file is too large
 	un des fichiers est trop gros
 a snore: 8 dB above the quiet of the room, with at least 45 % of the power between 60 and 800 Hz
@@ -14604,20 +13914,12 @@ activity was here already
 	activité était déjà là
 added up
 	au total
-after chase comes "win"
-	après chase vient « win »
-after choice comes "a"
-	après choice vient « a »
 ahead
 	devant
 ai advice
 	ia conseil
 all your activities
 	toutes tes activités
-an exercise
-	un exercice
-an item
-	un objet
 and
 	et
 and add the tracker.
@@ -14756,8 +14058,6 @@ eat calories meal barcode nutrition
 	manger calories repas code-barres nutrition
 edit change wrong
 	modifier changer faux erreur
-effort is easy, steady or hard
-	l’effort est easy, steady ou hard
 energy not known
 	énergie inconnue
 enter it in the profile.
@@ -14842,8 +14142,6 @@ gained
 	pris
 generate custom sentence
 	générer créer personnalisé phrase composer
-give ITEM 1 to 20
-	give OBJET 1 à 20
 glass
 	verre
 go straight on
@@ -14902,14 +14200,10 @@ internet network privacy tracking
 	internet réseau confidentialité pistage
 it
 	ça
-it does not feel safe yet
-	on ne s’y sent pas encore en sécurité
 it ends too early
 	il se termine trop tôt
 it has too many steps
 	elle a trop d’étapes
-it is a gloomy place just now
-	l’endroit est trop triste en ce moment
 it is not given, so the middle of both formulas is used.
 	il n’est pas indiqué, donc c’est le milieu des deux formules qui est utilisé.
 it is not known for last night.
@@ -15038,10 +14332,6 @@ minutes and seconds
 	minutes et secondes
 missing empty readiness dash
 	manque vide disponibilité tiret
-mission
-	mission
-missions
-	missions
 ml per kg and minute
 	ml par kg et par minute
 mmHg
@@ -15050,8 +14340,6 @@ month
 	mois
 months
 	mois
-more steps open it
-	pas de plus pour l’ouvrir
 most {1}
 	plus grande valeur, {1}
 never
@@ -15160,8 +14448,6 @@ on average.
 	en moyenne.
 on average. The advice is at most 30.
 	en moyenne. Il est conseillé de ne pas dépasser 30.
-on each side
-	de chaque côté
 on {1}
 	le {1}
 on {1}: {2}
@@ -15258,8 +14544,6 @@ run
 	course
 runs
 	courses
-scenes must come in the order of the run
-	les scènes doivent suivre l’ordre de la course
 seated climb
 	montée assise
 second
@@ -15294,8 +14578,6 @@ small roots and stones
 	petites racines et petites pierres
 so far
 	jusqu’ici
-solved
-	résolu
 south
 	sud
 south-east
@@ -15340,8 +14622,6 @@ the data could not be opened
 	impossible d’ouvrir les données
 the day before yesterday
 	avant-hier
-the days are written like 12-30 to 01-06, the month first
-	les jours s’écrivent comme 12-30 to 01-06, le mois d’abord
 the days that are here
 	les jours présents ici
 the device
@@ -15352,10 +14632,6 @@ the file is too large
 	le fichier est trop gros
 the first days of three periods are needed.
 	il faut les premiers jours de trois périodes de règles.
-the first line is "mission" and an id
-	la première ligne est « mission » et un identifiant
-the first scene must be at the start
-	la première scène doit être au début
 the food service answered with {1}.
 	le service alimentaire a répondu {1}.
 the header has a wrong length
@@ -15370,8 +14646,6 @@ the last 7 days
 	les 7 derniers jours
 the last period in the calendar is more than four months ago.
 	les dernières règles du calendrier remontent à plus de quatre mois.
-the last scene must be at the end
-	la dernière scène doit être à la fin
 the last {1} {2}
 	les {1} {2} jusqu’à aujourd’hui
 the list of the archive does not fit its size
@@ -15388,8 +14662,6 @@ the next visit
 	la prochaine consultation
 the same
 	identique
-the scene is empty
-	la scène est vide
 the server answered with something else
 	le serveur a répondu autre chose
 the server does not answer
@@ -15400,16 +14672,12 @@ the source tells only when the night began and ended.
 	la source dit seulement quand la nuit a commencé et fini.
 the sprint begins
 	le sprint commence
-the title is missing
-	le titre manque
 the week from {1}
 	la semaine du {1}
 the {1} in one activity
 	{1}, en une seule activité
 the {1} with the {2}
 	{1} avec : {2}
-there are not enough beds
-	il n’y a pas assez de lits
 there is first aid
 	il y a un poste de secours
 there is food
@@ -15418,16 +14686,12 @@ there is no Paceborne server at this address
 	il n’y a pas de serveur Paceborne à cette adresse
 there is no forecast during a pregnancy.
 	il n’y a pas de prévision pendant une grossesse.
-there is no scene
-	il n’y a aucune scène
 there is no value for last night.
 	il n’y a pas de valeur pour la nuit dernière.
 there is no value for this day.
 	il n’y a pas de valeur pour ce jour.
 there is none for this day, so steps and the kind of sport decide.
 	il n’y en a pas pour ce jour, donc les pas et le type de sport décident.
-there is not enough to eat
-	il n’y a pas assez à manger
 there is water
 	il y a de l’eau
 they are not known, so only rest and exercises count.
@@ -15436,8 +14700,6 @@ they came in long blocks, so nobody knows how fast you walked.
 	ils sont arrivés par longs blocs, donc on ne sait pas à quelle vitesse tu as marché.
 thing
 	objet
-things
-	objets
 this month
 	ce mois-ci
 this person uses the app now
@@ -15642,8 +14904,6 @@ your {1}
 	{1} de {2} ans : {3} ms en moyenne, avec un écart type de {4} ms.
 {1} ahead
 	{1} d’avance
-{1} ahead of them. Hold {2} {3} or quicker.
-	{1} d’avance. Tiens {2} {3} ou plus vite.
 {1} ahead of {2}
 	{1} d’avance sur {2}
 {1} along the way
@@ -15692,8 +14952,6 @@ your {1}
 	{1} {1|vient|viennent}
 {1} common foods are on this device. What you eat often shows up here.
 	{1} aliments courants sont sur cet appareil. Ce que tu manges souvent apparaît ici.
-{1} crossings. Touch one to remove it, or the map to mark another one.
-	{1} carrefours. Touches-en un pour le retirer, ou la carte pour en marquer un autre.
 {1} days
 	{1} {1|jour|jours}
 {1} days a week are free, so the plan uses these.
@@ -15732,10 +14990,6 @@ your {1}
 	{1} te suit
 {1} foods do not say. It is more than this.
 	{1} aliments ne le précisent pas. C’est plus que cela.
-{1} for {2}
-	{1} pour {2}
-{1} found
-	{1} {1|trouvé|trouvés}
 {1} free and {2} working nights of the last eight weeks are known. {3} and {4} are needed.
 	Sur les huit dernières semaines, on connaît {1} {1|nuit|nuits} de jours libres et {2} {2|nuit|nuits} avant un jour de travail. Il en faut {3} et {4}.
 {1} from the start to the end
@@ -15766,8 +15020,6 @@ your {1}
 	{1} heures
 {1} in
 	{1} en
-{1} in a row
-	{1} à la suite
 {1} in an average week
 	{1} sur une semaine moyenne
 {1} in one day
@@ -15784,8 +15036,6 @@ your {1}
 	{1} en {2}.
 {1} instead, chosen by you. The time stays the same.
 	À la place, tu as choisi : {1}. La durée reste la même.
-{1} is clear
-	{1} : terrain déblayé
 {1} is due on {2}.
 	{1} : l’échéance est le {2}.
 {1} is enough for {2} more days.
@@ -15794,8 +15044,6 @@ your {1}
 	{1} : introuvable dans la bibliothèque.
 {1} is now among your routes.
 	{1} est maintenant dans tes parcours.
-{1} is on this device.
-	Sur cet appareil : {1}.
 {1} is saved.
 	Enregistré : {1}.
 {1} is used up today.
@@ -15828,8 +15076,6 @@ your {1}
 	{1} de moins que le mois précédent.
 {1} lines could not be read for certain and are left out.
 	{1} lignes n’ont pas pu être lues avec certitude et sont laissées de côté.
-{1} lines have no voice on this device and stay silent.
-	{1} phrases n’ont pas de voix sur cet appareil et restent muettes.
 {1} long
 	Longueur : {1}
 {1} loop
@@ -15862,8 +15108,6 @@ your {1}
 	Puissance sur {1} min
 {1} min {2}
 	{1} min, {2}
-{1} min · {2}
-	{1} min · {2}
 {1} min, {2}
 	{1} min, {2}
 {1} minutes before you set off
@@ -15892,8 +15136,6 @@ your {1}
 	{1} {1|minute|minutes} de plus par jour, et tu atteins ce qui est recommandé. Une marche où tu respires plus vite suffit.
 {1} more need gear. Tick what you have.
 	{1} {1|autre demande|autres demandent} du matériel. Coche ce que tu as.
-{1} more people
-	{1} personnes de plus
 {1} more than in the month before.
 	{1} de plus que le mois précédent.
 {1} must be between {2} and {3} {4}.
@@ -15944,8 +15186,6 @@ your {1}
 	{1} sur {2} m, comptés à la main.
 {1} of {2} min
 	{1} sur {2} min
-{1} of {2} pages
-	{1} pages sur {2}
 {1} of {2} places
 	{1} places sur {2}
 {1} on 1 day.
@@ -15970,8 +15210,6 @@ your {1}
 	{1} {1|paire|paires} de nuits consécutives {1|est connue|sont connues}, il en faut {2}.
 {1} people
 	{1} personnes
-{1} people live here
-	{1} personnes vivent ici
 {1} per cent done
 	{1} pour cent effectués
 {1} percent
@@ -15982,10 +15220,6 @@ your {1}
 	{1} images n’ont pas pu être lues.
 {1} points to level {2}
 	{1} {1|point|points} avant le niveau {2}
-{1} ran it, and so did you
-	{1} l’a courue, et toi aussi
-{1} ran it. Hear what happened
-	{1} l’a courue. Écoute ce qui s’est passé
 {1} records
 	{1} {1|entrée|entrées}
 {1} records added
@@ -15998,8 +15232,6 @@ your {1}
 	{1} {1|tour|tours}
 {1} route
 	Parcours de {1}
-{1} routes
-	{1} parcours
 {1} routes were added.
 	{1} parcours ajoutés.
 {1} run
@@ -16034,8 +15266,6 @@ your {1}
 	{1} pas par minute
 {1} steps are about {2}.
 	{1} pas font environ {2}.
-{1} steps to part {2}
-	{1} {1|pas|pas} avant la partie {2}
 {1} s{2}{3}
 	{1} s{2}{3}
 {1} take part
@@ -16112,8 +15342,6 @@ your {1}
 	{1} {1|séance ajoutée|séances ajoutées}
 {1} workouts, the last one {2}
 	{1} {1|séance|séances}, la dernière : {2}
-{1} would come, but {2}.
-	Il viendrait {1:low}, mais {2}.
 {1} wrote
 	{1} a écrit
 {1} yd
@@ -16140,8 +15368,6 @@ your {1}
 	{1} {2} en moyenne
 {1} {2} or more
 	{1} {2} ou plus
-{1} {2} s
-	{1} {2} s
 {1} {2} weeks, {3} days a week.
 	{1} {2} semaines, {3} {3|jour|jours} par semaine.
 {1} {2}{3} in a row
@@ -16188,8 +15414,6 @@ your {1}
 	{1}, de {2} à {3} {4}
 {1}, measured
 	{1}, mesure
-{1}, mission {2}
-	{1}, mission {2}
 {1}, my way
 	{1}, à ma façon
 {1}, own food
@@ -16278,10 +15502,6 @@ your {1}
 	{1} : supprimé.
 {1}: outside your usual range for two days or more. Often that means little.
 	{1} : hors de ta plage habituelle depuis deux jours ou plus. Souvent, cela ne veut pas dire grand-chose.
-{1}: the story spreads over the workout, without chases.
-	{1} : l’histoire se répartit sur la séance, sans poursuites.
-{1}: work done
-	{1} : travaux terminés
 {1}: {2} days in a row. There is still time today, and a day off is fine too.
 	{1} : {2} jours d’affilée. Il reste du temps aujourd’hui, et un jour de repos, c’est bien aussi.
 {1}: {2} done, and all of it is safe.
@@ -16314,9 +15534,3 @@ your {1}
 	· {1} de dénivelé
 Éclair or cream puff
 	Éclair ou chou à la crème
-“{1}” begins soon. Your own music until then.
-	« {1} » commence bientôt. D’ici là, ta propre musique.
-“{1}” has a mistake: {2}.
-	« {1} » contient une erreur : {2}.
-“{1}” is already part of the app.
-	« {1} » fait déjà partie de l’appli.

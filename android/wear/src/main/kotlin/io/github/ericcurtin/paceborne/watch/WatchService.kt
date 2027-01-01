@@ -157,7 +157,6 @@ class WatchService : Service(), SensorEventListener, Link.Out {
 
     private fun buzz(kind: String) {
         val times = when (kind) {
-            "!alarm" -> longArrayOf(0, 200, 100, 200, 100, 400)
             "!long" -> longArrayOf(0, 450)
             else -> longArrayOf(0, 120)
         }

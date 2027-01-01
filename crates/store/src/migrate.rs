@@ -27,6 +27,15 @@ macro_rules! mark {
     };
 }
 
+/// Activities without the notes that versions up to 0.1.133 kept with them.
+macro_rules! plain {
+    () => {
+        "UPDATE main.activity SET json = json_remove(json, '$.extra.mission', '$.extra.more_missions')
+         WHERE json_type(json, '$.extra.mission') IS NOT NULL OR json_type(json, '$.extra.more_missions') IS NOT NULL;"
+    };
+}
+pub(crate) const PLAIN: &str = plain!();
+
 const STEPS: &[&str] = &[
     "
     CREATE TABLE kv (key TEXT PRIMARY KEY, json TEXT NOT NULL) WITHOUT ROWID;
@@ -155,6 +164,14 @@ const STEPS: &[&str] = &[
         mark!("reading_set", "UPDATE ON reading WHEN 1", "reading", "new.kind || ' ' || (new.start_ms / 86400000)"),
         mark!("reading_gone", "DELETE ON reading WHEN 1", "reading", "old.kind || ' ' || (old.start_ms / 86400000)"),
     ),
+    // Every device does this by itself, so it is no change to send.
+    concat!(
+        "INSERT INTO quiet VALUES (1);
+         DELETE FROM kv WHERE key IN ('story', 'own-missions', 'crossings');
+         DELETE FROM change WHERE what = 'kv' AND key IN ('story', 'own-missions', 'crossings');",
+        plain!(),
+        "DELETE FROM quiet;"
+    ),
 ];
 
 fn version(db: &Connection) -> Result<usize> {
@@ -182,6 +199,7 @@ pub fn run(db: &mut Connection) -> Result {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use paceborne_core::Sport;
 
     #[test]
     fn an_older_file_keeps_its_data() {
@@ -193,6 +211,65 @@ mod tests {
         run(&mut db).unwrap();
         let count = |table: &str| db.query_row(&format!("SELECT count(*) FROM {table}"), [], |r| r.get::<_, i64>(0));
         assert_eq!((count("kv").unwrap(), count("entry").unwrap(), count("item").unwrap()), (1, 0, 0));
+    }
+
+    /// A database as version 0.1.133 left it, with a run that had two missions.
+    pub(crate) fn before_134(file: &std::path::Path) {
+        let db = Connection::open(file).unwrap();
+        STEPS[..6].iter().for_each(|step| db.execute_batch(step).unwrap());
+        db.pragma_update(None, "user_version", 6).unwrap();
+        let run = r#"{"id":"m","sport":"run","name":"Over the bridge","start_ms":1000,"offset_min":60,
+            "summary":{"meters":5012.25,"elapsed_s":1810.5,"moving_s":1790.25,"avg_heart":151.5,"steps":4710},
+            "extra":{"mission":{"mission":"s01m01","finished":true},"more_missions":[{"mission":"s01m02"}],"tags":["x"]}}"#;
+        db.execute("INSERT INTO activity (id, start_ms, sport, json) VALUES ('m', 1000, 'run', ?1)", [run]).unwrap();
+        let points = paceborne_core::track::pack(&[paceborne_core::Point { heart: Some(150), ..Default::default() }]);
+        db.execute("INSERT INTO track VALUES ('m', ?1)", [points]).unwrap();
+        db.execute_batch(
+            r#"INSERT INTO kv VALUES ('story', '{"missions":{"s01m01":{"times":1}},"caught":2}'), ('own-missions', '[]'),
+                 ('profile', '{"name":"Robin","chase":{"on":true},"radio_after":true,"minds_traffic":true}');
+               UPDATE change SET at_ms = 5, sent = 1;"#,
+        )
+        .unwrap();
+    }
+
+    pub(crate) fn is_a_plain_run(store: &crate::Store) {
+        let all = store.activities().unwrap();
+        let a = &all[0];
+        assert_eq!((all.len(), a.name.as_str(), a.sport, a.start_ms), (1, "Over the bridge", Sport::Run, 1000));
+        let sum = &a.summary;
+        assert_eq!((sum.meters, sum.elapsed_s, sum.moving_s), (5012.25, 1810.5, 1790.25));
+        assert_eq!((sum.avg_heart, sum.steps), (Some(151.5), Some(4710)));
+        assert_eq!(a.extra.keys().collect::<Vec<_>>(), ["tags"]);
+        assert_eq!(store.points("m").unwrap()[0].heart, Some(150));
+        let count = |sql: &str| store.connection().query_row(sql, [], |r| r.get::<_, i64>(0)).unwrap();
+        assert_eq!(count("SELECT count(*) FROM kv WHERE key IN ('story', 'own-missions', 'crossings')"), 0);
+    }
+
+    #[test]
+    fn runs_of_an_older_version_stay_as_they_were() {
+        let dir = std::env::temp_dir().join(format!("paceborne-before-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join("old.db");
+        before_134(&file);
+
+        // The update.
+        let home = dir.join("home");
+        std::fs::create_dir_all(&home).unwrap();
+        std::fs::copy(&file, home.join(crate::FILE)).unwrap();
+        let store = crate::Store::open(&home).unwrap();
+        is_a_plain_run(&store);
+        assert_eq!(store.profile().unwrap().name, "Robin");
+        let unsent = "SELECT count(*) FROM change WHERE sent = 0 OR at_ms != 5";
+        assert_eq!(store.connection().query_row(unsent, [], |r| r.get::<_, i64>(0)).unwrap(), 0);
+
+        // What another device sends that was not updated.
+        let mut other = crate::Store::in_memory().unwrap();
+        other.take_changes(&file, "a", "b", 10).unwrap();
+        is_a_plain_run(&other);
+        assert_eq!(other.profile().unwrap().name, "Robin");
+        drop(store);
+        std::fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

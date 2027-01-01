@@ -6,7 +6,7 @@ use chrono::{DateTime, Datelike as _, Days, FixedOffset, Local, NaiveDate, TimeZ
 use dioxus::{core::spawn_forever, prelude::*};
 use paceborne_core::{Activity, Sport};
 use paceborne_health::Day;
-use paceborne_store::{profile::Theme, Profile, Store, StoryProgress};
+use paceborne_store::{profile::Theme, Profile, Store};
 use paceborne_tracker::link::now_ms;
 use paceborne_tracker::{link::Link, Status};
 use paceborne_words::{meant, say, t, Dated};
@@ -23,17 +23,11 @@ use std::{
 pub enum Screen {
     Today,
     Train,
-    Story,
     Health,
-    /// Choose what to record. A mission can be chosen already.
-    Start(Option<String>),
+    /// Choose what to record.
+    Start,
     Live,
     Activity(String),
-    Mission(String),
-    Base,
-    Codex,
-    /// A short series of missions, by its id.
-    Series(String),
     Settings,
     /// Everybody who uses the app on this device.
     People,
@@ -66,32 +60,26 @@ pub enum Screen {
     NewActivity,
     Bin,
     Gear,
-    Voices,
     /// Music for the whole run.
     Music,
     Map(crate::screens::maps::Page),
     Daily(crate::screens::daily::Page),
     Friends(crate::screens::friends::Page),
     Workouts(crate::screens::workouts::Page),
-    Builder(crate::screens::builder::Page),
 }
 
 impl Screen {
-    pub const TABS: [Screen; 4] = [Screen::Today, Screen::Train, Screen::Story, Screen::Health];
+    pub const TABS: [Screen; 4] =
+        [Screen::Today, Screen::Train, Screen::Map(crate::screens::maps::Page::Routes), Screen::Health];
 
     pub fn name(&self) -> &'static str {
         match self {
             Screen::Today => meant("Today (first page)"),
             Screen::Train => "Train",
-            Screen::Story => "Story",
             Screen::Health => "Health",
-            Screen::Start(_) => "Start",
+            Screen::Start => "Start",
             Screen::Live => "Recording",
             Screen::Activity(_) => "Activity",
-            Screen::Mission(_) => "Mission",
-            Screen::Base => "Harrow Light",
-            Screen::Codex => "Codex",
-            Screen::Series(_) => "series",
             Screen::Settings => "Settings",
             Screen::People => "People on this device",
             Screen::About => "About",
@@ -115,13 +103,11 @@ impl Screen {
             Screen::NewActivity => "add",
             Screen::Bin => "deleted",
             Screen::Gear => "gear",
-            Screen::Voices => "voices",
             Screen::Music => "music",
             Screen::Map(page) => page.name(),
             Screen::Daily(page) => page.name(),
             Screen::Friends(page) => page.name(),
             Screen::Workouts(page) => page.name(),
-            Screen::Builder(_) => "builder",
         }
     }
 
@@ -129,12 +115,9 @@ impl Screen {
         Some(match name {
             "today" => Screen::Today,
             "train" => Screen::Train,
-            "story" => Screen::Story,
             "health" => Screen::Health,
-            "start" => Screen::Start(None),
+            "start" => Screen::Start,
             "live" => Screen::Live,
-            "base" => Screen::Base,
-            "codex" => Screen::Codex,
             "settings" => Screen::Settings,
             "people" => Screen::People,
             "about" => Screen::About,
@@ -153,15 +136,8 @@ impl Screen {
             "add" => Screen::NewActivity,
             "deleted" => Screen::Bin,
             "gear" => Screen::Gear,
-            "voices" => Screen::Voices,
             "music" => Screen::Music,
             _ => {
-                if let Some(id) = name.strip_prefix("mission:") {
-                    return Some(Screen::Mission(id.into()));
-                }
-                if let Some(id) = name.strip_prefix("series:") {
-                    return Some(Screen::Series(id.into()));
-                }
                 if let Some(id) = name.strip_prefix("activity:") {
                     return Some(Screen::Activity(id.into()));
                 }
@@ -185,9 +161,6 @@ impl Screen {
                 }
                 if let Some(page) = name.strip_prefix("daily:") {
                     return crate::screens::daily::Page::from_name(page).map(Screen::Daily);
-                }
-                if let Some(page) = name.strip_prefix("builder:") {
-                    return Some(Screen::Builder(crate::screens::builder::Page::from_name(page)));
                 }
                 if let Some(page) = name.strip_prefix("workouts:") {
                     return Some(Screen::Workouts(crate::screens::workouts::Page::from_name(page)));
@@ -217,7 +190,6 @@ pub struct Toast {
 pub struct App {
     pub profile: Signal<Profile>,
     pub activities: Signal<Vec<Activity>>,
-    pub story: Signal<StoryProgress>,
     /// The open screens; the first is a tab.
     pub path: Signal<Vec<Screen>>,
     /// The run of the moment, or nothing.
@@ -239,7 +211,8 @@ pub struct App {
     pub sample: Signal<bool>,
     pub days: Signal<BTreeMap<NaiveDate, Day>>,
     pub origins: Signal<Vec<(String, i64)>>,
-    /// Counts up when the values of the days, the nights or the sources may have changed.
+    /// The number of the request whose values are here. It changes when the values of the days, the
+    /// nights or the sources may have changed.
     pub news: Signal<u32>,
     /// The number of the last request to read them again.
     turn: Signal<u32>,
@@ -337,7 +310,6 @@ struct First {
     store: Store,
     profile: Profile,
     activities: Vec<Activity>,
-    story: StoryProgress,
     origins: Vec<(String, i64)>,
     day: (NaiveDate, Day),
 }
@@ -369,7 +341,6 @@ impl First {
         let now = today();
         Ok(First {
             activities: store.activities().map_err(|e| e.to_string())?,
-            story: store.story().map_err(|e| e.to_string())?,
             origins: store.origins_since(midnight(now - Days::new(3))).unwrap_or_default(),
             day: (now, read_day(&store, now, &profile.origins)),
             dir,
@@ -417,7 +388,7 @@ impl App {
     /// Takes the data as it was read while the window was made.
     pub fn create(options: &Options) -> Result<App, String> {
         let first = First::take(options)?;
-        let First { dir, store, profile, activities, story, origins, day } = first;
+        let First { dir, store, profile, activities, origins, day } = first;
         // "activity:newest" is for tests and pictures, where the number is not known before.
         let newest = activities.first().map_or("", |a| a.id.as_str());
         let screen = options.screen.as_deref().and_then(|s| Screen::from_name(&s.replace("newest", newest)));
@@ -429,7 +400,6 @@ impl App {
         }
         let app = App {
             activities: Signal::new(activities),
-            story: Signal::new(story),
             profile: Signal::new(profile),
             path: Signal::new(path),
             live: Signal::new(None),
@@ -494,7 +464,7 @@ impl App {
         let mut path = self.path.peek().clone();
         path.pop();
         // Nobody who has finished wants to go back to the start.
-        while matches!(path.last(), Some(Screen::Start(_))) {
+        while path.last() == Some(&Screen::Start) {
             path.pop();
         }
         if path.is_empty() {
@@ -556,13 +526,6 @@ impl App {
         }
     }
 
-    pub fn set_story(mut self, change: impl FnOnce(&mut StoryProgress)) {
-        change(&mut self.story.write());
-        if self.store().borrow().put("story", &*self.story.peek()).is_err() {
-            self.warn("The change could not be saved. Is the storage full?");
-        }
-    }
-
     /// Does something with the data away from the screen. Only the made-up data, which is in memory, is used in place.
     pub async fn aside<T: Send + 'static>(self, work: impl FnOnce(&mut Store) -> T + Send + 'static) -> Option<T> {
         if *self.sample.peek() {
@@ -601,12 +564,9 @@ impl App {
     pub fn reload(mut self) {
         let store = self.store();
         let store = store.borrow();
-        if let (Ok(activities), Ok(story), Ok(profile)) = (store.activities(), store.story(), store.profile()) {
+        if let (Ok(activities), Ok(profile)) = (store.activities(), store.profile()) {
             if *self.activities.peek() != activities {
                 self.activities.set(activities);
-            }
-            if *self.story.peek() != story {
-                self.story.set(story);
             }
             if *self.profile.peek() != profile {
                 self.profile.set(profile);
@@ -628,7 +588,7 @@ impl App {
             if *self.turn.peek() == turn {
                 self.origins.set(origins);
                 self.days.set(days);
-                *self.news.write() += 1;
+                self.news.set(turn);
             }
         });
     }
@@ -781,9 +741,8 @@ mod tests {
         for name in [
             "today",
             "settings",
-            "voices",
             "music",
-            "mission:s01m01",
+            "map:routes",
             "kind:steps",
             "connect",
             "daily:stress",

@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Challenges, and the week of friends side by side.
 
-use super::{open, season, use_ask, view, Face, Friends, Page, Tell};
+use super::{open, use_ask, view, Face, Friends, Page, Tell};
 use crate::{
     model::{midnight, today, week_of, App},
     screens::training::state::Training,
     ui::{
-        counted,
         icons::{Glyph, Icon},
         parts::{Empty, Head, Row, Segments, Sheet},
     },
@@ -19,7 +18,6 @@ use paceborne_core::{
 };
 use paceborne_health::Kind;
 use paceborne_social::*;
-use paceborne_story::library::{library, SEASONS};
 use paceborne_words::{rsx, say, Dated};
 
 /// People in order, each with a value in words. A press opens what counted, or the person.
@@ -50,7 +48,7 @@ pub fn Board(places: Vec<(Place, String)>) -> Element {
     }
 }
 
-const AIMS: [(Aim, &str); 9] = [
+const AIMS: [(Aim, &str); 8] = [
     (Aim::MostDistance, "The most distance"),
     (Aim::MostTime, "The most time"),
     (Aim::MostAscent, "The most metres up"),
@@ -59,7 +57,6 @@ const AIMS: [(Aim, &str); 9] = [
     (Aim::Longest, "The longest activity"),
     (Aim::Fastest, "The fastest over a distance"),
     (Aim::Together, "A distance for all together"),
-    (Aim::Season, "A season of the story, run by all together"),
 ];
 
 fn aim_name(aim: Aim) -> &'static str {
@@ -72,7 +69,6 @@ fn value(aim: Aim, v: f64, units: Units) -> String {
         Aim::MostTime => duration(v),
         Aim::MostAscent => units.height(v),
         Aim::MostActivities => count(v as i64),
-        Aim::Season => counted(v as usize, "mission", "missions"),
         Aim::MostEffort => count(v.round() as i64),
         Aim::Fastest => clock(v),
     }
@@ -141,10 +137,10 @@ pub fn ChallengesPage() -> Element {
     };
     let list = match view(got) {
         Err(wait) => wait,
-        Ok(all) if all.is_empty() => rsx! {
+        Ok(Known(all)) if all.is_empty() => rsx! {
             Empty { icon: Icon::Flame, title: "No challenges", text: "The most distance in a month, the fastest 5 km, or a goal for all together.", button { class: "button", onclick: start, "Start a challenge" } }
         },
-        Ok(all) => rsx! {
+        Ok(Known(all)) => rsx! {
             div { class: "rows",
                 for c in all {
                     {
@@ -208,8 +204,7 @@ fn OneChallenge(id: String) -> Element {
                 }
             }
             div {
-                div { class: "section-head", h2 { if c.aim == Aim::Season { "Who ran them" } else { "Order" } } span { if c.people == 1 { "1 takes part" } else { "{c.people} take part" } } }
-                if c.aim == Aim::Season { season::Telling { challenge: c.clone() } }
+                div { class: "section-head", h2 { "Order" } span { if c.people == 1 { "1 takes part" } else { "{c.people} take part" } } }
                 Board { places: places.into_iter().map(|p| { let v = value(c.aim, p.value, units); (p, v) }).collect::<Vec<_>>() }
                 p { class: "fine", "Only activities that are shared with you count here, so others may see another order." }
             }
@@ -238,7 +233,6 @@ fn NewChallenge() -> Element {
     let mut from = use_signal(|| today().to_string());
     let mut to = use_signal(|| (today() + Days::new(29)).to_string());
     let mut way = use_signal(String::new);
-    let mut season = use_signal(|| 1u32);
     let mut seen = use_signal(|| Seen::Followers);
     let mut wrong = use_signal(String::new);
     let club = CLUB.read().clone();
@@ -262,11 +256,6 @@ fn NewChallenge() -> Element {
             sports: sports.peek().clone(),
             meters: meters.filter(|_| aim == Aim::Fastest),
             goal: meters.filter(|_| aim == Aim::Together),
-            missions: if aim == Aim::Season {
-                library().season(*season.peek()).map(|m| m.id.clone()).collect()
-            } else {
-                Vec::new()
-            },
             from_ms: midnight(first),
             to_ms: midnight(last + Days::new(1)),
             seen: if CLUB.peek().is_some() { Seen::Me } else { *seen.peek() },
@@ -313,14 +302,6 @@ fn NewChallenge() -> Element {
             }
             if matches!(chosen, Aim::Fastest | Aim::Together) {
                 label { class: "field", span { "Distance, {units.long_name()}" } input { inputmode: "decimal", initial_value: "{way}", oninput: move |e| way.set(e.value()) } }
-            }
-            if chosen == Aim::Season {
-                label { class: "field", span { "Season" }
-                    select { onchange: move |e| if let Ok(n) = e.value().parse() { season.set(n) },
-                        for (i, name) in SEASONS.iter().enumerate() { option { key: "{i}", value: "{i + 1}", selected: i as u32 + 1 == *season.read(), "{i + 1}. {name}" } }
-                    }
-                }
-                p { class: "fine", "Each mission has to be run once, by anybody who takes part. The others can hear or read it afterwards." }
             }
             div { class: "field", span { "Sports. None chosen means every one." }
                 div { class: "chips",

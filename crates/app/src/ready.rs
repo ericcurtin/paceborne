@@ -4,14 +4,14 @@
 
 use crate::{
     model::App,
-    voices::{fetch, Trouble, SILENT},
+    net::{download, KeepError, Trouble, SILENT},
     ways::{courses, Book, Saved},
 };
 use dioxus::prelude::*;
-use paceborne_audio::shelf::{take, KeepError};
 use paceborne_words::say;
+use ring::digest::{Context, SHA256};
 use serde::Deserialize;
-use std::io::Read as _;
+use std::io::{Read, Write};
 
 const LIST: &str = "routes.toml";
 
@@ -99,6 +99,32 @@ fn open(ready: &Ready, bytes: &[u8]) -> Result<Saved, Fault> {
     Ok(route)
 }
 
+/// Reads a download to its end. It is only right with the size and the sum that were expected.
+fn take(from: &mut dyn Read, to: &mut dyn Write, expected: u64, sha256: &str) -> Result<(), KeepError> {
+    let (mut sum, mut size, mut buffer) = (Context::new(&SHA256), 0, vec![0; 64 << 10]);
+    loop {
+        let n = match from.read(&mut buffer) {
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+            other => other?,
+        };
+        if n == 0 {
+            break;
+        }
+        size += n as u64;
+        if size > expected {
+            return Err(KeepError::Damaged);
+        }
+        sum.update(&buffer[..n]);
+        to.write_all(&buffer[..n])?;
+    }
+    let found: String = sum.finish().as_ref().iter().map(|b| format!("{b:02x}")).collect();
+    if size == expected && found == sha256 {
+        Ok(())
+    } else {
+        Err(KeepError::Damaged)
+    }
+}
+
 /// A thread of its own: a dead connection can hold it for long, and nobody waits for it then.
 async fn apart<T: Send + 'static>(work: impl FnOnce() -> Result<T, Trouble> + Send + 'static) -> Result<T, Fault> {
     let (send, done) = tokio::sync::oneshot::channel();
@@ -120,7 +146,7 @@ pub fn look(mut shown: Shown) {
     dioxus::core::spawn_forever(async move {
         let text = apart(|| {
             let mut text = vec![];
-            fetch(&url(LIST), |from| Ok(from.take(MOST).read_to_end(&mut text).map(drop)?))?;
+            download(&url(LIST), |from| Ok(from.take(MOST).read_to_end(&mut text).map(drop)?))?;
             Ok(text)
         });
         let found = text.await.and_then(|text| read(&text));
@@ -139,7 +165,7 @@ pub fn get(app: App, book: Book, mut shown: Shown, ready: Ready) {
         let wanted = ready.clone();
         let bytes = apart(move || {
             let mut bytes = vec![];
-            fetch(&url(&wanted.file), |from| take(from, &mut bytes, wanted.size, &wanted.sha256, &mut |_| true))?;
+            download(&url(&wanted.file), |from| take(from, &mut bytes, wanted.size, &wanted.sha256))?;
             Ok(bytes)
         });
         let route = bytes.await.and_then(|bytes| open(&ready, &bytes));
@@ -195,15 +221,28 @@ mod tests {
         assert_eq!(open(&ready, b"not a route"), Err(Fault::Damaged));
     }
 
+    #[test]
+    fn keeps_only_what_is_right() {
+        let sum = "7692c3ad3540bb803c020b3aee66cd8887123234ea0c6e7143c0add73ff431ed";
+        let keep = |from: &[u8], size| {
+            let mut to = vec![];
+            take(&mut &from[..], &mut to, size, sum).is_ok_and(|()| to == from)
+        };
+        assert!(keep(b"one", 3));
+        for (bad, size) in [(&b"onx"[..], 3), (b"on", 3), (b"on", 2), (b"one more", 3), (b"one", 4)] {
+            assert!(!keep(bad, size), "{bad:?}");
+        }
+    }
+
     /// Needs the network: `cargo test -p paceborne-app --lib -- --ignored the_list_of_the`.
     #[test]
     #[ignore = "loads all ready routes"]
     fn the_list_of_the_release_is_right() {
         let mut text = vec![];
-        fetch(&url(LIST), |from| Ok(from.read_to_end(&mut text).map(drop)?)).unwrap();
+        download(&url(LIST), |from| Ok(from.read_to_end(&mut text).map(drop)?)).unwrap();
         for ready in read(&text).unwrap() {
             let mut bytes = vec![];
-            fetch(&url(&ready.file), |from| take(from, &mut bytes, ready.size, &ready.sha256, &mut |_| true)).unwrap();
+            download(&url(&ready.file), |from| take(from, &mut bytes, ready.size, &ready.sha256)).unwrap();
             let route = open(&ready, &bytes).unwrap();
             assert!((route.course.meters() / 1000.0 - ready.km).abs() < 0.1, "{}", ready.name);
             assert!((route.up.unwrap_or(0.0) - ready.climb).abs() < 10.0, "{} {:?}", ready.name, route.up);

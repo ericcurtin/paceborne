@@ -260,7 +260,7 @@ impl Round<'_> {
     }
 }
 
-/// Begins with it on this device. With files of other devices there, the settings and the story of
+/// Begins with it on this device. With files of other devices there, the settings of
 /// those count, and the password has to be theirs. An error leaves it switched off.
 pub fn begin(store: &mut Store, work: &Path, place: &mut dyn Place, state: State, now_ms: i64) -> Result<Went> {
     begin_with(store, work, place, state, now_ms, COST)

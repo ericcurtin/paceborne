@@ -15,12 +15,10 @@ pub enum Part {
     Diary,
     /// Medicines and records.
     Medical,
-    Story,
 }
 
 impl Part {
-    pub const ALL: [Part; 6] =
-        [Part::Activities, Part::Photos, Part::Measured, Part::Diary, Part::Medical, Part::Story];
+    pub const ALL: [Part; 5] = [Part::Activities, Part::Photos, Part::Measured, Part::Diary, Part::Medical];
 
     pub fn name(self) -> &'static str {
         match self {
@@ -29,7 +27,6 @@ impl Part {
             Part::Measured => "Values from trackers and other apps",
             Part::Diary => "The diary",
             Part::Medical => "Medicines and records",
-            Part::Story => "Progress in the story",
         }
     }
 
@@ -44,7 +41,6 @@ impl Part {
             Part::Medical => {
                 "The list of medicines, vaccinations, results and other records, heart traces and notices of the watch"
             }
-            Part::Story => "Missions done, supplies and the base. Your own missions stay",
         }
     }
 }
@@ -89,7 +85,6 @@ impl Store {
             Part::Medical => {
                 count(db, "SELECT count(*) FROM item WHERE kind IN ('medicine', 'record', 'rhythm', 'trace')")
             }
-            Part::Story => Ok(self.story()?.missions.len() as u64),
         }
     }
 
@@ -108,7 +103,6 @@ impl Store {
             Part::Medical => {
                 tx.execute("DELETE FROM item WHERE kind IN (?1, ?2, ?3, ?4)", params_from_iter(MEDICAL))?;
             }
-            Part::Story => tx.execute_batch("DELETE FROM kv WHERE key = 'story';")?,
         }
         tx.execute("DELETE FROM kv WHERE key = ?1", [crate::PAST])?;
         tx.execute(crate::sync::ANEW, [])?;
@@ -116,7 +110,7 @@ impl Store {
         self.tidy()
     }
 
-    /// How many things of a part lie in a span. Medicines and the story belong to no time: `None`.
+    /// How many things of a part lie in a span. Medicines belong to no time: `None`.
     pub fn count_between(&self, part: Part, span: &Span) -> Result<Option<u64>> {
         let times = [span.from_ms, span.to_ms];
         let count =
@@ -137,7 +131,7 @@ impl Store {
                     r.get::<_, i64>(0)
                 })?
                 .unsigned_abs(),
-            Part::Medical | Part::Story => return Ok(None),
+            Part::Medical => return Ok(None),
         }))
     }
 
@@ -169,7 +163,7 @@ impl Store {
                 Part::Diary => {
                     tx.execute("DELETE FROM entry WHERE day BETWEEN ?1 AND ?2", [&span.first, &span.last])?;
                 }
-                Part::Medical | Part::Story => {}
+                Part::Medical => {}
             }
         }
         tx.execute("DELETE FROM kv WHERE key = ?1", [crate::PAST])?;
@@ -264,9 +258,9 @@ mod tests {
         store.put("workout-open", &None::<u8>).unwrap();
         let span = Span { from_ms: 10 * DAY, to_ms: 12 * DAY, first: "1970-01-11".into(), last: "1970-01-12".into() };
         let counts = |store: &Store| Part::ALL.map(|p| store.count_between(p, &span).unwrap());
-        assert_eq!(counts(&store), [Some(3), Some(0), Some(2), Some(2), None, None]);
+        assert_eq!(counts(&store), [Some(3), Some(0), Some(2), Some(2), None]);
         store.forget_between(&[Part::Activities, Part::Diary], &span).unwrap();
-        assert_eq!(counts(&store), [Some(0), Some(0), Some(2), Some(0), None, None]);
+        assert_eq!(counts(&store), [Some(0), Some(0), Some(2), Some(0), None]);
         assert_eq!([Part::Activities, Part::Diary, Part::Measured].map(|p| store.count(p).unwrap()), [3, 2, 4]);
         let tracks: i64 = store.db.query_row("SELECT count(*) FROM track", [], |r| r.get(0)).unwrap();
         assert_eq!(tracks, 2);

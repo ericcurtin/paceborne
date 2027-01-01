@@ -137,7 +137,7 @@ pub struct Activity {
     pub hidden: bool,
     pub summary: Summary,
     pub laps: Vec<Lap>,
-    /// Kept as it is: what the story, a workout or an import adds.
+    /// Kept as it is: what a workout or an import adds.
     pub extra: serde_json::Map<String, serde_json::Value>,
 }
 

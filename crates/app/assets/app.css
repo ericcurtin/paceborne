@@ -316,27 +316,9 @@ table.plain th small { display: block; font-weight: 400; }
 .toast.bad { background: var(--bad); color: #fff; }
 :root[data-theme="dark"] .toast.bad { color: #2b0906; }
 
-/* Story */
-.scene { position: relative; overflow: hidden; border-radius: 24px; background: linear-gradient(168deg, #1b2a3d 0%, #24405a 46%, #5c6470 74%, #b3835a 100%); color: #fff; padding: 1.25rem; min-height: 17rem; display: flex; flex-direction: column; gap: .5rem; text-align: left; width: 100%; }
-.scene svg.view { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.scene > *:not(svg) { position: relative; }
-.scene h2 { font-size: 1.5rem; text-shadow: 0 1px 4px rgb(0 0 0 / .35); }
-.scene h2, .scene p { max-width: min(26rem, 68%); }
-.scene p { color: rgb(255 255 255 / .92); text-shadow: 0 1px 3px rgb(0 0 0 / .45); }
-.scene .over { color: rgb(255 255 255 / .86); }
-.scene .actions { margin-top: auto; }
-.mission-number { width: 2.5rem; height: 2.5rem; border-radius: 13px; display: grid; place-items: center; background: var(--sunk); font-weight: 640; flex: none; }
-.mission-number.done { background: var(--move); color: var(--card); }
-.mission-number.next { background: var(--lamp); color: var(--lamp-ink); }
-.row.locked { color: var(--soft); }
+/* Text to read */
 .prose { user-select: text; -webkit-user-select: text; display: flex; flex-direction: column; gap: .75rem; line-height: 1.55; }
 .prose p { white-space: pre-line; }
-.items { display: flex; flex-wrap: wrap; gap: .5rem; }
-.item { background: var(--sunk); border-radius: 11px; padding: .375rem .75rem; font-size: .9375rem; }
-.item.short { color: var(--bad); }
-.needs { display: grid; gap: .625rem; margin: .5rem 0; }
-.needs > div { display: grid; grid-template-columns: 4.5rem 1fr 2.5rem; align-items: center; gap: .75rem; }
-.needs b { text-align: right; font-variant-numeric: tabular-nums; }
 
 /* The shortest way to a recording */
 .start-row { display: flex; flex-wrap: wrap; gap: .625rem; }
@@ -373,30 +355,15 @@ table.plain th small { display: block; font-weight: 400; }
 .live-cell .value { font-size: clamp(1.875rem, 9.5vw, 3rem); font-weight: 660; letter-spacing: -.035em; line-height: 1.1; }
 .live-cell .name { color: var(--soft); font-size: .875rem; }
 .live-cell.heart .value { color: var(--heart); }
-.live-story { background: var(--card); border-radius: 20px; padding: 1rem; display: flex; flex-direction: column; gap: .625rem; }
-.live-figure { display: flex; justify-content: center; }
-.live-story header { display: flex; align-items: center; min-height: 2.75rem; gap: .75rem; font-size: .875rem; color: var(--soft); }
-.live-story header b { color: var(--ink); font-weight: 600; }
-.live-story header :last-child { margin-left: auto; }
-/* As high as five lines, so that nothing below it moves while people talk. */
+.live-part { background: var(--card); border-radius: 20px; padding: 1rem; display: flex; flex-direction: column; gap: .625rem; }
 /* Over the top line, so that nothing moves. */
 .heard { position: fixed; z-index: 4; top: calc(var(--top) + .5rem); left: 1rem; right: 1rem; max-width: 34rem; margin: 0 auto; padding: .75rem 1.125rem; border-radius: 16px; background: var(--ink); color: var(--page); font-size: 1.0625rem; font-weight: 560; line-height: 1.35; box-shadow: 0 8px 30px rgb(0 0 0 / .25); pointer-events: none; animation: up .2s ease-out; }
-.caption { height: 8.625rem; overflow-y: auto; font-size: 1.0625rem; line-height: 1.4; }
-.caption b { display: block; font-size: .8125rem; color: var(--lamp-text); font-weight: 640; }
 .music-strip { background: var(--card); border-radius: 20px; padding: .5rem .75rem .5rem 1rem; display: flex; align-items: center; gap: .625rem; }
 .music-strip b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9375rem; }
 .live-notes { display: flex; flex-wrap: wrap; gap: .375rem; min-height: 2rem; }
 .live-notes .note { font-size: .875rem; font-weight: 550; background: var(--sunk); border-radius: 10px; padding: .3125rem .625rem; }
 .live-notes.own { justify-content: center; }
 .live-notes.own .note { font-size: 1.0625rem; background: var(--card); padding: .5rem .875rem; }
-.chase { background: var(--bad); color: #fff; border-radius: 20px; padding: 1rem; display: flex; flex-direction: column; gap: .5rem; }
-:root[data-theme="dark"] .chase { background: #a93a32; }
-.chase h2 { font-size: 1.375rem; display: flex; justify-content: space-between; }
-.chase .track { position: relative; height: 1.375rem; border-radius: .6875rem; background: rgb(255 255 255 / .22); }
-.chase .track i { position: absolute; top: 0; bottom: 0; left: 0; border-radius: inherit; background: #fff; transition: width 1s linear; }
-.choice { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .625rem; }
-.choice .button { min-height: 4.5rem; }
-.choice p { grid-column: 1 / -1; }
 .live-bottom { position: sticky; bottom: 0; background: var(--page); padding-bottom: calc(.375rem + var(--bottom)); }
 /* A route or a segment needs room, and the map under them should still be seen. */
 @media (orientation: portrait) {
@@ -516,7 +483,7 @@ table.plain th small { display: block; font-weight: 400; }
   .live-controls .main { width: 5rem; height: 5rem; }
   .live-controls .side { width: 4rem; height: 4rem; }
 }
-/* A low window of a computer: the numbers on the left and the story on the right, so that the buttons cover neither. */
+/* A low window of a computer: the numbers on the left and the rest on the right, so that the buttons cover neither. */
 @media (min-width: 52rem) and (min-height: 30.01rem) and (max-height: 56rem) {
   .is-live .screen, .is-live .sample { max-width: 62rem; }
   .live-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }

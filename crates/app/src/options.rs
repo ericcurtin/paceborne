@@ -2,7 +2,7 @@
 use paceborne_store::profile::Theme;
 use std::path::PathBuf;
 
-pub const HELP: &str = "Paceborne: health, activity and story running in one private app
+pub const HELP: &str = "Paceborne: health, activity and training in one private app
 
 Usage: paceborne [options]
 
@@ -10,7 +10,7 @@ Usage: paceborne [options]
   --tour             With --sample: show the app by itself, for the demo videos.
   --server ADDRESS   With --sample: use this server, and fill it with made-up friends when it is empty.
   --code CODE        The code of an empty server, from its log.
-  --screen NAME      Open on one screen, such as today, train, story, health, live or settings.
+  --screen NAME      Open on one screen, such as today, train, routes, health, live or settings.
   --theme NAME       Use light or dark for this run.
   --language CODE    Use this language for this run, such as en.
   --size WxH         Window size, such as 1440x900, or full.
@@ -99,9 +99,9 @@ mod tests {
 
     #[test]
     fn reads_arguments() {
-        let text = "--sample --size 393x895 --theme dark --screen story --unknown";
+        let text = "--sample --size 393x895 --theme dark --screen train --unknown";
         let o = Options::parse(text.split(' ').map(str::to_string));
         assert!(o.sample);
-        assert_eq!((o.size, o.theme, o.screen.as_deref()), (Some((393.0, 895.0)), Some(Theme::Dark), Some("story")));
+        assert_eq!((o.size, o.theme, o.screen.as_deref()), (Some((393.0, 895.0)), Some(Theme::Dark), Some("train")));
     }
 }

@@ -112,7 +112,6 @@ pub fn Recording() -> Element {
                                 Headset::Lap => "One press ends the lap, two pause the recording or let it go on. Your music player does not get the button meanwhile.",
                                 Headset::Pause => "One press pauses the recording or lets it go on, two end the lap. Your music player does not get the button meanwhile.",
                             }
-                            " When the story asks you to choose, one press is the first answer and two are the second."
                         }
                     }
                 }

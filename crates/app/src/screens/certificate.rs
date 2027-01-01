@@ -11,7 +11,6 @@ use crate::{
 };
 use dioxus::prelude::*;
 use paceborne_core::{sport::Rate, units::clock, Activity, Units};
-use paceborne_story::{director::Outcome, Kind, Mission};
 use paceborne_train::insight::official;
 use paceborne_words::{chosen, rsx, say, t, value, Dated};
 use std::fmt::Write as _;
@@ -37,18 +36,12 @@ border-bottom:1px solid #1d3a4a;margin:0 auto;padding:0 1.5rem .4rem;min-width:m
 .time{font-size:4rem;line-height:1;font-variant-numeric:tabular-nums}dl{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 2.5rem;margin:0}\
 dt{font-size:.95rem;color:#4b5560}dd{margin:0;font-size:1.3rem;font-variant-numeric:tabular-nums}.small{font-size:.95rem;color:#4b5560}";
 
-/// The mission that was heard to its end in this activity.
-fn told(app: App, a: &Activity) -> Option<Mission> {
-    let outcome: Outcome = serde_json::from_value(a.extra.get("mission")?.clone()).ok()?;
-    super::builder::find(app, &outcome.mission).filter(|_| outcome.finished)
+/// There is a certificate for a race.
+pub fn earned(a: &Activity) -> bool {
+    a.summary.meters > 0.0 && a.race
 }
 
-/// There is a certificate for a race on the road, and for one of the story.
-pub fn earned(app: App, a: &Activity) -> bool {
-    a.summary.meters > 0.0 && (a.race || told(app, a).is_some_and(|m| m.kind == Kind::Race))
-}
-
-fn page(a: &Activity, name: &str, told: Option<&str>, units: Units) -> String {
+fn page(a: &Activity, name: &str, units: Units) -> String {
     let (meters, seconds) = official(a).unwrap_or((a.summary.meters, a.summary.elapsed_s));
     let sport = a.sport;
     let did = match sport {
@@ -81,11 +74,7 @@ fn page(a: &Activity, name: &str, told: Option<&str>, units: Units) -> String {
     if let Some(up) = a.summary.ascent.filter(|u| *u >= 10.0) {
         fact("Climbed", units.height(up));
     }
-    out += "</dl><p class=\"small\">";
-    if let Some(told) = told {
-        out += &escape(&say!("With \u{201c}{told}\u{201d} for company, and somebody from the Line at every bend."));
-    }
-    out + "</p></main></body></html>"
+    out + "</dl></main></body></html>"
 }
 
 #[component]
@@ -93,14 +82,13 @@ pub fn CertificatePage(id: String) -> Element {
     let app = use_context::<App>();
     let units = app.profile.read().units;
     let mut name = use_signal(|| app.profile.peek().name.clone());
-    let Some(a) = app.activity(&id).filter(|a| earned(app, a)) else {
+    let Some(a) = app.activity(&id).filter(earned) else {
         return rsx! {
             Head { title: "Certificate" }
             Empty { icon: Icon::Info, title: "No race here", text: "It was deleted, or it is not marked as a race." }
         };
     };
-    let told = told(app, &a).map(|m| m.title);
-    let text = page(&a, &name.read(), told.as_deref(), units);
+    let text = page(&a, &name.read(), units);
     rsx! {
         Head { title: "Certificate", sub: a.title() }
         label { class: "field", span { "Name on it" }
@@ -124,10 +112,10 @@ mod tests {
         let summary = Summary { meters: 10_120.0, elapsed_s: 3010.0, ..Summary::default() };
         let mut a =
             Activity { name: "Quay & <b>".into(), sport: Sport::Run, race: true, summary, ..Activity::default() };
-        let own = page(&a, "Ada", None, Units::Metric);
+        let own = page(&a, "Ada", Units::Metric);
         assert!(own.contains("Quay &amp; &lt;b&gt;") && own.contains(">50:10<") && own.contains(">Ada<"), "{own}");
         a.extra.insert(OFFICIAL.into(), serde_json::json!([10_000.0, 2990.0]));
-        let text = page(&a, "Ada", Some("The Long Letter"), Units::Metric);
-        assert!(text.contains(">49:50<") && text.contains("The Long Letter") && !text.contains("50:10"), "{text}");
+        let text = page(&a, "Ada", Units::Metric);
+        assert!(text.contains(">49:50<") && !text.contains("50:10"), "{text}");
     }
 }

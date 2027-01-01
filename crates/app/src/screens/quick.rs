@@ -46,7 +46,7 @@ pub fn Go() -> Element {
                 Glyph { icon: sport_icon(sport), size: 28 }
                 span { "Start" small { "{sport.name()}" } }
             }
-            button { class: "button second start-other", onclick: move |_| app.open(Screen::Start(None)), "Choose" }
+            button { class: "button second start-other", onclick: move |_| app.open(Screen::Start), "Choose" }
         }
     }
 }
@@ -122,7 +122,7 @@ pub fn use_place(app: App) {
         let _ = (app.asked.read(), app.phone.read());
         let sport = app.profile.read().last_sport;
         let quick = app.starting.read().is_some() && run::uses_gps(app, sport);
-        let page = *app.seeking.read() && matches!(app.screen(), Screen::Start(_));
+        let page = *app.seeking.read() && matches!(app.screen(), Screen::Start);
         (quick || page) && *app.awake.read() && !*app.sample.read() && system::has(system::LOCATION)
     });
     let mut on = use_signal(|| false);

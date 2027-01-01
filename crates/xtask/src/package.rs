@@ -13,7 +13,7 @@ use std::{
     process::Command,
 };
 
-const SUMMARY: &str = "Health, activity and story running in one private app";
+const SUMMARY: &str = "Health and activity in one private app";
 
 pub fn package(target: &str) -> Result<Vec<PathBuf>> {
     match target {
@@ -148,7 +148,7 @@ fn deb(program: &Path) -> Result<PathBuf> {
     let arch = if ARCH == "aarch64" { "arm64" } else { "amd64" };
     let size = fs::metadata(program).map_or(0, |m| m.len() / 1024);
     let control = format!(
-        "Package: paceborne\nVersion: {}\nArchitecture: {arch}\nMaintainer: The Paceborne authors <noreply@github.com>\nInstalled-Size: {size}\nDepends: libwebkit2gtk-4.1-0, libgtk-3-0t64 | libgtk-3-0, libssl3t64 | libssl3, libasound2t64 | libasound2, libdbus-1-3, libc6 (>= 2.35)\nSection: misc\nPriority: optional\nHomepage: {}\nDescription: {SUMMARY}\n Records runs, walks and rides, follows sleep and health, and turns a run into a story.\n All data stays on this computer.\n",
+        "Package: paceborne\nVersion: {}\nArchitecture: {arch}\nMaintainer: The Paceborne authors <noreply@github.com>\nInstalled-Size: {size}\nDepends: libwebkit2gtk-4.1-0, libgtk-3-0t64 | libgtk-3-0, libssl3t64 | libssl3, libasound2t64 | libasound2, libdbus-1-3, libc6 (>= 2.35)\nSection: misc\nPriority: optional\nHomepage: {}\nDescription: {SUMMARY}\n Records runs, walks and rides and follows sleep and health.\n All data stays on this computer.\n",
         version(),
         env!("CARGO_PKG_REPOSITORY"),
     );

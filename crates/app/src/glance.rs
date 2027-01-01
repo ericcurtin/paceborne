@@ -6,7 +6,6 @@ use crate::{
     model::{midnight, today, week_of, App},
     screens::{
         daily::data::{now, Daily},
-        story::next_mission,
         today::active_week,
         training::Training,
     },
@@ -42,7 +41,6 @@ pub struct Glance {
     pub week: String,
     pub week_part: u32,
     pub session: Option<Next>,
-    pub mission: Option<Next>,
     /// The last sport, for the start button.
     pub sport: String,
     /// The one of the app, for what is written without it.
@@ -152,11 +150,6 @@ fn of(app: App, daily: Daily, training: Training) -> Glance {
         text: say!("Today, {}", duration(s.minutes * 60.0)),
         open: format!("training:session:{}", s.id),
     });
-    out.mission = next_mission(&app.story.read()).map(|(m, _)| Next {
-        title: m.title.clone(),
-        text: say!("Mission, {} min", m.minutes),
-        open: format!("mission:{}", m.id),
-    });
     if profile.lock {
         out = out.hide();
     }
@@ -188,15 +181,7 @@ fn again(store: &Store, old: Glance) -> Option<Glance> {
         // Yesterday's readiness and session say nothing about today.
         let week = (week_of(old.day) == week_of(now)).then_some((old.week, old.week_part));
         let (week, week_part) = week.unwrap_or((say!("0 of {} min", profile.goals.active_minutes_week), 0));
-        Glance {
-            day: now,
-            week,
-            week_part,
-            mission: old.mission,
-            sport: old.sport,
-            language: old.language,
-            ..Glance::default()
-        }
+        Glance { day: now, week, week_part, sport: old.sport, language: old.language, ..Glance::default() }
     };
     if profile.lock {
         return Some(new.hide());

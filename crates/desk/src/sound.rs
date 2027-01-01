@@ -117,7 +117,7 @@ impl Sound {
 }
 
 /// Opens the device until all is told. `play` gives how long a device lasted that was lost, and
-/// nothing at the end. Without a loudspeaker the story keeps its pace unheard: `rest` lets a while
+/// nothing at the end. Without a loudspeaker all keeps its pace unheard: `rest` lets a while
 /// go by and says whether more is to come.
 fn until_told(mut play: impl FnMut() -> Option<Duration>, mut rest: impl FnMut() -> bool) {
     let mut failed = 0;

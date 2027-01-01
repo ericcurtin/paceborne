@@ -89,7 +89,7 @@ const PARTS: [(&str, &[Answer]); 5] = [
 /// The name of a screen as somebody else may write it, or one of these pages.
 fn screen(name: &str) -> Option<Screen> {
     Some(match name {
-        "start" => Screen::Start(None),
+        "start" => Screen::Start,
         "add" => Screen::NewActivity,
         "deleted" => Screen::Bin,
         "connect" => Screen::Connect,

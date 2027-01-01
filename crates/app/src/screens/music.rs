@@ -11,13 +11,15 @@ use crate::{
         parts::{Head, Segments, Stepper, Switch},
         pictures,
     },
-    voices::is_in_use,
 };
 use dioxus::prelude::*;
 use paceborne_audio::{songs, Playing, RATES, USUAL};
 use paceborne_session::Music;
 use paceborne_store::profile::Headset;
-use paceborne_tracker::link::{Ask, MusicAsk};
+use paceborne_tracker::{
+    link::{Ask, MusicAsk},
+    Host,
+};
 use paceborne_words::{rsx, say};
 use std::path::{Path, PathBuf};
 
@@ -127,7 +129,7 @@ fn Files(mixed: bool) -> Element {
         let dir = app.dir();
         tokio::task::spawn_blocking(move || files(&dir)).await.unwrap_or_default()
     });
-    let used = is_in_use(app);
+    let used = run::is_on(&app.live.read()) || Host::is_waiting(&app.dir());
     let add = move |_| async move {
         let picked = pictures::sounds().await;
         if picked.is_empty() {

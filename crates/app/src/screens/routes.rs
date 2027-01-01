@@ -12,7 +12,7 @@ use crate::{
         charts::{Line, RouteShape},
         icons::{Glyph, Icon},
         map::{use_chart, Drawn, Layers, Tap},
-        parts::{Empty, Head, Row, Segments, Sheet, Stat, Stepper, Switch},
+        parts::{Empty, Head, Row, Segments, Sheet, Stat, Stepper, Switch, TabHead},
     },
     ways::{self, Saved, Wish},
 };
@@ -39,7 +39,7 @@ pub fn Routes() -> Element {
     let mut order: Vec<&Saved> = routes.iter().collect();
     order.sort_by_key(|r| !r.starred);
     rsx! {
-        Head { title: "Routes" }
+        TabHead { title: "Routes" }
         div { class: "actions",
             button { class: "button", onclick: move |_| app.open(Screen::Map(Page::Plan(None))), Glyph { icon: Icon::Plus, size: 20 } "Plan a route" }
             button { class: "button second", onclick: move |_| app.open(Screen::Map(Page::Round)), Glyph { icon: Icon::Loop, size: 20 } "Suggest a loop" }
@@ -82,21 +82,6 @@ fn RouteRow(route: Saved) -> Element {
             if route.starred { span { class: "tone-lamp", "aria-label": "Starred", Glyph { icon: Icon::Star, size: 18 } } }
             Glyph { icon: Icon::Next, size: 18 }
         }
-    }
-}
-
-/// The way to the routes from other screens.
-#[component]
-pub fn RoutesRow() -> Element {
-    let app = use_context::<App>();
-    let atlas = use_context::<Atlas>();
-    let text = match atlas.book.routes.read().len() {
-        0 => "Plan one, or get a loop suggested".to_string(),
-        1 => "One route".into(),
-        n => say!("{n} routes"),
-    };
-    rsx! {
-        Row { icon: Icon::Route, title: "Routes", text, onclick: move |()| app.open(Screen::Map(Page::Routes)) }
     }
 }
 
@@ -256,7 +241,7 @@ pub fn RoutePage(id: String) -> Element {
             if let Some(sport) = sport {
                 app.set(|p| p.last_sport = sport);
             }
-            app.open(Screen::Start(None));
+            app.open(Screen::Start);
         }
     };
     let change = route.clone();

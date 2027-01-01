@@ -31,8 +31,6 @@ pub enum What {
     Calm,
     /// Sets of guided workouts.
     Sets,
-    /// Missions of the story.
-    Missions,
     /// The next ones come from the activities.
     Activities,
     Meters,
@@ -41,7 +39,7 @@ pub enum What {
 }
 
 impl What {
-    pub const ALL: [What; 15] = [
+    pub const ALL: [What; 14] = [
         What::Steps,
         What::Distance,
         What::Floors,
@@ -52,7 +50,6 @@ impl What {
         What::Water,
         What::Calm,
         What::Sets,
-        What::Missions,
         What::Activities,
         What::Meters,
         What::Minutes,
@@ -71,7 +68,6 @@ impl What {
             What::Water => "Water",
             What::Calm => "Calm minutes",
             What::Sets => "Sets",
-            What::Missions => "Missions",
             What::Activities => "Activities",
             What::Meters => "Distance of activities",
             What::Minutes => "Time of activities",
@@ -86,7 +82,7 @@ impl What {
 
     /// Things that only come whole.
     pub fn is_counted(self) -> bool {
-        matches!(self, What::Activities | What::Missions | What::Sets | What::Floors | What::Hours)
+        matches!(self, What::Activities | What::Sets | What::Floors | What::Hours)
     }
 
     /// The amount with its unit.
@@ -106,7 +102,6 @@ impl What {
             What::Sleep | What::Minutes => units::duration(value * 60.0),
             What::Water => say!("{:.1} l", value / 1000.0),
             What::Sets => many("set", "sets"),
-            What::Missions => many("mission", "missions"),
             What::Activities => many("activity", "activities"),
             What::Ascent => units.height(value),
         }

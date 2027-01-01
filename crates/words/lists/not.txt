@@ -10,7 +10,7 @@
 %d.%m.%Y %H:%M:%S
 %m/%d/%Y %H:%M:%S
 %m/%d/%y %H:%M:%S
-('profile', 'story', 'athlete', 'training', 'daily', 'tags', 'segments', 'routes', 'own-workouts', 'own-missions', 'crossings', 'hidden-places')
+('profile', 'athlete', 'training', 'daily', 'tags', 'segments', 'routes', 'own-workouts', 'hidden-places')
 /map/fly/{1}/{2}/{3}/{4}
 /map/fly/{1}/{2}/{3}/{4}/{5}/{6}
 404 Not Found
@@ -83,7 +83,6 @@ Garmin
 Generic
 Global ETOPO1 terrain data: U.S. National Oceanic and Atmospheric Administration
 Hammerhead
-Health, activity and story running
 HeartRateBpm
 How did I sleep last week?
 How many steps did I walk this month?
@@ -171,7 +170,7 @@ OpenFreeMap
 OpenStreetMap
 Paceborne is installed, but it needs the Microsoft Edge WebView2 Runtime, which this computer does not have.\n\nOpen the page of Microsoft to download it?
 Paceborne was removed.
-Paceborne: health, activity and story running in one private app\n\nUsage: paceborne [options]\n\n  --sample           Start with a made-up person. Nothing is saved.\n  --tour             With --sample: show the app by itself, for the demo videos.\n  --server ADDRESS   With --sample: use this server, and fill it with made-up friends when it is empty.\n  --code CODE        The code of an empty server, from its log.\n  --screen NAME      Open on one screen, such as today, train, story, health, live or settings.\n  --theme NAME       Use light or dark for this run.\n  --language CODE    Use this language for this run, such as en.\n  --size WxH         Window size, such as 1440x900, or full.\n  --data-dir PATH    Keep data in this folder.\n  --version          Print the version.\n  --help             Print this help.
+Paceborne: health, activity and training in one private app\n\nUsage: paceborne [options]\n\n  --sample           Start with a made-up person. Nothing is saved.\n  --tour             With --sample: show the app by itself, for the demo videos.\n  --server ADDRESS   With --sample: use this server, and fill it with made-up friends when it is empty.\n  --code CODE        The code of an empty server, from its log.\n  --screen NAME      Open on one screen, such as today, train, routes, health, live or settings.\n  --theme NAME       Use light or dark for this run.\n  --language CODE    Use this language for this run, such as en.\n  --size WxH         Window size, such as 1440x900, or full.\n  --data-dir PATH    Keep data in this folder.\n  --version          Print the version.\n  --help             Print this help.
 Page
 Pages
 PointType
@@ -200,10 +199,8 @@ Say clearly what should change, without softening it, and stay polite.
 Sharp Left
 Sharp Right
 Sigma
-Slack Water
 Slight Left
 Slight Right
-Somebody Answers
 Stages
 StartTime
 Steps and active minutes of each day.
@@ -213,9 +210,7 @@ Summit
 Suunto
 Tacx
 Terrain Tiles
-The Boats
 The Paceborne authors
-The Standing Winter
 The app is still working out the values. Ask again in a few seconds.
 The days have to be a whole number from 1 to 366.
 The id has to be a text or a number.
@@ -242,7 +237,6 @@ VaginalBleeding
 Valley
 Values of one person, measured or entered in the app Paceborne on this device. Read only. Empty means that nothing is known, not zero. These are no medical findings.
 VersaTiles
-Voices by Hand
 WWW-Authenticate: Bearer
 Wahoo
 What do I weigh?
@@ -283,8 +277,6 @@ calories (kcal)
 calories did i eat
 card-picture broad
 card-picture tall
-chase chase-1 60\n  win\n    NUALA: You got away.\n  lose\n    NUALA: They caught up with you.\n  end
-choice way 20 "Left" "Right"\n  a\n    NUALA: Left it is.\n  b\n    NUALA: Right it is.\n  end
 creatine kinase
 daily heart rate variability summary
 daily respiratory rate summary
@@ -311,7 +303,6 @@ library runs
 max heart rate
 max speed
 max watts
-mission my-mission\ntitle My mission\nkind side\nminutes 20\nsummary What it is about, in one or two sentences.\n\nscene start\n  sfx radio-on\n  NUALA: Courier? Are you there?\n\nscene 50%\n  NUALA: That is half of the way.\n\nscene end\n  NUALA: Welcome back.
 mountain bik
 move minutes count
 moving time
@@ -355,3 +346,4 @@ white blood cell
 xMaxYMax meet
 xMidYMid slice
 © OpenStreetMap contributors
+Health, activity and training
