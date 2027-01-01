@@ -15,13 +15,13 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 508 |
+| done | 509 |
 | partial | 10 |
 | planned | 2 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
-| **total** | **560** |
+| **total** | **561** |
 
 Nothing in Paceborne costs money.
 
