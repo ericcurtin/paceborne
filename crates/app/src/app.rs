@@ -377,6 +377,9 @@ async fn listen(
         if event.back.is_some() {
             app.back();
         }
+        if let Some(button) = event.player {
+            document::eval(&format!("window.player?.({})", serde_json::json!(button)));
+        }
         if let Some(name) = event.open {
             // A tap on the notification of a run that was cut off lets it go on.
             if name == "live" && run::is_waiting(app) {

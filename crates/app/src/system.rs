@@ -135,6 +135,8 @@ pub struct Event {
     /// Back was pressed while the app had said that it is inside a page.
     pub back: Option<bool>,
     pub resumed: Option<bool>,
+    /// A button of the player outside of the app.
+    pub player: Option<String>,
     pub device: Option<Found>,
     pub scan_failed: Option<i32>,
     pub meter: Option<Meter>,
@@ -230,6 +232,17 @@ pub fn ask(what: Value) -> Value {
 /// Keeps the screen on while something runs.
 pub fn awake(on: bool) {
     ask(serde_json::json!({ "do": "awake", "on": on }));
+}
+
+/// Shows the system what the page plays, so that it goes on in the dark and has buttons on the lock
+/// screen. A press comes back as an event and is for `window.player` of the page.
+pub fn plays(title: &str, text: &str, on: bool, more: bool) {
+    ask(json!({ "do": "play", "what": { "title": title, "text": text, "on": on, "more": more } }));
+}
+
+/// The page is done with playing.
+pub fn silent() {
+    ask(json!({ "do": "play" }));
 }
 
 pub fn act(what: &str) {

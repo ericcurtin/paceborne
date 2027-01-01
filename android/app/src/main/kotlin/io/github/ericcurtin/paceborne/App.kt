@@ -44,6 +44,12 @@ class App : Application() {
             },
         )
         manager.createNotificationChannel(
+            NotificationChannel(PLAY, "Listening", NotificationManager.IMPORTANCE_LOW).apply {
+                description = "Buttons for a mission or a sound that plays without a run"
+                setShowBadge(false)
+            },
+        )
+        manager.createNotificationChannel(
             NotificationChannel(CARD, "Emergency card", NotificationManager.IMPORTANCE_DEFAULT).apply {
                 description = "The card on the lock screen, when you switched it on"
                 setShowBadge(false)
@@ -60,6 +66,7 @@ class App : Application() {
         const val NIGHT = "night"
         const val WAKE = "wake"
         const val CARD = "card"
+        const val PLAY = "play"
 
         /** Copies the voices out of the package once for each version. */
         fun unpackVoices(context: Context) {

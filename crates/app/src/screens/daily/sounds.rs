@@ -6,9 +6,14 @@ use super::{
     scene::{Scene, View},
     voice,
 };
-use crate::ui::{
-    icons::{Glyph, Icon},
-    parts::{Head, Segments},
+use crate::{
+    model::App,
+    screens::listen::tell,
+    system,
+    ui::{
+        icons::{Glyph, Icon},
+        parts::{Head, Segments},
+    },
 };
 use dioxus::prelude::*;
 use std::time::Duration;
@@ -49,6 +54,7 @@ const FADE: u32 = 40;
 
 #[component]
 pub fn SoundsPage() -> Element {
+    let app = use_context::<App>();
     let mut plays = use_signal(|| None::<usize>);
     let mut end = use_signal(|| 0i64);
     let mut time = use_signal(|| 1usize);
@@ -62,18 +68,26 @@ pub fn SoundsPage() -> Element {
             let rest = (*end.peek() - now().0) / 60_000 + 1;
             if now().0 >= *end.peek() {
                 plays.set(None);
+                system::silent();
             } else if *left.peek() != rest {
                 left.set(rest);
             }
         }
     });
-    use_drop(voice::quiet);
+    let stop = || {
+        voice::quiet();
+        system::silent();
+    };
+    use_drop(stop);
     let mut start = move |i: usize| {
         let minutes = TIMES[*time.peek()];
         voice::noise(&SOUNDS[i], minutes * 60, FADE);
         end.set(now().0 + i64::from(minutes) * 60_000);
         left.set(i64::from(minutes));
         plays.set(Some(i));
+        tell(app, SOUNDS[i].name, "Sounds for the night", true, false);
+        // Outside of the app there is only an end.
+        document::eval("window.player=b=>{if(b!='play')document.querySelector('.row[aria-pressed=true]')?.click()}");
     };
     let on = *plays.read();
     rsx! {
@@ -85,7 +99,7 @@ pub fn SoundsPage() -> Element {
         if let Some(i) = on { Scene { view: View::of_sound(SOUNDS[i].name), runs: true, class: "alone" } }
         div { class: "rows",
             for (i, s) in SOUNDS.iter().enumerate() {
-                button { key: "{s.name}", class: "row", "aria-pressed": "{on == Some(i)}", onclick: move |_| if *plays.peek() == Some(i) { voice::quiet(); plays.set(None); } else { start(i); },
+                button { key: "{s.name}", class: "row", "aria-pressed": "{on == Some(i)}", onclick: move |_| if *plays.peek() == Some(i) { stop(); plays.set(None); } else { start(i); },
                     span { class: "badge sleep", Glyph { icon: Icon::Voice, size: 22 } }
                     span { class: "row-text", b { "{s.name}" } span { "{s.text}" } }
                     span { class: "row-value", if on == Some(i) { "Stop" } else { "Play" } }

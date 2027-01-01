@@ -25,7 +25,7 @@ import org.json.JSONObject
 
 /** The emergency card on the lock screen, for people who help. It is there only when somebody switched it on. */
 object Emergency {
-    private const val ID = 30
+    private const val ID = 32
 
     private fun file(context: Context) = File(context.filesDir, "emergency.json")
 

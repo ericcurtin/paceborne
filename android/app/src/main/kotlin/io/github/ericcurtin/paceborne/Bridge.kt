@@ -68,6 +68,7 @@ object Bridge {
             }
             "begin", "resume" -> activity.startForegroundService(TrackService.intent(activity, what))
             "night" -> activity.startForegroundService(NightService.intent(activity, ask.getString("action")))
+            "play" -> PlayService.set(activity, ask.optJSONObject("what"))
             "phone" -> phone(activity, out)
             "battery" -> open(activity, batteryScreens(activity, ask.optString("which")))
             "app-settings" -> open(activity, listOf(details(activity)))
@@ -268,7 +269,9 @@ object Bridge {
         val uri = FileProvider.getUriForFile(activity, "${activity.packageName}.files", file)
         val send = Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM, uri)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        activity.runOnUiThread { activity.startActivity(Intent.createChooser(send, null)) }
+        // Calendars take a file that is opened, and not one that is shared.
+        val view = Intent(Intent.ACTION_VIEW).setDataAndType(uri, type).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        open(activity, listOfNotNull(view.takeIf { type == "text/calendar" }, Intent.createChooser(send, null)))
     }
 
     /** The page stays here until the print window of the system has read it. */

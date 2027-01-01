@@ -3,7 +3,7 @@
 
 use crate::{
     model::App,
-    run,
+    run, system,
     ui::icons::{Glyph, Icon},
 };
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
@@ -64,6 +64,12 @@ pub fn coach(app: App, coach: Coach) {
     });
 }
 
+/// Shows outside of the app what plays.
+pub fn tell(app: App, title: &str, text: &str, on: bool, more: bool) {
+    let (title, text) = if app.profile.peek().plain_notices { ("Paceborne", "") } else { (title, text) };
+    system::plays(title, text, on, more);
+}
+
 /// Gives a page script the address of a piece. The player on Linux now and then reads only zeros
 /// from a blob of some megabytes, so there the piece itself is the address.
 const ADDRESS: &str = "
@@ -88,7 +94,7 @@ const ONCE: &str = "
     window.sample.play();
 ";
 
-/// Plays the piece and says how it went: "ended" or "broken".
+/// Plays the piece and says what it does: "on", "off", and at last "ended" or "broken".
 const PLAY: &str = "
     const it = document.getElementById('listen');
     try {
@@ -97,6 +103,13 @@ const PLAY: &str = "
         it.src = await address(sound);
         it.onended = () => dioxus.send('ended');
         it.onerror = () => dioxus.send('broken');
+        it.onplay = () => dioxus.send('on');
+        it.onpause = () => { if (!it.ended) dioxus.send('off'); };
+        window.player = button => {
+            if (button === 'play') it.play();
+            else if (button === 'next') document.querySelector('#listen ~ .chips [aria-pressed=true] + button')?.click();
+            else it.pause();
+        };
         await it.play();
     } catch (e) {
         // Not allowed to begin by itself: the button of the player still does it.
@@ -132,6 +145,7 @@ pub fn Listen(mission: Mission, #[props(default)] only: Option<usize>) -> Elemen
     let mut work = use_signal(|| None::<Task>);
     use_drop(|| {
         WANTED.fetch_add(1, Ordering::Relaxed);
+        system::silent();
     });
     let (mut scenes, _) = listen(&mission, &run::marks(app));
     if let Some(n) = only {
@@ -152,6 +166,15 @@ pub fn Listen(mission: Mission, #[props(default)] only: Option<usize>) -> Elemen
             }
             work.set(Some(spawn(async move {
                 let (scenes, outcome) = listen(&mission, &run::marks(app));
+                let count = scenes.len();
+                let says = |n: usize, on| {
+                    let more = only.is_none() && n + 1 < count;
+                    tell(app, &mission.title, &format!("Part {} of {count}", n + 1), on, more);
+                };
+                let mut broken = move || {
+                    system::silent();
+                    now.set(Now::Broken);
+                };
                 for (n, sounds) in scenes.into_iter().enumerate().skip(from).take(only.map_or(usize::MAX, |_| 1)) {
                     now.set(Now::Making(n));
                     let turn = WANTED.fetch_add(1, Ordering::Relaxed) + 1;
@@ -160,14 +183,22 @@ pub fn Listen(mission: Mission, #[props(default)] only: Option<usize>) -> Elemen
                         record(paceborne_tracker::voices(&dir), sounds, || WANTED.load(Ordering::Relaxed) == turn)
                     };
                     let Some(piece) = tokio::task::spawn_blocking(make).await.ok().flatten() else {
-                        return now.set(Now::Broken);
+                        return broken();
                     };
                     *made() = piece;
                     now.set(Now::Playing(n));
-                    if document::eval(&with_address(PLAY)).recv::<String>().await.ok().as_deref() != Some("ended") {
-                        return now.set(Now::Broken);
+                    says(n, true);
+                    let mut player = document::eval(&with_address(PLAY));
+                    loop {
+                        match player.recv::<String>().await.as_deref() {
+                            Ok("ended") => break,
+                            Ok("on") => says(n, true),
+                            Ok("off") => says(n, false),
+                            _ => return broken(),
+                        }
                     }
                 }
+                system::silent();
                 now.set(Now::Over);
                 // What a programme leaves behind counts once. A mission is only won on a run.
                 if only.is_none() && mission.kind == Kind::Radio && !app.story.peek().is_done(&mission.id) {
