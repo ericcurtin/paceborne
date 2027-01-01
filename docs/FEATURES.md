@@ -15,8 +15,8 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 502 |
-| partial | 9 |
+| done | 504 |
+| partial | 7 |
 | planned | 9 |
 | needs a sensor | 4 |
 | needs other people | 10 |
@@ -55,7 +55,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Live elevation and climb while recording | Barometer where present, else map height data | done |  |
 | Keep the screen on | Setting | done |  |
 | Lock the live screen against touches | Hold to unlock | done |  |
-| Live values on the lock screen | Ongoing notification on Android, Live Activity on iPhone | partial | On Android the notice shows time, distance and pace on the lock screen, and the time in the status bar; the iPhone's Live Activity is built and not yet seen on a phone |
+| Live values on the lock screen | Ongoing notification on Android, Live Activity on iPhone | done | On Android the notice shows time, distance and pace on the lock screen, and the time in the status bar; the iPhone's Live Activity was seen on the lock screen and beside the camera in a simulator |
 | Phone as a second display for a watch workout | Heart rate live from our own watch app | done | The recording runs on the phone; the watch shows it, and starts, pauses and ends it. Used with a pretended watch over Bluetooth |
 | Reminder to end a workout after a long stop | Asks after some minutes without movement | done | After 10 minutes without movement the notice asks, buzzing; seen on an Android phone |
 | Detect walks, runs and rides without starting a recording | Suggestion from phone movement and from imported exercises | done | Used on Android: a walk and a run found from the steps of the day, kept with one tap. Rides come from imported exercises |
@@ -84,7 +84,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Weather of the activity | Optional lookup, off by default | done | Off by default; sends a rough place and the hour to open-meteo.com; tried with an imported run |
 | Record without a network | Always, nothing depends on a network | done | A recording with no network at all went well |
 | Recover a recording after a crash | Every few seconds on disk, continues after restart | done |  |
-| Voice control to start, pause and resume | System shortcuts for start, pause and resume | partial | Android: start, pause, go on and finish by system shortcuts, used on a phone system; not on iPhone |
+| Voice control to start, pause and resume | System shortcuts for start, pause and resume | done | Android: start, pause, go on and finish by system shortcuts, used on a phone system. iPhone: links such as `paceborne://pause` for the Shortcuts app, followed in a simulator; not spoken to Siri yet |
 | Choose tracking by GPS, steps or simulated pace | One switch on the start screen | done | On the page of pauses, laps and the screen, and in the card "Distance from" before the start |
 | Hybrid race and circuit logging by exercise | Stations with time, load, distance and repeats | done |  |
 
