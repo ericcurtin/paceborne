@@ -46,11 +46,21 @@ pub struct Work {
     pub kcal: f64,
 }
 
+impl Work {
+    /// Two names at most, a number of them above that.
+    fn short(&self) -> String {
+        match self.names.len() {
+            0..=2 => self.names.join(" and "),
+            n => format!("{n} trainings"),
+        }
+    }
+}
+
 /// What was done on `day`, and from today on what the plan still has for it.
 fn work_on(day: NaiveDate, k: &Known, activities: &[Activity], recent: &[&Activity], weight_kg: f64) -> Work {
     let mut work = Work::default();
     for a in activities.iter().filter(|a| date_of(a) == day) {
-        work.names.push(a.name.clone());
+        work.names.push(a.title());
         work.minutes += a.summary.moving_s / 60.0;
         work.kcal += a.summary.kcal.unwrap_or(0.0);
     }
@@ -185,7 +195,7 @@ pub fn FoodPage() -> Element {
                                 h2 { if kcal > a * 1.05 { "{count((kcal - a) as i64)} kcal over" } else { "{count((a - kcal).max(0.0) as i64)} kcal left" } }
                                 p { class: "muted",
                                     if own { "Your own goal." }
-                                    else if let Some(w) = work.as_ref().filter(|w| !w.names.is_empty()) { "With {w.names.join(\" and \")}, about {count(w.kcal.round() as i64)} kcal. An estimate." }
+                                    else if let Some(w) = work.as_ref().filter(|w| !w.names.is_empty()) { "With {w.short()}, about {count(w.kcal.round() as i64)} kcal. An estimate." }
                                     else if usual.is_some() { "A day without training. An estimate." }
                                     else { "A goal worked out from how much you usually use. An estimate." }
                                 }
@@ -248,7 +258,7 @@ fn Ahead() -> Element {
             let plan = plan(k, &profile, daily, &activities, day);
             let goals = plan.goals?;
             let name = if day == k.today { "Today".into() } else { day.format("%A").to_string() };
-            let work = plan.work.filter(|w| !w.names.is_empty()).map_or("Rest".into(), |w| w.names.join(", "));
+            let work = plan.work.filter(|w| !w.names.is_empty()).map_or("Rest".into(), |w| w.short());
             Some((name, work, count(goals.kcal? as i64), goals.carbs?))
         })
         .collect();

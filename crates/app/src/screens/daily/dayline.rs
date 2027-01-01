@@ -126,7 +126,7 @@ pub fn DayLinePage() -> Element {
             at_ms: a.start_ms,
             icon: icons::sport(a.sport),
             tone: "move",
-            title: a.name.clone(),
+            title: a.title(),
             text: hours_text(a.summary.moving_s / 60.0),
             clock: local(a.start_ms, a.offset_min).format("%-H:%M").to_string(),
         });
