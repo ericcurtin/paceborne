@@ -15,9 +15,9 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 395 |
-| partial | 41 |
-| planned | 75 |
+| done | 398 |
+| partial | 39 |
+| planned | 74 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
@@ -320,7 +320,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Points for intensity from walking speed or heart rate | Same intensity minutes | done |  |
 | Weekly goal after public health advice | 150 minutes as start value | done |  |
 | Hours with movement | At least 250 steps in an hour, adjustable | done |  |
-| Reminder to move | Before the hour ends, with quiet hours | partial | The switch and the plan work, the notice itself is not yet tried on a phone |
+| Reminder to move | Before the hour ends, with quiet hours | done | Shown on an Android phone at its time |
 | Time spent sitting | From hours without movement | done | Hours without movement, how many in a row; not measured in minutes |
 | Goals for steps, distance, floors, energy and minutes | Any number of goals | done |  |
 | Goals that adapt to you | Suggested from the last weeks | done |  |
@@ -500,7 +500,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Year in review | Made on the device, can be shared | partial | On the device, no picture to share yet |
 | Levels and experience points | One level across all parts | done |  |
 | Milestones such as the 100th run | Counted for all sports | done |  |
-| Reminders to train | At the times you usually train | partial | The switch and the plan work, the notice itself is not yet tried on a phone |
+| Reminders to train | At the times you usually train | done | Shown on an Android phone at its time; a tap opens the training page |
 | Trophy for total life distance | Part of badges | done |  |
 | Comparison with people of similar level | None without a server | needs other people |  |
 | Own look for the app symbol | Choice of drawn symbols | done | Five looks. Used on Android; not yet tried on an iPhone |
@@ -654,7 +654,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | See and withdraw permissions | One page with reasons | done | Settings, Permissions and internet |
 | Choice about use of data for research and maps | Nothing is collected | done | Nothing is collected; the same page says what goes over the network |
 | App lock | Fingerprint, face or code | done | Fingerprint and code used on Android; face not tried |
-| Hidden notifications | Neutral text option | partial | Neutral wording is there; not yet tried on a phone |
+| Hidden notifications | Neutral text option | done | Neutral words, shown on an Android phone for medicines |
 | Hidden places around home | Zones applied to every share and export | done |  |
 | Start time and other details hidden | Per share | done |  |
 | Delete all | One button with backup offer | done |  |
@@ -669,7 +669,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Shortcut from a widget to log water or weight | One-tap log buttons | done | Used on Android |
 | Quick settings tile and shortcuts | Start last sport | done | Used on Android |
 | Wear OS app | Small app: start, pause, lap and finish, heart rate, chase alerts | done | Tested on an emulator only until somebody has one |
-| Apple Watch app | Same small app | planned | Cannot be signed for real watches without a paid account |
+| Apple Watch app | Same small app | partial | Built and seen in the simulator of the watch: start, pause, lap and finish with the phone. It cannot be signed for real watches without a paid account |
 | Watch tile and small values on the watch face | After the watch app | planned |  |
 | Wrist vibrations for pace and chases | Through our watch app | done | On Wear OS. Not on closed trackers |
 | Live segments on the watch | After phone version | done | With our own watch app: seconds ahead or behind and the way left. Used with a pretended watch over Bluetooth |
