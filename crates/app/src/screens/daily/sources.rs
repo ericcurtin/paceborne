@@ -38,6 +38,20 @@ fn higher(names: &[String], origin: &str) -> Vec<String> {
     names
 }
 
+/// The sources of each kind with the end of their newest value. All origins of the phone are one source.
+fn by_kind(sent: &[(String, String, i64)]) -> BTreeMap<String, Vec<(String, i64)>> {
+    let mut kinds: BTreeMap<String, Vec<(String, i64)>> = BTreeMap::new();
+    for (kind, origin, ms) in sent {
+        let list = kinds.entry(kind.clone()).or_default();
+        let origin = merge::source(origin);
+        match list.iter_mut().find(|o| o.0 == origin) {
+            Some(known) => known.1 = known.1.max(*ms),
+            None => list.push((origin.into(), *ms)),
+        }
+    }
+    kinds
+}
+
 fn sort(names: &mut [(String, i64)], order: &[String]) {
     names.sort_by_key(|o| (merge::rank(order, &o.0), -o.1));
 }
@@ -49,13 +63,14 @@ pub fn SourcesPage() -> Element {
     let sent = use_sent(app);
     let sent = sent.read();
     let Some(sent) = sent.as_ref() else { return rsx! { Head { title: "Sources" } Wait {} } };
-    let mut kinds: BTreeMap<String, Vec<(String, i64)>> = BTreeMap::new();
+    let kinds = by_kind(sent);
     let mut origins: BTreeMap<String, (i64, Vec<&'static str>)> = BTreeMap::new();
-    for (kind, origin, ms) in sent.iter() {
-        kinds.entry(kind.clone()).or_default().push((origin.clone(), *ms));
-        let o = origins.entry(origin.clone()).or_default();
-        o.0 = o.0.max(*ms);
-        o.1.push(name_of(kind));
+    for (kind, list) in &kinds {
+        for (origin, ms) in list {
+            let o = origins.entry(origin.clone()).or_default();
+            o.0 = o.0.max(*ms);
+            o.1.push(name_of(kind));
+        }
     }
     let general = app.profile.read().origins.clone();
     let mut all: Vec<(String, i64)> = origins.iter().map(|(o, v)| (o.clone(), v.0)).collect();
@@ -137,6 +152,14 @@ fn list(kinds: &[&str]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_phone_is_one_source() {
+        let sent = |origin: &str, ms: i64| ("steps".to_string(), origin.to_string(), ms);
+        let all =
+            [sent("android", 5), sent("com.maker", 7), sent("com.android.healthconnect.phone.0123456789abcdef", 9)];
+        assert_eq!(by_kind(&all)["steps"], [("android".to_string(), 9), ("com.maker".to_string(), 7)]);
+    }
 
     #[test]
     fn moves_one_source_up() {

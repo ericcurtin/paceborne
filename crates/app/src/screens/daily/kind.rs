@@ -142,7 +142,7 @@ pub fn KindPage(kind: Kind) -> Element {
     let recent = change::recent(&full, today() - Days::new(u64::from(grows)), length);
     let weeks = usual::means(&full, Period::Week, Weekday::Mon, today());
     let origins = k.histories.get(&kind).map(|h| h.origins()).unwrap_or_default();
-    let origins: Vec<String> = origins.iter().map(|o| crate::system::origin_name(o)).collect();
+    let origins = paceborne_health::origin_names(&origins, crate::system::origin_name);
     let goal = (kind == Kind::Steps).then(|| f64::from(app.profile.read().goals.steps));
     let line = match tone {
         "" => "ink",
@@ -220,6 +220,13 @@ pub fn KindPage(kind: Kind) -> Element {
                             }
                         }
                     }
+                }
+            }
+        } else if let Some(now) = numbers.get(&today()) {
+            section { class: "card",
+                div { class: "hero",
+                    span { class: "badge {tone}", Glyph { icon } }
+                    div { p { class: "big mid", "{show(*now)}" } p { class: "muted", "{day_name(today())}" } }
                 }
             }
         } else {

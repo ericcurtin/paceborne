@@ -77,7 +77,7 @@ impl Figure {
 
     /// `From This phone and Paceborne`, or nothing.
     pub fn source_line(&self) -> String {
-        let names: Vec<String> = self.origins.iter().map(|o| crate::origin_name(o)).collect();
+        let names = crate::origin_names(&self.origins, crate::origin_name);
         match names.as_slice() {
             [] => String::new(),
             [one] => say!("From {one}"),
@@ -126,6 +126,11 @@ mod tests {
     fn says_where_it_is_from() {
         let f = Figure::new("steps", 10.0, "").from(["android".to_string(), "x.y".into(), "android".into()]);
         assert_eq!(f.source_line(), "From This phone and x.y");
+        let phones = ["com.android.healthconnect.phone.0123456789abcdef", "android", "com.android.healthconnect.phone"];
+        let f = Figure::new("steps", 10.0, "").from(phones.map(String::from));
+        assert_eq!(f.source_line(), "From This phone");
+        let f = Figure::new("steps", 10.0, "").from(["com.maker.of.trackers.and.scales.wrist".to_string()]);
+        assert_eq!(f.source_line(), "From com.maker.of.trackers.and.s…");
         assert_eq!((f.label(), f.clone().estimate().label()), ("", "estimate"));
         assert_eq!(Figure::new("steps", f64::NAN, "").value, None);
     }

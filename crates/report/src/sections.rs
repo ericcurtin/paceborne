@@ -5,7 +5,7 @@ use crate::{chart, diary, safe, Input, Section};
 use chrono::NaiveDate;
 use paceborne_core::units::counted;
 use paceborne_health::{
-    change, origin_name, stats,
+    change, origin_name, origin_names, stats,
     usual::{write as value, Usual},
     History, Kind, Numbers, StageKind,
 };
@@ -85,11 +85,7 @@ fn values(i: &Input) -> Option<String> {
         let band = usual.map(|u| (u.low, u.high));
         charts.push_str(&chart::line(h.kind.name(), h.kind.unit(), &days, i.from, i.to, band));
         let shown = History { kind: h.kind, days: h.days.range(i.from..=i.to).map(|(d, v)| (*d, v.clone())).collect() };
-        for name in shown.origins().iter().map(|o| origin_name(o)) {
-            if !origins.contains(&name) {
-                origins.push(name);
-            }
-        }
+        origins.extend(shown.origins());
     }
     if rows.is_empty() {
         return None;
@@ -98,7 +94,8 @@ fn values(i: &Input) -> Option<String> {
     out.push_str("<p class=\"small\">The band in the charts is the usual range. A gap is a time without values.</p>\n");
     let _ = writeln!(out, "<div class=\"charts\">\n{charts}</div>");
     if !origins.is_empty() {
-        let _ = writeln!(out, "<p class=\"small\">Sources: {}.</p>", safe(&origins.join(", ")));
+        let _ =
+            writeln!(out, "<p class=\"small\">Sources: {}.</p>", safe(&origin_names(&origins, origin_name).join(", ")));
     }
     Some(out)
 }

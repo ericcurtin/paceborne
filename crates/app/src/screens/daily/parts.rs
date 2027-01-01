@@ -379,7 +379,7 @@ pub fn Wait() -> Element {
 
 /// `From This phone and Sample data`, with the names of apps as the phone shows them.
 pub fn from_line(f: &Figure) -> String {
-    let names: Vec<String> = f.origins.iter().map(|o| crate::system::origin_name(o)).collect();
+    let names = paceborne_health::origin_names(&f.origins, crate::system::origin_name);
     match names.as_slice() {
         [] => String::new(),
         [one] => say!("From {one}."),

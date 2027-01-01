@@ -15,15 +15,35 @@ pub struct Slot {
     pub origin: String,
 }
 
-/// Where the steps come from that the phone itself counts.
+/// The one name that stands for all origins of the phone.
+pub const PHONE: &str = "android";
+
+/// Where the steps come from that the phone itself counts. Health Connect has changed the name over
+/// the years, and the newest one ends in a long id of the device.
 pub fn is_phone(origin: &str) -> bool {
-    matches!(origin, "android" | "com.google.android.healthconnect.controller" | counter::ORIGIN)
+    matches!(
+        origin,
+        PHONE
+            | "com.google.android.healthconnect.controller"
+            | "com.android.healthconnect.controller"
+            | counter::ORIGIN
+    ) || origin.strip_prefix("com.android.healthconnect.phone").is_some_and(|id| id.is_empty() || id.starts_with('.'))
+}
+
+/// The same for every origin of the phone, and any other origin as it is.
+pub fn source(origin: &str) -> &str {
+    if is_phone(origin) {
+        PHONE
+    } else {
+        origin
+    }
 }
 
 /// The place of an origin in `order`. The others follow, and last of all the phone, because it
 /// lies on the table while a tracker is on the wrist.
 pub fn rank(order: &[String], origin: &str) -> (usize, bool) {
-    order.iter().position(|o| o == origin).map_or((order.len(), is_phone(origin)), |i| (i, false))
+    let place = order.iter().position(|o| source(o) == source(origin));
+    place.map_or((order.len(), is_phone(origin)), |i| (i, false))
 }
 
 /// The slots between two times. `order` names origins from the best to the last; others follow, the
@@ -139,6 +159,42 @@ mod tests {
         // Whoever puts the phone first is believed.
         let order = ["android".to_string()];
         assert_eq!(total(&slots(&all, Kind::Steps, 0, 3_600_000, &order)).0.round(), 1900.0);
+    }
+
+    /// A made-up id.
+    const LONG: &str = "com.android.healthconnect.phone.0123456789abcdef0123456789abcdef";
+
+    #[test]
+    fn every_name_of_the_phone_is_the_phone() {
+        for origin in [LONG, "com.android.healthconnect.phone", "android", counter::ORIGIN] {
+            assert!(is_phone(origin), "{origin}");
+            assert_eq!(source(origin), PHONE);
+        }
+        for origin in ["com.android.healthconnect.phonebook", "com.android.healthconnect", "com.maker.phone.1", ""] {
+            assert!(!is_phone(origin), "{origin}");
+            assert_eq!(source(origin), origin);
+        }
+    }
+
+    #[test]
+    fn a_phone_with_a_long_id_does_not_win_over_the_tracker() {
+        let all = [
+            steps(LONG, 0, 15, 500.0),
+            steps("com.maker", 0, 15, 420.0),
+            // The app's own look at the step sensor, over the same walk and the time around it.
+            steps(counter::ORIGIN, 0, 40, 1900.0),
+            // The tracker lay on its charger, and the system wrote the walk under two names.
+            steps(LONG, 15, 30, 700.0),
+            steps("android", 15, 30, 690.0),
+        ];
+        let sum = |order: &[&str]| {
+            let order: Vec<String> = order.iter().map(|o| o.to_string()).collect();
+            total(&slots(&all, Kind::Steps, 0, 3_600_000, &order))
+        };
+        assert_eq!(sum(&[]), (1120.0, vec![LONG.to_string(), "com.maker".to_string()]));
+        // An order from before the phone had this name still counts.
+        assert_eq!(sum(&["com.maker", "android"]).0, 1120.0);
+        assert_eq!(sum(&["android", "com.maker"]).0, 1200.0);
     }
 
     #[test]

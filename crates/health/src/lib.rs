@@ -191,16 +191,40 @@ impl Sleep {
     }
 }
 
-/// A name for the origins that Paceborne knows by itself: the phone and its own recordings. Any other
-/// origin comes back as it is, and the platform is asked for the name of that app.
-pub fn origin_name(origin: &str) -> String {
-    match origin {
-        "android" | "com.google.android.healthconnect.controller" | counter::ORIGIN => "This phone".into(),
-        "paceborne" => "Paceborne".into(),
-        sleep::phone::ORIGIN => "This phone beside the bed".into(),
-        "sample" => "Sample data".into(),
+/// The name of an origin that Paceborne knows by itself: the phone and its own recordings. For any
+/// other one the platform is asked for the name of that app.
+pub fn known_origin(origin: &str) -> Option<&'static str> {
+    Some(match origin {
+        _ if merge::is_phone(origin) => "This phone",
+        "paceborne" => "Paceborne",
+        sleep::phone::ORIGIN => "This phone beside the bed",
+        "sample" => "Sample data",
         // Followed by a number for each phone and watch.
-        _ if origin.starts_with("com.apple.health") => "Health on the iPhone".into(),
-        _ => origin.into(),
+        _ if origin.starts_with("com.apple.health") => "Health on the iPhone",
+        _ => return None,
+    })
+}
+
+/// A name for an origin. One that nobody knows is cut to a length that fits on a line.
+pub fn origin_name(origin: &str) -> String {
+    const LONGEST: usize = 28;
+    if let Some(name) = known_origin(origin) {
+        return name.into();
     }
+    if origin.chars().count() <= LONGEST {
+        return origin.into();
+    }
+    let start: String = origin.chars().take(LONGEST - 1).collect();
+    format!("{}…", start.trim_end_matches(['.', '-', '_', ' ']))
+}
+
+/// The names of several origins, each of them once: the phone alone can have more than one.
+pub fn origin_names<'a>(origins: impl IntoIterator<Item = &'a String>, name: impl Fn(&str) -> String) -> Vec<String> {
+    let mut names: Vec<String> = Vec::new();
+    for name in origins.into_iter().map(|o| name(o)) {
+        if !names.contains(&name) {
+            names.push(name);
+        }
+    }
+    names
 }

@@ -9,7 +9,10 @@ use crate::{
     ui::icons::{Glyph, Icon},
 };
 use dioxus::prelude::*;
-use paceborne_health::sharing::{only_the_phone, sharing, Sharing};
+use paceborne_health::{
+    merge,
+    sharing::{only_the_phone, sharing, Sharing},
+};
 use paceborne_tracker::link::now_ms;
 use paceborne_words::{rsx, say, value};
 use serde_json::json;
@@ -100,13 +103,14 @@ pub fn Newest() -> Element {
 /// `Tracker 12 min ago, This phone just now`, for the two newest of the last month.
 fn ages(origins: &[(String, i64)], now_ms: i64) -> String {
     let lately = |o: &&(String, i64)| o.0 != "paceborne" && now_ms - o.1 < 31 * 86_400_000;
-    let two: Vec<_> = origins
-        .iter()
-        .filter(lately)
-        .take(2)
-        .map(|(o, ms)| format!("{} {}", value(&origin_name(o)), ago(*ms)))
-        .collect();
-    two.join(", ")
+    let mut two: Vec<(&str, i64)> = Vec::new();
+    for (origin, ms) in origins.iter().filter(lately) {
+        let origin = merge::source(origin);
+        if two.len() < 2 && two.iter().all(|o| o.0 != origin) {
+            two.push((origin, *ms));
+        }
+    }
+    two.iter().map(|(o, ms)| format!("{} {}", value(&origin_name(o)), ago(*ms))).collect::<Vec<_>>().join(", ")
 }
 
 /// Kind of value, source and end of the newest record, read again whenever new values came in. Years of
@@ -187,13 +191,14 @@ mod tests {
         let now = now_ms();
         let minutes = |m: i64| now - m * 60_000;
         let all = [
-            ("android".to_string(), minutes(0)),
+            ("com.android.healthconnect.phone.0123456789abcdef".to_string(), minutes(0)),
+            ("android".to_string(), minutes(1)),
             ("paceborne".to_string(), minutes(1)),
             ("Tracker".to_string(), minutes(12)),
             ("Scales".to_string(), minutes(300)),
         ];
         assert_eq!(ages(&all, now), "This phone just now, Tracker 12 min ago");
-        assert_eq!(ages(&all[2..3], now + 40 * 86_400_000), "", "too long ago to be worth a line");
+        assert_eq!(ages(&all[3..4], now + 40 * 86_400_000), "", "too long ago to be worth a line");
         assert_eq!(ages(&[], now), "");
     }
 

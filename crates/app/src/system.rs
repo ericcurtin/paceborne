@@ -380,7 +380,7 @@ pub fn health_apps() -> Vec<Installed> {
 pub fn origin_name(origin: &str) -> String {
     static NAMES: Mutex<Option<HashMap<String, String>>> = Mutex::new(None);
     let own = paceborne_health::origin_name(origin);
-    if !IS_PHONE || own != origin || !origin.contains('.') {
+    if !IS_PHONE || paceborne_health::known_origin(origin).is_some() || !origin.contains('.') {
         return own;
     }
     let mut names = NAMES.lock().unwrap_or_else(PoisonError::into_inner);
@@ -457,6 +457,7 @@ mod tests {
     fn an_app_that_nobody_knows_keeps_its_own_name() {
         assert_eq!(origin_name("com.example.tracker"), "com.example.tracker");
         assert_eq!((origin_name("android"), origin_name("paceborne")), ("This phone".into(), "Paceborne".into()));
+        assert_eq!(origin_name("com.android.healthconnect.phone.0123456789abcdef"), "This phone");
         assert!(health_apps().is_empty());
     }
 }

@@ -24,7 +24,7 @@ use std::{
 };
 
 /// Goes up when the values are worked out in another way.
-const VERSION: u32 = 2;
+const VERSION: u32 = 3;
 const DAY: i64 = 86_400_000;
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
