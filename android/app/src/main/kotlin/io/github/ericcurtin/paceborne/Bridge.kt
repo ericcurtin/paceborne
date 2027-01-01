@@ -96,6 +96,7 @@ object Bridge {
                 activity.runOnUiThread { activity.save(name, type) }
             }
             "photo" -> activity.runOnUiThread { activity.photo() }
+            "barcode" -> activity.startActivity(Intent(activity, ScanActivity::class.java))
             "pick" -> activity.runOnUiThread { activity.pick(arrayOf("*/*")) }
             "meters" -> meters(activity, ask.getJSONArray("devices"))
             "tell" -> {
@@ -164,6 +165,7 @@ object Bridge {
             .put("notifications", activity.getSystemService(NotificationManager::class.java).areNotificationsEnabled())
             .put("bluetooth", bluetooth?.adapter != null)
             .put("bluetooth_on", bluetooth?.adapter?.isEnabled == true)
+            .put("camera", activity.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA))
             .put("lamp", activity.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH))
             .put("front_camera", activity.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FRONT))
             .put("dark", dark == Configuration.UI_MODE_NIGHT_YES)

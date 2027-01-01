@@ -338,9 +338,17 @@ fn Barcode(onfound: EventHandler<Food>) -> Element {
             }
         });
     };
-    let photo = move |camera: bool| {
+    let has_camera = use_hook(|| system::phone().camera);
+    let scan = move || {
         spawn(async move {
-            let Some(picture) = pictures::choose(camera).await.into_iter().next() else { return };
+            if let Some(code) = pictures::scan().await {
+                look(code);
+            }
+        });
+    };
+    let photo = move || {
+        spawn(async move {
+            let Some(picture) = pictures::choose(false).await.into_iter().next() else { return };
             state.set(Some(Ok("Reading the picture".into())));
             let grey = match picture {
                 Some(p) => pictures::draw::<Grey>(&p.bytes, READ_PICTURE).await,
@@ -360,8 +368,8 @@ fn Barcode(onfound: EventHandler<Food>) -> Element {
     };
     rsx! {
         section { class: "card form",
-            if system::IS_ANDROID { button { class: "button second full", onclick: move |_| photo(true), "Take a picture" } }
-            button { class: "button second full", onclick: move |_| photo(false), "Choose a picture" }
+            if has_camera { button { class: "button full", onclick: move |_| scan(), Glyph { icon: Icon::Camera, size: 20 } "Scan with the camera" } }
+            button { class: "button second full", onclick: move |_| photo(), "Choose a picture" }
             Field { label: "Digits under the lines", number: true, value: digits }
             SaveButton { text: "Look it up", disabled: digits.read().trim().is_empty(), onclick: move |()| { let code = digits.peek().clone(); look(code); } }
             match state.read().as_ref() {

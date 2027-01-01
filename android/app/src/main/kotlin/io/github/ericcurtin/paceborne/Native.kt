@@ -23,6 +23,9 @@ object Native {
     /** Writes down a glass of water, and the numbers of the widgets anew. */
     @JvmStatic external fun drink(dir: String): Boolean
 
+    /** The digits of the barcode in a grey picture. Empty when there is none. */
+    @JvmStatic external fun barcode(grey: ByteArray, width: Int, height: Int, stride: Int): String
+
     // The process of the recording.
 
     /** Begins the run that the screen has written to the data folder. */

@@ -2,6 +2,7 @@
 //! What only the system can do: permissions, its settings pages, sharing, sensors. On Android the
 //! answers come from Kotlin; both sides speak JSON.
 
+use paceborne_food::barcode;
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::{
@@ -116,6 +117,8 @@ pub struct Event {
     /// Why the records of clinics did not come.
     pub records_failed: Option<String>,
     pub frame: Option<Frame>,
+    /// The digits of a barcode. Empty when the camera was closed without one.
+    pub scanned: Option<String>,
 }
 
 /// Called by the platform before the first screen.
@@ -145,6 +148,11 @@ pub fn event(json: &str) {
 /// The events, once.
 pub fn events() -> Option<UnboundedReceiver<Event>> {
     channel().1.lock().unwrap_or_else(PoisonError::into_inner).take()
+}
+
+/// The digits of the barcode in a grey picture of this width, height and length of a row.
+pub fn barcode(grey: &[u8], [width, height, stride]: [usize; 3]) -> Option<String> {
+    barcode::read(&barcode::Picture::new(grey, width, height, stride)?)
 }
 
 /// Asks the platform. Nothing on platforms without this part.
@@ -215,6 +223,8 @@ pub struct Phone {
     pub movement: bool,
     pub light: bool,
     pub microphone: bool,
+    /// One on the back.
+    pub camera: bool,
 }
 
 pub fn phone() -> Phone {

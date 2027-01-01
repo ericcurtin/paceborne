@@ -294,6 +294,9 @@ async fn listen(
                 }
             }
         }
+        if let Some(code) = event.scanned {
+            crate::ui::pictures::scanned(code);
+        }
         if event.picked.as_ref().is_some_and(Vec::is_empty) {
             data.takes_routes();
         }

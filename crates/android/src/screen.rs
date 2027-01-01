@@ -3,8 +3,8 @@
 
 use crate::safe;
 use jni::{
-    objects::{GlobalRef, JClass, JString, JValue},
-    sys::jboolean,
+    objects::{GlobalRef, JByteArray, JClass, JString, JValue},
+    sys::{jboolean, jint, jstring},
     JNIEnv, JavaVM,
 };
 use paceborne_store::Store;
@@ -75,6 +75,23 @@ extern "system" fn Java_io_github_ericcurtin_paceborne_Native_drink<'a>(
 ) -> jboolean {
     let dir = text(&mut env, &dir);
     jboolean::from(safe(false, || paceborne_app::glance::drink(Path::new(&dir))))
+}
+
+/// The digits of the barcode in a picture of the camera.
+#[no_mangle]
+extern "system" fn Java_io_github_ericcurtin_paceborne_Native_barcode<'a>(
+    env: JNIEnv<'a>,
+    _: JClass<'a>,
+    grey: JByteArray<'a>,
+    width: jint,
+    height: jint,
+    stride: jint,
+) -> jstring {
+    let code = safe(None, || {
+        let grey = env.convert_byte_array(&grey).ok()?;
+        paceborne_app::system::barcode(&grey, [width, height, stride].map(|n| usize::try_from(n).unwrap_or(0)))
+    });
+    env.new_string(code.unwrap_or_default()).map_or(std::ptr::null_mut(), JString::into_raw)
 }
 
 /// Asks Kotlin for something. Both sides speak JSON.

@@ -236,6 +236,11 @@
 
         <!-- For people who help: it opens above the lock screen and shows only the emergency card. -->
         <activity
+            android:name=".ScanActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density"
+            android:exported="false" />
+
+        <activity
             android:name=".EmergencyActivity"
             android:excludeFromRecents="true"
             android:exported="false"

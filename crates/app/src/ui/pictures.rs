@@ -23,6 +23,7 @@ use tokio::sync::oneshot::{channel, Sender};
 
 type Files = Vec<Option<String>>;
 
+static CODE: Mutex<Option<Sender<String>>> = Mutex::new(None);
 static WAITS: Mutex<Option<Sender<Files>>> = Mutex::new(None);
 static SHOWN: Mutex<Vec<u8>> = Mutex::new(Vec::new());
 static FILM: Mutex<Option<PathBuf>> = Mutex::new(None);
@@ -82,6 +83,20 @@ pub async fn choose(camera: bool) -> Vec<Option<Picture>> {
     *lock(&WAITS) = Some(send);
     system::act(if camera && system::IS_ANDROID { "photo" } else { "pick" });
     files.await.unwrap_or_default().into_iter().map(|path| read(Path::new(&path?))).collect()
+}
+
+/// Looks for a barcode with the camera. `None` when it was closed without one.
+pub async fn scan() -> Option<String> {
+    let (send, code) = channel();
+    *lock(&CODE) = Some(send);
+    system::act("barcode");
+    code.await.ok().filter(|code| !code.is_empty())
+}
+
+pub fn scanned(code: String) {
+    if let Some(send) = lock(&CODE).take() {
+        let _ = send.send(code);
+    }
 }
 
 /// Lets the user choose a video. The page then gets it at `/film/…`. `None` when nothing was chosen.

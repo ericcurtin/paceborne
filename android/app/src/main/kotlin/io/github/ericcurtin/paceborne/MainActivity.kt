@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.github.ericcurtin.paceborne
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.KeyguardManager
 import android.content.ActivityNotFoundException
@@ -49,6 +50,10 @@ abstract class MainActivity : WryActivity() {
         val files = JSONArray()
         if (taken) files.put(shot().path)
         Native.event(JSONObject().put("picked", files).toString())
+    }
+
+    private val cameraAsked = registerForActivityResult(ActivityResultContracts.RequestPermission()) { given ->
+        if (given) photo() else pick(arrayOf("image/*"))
     }
 
     private var saving: String? = null
@@ -201,11 +206,17 @@ abstract class MainActivity : WryActivity() {
 
     private fun shot() = File(File(cacheDir, "share").apply { mkdirs() }, "shot.jpg")
 
-    /** Takes a picture with the camera app. Without one it can still be chosen. */
-    fun photo() = try {
-        camera.launch(FileProvider.getUriForFile(this, "$packageName.files", shot()))
-    } catch (_: ActivityNotFoundException) {
-        pick(arrayOf("image/*"))
+    /**
+     * Takes a picture with the camera app. Without one it can still be chosen. The system refuses this to
+     * an app that could use the camera itself and was not allowed to.
+     */
+    fun photo() {
+        if (!has(Manifest.permission.CAMERA)) return cameraAsked.launch(Manifest.permission.CAMERA)
+        try {
+            camera.launch(FileProvider.getUriForFile(this, "$packageName.files", shot()))
+        } catch (_: ActivityNotFoundException) {
+            pick(arrayOf("image/*"))
+        }
     }
 
     fun has(name: String) = checkSelfPermission(name) == PackageManager.PERMISSION_GRANTED
