@@ -668,7 +668,8 @@ pub fn answer(question: &str, all: &[Insight], today: NaiveDate, units: Units) -
     let list = inside(when.from, when.to);
     let read = |what: &str| format!("{}, {what}, {}", who.name(), when.name);
     let none = |what: &str| Answer {
-        value: "Nothing found".into(),
+        value: if when.name == "today" || when.name.starts_with("this ") { "Nothing yet" } else { "Nothing found" }
+            .into(),
         lines: vec![],
         read: read(what),
         activity: None,
@@ -950,7 +951,7 @@ mod tests {
         assert_eq!(of("How far did I run in the last few months?").as_deref(), Some("the last 3 months"));
         assert_eq!(of("How far did I run last week?").as_deref(), Some("last week"));
         assert_eq!(ask("How far did I run this month?").lines, ["2 activities on 2 days."]);
-        assert_eq!(ask("How long did I ride today?").value, "Nothing found");
+        assert_eq!(ask("How long did I ride today?").value, "Nothing yet");
     }
 
     #[test]
