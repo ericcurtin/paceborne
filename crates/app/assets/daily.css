@@ -64,7 +64,7 @@
 table.plain :is(td, th):not(:first-child) { padding-left: .75rem; }
 table.plain td:not(:first-child) { white-space: nowrap; }
 /* Large text in a small card: a long value may go over two lines, and letters grow less. */
-.card:has(> :is(.trend-table, .plain-table, table.plain)) { container-type: inline-size; }
+.card:has(> :is(.trend-table, .plain-table, table.plain, .sizes)) { container-type: inline-size; }
 @container (max-width: 15rem) {
   :is(.trend-table, .plain-table, table.plain) :is(td, tbody th, td:not(:first-child)) { white-space: normal; font-size: min(1em, 8.4cqw); }
   :is(.trend-table, .plain-table, table.plain) thead th { font-size: min(.8125rem, 7cqw); }
@@ -109,7 +109,8 @@ table.plain td:not(:first-child) { white-space: nowrap; }
 /* The diary */
 .trend-point.raw { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: var(--hold); box-shadow: none; }
 textarea { resize: vertical; line-height: 1.45; }
-.sizes { display: grid; grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr)); gap: .5rem; }
+.sizes { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+@container (max-width: 24rem) { .sizes { grid-template-columns: repeat(2, 1fr); } }
 .sizes .button { padding: 0 .5rem; }
 .entries .row { cursor: default; }
 .entries .icon-button { margin: -.25rem -.5rem -.25rem 0; color: var(--soft); }

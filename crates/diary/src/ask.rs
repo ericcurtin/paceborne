@@ -139,8 +139,9 @@ fn value(w: &[String]) -> Option<Value> {
     if value == Value::Of(Kind::Food) && of.is_some_and(|w| !["did", "do", "have", "food", "energy"].contains(&w)) {
         return None;
     }
-    // The heart rate of a run is a question about training.
-    (!names_sport(w) || value == Value::Of(Kind::Steps)).then_some(value)
+    // The heart rate of a run is a question about training, and so is the highest one ever.
+    let sport = names_sport(w) || value == Value::Of(Kind::Heart) && is_high(w);
+    (!sport || value == Value::Of(Kind::Steps)).then_some(value)
 }
 
 /// `Last night` belongs to the day of waking up.
@@ -172,7 +173,7 @@ pub fn answer(question: &str, known: &Known, today: NaiveDate) -> Option<Answer>
     let when = time(&w, value, today);
     match value {
         Some(v) => Some(measured(v, &w, when, known, today)),
-        None if names_sport(&w) => None,
+        None if names_sport(&w) || is_high(&w) && w.iter().any(|w| w == "heart" || w == "pulse") => None,
         None => written(&w, when, known, today),
     }
 }
@@ -519,6 +520,7 @@ mod tests {
         assert_eq!(value("How many steps did I walk this week?"), "24000.0");
         assert_eq!(value("What was my highest resting heart rate this month?"), "60.0");
         assert_eq!(value("What was my body fat last year?"), "No value in this time");
+        assert!(told("What was my highest heart rate?").is_none());
         assert_eq!(value("How much weight did I lose this year?"), "1.0 less");
         assert!(!is_high(&words("What is my VO2max?")) && is_high(&words("What was my highest VO2 max?")));
         assert_eq!(told("How did I sleep last week?").unwrap().columns.len(), 7);

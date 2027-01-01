@@ -163,7 +163,15 @@ fn Scores(k: Keep, day: NaiveDate) -> Element {
     let active = k.active.get(&day);
     let goal = f64::from(app.profile.read().goals.active_minutes_week) / 7.0;
     let why = |missing: Option<&paceborne_health::Missing>| {
-        missing.map(|m| m.text()).unwrap_or_else(|| "Too long ago".into())
+        match missing {
+            // The tile has the name already.
+            Some(m) if ["Readiness", "Active minutes"].contains(&m.what) => {
+                let mut rest = m.why.chars();
+                rest.next().into_iter().flat_map(char::to_uppercase).chain(rest).collect()
+            }
+            Some(m) => m.text(),
+            None => "Too long ago".into(),
+        }
     };
     let off: Vec<(Kind, String, Option<&'static str>)> =
         [Kind::RestingHeart, Kind::Hrv, Kind::Breathing, Kind::Oxygen, Kind::SkinTemperature, Kind::Weight]

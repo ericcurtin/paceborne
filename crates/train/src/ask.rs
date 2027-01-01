@@ -4,7 +4,8 @@
 
 use crate::{
     best::{distances, Kind},
-    insight::{shown, Insight},
+    fitness::curve,
+    insight::{loads, shown, Insight},
     race::{predict, rough},
     totals::{sum, week_streak, Entry, Period},
 };
@@ -14,12 +15,13 @@ use paceborne_core::{
     Sport, Units,
 };
 
-pub const EXAMPLES: [&str; 8] = [
+pub const EXAMPLES: [&str; 9] = [
     "How far did I run this month?",
     "What was my fastest 5 km this year?",
     "When was my longest ride?",
     "How often did I train last week?",
     "How fast could I run 10 km now?",
+    "Am I getting faster?",
     "What was my average pace in the last 4 weeks?",
     "Which month did I climb the most?",
     "When did I last swim?",
@@ -560,8 +562,60 @@ fn capital(text: &str) -> String {
 }
 
 /// None when the question holds nothing that is known.
+/// "Am I getting fitter?": not "how much faster", which asks for a number.
+fn is_progress(w: &[String]) -> bool {
+    let any = |list: &[&str]| w.iter().any(|w| list.contains(&w.as_str()));
+    let compared = any(&["faster", "quicker", "slower"]) || names_sport(w) && any(&["better", "worse"]);
+    any(&["fitter", "progress", "improve", "improved", "improving", "improvement"])
+        || compared && any(&["getting", "become", "becoming", "got"])
+}
+
+/// Three months ago and now: the likely time over 5 km, and the fitness from all training.
+fn progress(all: &[Insight], today: NaiveDate) -> Answer {
+    let then = today - Days::new(91);
+    let mut lines = Vec::new();
+    let mut found = Vec::new();
+    let of = |day: NaiveDate| {
+        let known: Vec<_> = shown(all).into_iter().filter(|s| s.day <= day).collect();
+        predict(&known, 5000.0, day).map(|p| p.likely)
+    };
+    if let (Some(old), Some(new)) = (of(then), of(today)) {
+        lines.push(format!("Likely time over 5 km: {} now, {} then. Both are estimates.", rough(new), rough(old)));
+        let share = old / new - 1.0;
+        // Less than this lies within the doubt of the estimate.
+        found.push(match () {
+            () if share > 0.015 => "Faster than before",
+            () if share < -0.015 => "Slower than before",
+            () => "As fast as before",
+        });
+    }
+    let days = curve(&loads(all), &Default::default(), then, today, today);
+    if let (Some(old), Some(new)) = (days.first().filter(|d| !d.settling && d.fitness >= 1.0), days.last()) {
+        lines.push(format!("Fitness from all your training: {:.0} now, {:.0} then.", new.fitness, old.fitness));
+        let share = new.fitness / old.fitness - 1.0;
+        found.push(match () {
+            () if share > 0.05 => "Fitter than before",
+            () if share < -0.05 => "Less fit than before",
+            () => "As fit as before",
+        });
+    }
+    if found.is_empty() {
+        lines.push("It takes about five months of training with heart rate, or runs at a good effort.".into());
+    }
+    Answer {
+        value: found.first().unwrap_or(&"Not known yet").to_string(),
+        lines,
+        read: "Progress, now and three months ago".into(),
+        activity: None,
+        columns: vec![],
+    }
+}
+
 pub fn answer(question: &str, all: &[Insight], today: NaiveDate, units: Units) -> Option<Answer> {
     let w = words(question);
+    if is_progress(&w) {
+        return Some(progress(all, today));
+    }
     let (mut who, how, when) = (who(&w), how(&w), when(&w, today));
     let ask = what(&w);
     if ask.is_none() && matches!(how, How::Sum | How::PerWeek | How::Most | How::MostIn(_)) && who == Who::All {
@@ -902,6 +956,26 @@ mod tests {
         assert_eq!(ask("When was my last trail run").activity.as_deref(), Some("e"));
         assert!(ask("How fast could I run 10 km now?").lines[0].starts_with("An estimate"));
         assert_eq!(ask("How far do I run per week?").read, "Running, distance in an average week, the last 12 weeks");
+    }
+
+    #[test]
+    fn compares_with_three_months_ago() {
+        let mut all = vec![
+            one("a", "2026-01-20", Sport::Run, 5.0, 26.0, None),
+            one("b", "2026-06-01", Sport::Run, 5.0, 25.0, None),
+        ];
+        for (i, seconds) in all.iter_mut().zip([1560.0, 1500.0]) {
+            i.marks =
+                vec![Mark { kind: Kind::RunTime(5000), value: seconds, activity: i.id.clone(), day: i.entry.day }];
+        }
+        let told = |all: &[Insight], q: &str| answer(q, all, d("2026-06-17"), Units::Metric).unwrap();
+        let a = told(&all, "Am I getting fitter?");
+        assert_eq!(a.value, "Faster than before");
+        assert_eq!(a.lines, ["Likely time over 5 km: 25:00 now, 26:00 then. Both are estimates."]);
+        all.swap(0, 1);
+        all[1].marks[0].value = 1400.0;
+        assert_eq!(told(&all, "is my running improving").value, "Slower than before");
+        assert_eq!(told(&all[..1], "Am I getting faster?").value, "Not known yet");
     }
 
     #[test]

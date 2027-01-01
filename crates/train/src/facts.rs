@@ -93,9 +93,6 @@ pub fn summary(this: &Insight, all: &[Insight], points: &[Point], units: Units) 
             () => "That is about your usual distance of the four weeks before.".into(),
         });
     }
-    if let (false, Some(word)) = (this.race, feel) {
-        out.push(format!("It counts as {word} by your heart rate."));
-    }
     out
 }
 
