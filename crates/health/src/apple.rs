@@ -292,7 +292,8 @@ pub fn activity(sample: &Sample, meters: Option<f64>) -> Activity {
         offset_min: sample.offset_min,
         source: SOURCE.into(),
         origin: sample.app.clone(),
-        summary: Summary { meters: meters.unwrap_or(0.0), moving_s: seconds, elapsed_s: seconds, ..Summary::default() },
+        summary: Summary { meters: meters.unwrap_or(0.0), moving_s: seconds, elapsed_s: seconds, ..Summary::default() }
+            .whole(),
         ..Activity::default()
     }
 }
@@ -385,6 +386,7 @@ mod tests {
     fn a_workout_keeps_its_sport_and_distance() {
         let run = activity(&sample("w", "x", 0, 30 * MIN, 37.0), Some(5000.0));
         assert_eq!((run.sport, run.summary.meters, run.summary.moving_s), (Sport::Run, 5000.0, 1800.0));
+        assert_eq!(run.summary.avg_speed, Some(5000.0 / 1800.0));
         assert_eq!(activity(&sample("w", "x", 0, MIN, 3000.0), None).sport, Sport::Other);
         let back = |sport| activity(&sample("w", "x", 0, MIN, sport_number(sport) as f64), None).sport;
         for sport in [Sport::Run, Sport::TrackRun, Sport::Ride, Sport::Strength, Sport::Wheelchair, Sport::Other] {

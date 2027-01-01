@@ -103,6 +103,16 @@ pub struct Summary {
     pub kcal: Option<f64>,
 }
 
+impl Summary {
+    /// With the average speed, where a source gave only the way and the time.
+    pub fn whole(mut self) -> Summary {
+        if self.avg_speed.is_none() && self.meters >= 50.0 && self.moving_s > 0.0 {
+            self.avg_speed = Some(self.meters / self.moving_s);
+        }
+        self
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Activity {

@@ -300,7 +300,7 @@ fn activity(raw: Raw) -> (Activity, Vec<Point>) {
         });
     }
     let seconds = (raw.end - raw.start) as f64 / 1000.0;
-    let summary = Summary { meters: dist, moving_s: seconds, elapsed_s: seconds, ..Summary::default() };
+    let summary = Summary { meters: dist, moving_s: seconds, elapsed_s: seconds, ..Summary::default() }.whole();
     let mut activity = Activity {
         id: format!("hc-{}", raw.id),
         sport: SPORTS.iter().find(|s| s.0 == raw.sport).map_or(Sport::Other, |s| s.1),

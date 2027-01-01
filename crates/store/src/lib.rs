@@ -140,7 +140,8 @@ impl Store {
     }
 
     fn read(json: String) -> Option<Activity> {
-        serde_json::from_str(&json).ok()
+        let all: Activity = serde_json::from_str(&json).ok()?;
+        Some(Activity { summary: all.summary.clone().whole(), ..all })
     }
 
     pub fn activity(&self, id: &str) -> Result<Option<Activity>> {
