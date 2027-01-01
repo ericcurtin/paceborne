@@ -91,8 +91,9 @@ pub fn ActivityPage(id: String) -> Element {
     let hills = if a.sport.is_outdoor() { climbs(&points) } else { Vec::new() };
     let has_rate = a.sport.rate() != Rate::None && s.meters > 10.0;
     let parts = if has_rate { splits(&points, units.long()) } else { Vec::new() };
-    // Whole seconds, as in the record of the same distance.
-    let best = quick.read().map_or(0.0, |q| q.meters / q.seconds.floor().max(1.0));
+    // A pace has whole seconds, as the record of the same distance.
+    let whole = |seconds: f64| if a.sport.rate() == Rate::Speed { seconds } else { seconds.floor().max(1.0) };
+    let best = quick.read().map_or(0.0, |q| q.meters / whole(q.seconds));
     let best = parts.iter().filter(|p| p.meters > units.long() * 0.98).filter_map(|p| p.speed()).fold(best, f64::max);
     let when = local(a.start_ms, a.offset_min).format("%a, %-d %B %Y, %H:%M").to_string();
     let mut outcomes: Vec<Outcome> =
