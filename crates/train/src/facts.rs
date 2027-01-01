@@ -24,16 +24,17 @@ fn group(sport: Sport) -> Option<&'static str> {
     }
 }
 
-/// Easy, steady or hard by the share of time in the five heart-rate zones.
+/// Easy, steady or hard by the time in the five heart-rate zones. Twenty minutes in the upper two make
+/// it hard, however long the easy parts around them are.
 fn feel(zones: &[f64]) -> Option<&'static str> {
     let all: f64 = zones.iter().sum();
     if zones.len() != 5 || all < 300.0 {
         return None;
     }
-    let (easy, hard) = ((zones[0] + zones[1]) / all, (zones[3] + zones[4]) / all);
+    let (easy, hard) = (zones[0] + zones[1], zones[3] + zones[4]);
     Some(match () {
-        () if easy >= 0.7 => "easy",
-        () if hard >= 0.4 => "hard",
+        () if hard >= all * 0.4 || hard >= 1200.0 => "hard",
+        () if easy >= all * 0.7 => "easy",
         () => "steady",
     })
 }
@@ -206,6 +207,8 @@ mod tests {
         assert_eq!(halves(&points, 200.0), None);
         assert_eq!(feel(&[600.0, 300.0, 60.0, 0.0, 0.0]), Some("easy"));
         assert_eq!(feel(&[0.0, 300.0, 300.0, 300.0, 200.0]), Some("hard"));
+        assert_eq!(feel(&[1100.0, 1300.0, 360.0, 300.0, 1380.0]), Some("hard"));
+        assert_eq!(feel(&[2400.0, 1800.0, 300.0, 600.0, 0.0]), Some("easy"));
         assert_eq!(feel(&[10.0, 0.0, 0.0, 0.0, 0.0]), None);
     }
 }

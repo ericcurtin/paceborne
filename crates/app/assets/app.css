@@ -221,7 +221,7 @@ a.row { color: inherit; text-decoration: none; }
 .bars-names span:last-child:nth-child(n+10) { justify-content: flex-end; }
 .bars-names .strong { color: var(--ink); font-weight: 640; }
 .split { display: grid; grid-template-columns: min(2.25rem, 11vw) minmax(0, 1fr) min(4rem, 22vw) min(3.75rem, 22vw); align-items: center; gap: min(.625rem, 2.8vw); min-height: 2.25rem; font-size: min(.9375rem, 5.6vw); }
-.meter.lap { display: block; height: .25rem; margin-top: .375rem; min-width: 6rem; }
+.meter.lap { display: block; height: .25rem; margin-top: .375rem; min-width: 5.5rem; }
 table.plain th small { display: block; font-weight: 400; }
 .split .meter { height: 1.125rem; border-radius: .375rem; }
 .split .meter i { background: var(--hold); }
