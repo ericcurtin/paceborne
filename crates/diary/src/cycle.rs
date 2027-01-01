@@ -261,7 +261,7 @@ pub fn outlook(
         say!("Around {}, most likely between {} and {}.", day(next.likely), day(next.from), day(next.to))
     };
     if late >= 7 && mode == Mode::Natural {
-        text.push_str(" If you could be pregnant, take a test.");
+        text.push_str(&say!(" If you could be pregnant, take a test."));
     }
     let bled: Vec<f64> = periods.iter().map(|p| p.days() as f64).collect();
     Ok(Outlook {

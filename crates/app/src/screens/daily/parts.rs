@@ -12,7 +12,7 @@ use crate::{
 use chrono::{Days, NaiveDate};
 use dioxus::prelude::*;
 use paceborne_health::{Figure, Missing, Numbers, Part, Score};
-use paceborne_words::{rsx, say, Dated};
+use paceborne_words::{chosen, rsx, say, t, Dated, Lang};
 use std::fmt::Write as _;
 
 /// One day of a chart.
@@ -275,6 +275,9 @@ pub fn Field(
     #[props(default)] hint: String,
 ) -> Element {
     let kind = if kind.is_empty() { "text".to_string() } else { kind };
+    // Other languages have one word for how long and another for when.
+    let clock = kind == "time" && label == "Time" && chosen() != Lang::English;
+    let label = if clock { t("Time of day").to_string() } else { label };
     rsx! {
         label { class: "field",
             span { "{label}" if !unit.is_empty() { " ({unit})" } }

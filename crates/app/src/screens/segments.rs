@@ -62,7 +62,7 @@ fn facts(m: &Mine, units: Units) -> String {
         text += &say!("  \u{b7}  {} up", units.height(up));
     }
     if let Some(paved) = m.mix.and_then(|m| m.is_paved()) {
-        text += if paved { "  \u{b7}  paved" } else { "  \u{b7}  unpaved" };
+        text += &say!("  \u{b7}  {}", if paved { "paved" } else { "unpaved" });
     }
     text
 }
@@ -617,19 +617,28 @@ pub fn CutPage(id: String, route: bool) -> Element {
 
 /// The seconds between two times, for reading at a glance.
 pub fn versus(ahead: f64) -> (&'static str, String) {
-    let s = ahead.abs().round();
-    let size = if s < 60.0 { say!("{s} s") } else { clock(s) };
-    match s {
-        _ if s < 1.0 => ("", "Even".into()),
+    let size = apart(ahead);
+    match ahead.abs().round() {
+        s if s < 1.0 => ("", "Even".into()),
         _ if ahead > 0.0 => ("ahead", say!("{size} ahead")),
         _ => ("behind", say!("{size} behind")),
     }
 }
 
+fn apart(ahead: f64) -> String {
+    let s = ahead.abs().round();
+    if s < 60.0 {
+        say!("{s} s")
+    } else {
+        clock(s)
+    }
+}
+
 fn beside(ahead: f64, who: &str) -> String {
-    match versus(ahead) {
-        ("ahead", text) => say!("{text} of {who}"),
-        ("behind", text) => format!("{text} {who}"),
+    let size = apart(ahead);
+    match versus(ahead).0 {
+        "ahead" => say!("{size} ahead of {who}"),
+        "behind" => say!("{size} behind {who}"),
         _ => say!("Even with {who}"),
     }
 }
@@ -660,7 +669,7 @@ pub fn RaceStrip(race: RaceState, units: Units) -> Element {
                         "{beside(beat, who)}"
                     } else if race.finished {
                         match race.ahead {
-                            Some(a) if a > 0.0 => say!("{} faster than before", versus(a).1.trim_end_matches(" ahead")),
+                            Some(a) if a > 0.0 => say!("{} faster than before", apart(a)),
                             Some(_) => say!("Against your best time, {}", units.distance_named(race.done)),
                             None => units.distance_named(race.done),
                         }

@@ -18,7 +18,7 @@ pub fn ActivityRow(activity: Activity) -> Element {
     let units = app.profile.read().units;
     let s = &activity.summary;
     let when = local(activity.start_ms, activity.offset_min);
-    let mut text = format!("{}, {}", day_name(when.date_naive()), when.format("%H:%M"));
+    let mut text = say!("{}, {}", day_name(when.date_naive()), when.format("%H:%M"));
     if activity.sport.rate() != Rate::None && s.avg_speed.is_some() {
         text += &say!(" \u{b7} {}\u{a0}{}", units.rate(activity.sport, s.avg_speed), units.rate_name(activity.sport));
     }

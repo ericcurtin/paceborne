@@ -191,7 +191,7 @@ pub fn ClinicPage() -> Element {
         } else {
             div { class: "rows",
                 for (name, count, text) in groups {
-                    Switch { key: "{name}", title: format!("{name}: {count}"), text, on: !off.read().iter().any(|o| o == name), onchange: move |on| off.with_mut(|o| { o.retain(|n| n != name); if !on { o.push(name.into()); } }) }
+                    Switch { key: "{name}", title: say!("{name}: {count}"), text, on: !off.read().iter().any(|o| o == name), onchange: move |on| off.with_mut(|o| { o.retain(|n| n != name); if !on { o.push(name.into()); } }) }
                 }
             }
             if has_pills { p { class: "fine", "Medicines come without times. Open each one and set when you take it. Until then nothing is planned and nothing reminds you." } }

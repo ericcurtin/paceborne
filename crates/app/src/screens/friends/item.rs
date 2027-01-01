@@ -20,7 +20,7 @@ use paceborne_core::{
     Sport,
 };
 use paceborne_social::*;
-use paceborne_words::{rsx, say};
+use paceborne_words::{rsx, say, value};
 
 fn thin(points: &[Spot], value: impl Fn(&Spot) -> Option<f64>) -> Vec<Option<f64>> {
     let size = points.len().div_ceil(120).max(1);
@@ -288,7 +288,7 @@ fn Together(item: Item) -> Element {
             ul { class: "together-list",
                 for (i, t) in tracks.iter().enumerate() {
                     li { key: "{t.id}-name", i { class: "way-dot w{i % 5}" } b { {name(&t.person)} }
-                        span { {place_at(t, at).map_or_else(|| "not there yet".into(), |(_, _, d)| units.distance_named(d))} }
+                        span { {value(&place_at(t, at).map_or_else(|| "not there yet".into(), |(_, _, d)| units.distance_named(d))).into_owned()} }
                     }
                 }
             }

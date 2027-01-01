@@ -75,7 +75,7 @@ pub fn Live() -> Element {
                 // Without a distance the time is the large number.
                 for f in fields.into_iter().filter(|f| distance || !(f.has_rate() || *f == Field::Time)) {
                     Cell { key: "{f:?}",
-                        name: format!("{} {}", f.name(live.sport), f.unit(live.sport, units)),
+                        name: say!("{} {}", f.name(live.sport), f.unit(live.sport, units)),
                         value: f.text(live, state.kcal, units),
                         tone: if f == Field::Heart { "heart" } else { "" },
                     }

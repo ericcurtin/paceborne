@@ -107,7 +107,7 @@ pub fn KindRow(kind: Kind, day: NaiveDate, value: Option<f64>, usual: Option<(f6
     let (icon, tone) = kind_icon(kind);
     let write = |v: f64| {
         let (value, unit) = shown(kind, v, None, scales);
-        format!("{value} {unit}").trim().to_string()
+        say!("{value} {unit}").trim().to_string()
     };
     let text = match usual {
         Some((low, high)) => say!("Usually {} to {}", shown(kind, low, None, scales).0, write(high)),

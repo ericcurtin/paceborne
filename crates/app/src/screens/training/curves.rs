@@ -3,7 +3,7 @@
 //! stand above the chart as text.
 
 use dioxus::prelude::*;
-use paceborne_words::rsx;
+use paceborne_words::{rsx, value};
 use std::fmt::Write as _;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -89,7 +89,7 @@ pub fn Curves(
                         span { key: "{s.name}", class: "curve-name",
                             i { class: "dot {s.tone}" }
                             "{s.name} "
-                            b { {s.texts.get(at).filter(|_| s.values.get(at).is_some_and(Option::is_some)).cloned().unwrap_or_else(|| "\u{2013}".into())} }
+                            b { {s.texts.get(at).filter(|_| s.values.get(at).is_some_and(Option::is_some)).map_or("\u{2013}".into(), |t| value(t).into_owned())} }
                         }
                     }
                 }

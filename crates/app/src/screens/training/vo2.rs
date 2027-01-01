@@ -104,7 +104,7 @@ pub fn Vo2() -> Element {
     let mut series = Vec::new();
     for (name, tone, values) in [("Your runs", "one", values), ("Tracker", "two", theirs)] {
         if values.iter().flatten().count() > 0 {
-            let texts = values.iter().map(|v| v.map_or_else(String::new, |v| format!("{v:.1}"))).collect();
+            let texts = values.iter().map(|v| v.map_or_else(String::new, |v| say!("{v:.1}"))).collect();
             series.push(Series { name: name.into(), tone, values, texts });
         }
     }

@@ -772,7 +772,7 @@ fn Taken(report: Report) -> Element {
             }
             if !report.problems.is_empty() {
                 details { class: "fold", open: report.is_empty(),
-                    summary { {counted(report.problems.len(), "file with a problem", "problems")} }
+                    summary { "{counted(report.problems.len(), \"file with a problem\", \"problems\")}" }
                     ul { class: "data-list", for (i, p) in report.problems.iter().enumerate() { li { key: "{i}", "{p}" } } }
                 }
             }

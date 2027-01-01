@@ -141,7 +141,12 @@ fn choices(all: &[Insight], segments: &[Mine]) -> Vec<(String, Vec<(What, String
             out.push((sport.name().into(), over(sport)));
         }
     }
-    let power = |s: u32| (What::Effort(Kind::Power(s)), Kind::Power(s).name().replace(" power", ""));
+    let span = |s: u32| match s {
+        0..60 => say!("{s} s"),
+        60..3600 => say!("{} min", s / 60),
+        _ => say!("{} h", s / 3600),
+    };
+    let power = |s: u32| (What::Effort(Kind::Power(s)), span(s));
     out.push(("Power".into(), POWERS.map(power).to_vec()));
     let safe = segments.iter().filter(|m| !m.segment.dangerous);
     let mine: Vec<_> = safe.map(|m| (What::Segment(m.segment.id.clone()), m.segment.name.clone())).collect();
@@ -182,7 +187,9 @@ pub fn Targets() -> Element {
             let best = since.fold(t.from, if t.smaller { f64::min } else { f64::max });
             let known = !results.is_empty();
             let text = line(&what, t, &way, known.then_some(best));
-            Some((t.id.clone(), say!("{} in {}", t.name, what.text(t.value)), text, way, what.is_power()))
+            let value = what.text(t.value);
+            let title = if what.is_power() { say!("{}: {value}", t.name) } else { say!("{} in {value}", t.name) };
+            Some((t.id.clone(), title, text, way))
         })
         .collect();
     rsx! {
@@ -194,10 +201,10 @@ pub fn Targets() -> Element {
                 if rows.is_empty() {
                     Row { icon: Icon::Flag, title: "A time or a power", text: "Such as 5 km in 25 minutes by the summer", onclick: move |()| edit.set(Some(None)) }
                 }
-                for (id, title, text, way, power) in rows {
+                for (id, title, text, way) in rows {
                     button { key: "{id}", class: "row goal", onclick: move |_| edit.set(Some(Some(id.clone()))),
                         span { class: "row-text",
-                            b { if power { {title.replace(" in ", ": ")} } else { "{title}" } }
+                            b { "{title}" }
                             span { "{text}" }
                             span { class: "meter", "aria-hidden": "true", i { class: if way.reached.is_some() { "full" }, style: "width:{way.share * 100.0:.0}%" } }
                         }
@@ -321,7 +328,7 @@ pub fn Beat() -> Element {
             let (day, best) = what.best(&what.results(&all, &[]), today())?;
             let What::Effort(kind) = &what else { return None };
             (!taken.iter().any(|t| t.id == what.id()))
-                .then(|| (what.id(), kind.name(), format!("{}, {}", what.text(best), day_inside(day))))
+                .then(|| (what.id(), kind.name(), say!("{}, {}", what.text(best), day_inside(day))))
         })
         .collect();
     if rows.is_empty() {

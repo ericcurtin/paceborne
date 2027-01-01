@@ -19,7 +19,7 @@ use paceborne_train::totals::{by_period, log, sum, week_streak, Entry, Period, T
 use paceborne_words::{rsx, say, Dated};
 
 fn line(t: &Totals, units: Units) -> String {
-    let mut out = format!("{} \u{b7} {}", units.distance_named(t.meters), duration(t.moving_s));
+    let mut out = say!("{} \u{b7} {}", units.distance_named(t.meters), duration(t.moving_s));
     if t.ascent >= 50.0 {
         out += &say!(" \u{b7} {} up", units.height(t.ascent));
     }

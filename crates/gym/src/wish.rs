@@ -174,7 +174,7 @@ impl Wish {
         };
         let mut out = say!("About {} minutes, {level}: {}", self.minutes, groups.join("; "));
         if self.quiet {
-            out.push_str("; without jumps");
+            out.push_str(&say!("; without jumps"));
         }
         for w in &self.without {
             out.push_str(&say!("; without {w}"));

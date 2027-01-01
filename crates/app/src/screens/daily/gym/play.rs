@@ -332,7 +332,7 @@ fn Stand(run: Run, workout: Workout) -> Element {
         Kind::Work => block.name.clone(),
     };
     if stage.second_side && stage.kind == Kind::Work {
-        over += ", second side";
+        over += &say!(", second side");
     }
     let kg = run.kg.read().get(e.key).copied().or(stage.step.kg);
     let shown = paceborne_gym::Step { kg: kg.filter(|k| *k > 0.0), ..stage.step.clone() };

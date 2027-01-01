@@ -92,7 +92,7 @@ pub fn BedsidePage() -> Element {
             Some(Bar {
                 value: minutes,
                 label: end.format("%-d").to_string(),
-                text: format!("{}: {}", end.said("%-d %B"), hours_text(minutes)),
+                text: say!("{}: {}", end.said("%-d %B"), hours_text(minutes)),
                 strong: end.date_naive() == day,
             })
         })

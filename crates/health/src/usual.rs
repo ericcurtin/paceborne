@@ -140,7 +140,7 @@ impl Notice {
             text.push_str(&say!(" That is so for {} days.", self.in_a_row));
         }
         if self.usual.new {
-            text.push_str(" The range is new and will still move.");
+            text.push_str(&say!(" The range is new and will still move."));
         }
         text
     }

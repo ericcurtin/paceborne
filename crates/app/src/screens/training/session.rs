@@ -43,8 +43,8 @@ pub fn goal_text(goal: Goal, sport: Sport, units: Units) -> String {
 pub fn steps_text(workout: &Workout, sport: Sport, units: Units, weights: Units) -> Vec<String> {
     let line = |s: &Step| {
         let what = s.station.as_ref().map_or_else(|| length_text(s.length, units), |s| s.load(weights));
-        let goal = s.goal.map_or(String::new(), |g| format!(", {}", goal_text(g, sport, units)));
-        format!("{}: {what}{goal}", s.name())
+        let goal = s.goal.map_or(String::new(), |g| say!(", {}", goal_text(g, sport, units)));
+        say!("{}: {what}{goal}", s.name())
     };
     let part = |p: &Part| match p {
         Part::Once(s) => vec![line(s)],

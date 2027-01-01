@@ -242,7 +242,7 @@ pub fn total(workout: &Workout, units: Units) -> String {
     }
     let mut parts = Vec::new();
     if runs > 0 {
-        let far = if ran > 0 { format!(" ({})", units.distance_named(f64::from(ran))) } else { String::new() };
+        let far = if ran > 0 { say!(" ({})", units.distance_named(f64::from(ran))) } else { String::new() };
         parts.push(say!("{runs} {}{far}", if runs == 1 { "run" } else { "runs" }));
     }
     if stations > 0 {

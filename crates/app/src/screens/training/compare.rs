@@ -9,7 +9,7 @@ use chrono::{Datelike, Days, NaiveDate};
 use dioxus::prelude::*;
 use paceborne_core::units::{count, duration};
 use paceborne_train::totals::{sum, Entry, Totals};
-use paceborne_words::{rsx, Dated};
+use paceborne_words::{chosen, rsx, say, Dated, Lang};
 
 type Span = (NaiveDate, NaiveDate);
 
@@ -34,8 +34,8 @@ fn change(now: f64, before: f64) -> String {
     }
     match ((now / before - 1.0) * 100.0).round() as i64 {
         0 => "same".into(),
-        n if n > 0 => format!("+{} %", count(n)),
-        n => format!("\u{2212}{} %", -n),
+        n if n > 0 => say!("+{} %", count(n)),
+        n => say!("\u{2212}{} %", -n),
     }
 }
 
@@ -69,9 +69,11 @@ pub fn Compare(entries: Vec<Entry>) -> Element {
             change(&mut spans.write(), day);
         }
     };
+    // "Dates" alone is the fruit in the lists of the other languages.
+    let dates = if chosen() == Lang::English { "Dates" } else { "Start and end" };
     rsx! {
         section { class: "card form",
-            Segments { label: "Spans", options: vec!["4 weeks".into(), "3 months".into(), "This year".into(), "Dates".into()], chosen: *choice.read(), onchange: move |i| {
+            Segments { label: "Spans", options: vec!["4 weeks".into(), "3 months".into(), "This year".into(), dates.into()], chosen: *choice.read(), onchange: move |i| {
                 choice.set(i);
                 if i < 3 { spans.set(ready(i, today())); }
             } }

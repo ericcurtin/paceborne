@@ -208,8 +208,8 @@ pub fn ActivityPage(id: String) -> Element {
                 super::training::extra::PowerCard { sport: a.sport, points: track }
                 if !hills.is_empty() { Climbs { hills, units } }
                 if has_rate && has(&pace) {
-                    Chart { title: if a.sport.rate() == Rate::Speed { "Speed" } else { "Pace" }, values: pace, scale: Scale::of(a.sport, units), tone: "lamp", low: format!("{} {}", units.rate(a.sport, s.avg_speed), units.rate_name(a.sport)), seconds: s.elapsed_s, at,
-                        show: move |v| format!("{} {}", units.rate(sport, Some(v)), units.rate_name(sport)) }
+                    Chart { title: if a.sport.rate() == Rate::Speed { "Speed" } else { "Pace" }, values: pace, scale: Scale::of(a.sport, units), tone: "lamp", low: say!("{} {}", units.rate(a.sport, s.avg_speed), units.rate_name(a.sport)), seconds: s.elapsed_s, at,
+                        show: move |v| say!("{} {}", units.rate(sport, Some(v)), units.rate_name(sport)) }
                 }
                 if has(&heart) {
                     Chart { title: "Heart rate", covers: 20.0, scale: Scale::Times(1.0), values: heart, tone: "heart", low: s.avg_heart.map_or_else(String::new, |h| say!("{} bpm on average", h.round())), seconds: s.elapsed_s, at,
@@ -585,7 +585,7 @@ fn station_text(s: &Station, seconds: f64, units: Units, weights: Units) -> Stri
         // Pressed too early when it would be faster than anybody runs.
         Some(m) if s.is_run() && f64::from(m) < seconds * 9.0 => {
             let pace = units.rate(Sport::Run, Some(f64::from(m) / seconds));
-            format!("{load}, {pace} {}", units.rate_name(Sport::Run))
+            say!("{load}, {pace} {}", units.rate_name(Sport::Run))
         }
         _ => load,
     }
@@ -730,11 +730,10 @@ fn Race(activity: Activity, view: RaceView) -> Element {
                     {
                         let by = off(s.speed());
                         let width = (by.abs() / most * 50.0).min(50.0);
-                        let side = if by < 0.0 { "right" } else { "left" };
                         rsx! {
                             div { key: "{i}", class: if by < 0.0 { "race-split slower" } else { "race-split" },
                                 span { if whole(&s) { "{i + 1}" } else { "{units.distance(s.meters)}" } }
-                                span { class: "against", i { style: "width:{width:.1}%;{side}:50%" } }
+                                span { class: "against", i { style: if by < 0.0 { "width:{width:.1}%;right:50%" } else { "width:{width:.1}%;left:50%" } } }
                                 b { "{units.rate(sport, Some(s.speed()))}" }
                                 span { "{clock(s.promised)}" }
                             }

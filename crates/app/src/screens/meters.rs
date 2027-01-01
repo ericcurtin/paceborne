@@ -275,7 +275,7 @@ fn text(value: Measure, scales: paceborne_core::units::Scales) -> String {
         Measure::Pressure { upper, lower, pulse } => with(&format!("{upper:.0}/{lower:.0} mmHg"), pulse),
         Measure::Glucose(mmol) => glucose_text(mmol, scales.mg),
         Measure::Oxygen { share, pulse } => with(&say!("{share:.0} % oxygen"), pulse),
-        Measure::Temperature(c) => format!("{:.1} {}", scales.warmth(c), scales.warmth_unit()),
+        Measure::Temperature(c) => say!("{:.1} {}", scales.warmth(c), scales.warmth_unit()),
     }
 }
 

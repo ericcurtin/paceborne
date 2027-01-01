@@ -15,7 +15,7 @@ use crate::{
 use dioxus::prelude::*;
 use paceborne_core::{units::duration, Activity};
 use paceborne_store::{people, Store};
-use paceborne_words::{rsx, say};
+use paceborne_words::{rsx, say, t};
 
 #[derive(Clone, PartialEq)]
 struct Person {
@@ -44,14 +44,14 @@ fn week(app: App, all: &[Activity]) -> String {
     let monday = week_of(crate::model::today());
     let these: Vec<_> = all.iter().filter(|a| date_of(a) >= monday).collect();
     if these.is_empty() {
-        return "Nothing yet this week".into();
+        return t("Nothing yet this week").into();
     }
     let meters: f64 = these.iter().map(|a| a.summary.meters).sum();
     let mut text = say!("This week: {}", counted(these.len(), "activity", "activities"));
     if meters >= 100.0 {
-        text = format!("{text}, {}", app.profile.peek().units.distance_named(meters));
+        text = say!("{text}, {}", app.profile.peek().units.distance_named(meters));
     }
-    format!("{text}, {}", duration(these.iter().map(|a| a.summary.moving_s).sum()))
+    say!("{text}, {}", duration(these.iter().map(|a| a.summary.moving_s).sum()))
 }
 
 fn look(app: App) -> Result<Vec<Person>, String> {

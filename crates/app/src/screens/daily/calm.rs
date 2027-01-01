@@ -49,7 +49,7 @@ fn pattern(key: &str, daily: Daily) -> Option<Pattern> {
 }
 
 fn phases_text(p: &Pattern) -> String {
-    p.phases.iter().map(|(phase, s)| format!("{} {s}", phase.word().to_lowercase())).collect::<Vec<_>>().join(", ")
+    p.phases.iter().map(|(phase, s)| say!("{} {s}", phase.word().to_lowercase())).collect::<Vec<_>>().join(", ")
 }
 
 /// With a capital letter, as a sentence begins.

@@ -61,7 +61,7 @@ pub struct Line {
 }
 
 pub fn weight_text(kg: f64, scales: Scales) -> String {
-    format!("{:.1} {}", kg / scales.weight_factor(), scales.weight_unit())
+    say!("{:.1} {}", kg / scales.weight_factor(), scales.weight_unit())
 }
 
 pub fn glucose_text(mmol: f64, mg: bool) -> String {
@@ -79,14 +79,14 @@ pub fn line(e: &Entry, scales: Scales, names: &dyn Fn(&str) -> Option<String>) -
         Item::Meal(m) => {
             let from = food::amount_or_app(m);
             let kcal = m.nutrients().kcal.map(|k| say!("{k:.0} kcal")).unwrap_or("energy not known".into());
-            (Icon::Food, "lamp", m.name.clone(), format!("{}, {from}, {kcal}", m.meal.name()))
+            (Icon::Food, "lamp", m.name.clone(), say!("{}, {from}, {kcal}", m.meal.name()))
         }
         Item::Weight(w) => {
             let fat = w.fat.map(|f| say!("{f:.1} % body fat")).unwrap_or_default();
             (Icon::Scale, "", weight_text(w.kg, scales), if fat.is_empty() { "Weight".into() } else { fat })
         }
         Item::Measure(m) => {
-            (Icon::Scale, "", format!("{:.1} {}", m.cm / scales.body_factor(), scales.body_unit()), m.place.clone())
+            (Icon::Scale, "", say!("{:.1} {}", m.cm / scales.body_factor(), scales.body_unit()), m.place.clone())
         }
         Item::Cycle(s) => {
             let test = s.ovulation_test.map(|t| if t { "Ovulation test positive" } else { "Ovulation test negative" });
@@ -122,7 +122,7 @@ pub fn line(e: &Entry, scales: Scales, names: &dyn Fn(&str) -> Option<String>) -
         }
         Item::Vital(v) => {
             let (value, unit) = crate::screens::health::shown(v.vital, v.value, None, scales);
-            (crate::screens::health::kind_icon(v.vital).0, "heart", format!("{value} {unit}"), v.vital.name().into())
+            (crate::screens::health::kind_icon(v.vital).0, "heart", say!("{value} {unit}"), v.vital.name().into())
         }
         Item::Calm(c) => (Icon::Lungs, "water", c.what.clone(), say!("{:.0} min", c.minutes)),
     };

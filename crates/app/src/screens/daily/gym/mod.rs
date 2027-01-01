@@ -381,7 +381,7 @@ pub fn Summary(log: Log) -> Element {
             paceborne_gym::Amount::Reps(n) => format!("{n}"),
             paceborne_gym::Amount::Seconds(n) => say!("{n} s"),
         };
-        let text = s.kg.map_or(amount.clone(), |k| format!("{amount} × {}", weights(app).load(k)));
+        let text = s.kg.map_or(amount.clone(), |k| say!("{amount} × {}", weights(app).load(k)));
         match lines.iter_mut().find(|l| l.0 == e.name) {
             Some(l) => l.1.push(text),
             None => lines.push((e.name, vec![text])),

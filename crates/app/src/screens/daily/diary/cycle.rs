@@ -22,7 +22,7 @@ use paceborne_diary::{
     Entry, Item,
 };
 use paceborne_health::Kind;
-use paceborne_words::{rsx, Dated};
+use paceborne_words::{rsx, say, Dated};
 
 const MUCUS: [Mucus; 5] = [Mucus::Dry, Mucus::Sticky, Mucus::Creamy, Mucus::Watery, Mucus::EggWhite];
 
@@ -317,9 +317,9 @@ fn Calendar(flows: std::collections::BTreeMap<NaiveDate, Flow>, ahead: Option<Ou
     let says = |d: NaiveDate| {
         let mut text = d.said("%A %-d %B");
         if let Some(f) = flows.get(&d) {
-            text = format!("{text}, {}", f.name());
+            text = say!("{text}, {}", f.name());
         } else if class(d).contains(" next") {
-            text.push_str(", period likely");
+            text.push_str(&say!(", period likely"));
         }
         text
     };

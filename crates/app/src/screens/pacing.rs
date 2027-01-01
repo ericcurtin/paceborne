@@ -20,7 +20,7 @@ use paceborne_train::{
     pacing::{self, Against},
     race,
 };
-use paceborne_words::rsx;
+use paceborne_words::{rsx, say};
 
 /// Opens the plan. Only running and walking are known well enough.
 #[component]
@@ -124,5 +124,5 @@ fn rise(meters: f64, units: Units) -> String {
     } else {
         ""
     };
-    format!("{sign}{}", units.height(meters.abs()))
+    say!("{sign}{}", units.height(meters.abs()))
 }

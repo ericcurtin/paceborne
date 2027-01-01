@@ -68,7 +68,7 @@ pub fn Sentence() -> Element {
             if let (Some(l), Some(Item::Dose(d))) = (&mut shown, &p.item) {
                 let which =
                     d.due.map_or("outside of the plan".into(), |d| say!("planned for {}", clock(f64::from(d.minute))));
-                l.text = format!("{}, {which}", l.text);
+                l.text = say!("{}, {which}", l.text);
             }
             (p, shown, wrong)
         })

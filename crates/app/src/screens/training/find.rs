@@ -49,12 +49,12 @@ fn summed(list: &[&Activity], app: App) -> String {
     let seconds: f64 = list.iter().map(|a| a.summary.moving_s).sum();
     let count = if list.len() == 1 { "1 activity".to_string() } else { say!("{} activities", list.len()) };
     let way = if meters >= 10.0 {
-        format!(" \u{b7} {}", app.profile.read().units.distance_named(meters))
+        say!(" \u{b7} {}", app.profile.read().units.distance_named(meters))
     } else {
         String::new()
     };
     let time = if seconds < 36_000.0 { duration(seconds) } else { say!("{:.0}\u{a0}h", seconds / 3600.0) };
-    format!("{count}{way} \u{b7} {time}")
+    say!("{count}{way} \u{b7} {time}")
 }
 
 #[component]

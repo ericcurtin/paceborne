@@ -25,7 +25,7 @@ use paceborne_coach::{
 use paceborne_core::{units::duration, Sport};
 use paceborne_diary::mood;
 use paceborne_train::{plan::Session, weather::SOURCE};
-use paceborne_words::rsx;
+use paceborne_words::{rsx, t};
 
 /// The training that the plan still has for today.
 fn planned(day: chrono::NaiveDate) -> Option<Session> {
@@ -96,6 +96,7 @@ pub fn CoachPage() -> Element {
     let bed = (settings.wake.is_some() || !k.nights.is_empty()).then(|| k.bedtime.lights_out.rem_euclid(1440.0) as u32);
     let late = k.minute >= 18 * 60;
     let plan = planned(k.today).map(|s| format!("{}, {}", s.kind.name(), duration(s.minutes * 60.0)));
+    let [morning, afternoon, hello] = [t("Good morning"), t("Good afternoon"), t("Hello")];
     let (note, list) = told(daily, k, |t| {
         let mut note = if late {
             notes::evening(t, &settings.goals, bed, units)
@@ -103,10 +104,10 @@ pub fn CoachPage() -> Element {
             notes::morning(t, plan.as_deref(), Some(name.trim()).filter(|n| !n.is_empty()))
         };
         if (12 * 60..18 * 60).contains(&k.minute) {
-            note.title = note.title.replace("Good morning", "Good afternoon");
+            note.title = note.title.replace(morning, afternoon);
         }
         if k.minute < 4 * 60 {
-            note.title = note.title.replace("Good morning", "Hello");
+            note.title = note.title.replace(morning, hello);
         }
         let list = advise(t, &settings.muted, 5);
         // The card below says it already.

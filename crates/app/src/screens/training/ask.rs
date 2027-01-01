@@ -20,7 +20,7 @@ use paceborne_diary::{
 use paceborne_health::{sleep::nights, Kind, Numbers, Span};
 use paceborne_store::Store;
 use paceborne_train::ask::{answer, Answer, Column, EXAMPLES};
-use paceborne_words::rsx;
+use paceborne_words::{rsx, say};
 
 /// Every minute of these holds a value, so older days than the known ones are not read.
 const DENSE: Kind = Kind::Heart;
@@ -92,8 +92,8 @@ async fn find(app: App, daily: Daily, training: Training, q: &str) -> Option<Ans
     let write = |value: Value, v: f64, lower: Option<f64>| match value {
         Value::Sleep => hours_text(v),
         // Salt is a matter of a few grams.
-        Value::Eaten(which) if v < 20.0 => format!("{v:.1} {}", food::NAMES[which].1),
-        Value::Eaten(which) => format!("{v:.0} {}", food::NAMES[which].1),
+        Value::Eaten(which) if v < 20.0 => say!("{v:.1} {}", food::NAMES[which].1),
+        Value::Eaten(which) => say!("{v:.0} {}", food::NAMES[which].1),
         Value::Of(kind) => {
             let (value, unit) = shown(kind, v, lower, scales);
             format!("{value} {unit}").trim().to_string()

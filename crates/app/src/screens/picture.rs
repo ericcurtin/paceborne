@@ -27,7 +27,7 @@ use paceborne_map::{
     Maps, Overlay, Tone, View,
 };
 use paceborne_report::card::{Card, Ground, Shape, Value, MAP_SCALE};
-use paceborne_words::{rsx, Dated};
+use paceborne_words::{rsx, say, Dated};
 
 /// Lays the drawing over the photo, if there is one, and hands the picture over in base64.
 const PAINT: &str = "
@@ -276,7 +276,7 @@ pub fn Picture(id: String) -> Element {
                 }
                 div { class: "rows",
                     for v in &all {
-                        Switch { key: "{v.0.name}", title: v.0.name.clone(), text: format!("{} {}", v.0.text, v.0.unit), on: on(v), onchange: {
+                        Switch { key: "{v.0.name}", title: v.0.name.clone(), text: say!("{} {}", v.0.text, v.0.unit), on: on(v), onchange: {
                             let name = v.0.name.clone();
                             move |_| flipped.with_mut(|f| if f.contains(&name) { f.retain(|n| *n != name) } else { f.push(name.clone()) })
                         } }

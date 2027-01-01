@@ -250,7 +250,7 @@ fn Scores(k: Keep, day: NaiveDate) -> Element {
                 div { class: "section-head sub", h2 { "Not as usual" } }
                 div { class: "rows",
                     for (kind, text, doctor) in off {
-                        Row { key: "{kind.key()}", icon: kind_icon(kind).0, tone: kind_icon(kind).1, title: kind.name(), text: match doctor { Some(d) => format!("{text} {d}"), None => text }, onclick: move |()| app.open(Screen::Kind(kind)) }
+                        Row { key: "{kind.key()}", icon: kind_icon(kind).0, tone: kind_icon(kind).1, title: kind.name(), text: match doctor { Some(d) => say!("{text} {d}"), None => text }, onclick: move |()| app.open(Screen::Kind(kind)) }
                     }
                 }
             }

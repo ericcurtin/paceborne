@@ -95,7 +95,8 @@ pub fn bedtime(nights: &[Night], need: Need, debt: Option<f64>, wake: f64, today
     }
     reason.push('.');
     if held {
-        reason.push_str(" That would be much earlier than you are used to, so go there in steps of half an hour.");
+        reason
+            .push_str(&say!(" That would be much earlier than you are used to, so go there in steps of half an hour."));
     }
     Bedtime { lights_out, wind_down: (lights_out - 30.0).rem_euclid(1440.0), ideal, reason }
 }

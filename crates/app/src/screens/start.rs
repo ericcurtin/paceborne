@@ -521,7 +521,7 @@ fn ByHand(sport: Sport) -> Element {
 /// Kilometres or miles an hour, as on the display of a machine.
 pub fn machine_speed(units: Units, speed: f64) -> String {
     let name = if units == Units::Metric { "km/h" } else { "mph" };
-    format!("{:.1} {name}", speed * 3600.0 / units.long())
+    say!("{:.1} {name}", speed * 3600.0 / units.long())
 }
 
 /// Half a kilometre or mile an hour more or less, always on a round number.

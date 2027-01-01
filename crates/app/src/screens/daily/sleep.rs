@@ -164,7 +164,7 @@ fn Months(list: Vec<Month>) -> Element {
     let change = |m: &Month| match m.change {
         Some(c) if c >= 10.0 => say!(" {} more than in the month before.", hours_text(c)),
         Some(c) if c <= -10.0 => say!(" {} less than in the month before.", hours_text(-c)),
-        Some(_) => " About as long as in the month before.".to_string(),
+        Some(_) => say!(" About as long as in the month before."),
         None => String::new(),
     };
     rsx! {

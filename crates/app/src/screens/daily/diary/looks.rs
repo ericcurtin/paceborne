@@ -73,7 +73,7 @@ pub fn Looks(weights: Numbers) -> Element {
         if p.text.is_empty() {
             day
         } else {
-            format!("{day}, {}", p.text)
+            say!("{day}, {}", p.text)
         }
     };
     let chosen = pair.read().clone().or_else(|| Some((list.first()?.id.clone(), list.last()?.id.clone())));

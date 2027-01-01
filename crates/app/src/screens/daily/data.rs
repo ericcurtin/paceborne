@@ -12,7 +12,7 @@ use paceborne_diary::{food, medicine, record, rhythm, Entry, Item, Keep};
 use paceborne_gym::{log::Log, open::Open, programme, workout::Workout};
 use paceborne_health::{sleep::session::Room, Sleep};
 use paceborne_store::{Profile, Store};
-use paceborne_words::say;
+use paceborne_words::{chosen, say, Lang};
 use std::{
     rc::Rc,
     time::{Duration, Instant},
@@ -364,7 +364,8 @@ pub fn restore(store: &mut Store, name: &str) -> bool {
 /// The name of a day inside a sentence: `today`, `Friday`, `3 May`.
 pub fn day_inside(day: NaiveDate) -> String {
     let name = crate::model::day_name(day);
-    if matches!(name.as_str(), "Today" | "Yesterday" | "Tomorrow") {
+    let small_days = matches!(chosen(), Lang::Spanish | Lang::French);
+    if small_days || matches!(name.as_str(), "Today" | "Yesterday" | "Tomorrow") {
         name.to_lowercase()
     } else {
         name

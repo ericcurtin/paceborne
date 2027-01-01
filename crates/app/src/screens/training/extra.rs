@@ -140,7 +140,7 @@ pub fn Extra(id: String) -> Element {
     let flat = i.flat_speed.filter(|_| sport.rate() == Rate::Pace && i.entry.ascent > 30.0);
     let course = training.course.read();
     let planned = course.plan.iter().flat_map(|p| &p.sessions).find(|s| s.activity.as_deref() == Some(id.as_str()));
-    let planned = planned.map(|s| (s.id, format!("{} \u{b7} {}", s.kind.name(), day_name(s.day))));
+    let planned = planned.map(|s| (s.id, say!("{} \u{b7} {}", s.kind.name(), day_name(s.day))));
     rsx! {
         if let Some((session, text)) = planned {
             div { class: "rows",
