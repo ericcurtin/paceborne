@@ -148,6 +148,11 @@ pub fn CoachPage() -> Element {
                     div { class: "card", Empty { icon: Icon::Check, title: "Nothing to change", text: "None of the rules has something to say today. Go on as you do." } }
                 }
                 for a in list { AdviceCard { key: "{a.key}", advice: a } }
+                div { class: "rows",
+                    Row { icon: Icon::Ask, title: "Ask about your data", text: "Training, sleep and health records, answered on this device", onclick: move |()| app.open(Screen::Training(crate::screens::training::Page::Ask)) }
+                    Row { icon: Icon::Link, title: "What goes together", text: "Sleep, training, food and mood", onclick: move |()| open(app, Page::Pairs) }
+                    Row { icon: Icon::Info, title: "What the coach should know", text: if settings.memory.talked { "Your wishes, what to be careful with and your gear" } else { "Three questions to start with" }, onclick: move |()| open(app, Page::Talk) }
+                }
             }
             div {
                 section { class: "card",
@@ -158,9 +163,6 @@ pub fn CoachPage() -> Element {
                 div { class: "rows",
                     weather::DaySetting {}
                     Row { icon: Icon::Bell, title: "Notes", text: "In the morning, after a training and in the evening", onclick: move |()| choosing.set(true) }
-                    Row { icon: Icon::Info, title: "What the coach should know", text: if settings.memory.talked { "Your wishes, what to be careful with and your gear" } else { "Three questions to start with" }, onclick: move |()| open(app, Page::Talk) }
-                    Row { icon: Icon::Link, title: "What goes together", text: "Sleep, training, food and mood", onclick: move |()| open(app, Page::Pairs) }
-                    Row { icon: Icon::Ask, title: "Ask about your data", text: "Training, sleep and health records, answered on this device", onclick: move |()| app.open(Screen::Training(crate::screens::training::Page::Ask)) }
                     Row { icon: Icon::Edit, title: "Ask a language model", text: if settings.chat.on { "On, at an address that you entered" } else { "Off. Only with an address of your own" }, onclick: move |()| open(app, Page::Chat) }
                     Row { icon: Icon::Link, title: "Other assistants", text: if settings.open.on { "Open for programs on this device" } else { "Closed. A program on this device could ask for values that you tick" }, onclick: move |()| open(app, Page::Open) }
                     Row { icon: Icon::Clock, title: "Reminders", text: "Bed, training, water and more", onclick: move |()| open(app, Page::Reminders) }
