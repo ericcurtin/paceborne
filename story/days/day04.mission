@@ -1,0 +1,136 @@
+mission day04
+title The Shortest Night
+kind side
+number 4
+days 06-17 to 06-28
+minutes 25
+summary Tam has lit lighthouses since he was sixteen, and has never seen one lit. He was always inside. Tonight the others want to get him out of the door, and for that they need your ankle.
+want tins, rope, cloth
+
+scene start
+  sfx radio-on
+  ROZ (whisper): You there? Keep it down. I'm under the stairs with Iona. It's a conspiracy.
+  IONA (whisper): It's the shortest night of the year. It's hardly worth lighting her. So I asked Tam what she looks like, when you're out there. And he said that he couldn't tell me.
+  ROZ (whisper): He's been doing this since he was sixteen years old. And he's never seen one lit! Not from the outside! He was always in it!
+  IONA (whisper): So there's a bench, courier, on the far side of the bay. There's a flask in your bag, and a blanket. You go round there and sit down. And then we'll tell him that you've turned your ankle.
+  ROZ (whisper): He won't come out for a view. He'll come out for you.
+  PILLAI (whisper): I will not be certifying an ankle.
+  IONA (whisper): Nobody asked you to, Doctor.
+  PILLAI (whisper): I am merely in the same cupboard.
+  sfx radio-off
+
+scene 20%
+  sfx gulls
+  sfx radio-on
+  TAM: Courier. It's Tam, up at the lamp. I can see you on the bay road. What's out there, at this hour?
+  pause 2
+  IONA: It's a delivery, Tam.
+  TAM: To the bay? There's nobody in the bay.
+  IONA: It's a late delivery.
+  pause 2
+  TAM: You've a good stride on you tonight, courier. Very even. Both feet.
+  pause 2
+  ROZ (whisper): He's onto us. Should they limp? Maybe a little limp?
+  IONA (whisper): Not yet!
+  sfx radio-off
+
+scene 40%
+  sfx waves
+  sfx radio-on
+  IONA: The path divides there. There's the sand, and there's the top of the bank. Speed up if you want the sand, it's firm, but there's the sea to think about. Keep on as you are for the bank.
+  choice bay-path 20 "The sand" "The bank"
+  a
+    IONA: The sand. Mind the edge of it. It's not dark at all, is it? The water's holding on to the light. You could read a book out there.
+    give rope 1
+  b
+    IONA: The bank. You'll have the sea pinks. It's not dark at all, is it? You could count the petals.
+    give cloth 1
+  end
+  sfx radio-off
+
+scene 54%
+  sfx radio-on
+  FEMI: Good evening to the conspirators! I hear that it's midsummer, so I have done the correct thing. I have lit a fire on the beach.
+  IONA: You've what?
+  FEMI: A bonfire! One jumps over it! For luck! I've taken off my shoes!
+  sfx drift-near
+  IONA: Femi, there's a tide asleep in those dunes, and you've just put the kettle on for them! Put it out! Courier, they're coming right across your path! Quicker than you were, and you'll be by before they're down!
+  chase bonfire 50
+  win
+    IONA: You're by! They've gone to the fire. They're standing round it, on the sand. Femi, where are you?
+    FEMI: I'm in the sea. It seemed polite.
+    set bay-tea
+  lose
+    IONA: They've got hold of the bag! Let them have the... no! Hold on to it! That's got the tea in it!
+    pause 1.5
+    IONA: You're out. You've got the bag. Is the flask all right?
+    pause 1.5
+    IONA: Two clicks. Oh, well. It'll have to be the view.
+  end
+  sfx radio-off
+
+scene 68%
+  sfx radio-on
+  IONA: Tam? Tam, it's terrible. The courier's out at the bench on the bay, and they've hurt their ankle.
+  TAM: Which one?
+  IONA: The left.
+  ROZ: The right.
+  pause 3
+  TAM: The both of them. Poor soul.
+  pause 2.5
+  TAM: I'd better get my coat.
+  pause 2
+  TAM: And who's to mind the lamp?
+  BEE: Me.
+  TAM: You'll not touch the glass.
+  BEE: I know.
+  TAM: You'll not touch it with your sleeve.
+  BEE: I know.
+  pause 2
+  TAM: No. You never have. Right. Here I come.
+  sfx footsteps
+  sfx radio-off
+
+scene 84%
+  sfx radio-on
+  TAM: Courier. I'm on the bay road. It's a good while since I was on it. Somebody's made it longer.
+  pause 2
+  TAM: I've my back to her. I've not turned round yet. I'd like to do it right, sitting down.
+  pause 2
+  TAM: There's a smell of sea pinks. And there's a laddie standing in the water in his trousers. I didn't ask.
+  sfx radio-off
+
+scene end
+  sfx waves
+  TAM: There you are. Move up.
+  pause 2
+  TAM: How's the ankles?
+  pause 2
+  TAM: Aye. I thought so.
+  if bay-tea
+    TAM: Is that tea? You carried tea, past all of them?
+  else
+    TAM: Was that tea? Give me the cup, anyway. It's something to hold.
+  end
+  pause 2
+  TAM: Well. I'd better look.
+  pause 4
+  music hope
+  TAM: So that's her.
+  pause 4
+  TAM: She's smaller than I thought.
+  pause 3
+  TAM: She's steady, though.
+  pause 3
+  BEE: Is there anything that I should do?
+  TAM: No. You're doing it.
+  pause 3
+  TAM: I used to wonder if anybody could really see it.
+  IONA: Everybody could, Tam. That was the whole idea.
+  pause 3
+  TAM: It's getting light. That's the night done. You can put her out, Bee.
+  BEE: It's four minutes early. It says so in your table.
+  pause 3
+  TAM: Is it?
+  pause 2
+  TAM: Then leave her. Leave her the four minutes.

@@ -8,7 +8,7 @@ use crate::{
         parts::{Head, Prose, Row, Segments, Sheet, Stat, TabHead},
     },
 };
-use chrono::Timelike as _;
+use chrono::{Datelike as _, Timelike as _};
 use dioxus::prelude::*;
 use paceborne_store::StoryProgress;
 use paceborne_story::{
@@ -34,6 +34,15 @@ pub fn next_mission(story: &StoryProgress) -> Option<(&'static Mission, usize)> 
 
 fn is_open(mission: &Mission, story: &StoryProgress) -> bool {
     mission.needs.as_ref().is_none_or(|n| story.knows(n))
+}
+
+/// The days of the year that a special is made for, such as `30 December to 6 January`.
+fn said_days(mission: &Mission) -> Option<String> {
+    let said = |(month, day): (u32, u32)| {
+        Some(chrono::NaiveDate::from_ymd_opt(2024, month, day)?.format("%-d %B").to_string())
+    };
+    let [from, to] = mission.days?;
+    Some(format!("{} to {}", said(from)?, said(to)?))
 }
 
 /// The headland with its light, drawn for the head of the story.
@@ -88,6 +97,9 @@ pub fn Story() -> Element {
         .collect();
     let listed_len = listed.len();
     let heard = all.missions.iter().filter(|m| story.is_done(&m.id)).count();
+    let specials: Vec<Mission> = all.missions.iter().filter(|m| m.days.is_some()).cloned().collect();
+    let today = chrono::Local::now().date_naive();
+    let now: Vec<Mission> = specials.iter().filter(|m| m.is_for(today.month(), today.day())).cloned().collect();
     let extra: Vec<(&str, Vec<&'static Mission>)> = [
         ("Side missions", Kind::Side),
         ("Supply runs, as long as you like", Kind::Supply),
@@ -99,7 +111,13 @@ pub fn Story() -> Element {
     ]
     .into_iter()
     .map(|(name, kind)| {
-        (name, all.missions.iter().filter(|m| m.kind == kind && m.series.is_none()).collect::<Vec<_>>())
+        (
+            name,
+            all.missions
+                .iter()
+                .filter(|m| m.kind == kind && m.series.is_none() && m.days.is_none())
+                .collect::<Vec<_>>(),
+        )
     })
     .filter(|(_, list)| !list.is_empty())
     .collect();
@@ -116,6 +134,12 @@ pub fn Story() -> Element {
                         div { class: "actions",
                             button { class: "button lamp", onclick: { let id = mission.id.clone(); move |_| app.open(Screen::Start(Some(id.clone()))) }, Glyph { icon: Icon::Go, size: 20 } "Start" }
                         }
+                    }
+                }
+                if !now.is_empty() {
+                    section {
+                        h2 { style: "margin-bottom:.5rem", "For these days of the year" }
+                        div { class: "rows", for m in now { MissionRow { key: "{m.id}", mission: m } } }
                     }
                 }
                 section {
@@ -159,6 +183,10 @@ pub fn Story() -> Element {
                             }
                         }
                     }
+                }
+                section {
+                    h2 { style: "margin-bottom:.5rem", "For special days" }
+                    div { class: "rows", for m in specials { MissionRow { key: "{m.id}", mission: m } } }
                 }
                 for (name, list) in extra {
                     section { key: "{name}",
@@ -252,7 +280,7 @@ fn MissionRow(mission: Mission) -> Element {
                 if done { Glyph { icon: Icon::Check, size: 20 } } else if open { "{mission.number}" } else { Glyph { icon: Icon::Lock, size: 18 } }
             }
             span { class: "row-text", b { "{mission.title}" }
-                span { if open && mission.kind == Kind::Supply { "Until you stop" } else if open { "{mission.minutes} min" } else { "Opens after \u{201c}{before}\u{201d}" } }
+                span { if let Some(days) = said_days(&mission) { "{mission.minutes} min, {days}" } else if open && mission.kind == Kind::Supply { "Until you stop" } else if open { "{mission.minutes} min" } else { "Opens after \u{201c}{before}\u{201d}" } }
             }
             Glyph { icon: Icon::Next, size: 18 }
         }
@@ -288,7 +316,10 @@ pub fn MissionPage(id: String) -> Element {
         Some(s) => format!("{}, mission {}", s.page.title, mission.number),
         None => match mission.kind {
             Kind::Story => format!("Season {}, mission {}", mission.season, mission.number),
-            Kind::Side => "A side mission".into(),
+            Kind::Side => match said_days(&mission) {
+                Some(days) => format!("A special, {days}"),
+                None => "A side mission".into(),
+            },
             Kind::Supply => "A supply run".into(),
             Kind::Home => "At home, without a run".into(),
             Kind::Interval => "With intervals".into(),

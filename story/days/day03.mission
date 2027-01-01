@@ -1,0 +1,135 @@
+mission day03
+title A Turn at the Door
+kind side
+number 3
+days 10-25 to 11-03
+minutes 23
+summary It is Hallowe'en. Roz has put nine turnip lanterns along the lane for the children, and somebody has to bring them in again. You count them as you go.
+want seeds, cloth, batteries
+
+scene start
+  sfx radio-on
+  BEE: You go to a door. And you do a turn. A song, or a poem, or a joke. And then they have to give you an apple.
+  ROZ: Where I come from, you just say "trick or treat", and they give you candy.
+  NUALA: That's robbery.
+  BEE: This is trade.
+  pause 1
+  IONA: There's only the four doors at Harrow, so they've been round them three times. And Roz thought it would be nice to have lanterns down the lane. She carved them out of turnips. There's a real candle in every one.
+  ROZ: They look great! They look like my uncle!
+  IONA: They're nine wee fires in a row, and they lead straight to our gate. Every cold soul on the headland's going to come up it. Would you go down and bring them in, courier? You'll have to count them. There's nine.
+  sfx radio-off
+
+scene 20%
+  sfx footsteps
+  sfx radio-on
+  BEE: How many have you got?
+  pause 2
+  BEE: Three. The one with the big teeth was me.
+  pause 1.5
+  BEE: Do you know why a skeleton can't go to a party?
+  pause 2
+  BEE: He's got no body to go with.
+  pause 2
+  BEE: That's my turn. I got an apple for it at the workshop. Doctor Pillai said that it was anatomically correct.
+  sfx radio-off
+
+scene 38%
+  sfx wind
+  sfx radio-on
+  IONA: You're at the old kirkyard. That's number four, on the wall. Number five's round the far side of it. So speed up, if you want to go through between the stones. Keep on as you are for the lane.
+  choice kirkyard 20 "Between the stones" "The lane"
+  a
+    IONA (whisper): In you go, then. At Hallowe'en. On your own.
+    pause 3
+    IONA (whisper): Is there anything there?
+    pause 2
+    IONA: Two clicks. No. There never is. It's a very nice kirkyard. My granny used to bring sandwiches.
+    give seeds 1
+  b
+    IONA: The lane. Very wise. There's nothing in there at all, and I'd not go in for a pension.
+    give cloth 1
+  end
+  IONA: And that's five.
+  sfx radio-off
+
+scene 54%
+  sfx radio-on
+  IONA: There's six, on the gatepost. And seven's on the... courier, what's that? There's something white, in the hedge. It's got its arms up.
+  pause 1.5
+  FEMI (shout): "Who is it that calls me from my cold and narrow bed?"
+  pause 1.5
+  IONA: Femi!
+  FEMI: Good evening! I was rehearsing. I have to do a turn at four doors. That was the beginning. There are eleven more verses.
+  IONA: Is that your wedding suit?
+  FEMI: It's the only white that I have. I'm a count. I'm a dead count. I've been projecting.
+  sfx drift-near
+  IONA: I know you have! They heard you right down in the ditch! Courier, get going, and take the count! A wee bit quicker than you were!
+  chase dead-count 50
+  win
+    FEMI: They've stopped! They've... oh. They've sat down. In a row.
+    IONA: They're waiting for the other eleven verses.
+    FEMI: I've never had such a house.
+    set count-clean
+  lose
+    FEMI: They have me by the tails! Mind the stitching! Madam, please, it's borrowed!
+    pause 2
+    IONA: He's out. He's out of the jacket. There's a lady putting it on.
+    FEMI: It fits her. It fits her better than it did me.
+  end
+  sfx radio-off
+
+scene 75%
+  sfx radio-on
+  IONA: Eight, and nine. That's all of them, courier. You can come home.
+  pause 2
+  BEE: There's another one. I can see it from the net loft. It's on the road, behind them.
+  ROZ: There isn't. I made nine. I'd have noticed. My thumbs would have noticed.
+  pause 2
+  BEE: It's moving.
+  pause 2.5
+  IONA (whisper): Courier. Is there somebody carrying it?
+  pause 2
+  IONA (whisper): One click.
+  pause 1.5
+  IONA: Is it one of ours? Is it a new one?
+  pause 2
+  IONA: Two clicks. No, it's old. It's all dried up. It's on a bit of string.
+  pause 2
+  BEE: She was taking somebody round the doors. When she got ill. And she's still going round.
+  pause 3
+  BEE: Is there a candle in it?
+  pause 1.5
+  IONA: No. Two clicks.
+  BEE: You've got nine.
+  music calm
+  pause 2
+  IONA: It's lit. I can see it from here. It's got a wee face on.
+  sfx radio-off
+
+scene end
+  sfx gate
+  ROZ: Nine! And I'm never doing that again. They're going on the inside of the wall.
+  pause 1
+  BEE: You have to do a turn, courier. Or you can't have an apple. That's the rule.
+  pause 2
+  NUALA: They can't talk, pet.
+  BEE: It doesn't have to be talking.
+  pause 3
+  IONA: They clicked. Once.
+  pause 1.5
+  BEE: That was very good. Here.
+  if count-clean
+    FEMI: I did eleven verses! I got half a pear!
+  else
+    FEMI: I did it in my shirt sleeves. I did all of it. I got half a pear.
+  end
+  pause 2
+  BEE: I left one for the lady. On the gatepost, outside. She hadn't done a turn. But she walked all that way.
+  pause 2
+  TAM: I've been sitting up in this lamp room since six o'clock. I've a whole plate of apples. Nobody's come.
+  BEE: There's a hundred and seventy-two steps.
+  pause 2
+  TAM: Aye. I suppose there are.
+  pause 2
+  BEE: Come on, everybody. Bring the lanterns. We've got one more door.
+  sfx footsteps

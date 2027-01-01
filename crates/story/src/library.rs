@@ -164,7 +164,7 @@ impl Library {
     /// The missions that come after this one in its part of the story.
     pub fn after(&self, id: &str) -> impl Iterator<Item = &Mission> {
         let place = self.missions.iter().position(|m| m.id == id);
-        let part = |m: &Mission| (m.series.is_none().then_some(m.kind), m.series.clone());
+        let part = |m: &Mission| (m.series.is_none().then_some(m.kind), m.series.clone(), m.days.is_some());
         let here = place.map(|i| part(&self.missions[i]));
         self.missions
             .iter()
@@ -459,6 +459,24 @@ mod tests {
         assert_eq!(ids("evening", &["s01m05", "s01m08"]), ["radio-01", "radio-03"]);
         assert_eq!(ids("morning", &["s01m05", "s01m08"]), ["radio-03", "radio-01"]);
         assert_eq!(ids("morning", &["s01m05", "s01m08", "radio-03"]), ["radio-01", "radio-03"]);
+    }
+
+    #[test]
+    fn specials_have_their_days_and_ask_for_nothing_before() {
+        let specials: Vec<&Mission> = library().missions.iter().filter(|m| m.days.is_some()).collect();
+        assert!(specials.len() >= 4);
+        for m in &specials {
+            assert!(m.kind == Kind::Side && m.needs.is_none() && m.series.is_none(), "{}", m.id);
+            assert_eq!(parse(&m.to_text()).as_ref(), Ok(*m));
+        }
+        let on = |month, day| -> Vec<&str> {
+            specials.iter().filter(|m| m.is_for(month, day)).map(|m| m.id.as_str()).collect()
+        };
+        assert_eq!((on(12, 31), on(1, 1), on(1, 7)), (vec!["day01"], vec!["day01"], vec![]));
+        assert_eq!((on(10, 31), on(6, 21), on(3, 1)), (vec!["day03"], vec!["day04"], vec![]));
+        assert!(library().after("day01").all(|m| m.days.is_some()));
+        let wrong = "mission a\ntitle A\ndays 13-01 to 01-06\nscene start\n  pause 1\n";
+        assert!(parse(wrong).is_err());
     }
 
     #[test]

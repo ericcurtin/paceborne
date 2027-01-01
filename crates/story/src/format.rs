@@ -148,6 +148,8 @@ pub struct Mission {
     /// Times of the day that a radio programme is best for. Without any: all of them.
     #[serde(default)]
     pub fits: Vec<String>,
+    /// For a special: the first and the last day of the year it is made for, as month and day.
+    pub days: Option<[(u32, u32); 2]>,
     /// Exercises to do before setting off, each with how many times.
     #[serde(default)]
     pub drills: Vec<(String, u32)>,
@@ -344,6 +346,13 @@ fn beats<'a>(lines: &mut Lines<'a>, stops: &[&'a str]) -> Result<(Vec<Beat>, &'a
     }
 }
 
+/// `12-30` is the 30th of December.
+fn day(text: &str) -> Option<(u32, u32)> {
+    let (month, day) = text.trim().split_once('-')?;
+    let (month, day) = (month.parse().ok()?, day.parse().ok()?);
+    ((1..=12).contains(&month) && (1..=31).contains(&day)).then_some((month, day))
+}
+
 pub fn parse(text: &str) -> Result<Mission, ParseError> {
     let all = text
         .lines()
@@ -382,6 +391,10 @@ pub fn parse(text: &str) -> Result<Mission, ParseError> {
                     return fail(n, format!("\"{time}\" is not a time of the day"));
                 }
             }
+            "days" => match rest.split_once(" to ").map(|(from, to)| (day(from), day(to))) {
+                Some((Some(from), Some(to))) => mission.days = Some([from, to]),
+                _ => return fail(n, "the days are written like 12-30 to 01-06, the month first"),
+            },
             "drills" => {
                 for part in rest.split(',') {
                     let (name, times) = part.trim().rsplit_once(' ').unwrap_or((part.trim(), ""));
@@ -494,6 +507,9 @@ impl Mission {
         if !self.want.is_empty() {
             let _ = writeln!(out, "want {}", self.want.join(", "));
         }
+        if let Some([from, to]) = self.days {
+            let _ = writeln!(out, "days {:02}-{:02} to {:02}-{:02}", from.0, from.1, to.0, to.1);
+        }
         if !self.fits.is_empty() {
             let _ = writeln!(out, "fits {}", self.fits.join(", "));
         }
@@ -536,6 +552,18 @@ impl Mission {
         for (n, scene) in self.scenes.iter().enumerate() {
             go(&scene.beats, &mut |beat| visit(n, beat));
         }
+    }
+
+    /// A special on one of its days. They may go over the turn of the year.
+    pub fn is_for(&self, month: u32, day: u32) -> bool {
+        self.days.is_some_and(|[from, to]| {
+            let now = (month, day);
+            if from <= to {
+                (from..=to).contains(&now)
+            } else {
+                now >= from || now <= to
+            }
+        })
     }
 
     /// A short series says on its page whether somebody comes after the runner. Then nobody else does.

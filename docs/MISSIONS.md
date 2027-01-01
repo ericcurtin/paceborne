@@ -67,6 +67,7 @@ scene end
 | `summary ...` | One or two sentences for the list. |
 | `want tins, rope` | What is found more often on the way. |
 | `fits evening, night` | For the radio: when it is best. `morning`, `afternoon`, `evening` or `night`. Without it: always. |
+| `days 12-30 to 01-06` | For a special: the days of the year it is made for, the month first. On these days it stands at the top of the story page. It can be run on any other day too. |
 | `drills chair-squat 6, march 20` | Exercises to do before setting off, each with how many times. The start page shows them with the moving figure. The names are those of the exercise library, such as `chair-squat`, `squat`, `calf-raise`, `march`, `high-knees` and `leg-swing`. |
 
 **A supply run** (`kind supply`) has no length: it goes on until the runner stops. It begins with `scene start`. The scenes in the middle go round, one every four minutes, so each must make sense at any time and more than once. `scene end` is heard when the runner stops. Things are found twice as often as in other missions, and nobody chases anybody. Two are in `story/supply`.
