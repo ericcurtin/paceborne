@@ -52,7 +52,8 @@ fn summed(list: &[&Activity], app: App) -> String {
     } else {
         String::new()
     };
-    format!("{count}{way} \u{b7} {}", duration(seconds))
+    let time = if seconds < 36_000.0 { duration(seconds) } else { format!("{:.0}\u{a0}h", seconds / 3600.0) };
+    format!("{count}{way} \u{b7} {time}")
 }
 
 #[component]

@@ -3,6 +3,7 @@
 
 use crate::{
     best::{Kind, Records},
+    effort::Method,
     insight::{matched, Insight},
 };
 use chrono::NaiveDate;
@@ -149,7 +150,7 @@ pub fn top(this: &Insight, all: &[Insight]) -> Vec<String> {
     if this.entry.ascent >= 50.0 {
         since(weeks_since(this, all, |i| i.entry.ascent), &format!("Your {name} with the most climbing"));
     }
-    if this.entry.effort.is_some_and(|e| e >= 30.0) {
+    if this.effort.is_some_and(|e| e.score >= 30.0 && e.method != Method::Sport) {
         since(weeks_since(this, all, |i| i.entry.effort.unwrap_or(0.0)), &format!("Your hardest {name}"));
     }
     found.sort_by_key(|f| std::cmp::Reverse(f.0));

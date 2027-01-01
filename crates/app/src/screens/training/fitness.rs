@@ -5,7 +5,7 @@ use super::{
     Training,
 };
 use crate::{
-    model::{today, week_of},
+    model::{today, use_view, week_of},
     ui::{
         charts::{Bar, Bars},
         icons::Icon,
@@ -15,6 +15,7 @@ use crate::{
 use chrono::{Datelike as _, Days, NaiveDate};
 use dioxus::prelude::*;
 use paceborne_train::{
+    effort::Method,
     fitness::{self, balance, curve, form_word},
     insight,
 };
@@ -35,7 +36,7 @@ pub fn date_marks(from: NaiveDate, days: usize) -> Vec<(usize, String)> {
 #[component]
 pub fn Fitness() -> Element {
     let training = use_context::<Training>();
-    let mut span = use_signal(|| 1usize);
+    let mut span = use_view("span", || 1usize);
     let now = today();
     let all = training.all.read();
     let loads = insight::loads(&all);
@@ -45,7 +46,7 @@ pub fn Fitness() -> Element {
             Working {}
             Nothing { div { class: "card",
                 Empty { icon: Icon::Pulse, title: "Nothing to go by yet",
-                    text: "An activity counts here once it has a heart rate, a power, or your word on how hard it felt. You can add that on the page of any activity." }
+                    text: "Every activity counts here: by its heart rate, its power or its pace, or by your word on how hard it felt." }
             } }
         };
     };
@@ -89,6 +90,9 @@ pub fn Fitness() -> Element {
         })
         .collect();
     let range = fitness::week_range(&loads, monday);
+    let lately: Vec<Method> =
+        all.iter().filter(|i| i.entry.day + Days::new(42) > now).filter_map(|i| Some(i.effort?.method)).collect();
+    let guessed = lately.iter().filter(|m| **m == Method::Sport).count();
     rsx! {
         Head { title: "Fitness and form" }
         Working {}
@@ -107,6 +111,9 @@ pub fn Fitness() -> Element {
                     p { class: "fine", "These numbers grow from nothing over about six weeks, so early ones look too low. Older activities that you bring in count too." }
                 } else {
                     p { class: "fine", "Fitness is what the last six weeks left in you, fatigue the last week. Form is the difference: well above zero you are rested, far below you are tired." }
+                }
+                if guessed * 4 > lately.len() {
+                    p { class: "fine", "The effort of {guessed} of the {lately.len()} activities of the last six weeks is guessed from the sport and the time, as nothing told how hard they were." }
                 }
             }
         }

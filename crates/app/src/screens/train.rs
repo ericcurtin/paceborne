@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 use super::training::{self, home};
 use crate::{
-    model::{date_of, day_name, local, today, week_of, App, Screen},
+    model::{date_of, day_name, local, today, use_view, week_of, App, Screen},
     ui::{
         icons::{sport, Glyph, Icon},
         parts::{Empty, Row, TabHead},
@@ -40,7 +40,7 @@ pub fn Train() -> Element {
     let app = use_context::<App>();
     let activities = app.activities.read();
     let units = app.profile.read().units;
-    let mut shown = use_signal(|| 40usize);
+    let mut shown = use_view("shown", || 40usize);
     if activities.is_empty() {
         return rsx! {
             TabHead { title: "Train" }

@@ -9,7 +9,7 @@ use super::{
     Page,
 };
 use crate::{
-    model::{day_name, today, App},
+    model::{day_name, today, use_view, App},
     ui::{
         icons::{Glyph, Icon},
         parts::{Empty, Head, Row, Sheet, Stat},
@@ -92,7 +92,7 @@ pub fn BesideRun(after: bool) -> Element {
 pub fn WorkoutsPage() -> Element {
     let app = use_context::<App>();
     let daily = use_context::<Daily>();
-    let mut group = use_signal(|| None::<Group>);
+    let mut group = use_view("group", || None::<Group>);
     let diary = daily.diary.read();
     let have = daily.settings.read().gear.clone();
     let fits = |w: &Workout| {
@@ -327,7 +327,7 @@ pub fn LogPage() -> Element {
     let diary = daily.diary.read();
     let mut logs: Vec<&Log> = diary.logs.iter().collect();
     logs.sort_by_key(|l| std::cmp::Reverse(l.start_ms));
-    let mut open_one = use_signal(|| None::<String>);
+    let mut open_one = use_view("open_one", || None::<String>);
     let one = open_one.read().as_ref().and_then(|id| logs.iter().find(|l| l.id == *id).copied().cloned());
     rsx! {
         Head { title: "What you did" }

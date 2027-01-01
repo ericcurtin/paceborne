@@ -2,7 +2,7 @@
 //! Any two spans of days side by side.
 
 use crate::{
-    model::{today, App},
+    model::{today, use_view, App},
     ui::parts::Segments,
 };
 use chrono::{Datelike, Days, NaiveDate};
@@ -42,8 +42,8 @@ fn change(now: f64, before: f64) -> String {
 pub fn Compare(entries: Vec<Entry>) -> Element {
     let app = use_context::<App>();
     let units = app.profile.read().units;
-    let mut choice = use_signal(|| 0usize);
-    let mut spans = use_signal(|| ready(0, today()));
+    let mut choice = use_view("choice", || 0usize);
+    let mut spans = use_view("spans", || ready(0, today()));
     let ((from, to), (old_from, old_to)) = *spans.read();
     let of = |from: NaiveDate, to: NaiveDate| sum(entries.iter().filter(|e| (from..=to).contains(&e.day)));
     let (now, before) = (of(from, to), of(old_from, old_to));

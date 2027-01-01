@@ -25,7 +25,10 @@ use paceborne_core::{
 use paceborne_formats::film;
 use paceborne_report::card::{Card, Ground, Shape, Value};
 use paceborne_route::privacy::cut_live;
-use std::{fs::File, io::Write as _};
+use std::{
+    fs::File,
+    io::{Read, Seek, SeekFrom, Write},
+};
 
 /// A value that is older is not shown.
 const OLD_MS: i64 = 10_000;
@@ -149,6 +152,9 @@ finally {
 }
 ";
 
+/// The page engine on Linux leaves out the pictures as soon as a sound is recorded with them.
+const WITH_SOUND: bool = cfg!(not(target_os = "linux"));
+
 /// What of an activity can be drawn at any time of it.
 #[derive(Clone, PartialEq)]
 struct Ride {
@@ -248,7 +254,7 @@ pub fn Film(id: String) -> Element {
     let mut hint = use_signal(|| "");
     let mut shape = use_signal(Shape::default);
     let mut way = use_signal(|| true);
-    let mut sound = use_signal(|| true);
+    let mut sound = use_signal(|| WITH_SOUND);
     let mut flipped = use_signal(Vec::<String>::new);
     let mut at = use_signal(|| 0.0f64);
     let mut plays = use_signal(|| false);
@@ -413,7 +419,7 @@ pub fn Film(id: String) -> Element {
                         }
                     }
                     div { class: "rows",
-                        Switch { title: "Sound of the video", on: sound(), onchange: move |on| sound.set(on) }
+                        if WITH_SOUND { Switch { title: "Sound of the video", on: sound(), onchange: move |on| sound.set(on) } }
                         if has_way { Switch { title: "Shape of the way", text: "Without a map, and without your private places", on: way(), onchange: move |on| way.set(on) } }
                         for name in names {
                             Switch { key: "{name}", title: name.clone(), on: is_on(&name, &flipped.read()), onchange: {
@@ -453,7 +459,8 @@ async fn record(
     const FAILED: &str = "The video could not be made.";
     let id: String = id.chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').take(40).collect();
     let part = system::share_dir().join(format!("paceborne-{id}.part"));
-    let mut file = File::create(&part).map_err(|_| FAILED)?;
+    let mut file =
+        File::options().read(true).write(true).create(true).truncate(true).open(&part).map_err(|_| FAILED)?;
     let mut size = 0;
     let mut eval = document::eval(script);
     let end = loop {
@@ -474,6 +481,9 @@ async fn record(
                 }
             }
             "done" if size > 0 => {
+                if mend(&mut file).is_err() {
+                    break Err(FAILED);
+                }
                 let media = more.as_str().and_then(|m| m.split(';').next()).unwrap_or("video/mp4").to_string();
                 let name = format!("paceborne-{id}.{}", if media == "video/webm" { "webm" } else { "mp4" });
                 let moved = std::fs::rename(&part, system::share_dir().join(&name));
@@ -488,6 +498,30 @@ async fn record(
         let _ = std::fs::remove_file(&part);
     }
     end
+}
+
+/// Some engines write a head of an MP4 file twice, and players then show a second of noise. The
+/// first of two equal heads becomes free space.
+fn mend(file: &mut (impl Read + Write + Seek)) -> std::io::Result<()> {
+    let end = file.seek(SeekFrom::End(0))?;
+    let (mut at, mut last) = (0, None);
+    while at + 8 <= end {
+        let mut head = [0; 8];
+        file.seek(SeekFrom::Start(at))?;
+        file.read_exact(&mut head)?;
+        let size = u64::from(u32::from_be_bytes([head[0], head[1], head[2], head[3]]));
+        if let Some(before) =
+            last.replace((at, head)).filter(|b| b.1 == head && matches!(&head[4..], b"moof" | b"ftyp"))
+        {
+            file.seek(SeekFrom::Start(before.0 + 4))?;
+            file.write_all(b"free")?;
+        }
+        if size < 8 {
+            break;
+        }
+        at += size;
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -508,6 +542,19 @@ mod tests {
             })
             .collect();
         Ride { way: pieces(&points), points, sport: Sport::Run, units: Units::Metric }
+    }
+
+    #[test]
+    fn a_head_written_twice_is_kept_once() {
+        let boxes = |names: &[&str]| -> Vec<u8> {
+            names.iter().flat_map(|n| [&[0, 0, 0, 10][..], n.as_bytes(), &[7, 7]].concat()).collect()
+        };
+        let mut file = std::io::Cursor::new(boxes(&["ftyp", "ftyp", "moov", "moof", "mdat", "moof", "moof", "mdat"]));
+        mend(&mut file).unwrap();
+        assert_eq!(file.into_inner(), boxes(&["free", "ftyp", "moov", "moof", "mdat", "free", "moof", "mdat"]));
+        let mut other = std::io::Cursor::new(vec![0x1a, 0x45, 0xdf, 0xa3, 1, 2, 3, 4, 5]);
+        mend(&mut other).unwrap();
+        assert_eq!(other.into_inner().len(), 9);
     }
 
     #[test]

@@ -5,7 +5,7 @@ use super::{
     Training,
 };
 use crate::{
-    model::{day_name, today, App, Screen},
+    model::{day_name, today, use_view, App, Screen},
     ui::{
         icons::Icon,
         parts::{Empty, Head, Segments, Stat},
@@ -58,7 +58,7 @@ pub fn RecordsPage() -> Element {
     let training = use_context::<Training>();
     let units = app.profile.read().units;
     let all = training.all.read();
-    let mut year = use_signal(|| None::<i32>);
+    let mut year = use_view("year", || None::<i32>);
     let mut years: Vec<i32> = all.iter().map(|i| i.entry.day.year()).collect();
     years.sort_unstable();
     years.dedup();
@@ -69,7 +69,7 @@ pub fn RecordsPage() -> Element {
     let records = insight::records(&counted);
     let groups = ["Running", "Cycling", "Walking", "Wheelchair", "Handcycle", "Velomobile"];
     let has: Vec<usize> = (0..groups.len()).filter(|g| records.all().any(|(k, _)| group(k) == *g)).collect();
-    let mut chosen = use_signal(|| None::<usize>);
+    let mut chosen = use_view("chosen", || None::<usize>);
     if has.is_empty() && only.is_none() {
         return rsx! {
             Head { title: "Records" }
@@ -105,7 +105,7 @@ pub fn RecordsPage() -> Element {
                 onchange: { let has = has.clone(); move |i: usize| chosen.set(Some(has[i])) } }
         }
         if now == 1 && curve.len() > 2 { Power { curve, fresh, name: only.map_or_else(|| "Ever".to_string(), |y| y.to_string()) } }
-        div { class: "rows",
+        div { class: "rows records",
             for (name, marks) in list {
                 div { key: "{name}", class: "record",
                     h3 { "{name}" }

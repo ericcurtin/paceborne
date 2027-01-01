@@ -220,7 +220,7 @@ table.plain th small { display: block; font-weight: 400; }
 .card-picture { position: relative; width: 100%; max-width: 22rem; margin: 0 auto 1rem; aspect-ratio: 1080 / 1350; border-radius: var(--r); overflow: hidden; background: repeating-conic-gradient(var(--hold) 0 25%, var(--sunk) 0 50%) 0 0 / 24px 24px; }
 .card-picture.tall { max-width: 16rem; aspect-ratio: 1080 / 1920; }
 .columns[hidden] { display: none; }
-.card-picture.wide { max-width: 40rem; aspect-ratio: 1920 / 1080; }
+.card-picture.broad { max-width: 40rem; aspect-ratio: 1920 / 1080; }
 .card-picture video, .card-picture canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
 .card-picture canvas[hidden] { display: none; }
 .card-picture img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -323,7 +323,7 @@ table.plain th small { display: block; font-weight: 400; }
 .live-story header :last-child { margin-left: auto; }
 /* As high as five lines, so that nothing below it moves while people talk. */
 /* Over the top line, so that nothing moves. */
-.said { position: fixed; z-index: 4; top: calc(var(--top) + .5rem); left: 1rem; right: 1rem; max-width: 34rem; margin: 0 auto; padding: .75rem 1.125rem; border-radius: 16px; background: var(--ink); color: var(--page); font-size: 1.0625rem; font-weight: 560; line-height: 1.35; box-shadow: 0 8px 30px rgb(0 0 0 / .25); pointer-events: none; animation: up .2s ease-out; }
+.heard { position: fixed; z-index: 4; top: calc(var(--top) + .5rem); left: 1rem; right: 1rem; max-width: 34rem; margin: 0 auto; padding: .75rem 1.125rem; border-radius: 16px; background: var(--ink); color: var(--page); font-size: 1.0625rem; font-weight: 560; line-height: 1.35; box-shadow: 0 8px 30px rgb(0 0 0 / .25); pointer-events: none; animation: up .2s ease-out; }
 .caption { height: 8.625rem; overflow-y: auto; font-size: 1.0625rem; line-height: 1.4; }
 .caption b { display: block; font-size: .8125rem; color: var(--lamp-text); font-weight: 640; }
 .live-notes { display: flex; flex-wrap: wrap; gap: .375rem; min-height: 2rem; }

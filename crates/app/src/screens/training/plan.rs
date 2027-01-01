@@ -4,7 +4,7 @@ use super::{
     Page, Training,
 };
 use crate::{
-    model::{today, week_of, App, Screen},
+    model::{today, use_view, week_of, App, Screen},
     ui::{
         icons::{sport as sport_icon, Glyph, Icon},
         parts::{Head, Row, Segments, Sheet, Stat, Stepper, Switch},
@@ -221,7 +221,7 @@ fn Running() -> Element {
     let app = use_context::<App>();
     let training = use_context::<Training>();
     let mut ending = use_signal(|| false);
-    let mut opened = use_signal(|| None::<u32>);
+    let mut opened = use_view("opened", || None::<u32>);
     let course = training.course.read();
     let Some(plan): Option<&Plan> = course.plan.as_ref() else { return rsx! {} };
     let now = today();

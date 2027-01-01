@@ -38,6 +38,11 @@
 .record-row { width: 100%; min-height: 2.75rem; display: grid; grid-template-columns: 1.5rem 1fr auto; align-items: center; color: var(--soft); font-size: .9375rem; }
 .record-row b { font-weight: 560; color: var(--ink); }
 .record-row.first b { font-size: 1.1875rem; font-weight: 640; }
+@media (min-width: 64rem) {
+  .rows.records { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); }
+  .records > .record { border: 0; background: var(--card); }
+  .records > .record:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 .race { display: flex; justify-content: space-between; gap: 1rem; padding: .875rem 1rem; }
 .race > div { display: flex; flex-direction: column; gap: .125rem; }
 .race > div:last-child { text-align: right; }

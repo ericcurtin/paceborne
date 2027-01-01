@@ -183,7 +183,8 @@ pub fn take(app: App, training: Training, files: Vec<Option<String>>) -> Vec<Opt
     app.open(Screen::Workouts(page));
     app.say(match new.len() {
         _ if left_out => {
-            "Added without its aims. They are shares of your threshold, which is not known yet".to_string()
+            "Added without its aims, as they are shares of your threshold. Set it in Zones and add the file again"
+                .to_string()
         }
         1 => "Workout added".to_string(),
         n => format!("{n} workouts added"),
@@ -521,7 +522,7 @@ fn Editor(first: Own) -> Element {
             }
         }
         div { class: "dock own-dock",
-            button { class: "button second", disabled: !good, onclick: move |_| if save().is_some() { app.back(); app.say("Workout saved"); }, "Save" }
+            button { class: "button second", disabled: !good, onclick: move |_| if save().is_some() { app.back(); crate::model::scroll_up(); app.say("Workout saved"); }, "Save" }
             button { class: "button lamp", disabled: !good, onclick: move |_| if let Some(o) = save() {
                 let mut next = training.next;
                 next.set(Some((o.sport, o.workout.clone())));

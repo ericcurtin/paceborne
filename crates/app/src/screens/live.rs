@@ -48,7 +48,7 @@ pub fn Live() -> Element {
         div { class: if locked() && !ended { "live locked" } else { "live" },
             Top { status: status.clone() }
             if let Some(said) = status.said.as_ref().filter(|_| app.profile.read().captions) {
-                p { class: "said", "aria-hidden": "true", "{said}" }
+                p { class: "heard", "aria-hidden": "true", "{said}" }
             }
             if status.held {
                 button { class: "card press flat", onclick: move |_| run::tell(app, Ask::Hold(false)),

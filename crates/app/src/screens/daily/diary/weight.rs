@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 use super::{moment, now_text, weight_text, Entries, SaveButton};
 use crate::{
-    model::{today, App},
+    model::{today, use_view, App},
     screens::daily::{
         data::{number, Daily},
         known::body,
@@ -30,7 +30,7 @@ pub fn WeightPage() -> Element {
     let weight = use_signal(String::new);
     let fat = use_signal(String::new);
     let time = use_signal(now_text);
-    let mut span = use_signal(|| 1usize);
+    let mut span = use_view("span", || 1usize);
     let known = daily.known.read();
     let numbers = known.as_ref().map(|k| k.numbers(Kind::Weight)).unwrap_or_default();
     let line = trend(&numbers);

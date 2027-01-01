@@ -4,7 +4,7 @@ use super::{
     Training,
 };
 use crate::{
-    model::{today, App},
+    model::{today, use_view, App},
     ui::parts::{Head, Segments, Stat},
 };
 use chrono::{Datelike, Days, Months, NaiveDate};
@@ -142,8 +142,8 @@ fn spans<'a>(all: impl Iterator<Item = &'a Insight>, zones: usize, months: bool,
 #[component]
 fn ZoneHistory(rides: bool, zones: usize) -> Element {
     let training = use_context::<Training>();
-    let mut months = use_signal(|| true);
-    let mut picked = use_signal(|| None::<NaiveDate>);
+    let mut months = use_view("months", || true);
+    let mut picked = use_view("picked", || None::<NaiveDate>);
     let all = training.all.read();
     let list = spans(all.iter().filter(|i| i.entry.sport.is_ride() == rides), zones, *months.read(), today());
     let most = list.iter().map(Span::total).fold(0.0, f64::max);
@@ -193,8 +193,8 @@ fn shade(zone: usize, zones: usize) -> f64 {
 pub fn ZonesPage() -> Element {
     let app = use_context::<App>();
     let training = use_context::<Training>();
-    let mut chosen = use_signal(|| 0usize);
-    let mut on_bike = use_signal(|| false);
+    let mut chosen = use_view("chosen", || 0usize);
+    let mut on_bike = use_view("on_bike", || false);
     let who = *training.who.read();
     let units = app.profile.read().units;
     let from = today() - Days::new(27);

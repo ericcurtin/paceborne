@@ -6,7 +6,7 @@ use super::{
     Training,
 };
 use crate::{
-    model::{day_name, today, week_of, App, Screen},
+    model::{day_name, today, use_view, week_of, App, Screen},
     ui::{
         icons::{sport as sport_icon, Glyph, Icon},
         parts::{Empty, Head, Segments, Sheet, Stat},
@@ -58,10 +58,10 @@ pub fn Log() -> Element {
     let app = use_context::<App>();
     let training = use_context::<Training>();
     let units = app.profile.read().units;
-    let mut view = use_signal(|| 0usize);
-    let mut only = use_signal(|| None::<Sport>);
-    let mut weeks = use_signal(|| 16u64);
-    let mut open = use_signal(|| None::<NaiveDate>);
+    let mut view = use_view("view", || 0usize);
+    let mut only = use_view("only", || None::<Sport>);
+    let mut weeks = use_view("weeks", || 16u64);
+    let mut open = use_view("open", || None::<NaiveDate>);
     let every = training.entries();
     let mut sports: Vec<(Sport, usize)> = Vec::new();
     for e in &every {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 use super::{parts::Working, Training};
 use crate::{
-    model::{midnight, today, App, Screen},
+    model::{midnight, today, use_view, App, Screen},
     screens::{
         daily::{known::DAYS, night, scores::hours_text, sources, Daily},
         health::shown,
@@ -137,7 +137,7 @@ pub fn Ask() -> Element {
     let daily = use_context::<Daily>();
     let training = use_context::<Training>();
     let mut text = use_signal(String::new);
-    let mut told = use_signal(Vec::<(String, Option<Answer>)>::new);
+    let mut told = use_view("told", Vec::<(String, Option<Answer>)>::new);
     if !training.is_ready() {
         return rsx! { Head { title: "Ask about your data" } Working {} };
     }

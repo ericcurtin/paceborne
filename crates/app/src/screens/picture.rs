@@ -38,7 +38,7 @@ pub fn frame(shape: Shape) -> &'static str {
     match shape {
         Shape::Post => "card-picture",
         Shape::Tall => "card-picture tall",
-        Shape::Wide => "card-picture wide",
+        Shape::Wide => "card-picture broad",
     }
 }
 

@@ -20,6 +20,8 @@ pub enum Method {
     Pace,
     /// Minutes times how hard it felt (Foster).
     Felt,
+    /// Time and the usual energy use of the sport, when nothing was measured or said.
+    Sport,
 }
 
 impl Method {
@@ -29,6 +31,7 @@ impl Method {
             Method::Heart => "from heart rate",
             Method::HeartZones => "from heart-rate zones",
             Method::Pace => "from pace",
+            Method::Sport => "guessed from the sport and the time",
             Method::Felt => "from how hard it felt",
         }
     }
@@ -166,8 +169,17 @@ pub fn by_feel(felt: u8, moving_s: f64) -> Option<Effort> {
     })
 }
 
+/// About what somebody who trains can hold for an hour, as a multiple of rest.
+const HOUR_MET: f64 = 12.0;
+
+/// A guess for a usual effort in this sport, so that a ride without sensors does not count as rest.
+pub fn by_sport(sport: Sport, moving_s: f64) -> Option<Effort> {
+    let score = against(HOUR_MET, f64::from(sport.met()), moving_s);
+    (score > 0.0).then_some(Effort { score, method: Method::Sport, raw: score })
+}
+
 /// The best method for what was recorded: power for rides, then heart rate, then pace, then how it
-/// felt. `None` when nothing can tell.
+/// felt, and at last a guess from the sport. `None` without a time.
 pub fn score(athlete: &Athlete, sport: Sport, moving_s: f64, felt: Option<u8>, points: &[Point]) -> Option<Effort> {
     let power = if sport.is_ride() { by_power(athlete, points) } else { None };
     power
@@ -175,6 +187,7 @@ pub fn score(athlete: &Athlete, sport: Sport, moving_s: f64, felt: Option<u8>, p
         .or_else(|| by_heart_zones(athlete, points))
         .or_else(|| by_pace(athlete, sport, points))
         .or_else(|| by_feel(felt?, moving_s))
+        .or_else(|| by_sport(sport, moving_s))
         .filter(|e| e.score.is_finite())
 }
 
@@ -223,10 +236,19 @@ mod tests {
         assert_eq!(method(&Athlete { rest_heart: None, ..a }, Sport::Run, None, &with_heart), Some(Method::HeartZones));
         assert_eq!(method(&a, Sport::Run, Some(4), &steady(3600, 3.0, None)), Some(Method::Pace));
         assert_eq!(method(&a, Sport::Ride, Some(4), &steady(3600, 3.0, None)), Some(Method::Felt));
-        assert_eq!(method(&a, Sport::Ride, None, &[]), None);
+        assert_eq!(method(&a, Sport::Ride, None, &[]), Some(Method::Sport));
+        assert_eq!(score(&a, Sport::Ride, 0.0, None, &[]), None);
         let mut holes = with_heart;
         holes[1000..].iter_mut().for_each(|p| p.heart = None);
         assert_eq!(method(&a, Sport::Run, None, &holes), Some(Method::Pace), "too little heart rate");
+    }
+
+    #[test]
+    fn a_guess_from_the_sport_is_a_usual_effort() {
+        let hour = |s| by_sport(s, 3600.0).unwrap().score;
+        assert!((30.0..50.0).contains(&hour(Sport::Ride)), "{}", hour(Sport::Ride));
+        assert!((55.0..75.0).contains(&hour(Sport::Run)), "{}", hour(Sport::Run));
+        assert!((5.0..12.0).contains(&hour(Sport::Walk)), "{}", hour(Sport::Walk));
     }
 
     #[test]

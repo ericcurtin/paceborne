@@ -3,7 +3,7 @@
 
 use super::{figure::Figure, open};
 use crate::{
-    model::App,
+    model::{use_view, App},
     screens::daily::{
         data::{day_inside, Daily},
         parts::{Typed, Why},
@@ -33,9 +33,9 @@ pub fn level_name(l: Level) -> &'static str {
 #[component]
 pub fn Library(onpick: EventHandler<&'static str>) -> Element {
     let daily = use_context::<Daily>();
-    let words = use_signal(String::new);
-    let mut group = use_signal(|| None::<Group>);
-    let mut most = use_signal(|| 2usize);
+    let words = use_view("words", String::new);
+    let mut group = use_view("group", || None::<Group>);
+    let mut most = use_view("most", || 2usize);
     let mut quiet = use_signal(|| false);
     let mut own_gear = use_signal(|| false);
     let filter = Filter {

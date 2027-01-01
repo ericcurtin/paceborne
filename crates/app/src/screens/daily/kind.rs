@@ -7,7 +7,7 @@ use super::{
     scores::has_topic,
 };
 use crate::{
-    model::{day_name, midnight, today, week_of, App, Screen},
+    model::{day_name, midnight, today, use_view, week_of, App, Screen},
     screens::health::{about, kind_icon, shown},
     ui::{
         icons::{Glyph, Icon},
@@ -90,7 +90,7 @@ pub fn KindPage(kind: Kind) -> Element {
     let app = use_context::<App>();
     let daily = use_context::<Daily>();
     let scales = app.profile.read().scales(daily.settings.read().mg);
-    let mut span = use_signal(|| 1usize);
+    let mut span = use_view("span", || 1usize);
     let mut whole = use_signal(|| None::<Numbers>);
     let length = SPANS[*span.read()].1;
     let (icon, tone) = kind_icon(kind);

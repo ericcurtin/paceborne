@@ -21,7 +21,7 @@ use paceborne_core::{sport::Rate, units::clock, Point, Sport};
 use paceborne_train::{
     best::power_by_second,
     courses,
-    effort::{weighted_power, work_kj},
+    effort::{weighted_power, work_kj, Method},
     facts, insight, ride,
     zones::Zones,
 };
@@ -158,7 +158,10 @@ pub fn Extra(id: String) -> Element {
                     if let Some(v) = i.vo2 { Stat { name: "VO₂ max, estimate", value: "{v.value:.0}" } }
                     if let Some(v) = flat { Stat { name: "Pace on level ground", value: units.rate(sport, Some(v)), unit: units.rate_name(sport) } }
                 }
-                if let Some(e) = &i.effort { p { class: "fine", "Effort {e.method.name()}. An hour as hard as you can is 100." } }
+                if let Some(e) = &i.effort { p { class: "fine",
+                    "Effort {e.method.name()}. An hour as hard as you can is 100."
+                    if e.method == Method::Sport { " Say how it felt, and it gets closer." }
+                } }
                 Why { topic: "effort" }
             }
         }

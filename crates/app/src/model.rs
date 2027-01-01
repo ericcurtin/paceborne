@@ -9,7 +9,13 @@ use paceborne_health::Day;
 use paceborne_store::{Profile, Store, StoryProgress};
 use paceborne_tracker::link::now_ms;
 use paceborne_tracker::{link::Link, Status};
-use std::{cell::RefCell, collections::BTreeMap, path::PathBuf, rc::Rc};
+use std::{
+    any::Any,
+    cell::RefCell,
+    collections::{BTreeMap, HashMap},
+    path::PathBuf,
+    rc::Rc,
+};
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Screen {
@@ -347,9 +353,11 @@ impl App {
     pub fn open(mut self, screen: Screen) {
         if Screen::TABS.contains(&screen) {
             self.path.set(vec![screen]);
+            forget_views(0);
             document::eval("window.tops = [];");
         } else if self.path.peek().last() != Some(&screen) {
             document::eval("(window.tops ||= []).push(document.querySelector('.page')?.scrollTop || 0);");
+            forget_views(self.path.peek().len());
             self.path.write().push(screen);
         }
         scroll_up();
@@ -366,6 +374,7 @@ impl App {
         if path.is_empty() {
             path.push(Screen::Today);
         }
+        forget_views(path.len());
         path.push(screen);
         self.path.set(path);
         scroll_up();
@@ -515,6 +524,32 @@ impl App {
     }
 }
 
+/// By the depth of the page and the name of the value.
+type Views = HashMap<(usize, &'static str), Rc<dyn Any>>;
+
+thread_local! {
+    static VIEWS: RefCell<Views> = RefCell::default();
+}
+
+/// Drops what was chosen on screens that are this deep in the path or deeper.
+fn forget_views(depth: usize) {
+    VIEWS.with_borrow_mut(|v| v.retain(|(at, _), _| *at < depth));
+}
+
+/// A signal for what is chosen on a page: a filter, a span, an open row. It is still there after
+/// a look at a screen opened from the page, and starts afresh when the page is opened again.
+pub fn use_view<T: Clone + 'static>(name: &'static str, first: impl FnOnce() -> T) -> Signal<T> {
+    let app = use_context::<App>();
+    let key = use_hook(|| (app.path.peek().len().saturating_sub(1), name));
+    let kept = move || VIEWS.with_borrow(|v| v.get(&key).and_then(|v| v.downcast_ref::<T>().cloned()));
+    let signal = use_signal(|| kept().unwrap_or_else(first));
+    use_effect(move || {
+        let now = signal.read().clone();
+        VIEWS.with_borrow_mut(|v| v.insert(key, Rc::new(now)));
+    });
+    signal
+}
+
 pub fn scroll_up() {
     document::eval("window.backTo = null; document.querySelector('.page')?.scrollTo(0, 0);");
 }
@@ -535,6 +570,19 @@ fn scroll_back() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_page_opened_again_starts_afresh_but_the_ones_below_keep_their_view() {
+        VIEWS.with_borrow_mut(|v| {
+            for at in 0..3 {
+                v.insert((at, "span"), Rc::new(at));
+            }
+        });
+        forget_views(2);
+        assert!(VIEWS.with_borrow(|v| v.contains_key(&(1, "span")) && !v.contains_key(&(2, "span"))));
+        forget_views(0);
+        assert!(VIEWS.with_borrow(HashMap::is_empty));
+    }
 
     #[test]
     fn weeks_begin_on_monday() {

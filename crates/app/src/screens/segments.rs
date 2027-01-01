@@ -575,7 +575,7 @@ pub fn CutPage(id: String, route: bool) -> Element {
     let source = points.clone();
     let step = if long > 20_000.0 { 25 } else { 10 };
     rsx! {
-        MapPage { chart, title: "New segment", label: "Map of the way. Enter moves the nearer end.", layers: layers(), over: over(),
+        MapPage { chart, title: "New segment", label: "Map of the way. Enter moves the nearer end", layers: layers(), over: over(),
             ontap: move |tap: Tap| {
                 let hit = nearest(&touched, &tap, *ends.peek());
                 if let Some((first, dist)) = hit { move_end(first, dist); }
