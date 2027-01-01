@@ -315,6 +315,7 @@ pub fn MissionPage(id: String) -> Element {
     let place = match series {
         Some(s) => format!("{}, mission {}", s.page.title, mission.number),
         None => match mission.kind {
+            Kind::Story if mission.number == 0 => "Your own mission".into(),
             Kind::Story => format!("Season {}, mission {}", mission.season, mission.number),
             Kind::Side => match said_days(&mission) {
                 Some(days) => format!("A special, {days}"),

@@ -407,9 +407,14 @@ fn MissionPanel(mission: MissionState, line: Option<usize>, state: State) -> Ele
     }
     if let Some(choice) = &mission.choice {
         let left = (choice.until_s - state.live.moving_s).max(0.0).ceil();
+        let how = if crate::system::IS_PHONE {
+            "Touch one, speed up for the first, or press your headset button once or twice."
+        } else {
+            "Touch one, or speed up for the first."
+        };
         return rsx! {
             div { class: "live-story choice",
-                p { b { "Which way? " } "Touch one, or speed up for the first. {left} s" }
+                p { b { "Which way? " } "{how} {left} s" }
                 button { class: "button lamp", onclick: move |_| run::tell(app, Ask::Choose(0)), "{choice.options[0]}" }
                 button { class: "button second", onclick: move |_| run::tell(app, Ask::Choose(1)), "{choice.options[1]}" }
             }
