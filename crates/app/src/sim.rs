@@ -329,6 +329,7 @@ pub fn run(host: Host, sensors: &[Sensor], sample: bool) -> Arc<Host> {
                 );
                 let more = u32::from(quick && meters as u64 % 4 == 0);
                 given.sensor(ms, Input::Steps(if walks { 2 } else { 3 } + more));
+                given.sensor(ms, Input::Pressure((1013.25 * (1.0 - alt / 44_330.77).powf(5.2559)) as f32));
                 given.sensor(ms, Input::Heart(if quick { 162 } else { 138 + (meters / 90.0).sin() as u8 }));
             }
             let orders = given.tick(ms);

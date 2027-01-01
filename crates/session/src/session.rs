@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 use crate::cues::{self, Clips, CueSettings, Every};
 use paceborne_core::{
+    floors::{Climbed, Counter},
     edit::BY_STEPS,
     geo::Pos,
     recorder::{Command, Event, Input, Live, Phase, Recorder, Settings},
@@ -408,11 +409,34 @@ pub struct Recording {
     /// One for each mission that began.
     pub outcomes: Vec<Outcome>,
     pub learned_stride: Option<f32>,
+    /// Empty without a pressure sensor.
+    pub floors: Vec<Climbed>,
+}
+
+/// Floors on foot, from the air pressure and the steps together.
+#[derive(Default)]
+struct Stairs {
+    counter: Counter,
+    steps: u32,
+    climbed: Vec<Climbed>,
+}
+
+impl Stairs {
+    fn input(&mut self, ms: i64, input: &Input) {
+        match input {
+            Input::Steps(n) => self.steps += n,
+            Input::Pressure(hpa) => {
+                self.climbed.extend(self.counter.add(ms, f64::from(*hpa), f64::from(self.steps)));
+            }
+            _ => {}
+        }
+    }
 }
 
 pub struct Session {
     plan: Plan,
     recorder: Recorder,
+    stairs: Stairs,
     director: Option<Director>,
     /// Missions that are over, with their titles.
     told: Vec<(String, Outcome)>,
@@ -455,6 +479,7 @@ impl Session {
         state.then = plan.follows(0).map(|m| m.mission.title.clone());
         Session {
             // The steps of a workout are its laps.
+            stairs: Stairs::default(),
             recorder: Recorder::new(Settings {
                 // Nobody gets anywhere in a room, and the clock has to go on all the same.
                 auto_pause: plan.settings.auto_pause && !director.as_ref().is_some_and(Director::is_home),
@@ -695,6 +720,7 @@ impl Session {
 
     fn sensor(&mut self, ms: i64, input: &Input, out: &mut Vec<Effect>) {
         let laps = self.recorder.laps().len();
+        self.stairs.input(ms, input);
         let events = self.recorder.input(ms, input);
         for event in events {
             self.on_event(&event, out);
@@ -1111,6 +1137,7 @@ impl Session {
             points: self.recorder.points().to_vec(),
             outcomes,
             learned_stride: self.recorder.learned_stride(),
+            floors: self.stairs.climbed.clone(),
         }
     }
 }

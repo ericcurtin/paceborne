@@ -2,6 +2,7 @@
 //! Floors climbed, from the air pressure and the steps of the phone. A floor is three metres up on
 //! foot. Lifts, cars and the weather are left out.
 
+use crate::geo::height_from_pressure;
 use serde::{Deserialize, Serialize};
 
 /// Metres of one floor.
@@ -12,11 +13,6 @@ const STEPS: f64 = 7.0;
 const STILL: i64 = 45_000;
 /// Slower than this for one floor, in milliseconds, is a gentle hill or the weather.
 const SLOW: i64 = 180_000;
-
-/// Metres above the level of 1013.25 hPa in the standard atmosphere.
-pub fn height(hpa: f64) -> f64 {
-    44_330.0 * (1.0 - (hpa / 1013.25).powf(0.190_263))
-}
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 struct Mark {
@@ -34,7 +30,6 @@ pub struct Counter {
     pub floors: u32,
 }
 
-/// What a day view shows and the store keeps.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Climbed {
     pub ms: i64,
@@ -47,7 +42,7 @@ impl Counter {
         if !(300.0..=1100.0).contains(&hpa) || !steps.is_finite() {
             return None;
         }
-        let raw = height(hpa);
+        let raw = height_from_pressure(hpa);
         let smooth = self.smooth.map_or(raw, |s| if (raw - s).abs() > 30.0 { raw } else { s + (raw - s) * 0.3 });
         self.smooth = Some(smooth);
         let here = Mark { ms, height: smooth, steps };
@@ -129,6 +124,5 @@ mod tests {
         c.add(at.0 + 2000, f64::NAN, 9001.0);
         c.add(at.0 + 3000, hpa(400.0), 9002.0);
         assert!(c.floors < 2);
-        assert!((height(1013.25)).abs() < 1e-9 && (height(898.7) - 1000.0).abs() < 5.0);
     }
 }

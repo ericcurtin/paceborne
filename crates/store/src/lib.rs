@@ -130,6 +130,7 @@ impl Store {
                 profile.learn_stride(recording.activity.sport, stride);
                 this.put("profile", &profile)?;
             }
+            health::save_floors(&tx, &recording.activity.id, &recording.floors)?;
         }
         tx.commit()?;
         Ok(())
@@ -221,7 +222,10 @@ pub fn favourites(activities: &[Activity]) -> Vec<Sport> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use paceborne_core::floors::Climbed;
     use paceborne_story::director::Outcome;
+
+    const QUARTER: i64 = 900_000;
 
     fn recording(id: &str, start_ms: i64) -> Recording {
         Recording {
@@ -236,6 +240,7 @@ mod tests {
                 ..Outcome::default()
             }],
             learned_stride: Some(1.1),
+            floors: [1000, 2000, QUARTER + 1].map(|ms| Climbed { ms: start_ms + ms, floors: 1 }).to_vec(),
         }
     }
 
@@ -246,6 +251,9 @@ mod tests {
         let mut store = Store::open(&dir).unwrap();
         store.save_recording(&recording("a", 1000), 5).unwrap();
         store.save_recording(&recording("b", 2000), 6).unwrap();
+        store.save_recording(&recording("b", 2000), 6).unwrap();
+        let floors = store.readings_of(paceborne_health::Kind::Floors, 0, 2 * QUARTER).unwrap();
+        assert_eq!(floors.iter().map(|r| r.value).collect::<Vec<_>>(), [2.0, 2.0, 1.0, 1.0], "once, though saved twice");
         drop(store);
         let mut store = Store::open(&dir).unwrap();
         let all = store.activities().unwrap();

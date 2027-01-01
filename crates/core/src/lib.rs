@@ -6,6 +6,7 @@ pub mod address;
 pub mod edit;
 pub mod field;
 pub mod filter;
+pub mod floors;
 pub mod geo;
 pub mod recorder;
 pub mod splits;

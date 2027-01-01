@@ -298,6 +298,7 @@ pub fn about(kind: Kind) -> &'static str {
         Kind::Vo2Max => "How much oxygen your body can use at full effort. This is an estimate by your device and not a laboratory test.",
         Kind::SkinTemperature => "The change of skin temperature in the night against your usual one. When a source sends the temperature itself, the change is worked out from your own 28 days before. It often rises with a fever, a warm room or late in the cycle.",
         Kind::BloodPressure => "A single value says little. If yours is often 140/90 or higher at rest, talk to a doctor.",
+        Kind::Floors => "One floor is three metres up on foot. Your tracker counts them all day. Paceborne counts only while you record, from the air pressure and your steps, on a phone with a pressure sensor.",
         _ => "Values are shown as the source sent them.",
     }
 }

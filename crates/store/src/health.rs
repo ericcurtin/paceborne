@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 use crate::{diary, Result, Store};
+use paceborne_core::floors::Climbed;
 use paceborne_diary::other;
 use paceborne_health::{connect::Batch, History, Kind, Reading, Sleep, Span};
 use rusqlite::{params, Connection, OptionalExtension as _, Row};
@@ -19,6 +20,8 @@ fn reading(r: &Row) -> rusqlite::Result<Option<Reading>> {
     }))
 }
 
+/// A quarter of an hour in milliseconds.
+const QUARTER: i64 = 900_000;
 const COLUMNS: &str = "kind, start_ms, end_ms, value, value2, source, origin, device, record";
 
 pub(crate) fn insert(db: &Connection, r: &Reading) -> Result {
@@ -36,6 +39,28 @@ pub(crate) fn insert(db: &Connection, r: &Reading) -> Result {
         r.device,
         r.record
     ])?;
+    Ok(())
+}
+
+/// The floors of a recording, for each quarter of an hour. Saving it again replaces them.
+pub(crate) fn save_floors(db: &Connection, activity: &str, floors: &[Climbed]) -> Result {
+    for part in floors.chunk_by(|a, b| a.ms / QUARTER == b.ms / QUARTER) {
+        let (first, last) = (part[0].ms, part[part.len() - 1].ms);
+        insert(
+            db,
+            &Reading {
+                kind: Kind::Floors,
+                start_ms: first,
+                end_ms: last,
+                value: part.iter().map(|c| f64::from(c.floors)).sum(),
+                value2: None,
+                source: "recording".into(),
+                origin: "paceborne".into(),
+                device: String::new(),
+                record: format!("floors-{activity}-{}", first / QUARTER),
+            },
+        )?;
+    }
     Ok(())
 }
 

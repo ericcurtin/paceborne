@@ -13,7 +13,6 @@ pub mod day;
 pub mod energy;
 pub mod explain;
 pub mod figure;
-pub mod floors;
 pub mod found;
 pub mod history;
 pub mod limits;
