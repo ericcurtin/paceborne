@@ -45,9 +45,23 @@ pub fn build(triple: Option<&str>) -> Result<PathBuf> {
     if let Some(t) = triple {
         cargo.args(["--target", t]);
         dir.push(t);
+        if t == SIMULATOR {
+            cargo.env("CARGO_TARGET_AARCH64_APPLE_IOS_SIM_RUSTFLAGS", simulated_rights()?);
+        }
     }
     crate::run(&mut cargo)?;
     Ok(dir.join("release").join(if cfg!(windows) { "paceborne.exe" } else { "paceborne" }))
+}
+
+/// A simulator does not look at the signature for the rights of an app, but into the program.
+fn simulated_rights() -> Result<String> {
+    let rights = rights("simulator", HEALTH)?;
+    let binary = rights.with_extension("der");
+    crate::run(
+        Command::new("derq").args(["query", "-f", "xml", "-i"]).arg(&rights).arg("-o").arg(&binary).arg("--raw"),
+    )?;
+    let section = |name: &str, file: &Path| format!("-C link-arg=-Wl,-sectcreate,__TEXT,{name},{}", file.display());
+    Ok([section("__entitlements", &rights), section("__ents_der", &binary)].join(" "))
 }
 
 fn make_executable(path: &Path) -> Result {
@@ -194,6 +208,7 @@ fn macos() -> Result<PathBuf> {
     Ok(dmg)
 }
 
+const SIMULATOR: &str = "aarch64-apple-ios-sim";
 pub const HEALTH: &str = "<key>com.apple.developer.healthkit</key><true/>";
 
 /// Whoever signs an app for a phone or a watch finds here which rights it asks for.
@@ -218,7 +233,7 @@ pub fn sign(what: &Path, rights: Option<PathBuf>) -> Result {
 /// The iPhone app bundle for a device or the simulator.
 pub fn ios_app(simulator: bool) -> Result<PathBuf> {
     std::env::set_var("IPHONEOS_DEPLOYMENT_TARGET", "15.0");
-    let triple = if simulator { "aarch64-apple-ios-sim" } else { "aarch64-apple-ios" };
+    let triple = if simulator { SIMULATOR } else { "aarch64-apple-ios" };
     let program = build(Some(triple))?;
     let app = dist().join(triple).join("Paceborne.app");
     fresh(&app)?;

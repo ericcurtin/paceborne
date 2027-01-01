@@ -9,7 +9,7 @@ on:
         description: Which video to record
         type: choice
         default: all
-        options: [all, linux, windows, macos, iphone, android, watch, phone]
+        options: [all, linux, windows, macos, iphone, android, watch, phone, health, wear]
       publish:
         description: Add the video to the release
         type: boolean
@@ -174,7 +174,7 @@ jobs:
 
   # No video: pictures of the widgets of the iPhone app and of a recording on the lock screen.
   phone:
-    if: inputs.platform == 'phone'
+    if: contains(fromJSON('["phone", "health"]'), inputs.platform)
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
@@ -183,10 +183,39 @@ jobs:
           rustup target add aarch64-apple-ios-sim
       - uses: Swatinem/rust-cache@v2
       - run: cargo xtask package ios-sim
-      - run: .github/phone-pictures.sh
+      - run: .github/phone-${{ inputs.platform == 'health' && 'health' || 'pictures' }}.sh
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: phone
           path: dist/phone
+          retention-days: 7
+
+  # No video: pictures of the released watch app for Wear OS, with its tile and its value on the watch face.
+  wear:
+    if: inputs.platform == 'wear'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: gh release download --pattern '*wear-os.apk' --dir dist
+      - run: pip install bumble
+      - name: Allow hardware acceleration for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: android-wear
+          arch: x86_64
+          profile: wearos_large_round
+          cores: 4
+          ram-size: 2048M
+          emulator-options: -no-window -gpu swangle -feature -Vulkan,-GLDirectMem -no-snapshot -noaudio -no-boot-anim
+          script: .github/wear-pictures.sh dist/*wear-os.apk
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: wear
+          path: dist/wear
           retention-days: 7
