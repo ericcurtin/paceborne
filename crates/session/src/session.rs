@@ -5,6 +5,7 @@ use paceborne_core::{
     geo::Pos,
     recorder::{Command, Event, Input, Live, Phase, Recorder, Settings},
     splits::{calories, Body},
+    sport::Sport,
     track::{Activity, Point},
     units::Units,
     workout::{Goal, Guide, Hold, Position, Say, Workout},
@@ -526,6 +527,10 @@ impl Session {
         let (_, voices) = self.speech.as_ref().filter(|s| s.0 == number)?;
         let before = voices.iter().take(index + 1).filter(|v| **v).count();
         before.checked_sub(1)
+    }
+
+    pub fn sport(&self) -> Sport {
+        self.plan.settings.sport
     }
 
     pub fn state(&self) -> State {

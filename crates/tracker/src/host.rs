@@ -445,8 +445,16 @@ impl Host {
     /// What a Bluetooth sensor sent.
     pub fn bytes(&self, ms: i64, address: &str, characteristic: u16, bytes: &[u8]) {
         let readings = lock(&self.sensors).value(address, characteristic, bytes);
+        let sport = lock(&self.inner).session.sport();
+        // Watts are taken from both: pods for runners send theirs like a bicycle does.
+        let other = match characteristic {
+            0x2A5B | 0x2A63 | 0x2AD2 => sport.rate() == Rate::Pace,
+            0x2A53 | 0x2ACD => sport.is_ride(),
+            _ => false,
+        };
         for reading in readings {
             match reading {
+                Reading::Speed(_) | Reading::Cadence(_) if other => {}
                 Reading::Heart(bpm) => self.sensor(ms, Input::Heart(bpm)),
                 Reading::NoContact => self.sensor(ms, Input::HeartLost),
                 Reading::Speed(v) => self.sensor(ms, Input::SensorSpeed(v)),
@@ -802,6 +810,19 @@ mod tests {
         host.bytes(2, "bike", paceborne_device::CONTROL, &[0x80, 0, 1]);
         assert_eq!(written(&host), [Load::Watts(170).bytes()]);
         assert_eq!(host.status().load, Some(Load::Watts(170)));
+        std::fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn a_bicycle_says_nothing_about_a_run() {
+        let dir = folder("turns");
+        let host = Host::begin(&dir, Plan::default(), 1_760_000_000_000).unwrap();
+        let live = || host.status().state.live;
+        host.bytes(1, "bike", 0x2A63, &[0x20, 0, 0xfa, 0, 1, 0, 0, 0]);
+        host.bytes(2, "bike", 0x2A63, &[0x20, 0, 0x04, 1, 2, 0, 0, 3]);
+        assert_eq!((live().power, live().cadence), (Some(260), None));
+        host.bytes(3, "pod", 0x2A53, &[0x00, 0x00, 0x03, 170]);
+        assert_eq!(live().cadence, Some(170));
         std::fs::remove_dir_all(dir).unwrap();
     }
 
