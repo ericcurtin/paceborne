@@ -15,9 +15,9 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 483 |
-| partial | 17 |
-| planned | 17 |
+| done | 486 |
+| partial | 15 |
+| planned | 16 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
@@ -57,10 +57,10 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Live values on the lock screen | Ongoing notification on Android, Live Activity on iPhone | partial | On Android the notice shows time, distance and pace on the lock screen, and the time in the status bar; the iPhone's Live Activity is built and not yet seen on a phone |
 | Phone as a second display for a watch workout | Heart rate live from our own watch app | done | The recording runs on the phone; the watch shows it, and starts, pauses and ends it. Used with a pretended watch over Bluetooth |
 | Reminder to end a workout after a long stop | Asks after some minutes without movement | done | After 10 minutes without movement the notice asks, buzzing; seen on an Android phone |
-| Detect walks, runs and rides without starting a recording | Suggestion from phone movement and from imported exercises | partial | Walks and runs from the steps of the day; rides only from imported exercises |
+| Detect walks, runs and rides without starting a recording | Suggestion from phone movement and from imported exercises | done | Used on Android: a walk and a run found from the steps of the day, kept with one tap. Rides come from imported exercises |
 | Confirm, change or refuse a detected activity | Review card with one tap | done |  |
 | Minimum time per sport for detection | Setting | done |  |
-| Treadmill and indoor runs by step count | Step-based distance with calibration | partial | Works with simulated steps; the step sensor of a phone is not yet tried |
+| Treadmill and indoor runs by step count | Step-based distance with calibration | done | Used on Android: steps felt from the movement of the phone; the distance can be corrected by hand |
 | Simulated pace for machines and bikes without sensors | Set a pace, the run and the mission advance with it | done |  |
 | Correct indoor distance after the run | Edit distance, stride length learns from it | done | The step length learns from it |
 | Pool swim with pool length and lengths | Manual lengths on the phone, automatic from imports | done | Lengths are counted by a tap; automatic counting needs a worn sensor |
@@ -474,7 +474,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Share of glucose values in range | Simple count | done |  |
 | Records from a clinic | Import of standard health record files | done |  |
 | Records straight from clinic systems | None | not possible | Needs contracts with each provider |
-| Records through Health Connect | Read with its own permission | planned | Only when a clinic app writes them |
+| Records through Health Connect | Read with its own permission | done | Used on Android with a test clinic: allergies, conditions, laboratory values and vaccinations, shown before anything is kept |
 | Lab values from a paper or PDF | Entry by hand, text reading on the device later | done | From a PDF with text on the device, from a photo with a connected model, or by hand |
 | Explanation of a lab value | Range of the lab and a neutral text | done |  |
 | Vaccines, allergies, conditions and visits | Simple lists | done |  |
