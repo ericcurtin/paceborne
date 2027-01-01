@@ -171,7 +171,7 @@ fn Power(curve: Vec<(u32, f64)>, fresh: Vec<(u32, f64)>, name: String) -> Elemen
                     }
                 }
                 p { class: "fine",
-                    if let Some((most, least)) = strengths::apart(&all) { "You are best at {most.name.to_lowercase()}. {least.name} has the most room to grow." } else { "You are about equally good at all four." }
+                    if let Some((most, least)) = strengths::apart(&all) { "You are best at {most.name.to_lowercase()}. {least.name} have the most room to grow." } else { "You are about equally good at all four." }
                     " In watts for a kilogram. A full bar is the best in the world."
                 }
                 Why { topic: "strengths", text: "How these are compared" }

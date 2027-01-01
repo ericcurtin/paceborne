@@ -4,8 +4,12 @@
 //! profile of Allen and Coggan, Training and Racing with a Power Meter.
 
 /// Name, seconds and watts for a kilogram of the best women and men of the world.
-const TOP: [(&str, u32, f64, f64); 4] =
-    [("Sprint", 5, 19.42, 24.04), ("Attack", 60, 9.29, 11.50), ("Climb", 300, 6.61, 7.60), ("Long", 1200, 5.69, 6.40)];
+const TOP: [(&str, u32, f64, f64); 4] = [
+    ("Sprints", 5, 19.42, 24.04),
+    ("Attacks", 60, 9.29, 11.50),
+    ("Climbs", 300, 6.61, 7.60),
+    ("Long efforts", 1200, 5.69, 6.40),
+];
 /// An hour is held at this part of the power of 20 minutes.
 const HOUR: f64 = 0.95;
 /// Shares that differ by less than this are the same.
@@ -48,7 +52,7 @@ mod tests {
         let sprinter = [(5, 1200.0), (60, 500.0), (300, 300.0), (1200, 280.0)];
         let all = strengths(&sprinter, 70.0, 1.0).unwrap();
         assert!((all[0].share - 1200.0 / 70.0 / 24.04).abs() < 1e-9);
-        assert_eq!(apart(&all).map(|(a, b)| (a.name, b.name)), Some(("Sprint", "Climb")));
+        assert_eq!(apart(&all).map(|(a, b)| (a.name, b.name)), Some(("Sprints", "Climbs")));
         let woman = strengths(&sprinter, 70.0, 0.0).unwrap();
         assert!(woman[2].share > all[2].share);
         assert_eq!(strengths(&sprinter[1..], 70.0, 1.0), None);

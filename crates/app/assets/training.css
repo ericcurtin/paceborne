@@ -186,5 +186,5 @@ table.plain td small { display: block; color: var(--soft); }
 .week-aim-bar { position: relative; height: .75rem; border-radius: .375rem; background: var(--sunk); overflow: hidden; }
 .week-aim-bar i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--lamp); }
 .week-aim-bar u { position: absolute; top: 0; bottom: 0; box-shadow: inset 2px 0 var(--ink), inset -2px 0 var(--ink); background: rgb(127 127 127 / .22); }
-.split.worked.power { grid-template-columns: min(8rem, 42vw) minmax(0, 1fr) min(2.5rem, 13vw); }
+.split.worked.power { grid-template-columns: min(9.75rem, 42vw) minmax(0, 1fr) min(2.5rem, 13vw); }
 .told { display: grid; gap: 1rem; } .told p { margin: 0; } .told .card { display: grid; gap: .5rem; justify-items: start; } .told .bars { width: 100%; }
