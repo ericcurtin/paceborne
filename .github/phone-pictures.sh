@@ -37,16 +37,23 @@ sleep 45
 shot run
 # Another app in front: the clock goes on around the camera.
 sim launch com.apple.Preferences
-sleep 6
-shot island
+for time in 1 2 3; do
+    sleep 12
+    shot "island$time"
+done
+sim openurl paceborne://open/daily:water || true
+sleep 15
+shot link
+# The key is slow to arrive. A second press lights the locked screen up again.
 osascript -e 'tell application "Simulator" to activate' \
     -e 'tell application "System Events" to keystroke "l" using command down' || true
-sleep 6
-shot lock
-sim io screenshot --mask=black "$out/lock-mask.png"
-sim openurl paceborne://open/daily:water || true
-sleep 8
-shot link
+sleep 15
+shot lock1
+osascript -e 'tell application "System Events" to keystroke "l" using command down' || true
+for time in 2 3 4 5; do
+    sleep 8
+    shot "lock$time"
+done
 xcrun simctl spawn "$phone" log show --last 4m --style compact \
     --predicate 'process == "PaceborneWidgets" or eventMessage contains "paceborne"' > "$out/log.txt" || true
 state=$HOME/Library/Developer/CoreSimulator/Devices/$phone/data/Library/SpringBoard/IconState.plist
@@ -56,5 +63,9 @@ python3 .github/phone-widgets.py "$state" "$id"
 plutil -convert xml1 -o "$out/state-after.xml" "$state" || true
 sim boot
 sim bootstatus -b
-sleep 40
-shot widgets
+for time in 1 2 3 4; do
+    sleep 45
+    shot "widgets$time"
+done
+xcrun simctl spawn "$phone" log show --last 4m --style compact \
+    --predicate 'process == "PaceborneWidgets" or eventMessage contains "paceborne"' > "$out/log-widgets.txt" || true
