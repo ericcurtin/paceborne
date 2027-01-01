@@ -333,7 +333,10 @@ pub fn run(host: Host, sensors: &[Sensor], sample: bool) -> Arc<Host> {
             }
             let orders = given.tick(ms);
             #[cfg(target_os = "ios")]
-            crate::ios::sound(&mut heard, given.wants_sound());
+            {
+                crate::ios::sound(&mut heard, given.wants_sound());
+                crate::ios::show(&mut shown, &given, ms);
+            }
             sound.want(haste == 1 && given.wants_sound());
             for order in &orders {
                 if let Order::Write { address, number, bytes } = order {

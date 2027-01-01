@@ -40,12 +40,42 @@ pub struct Sending {
     pub with_activity: bool,
 }
 
-pub fn read(dir: &Path) -> Option<Sending> {
-    serde_json::from_slice(&std::fs::read(dir.join(FILE)).ok()?).ok()
+/// What a button on the watch begins.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct Allowed {
+    pub address: String,
+    pub pass: String,
+    pub hours: u8,
+    pub followers: bool,
+}
+
+fn read<T: DeserializeOwned>(dir: &Path, name: &str) -> Option<T> {
+    serde_json::from_slice(&std::fs::read(dir.join(name)).ok()?).ok()
+}
+
+fn write<T: Serialize>(dir: &Path, name: &str, what: Option<&T>) -> std::io::Result<()> {
+    let path = dir.join(name);
+    match what {
+        Some(s) => std::fs::write(path, serde_json::to_vec(s)?),
+        None if path.exists() => std::fs::remove_file(path),
+        None => Ok(()),
+    }
+}
+
+fn keep<T: Serialize>(app: App, name: &str, what: Option<T>) -> bool {
+    let done = write(&app.dir(), name, what.as_ref()).is_ok();
+    if !done {
+        app.warn("This could not be saved. Is the storage full?");
+    }
+    done
 }
 
 pub fn set(app: App, sending: Option<Sending>) {
     keep(app, FILE, sending);
+}
+
+pub fn current(app: App) -> Option<Sending> {
+    read(&app.dir(), FILE)
 }
 
 /// The watch may begin it, or may no longer.
@@ -120,6 +150,7 @@ fn wished(dir: &Path, to: &Allowed, on: bool) -> &'static str {
         live: live.token,
         from_ms: now_ms(),
         until_ms: live.until_ms,
+        with_activity: false,
     };
     match write(dir, FILE, Some(&sending)) {
         Ok(()) if to.followers => "Your followers see your place",
@@ -132,16 +163,28 @@ fn follow(dir: &Path, host: &Weak<Host>) {
     let mut last = (String::new(), -1.0f32);
     let mut waited = Duration::ZERO;
     loop {
-        std::thread::sleep(EVERY);
+        std::thread::sleep(LOOK);
+        waited += LOOK;
         let Some(host) = host.upgrade() else {
             // The recording is over.
-            if let Some(to) = read(dir).filter(|to| to.with_activity && to.live == last.0) {
+            if let Some(to) = read::<Sending>(dir, FILE).filter(|to| to.with_activity && to.live == last.0) {
                 let _ = std::fs::remove_file(dir.join(FILE));
-                let _ = post(&to, &EndLive { token: to.live.clone() });
+                let _ = post(&to.address, &to.pass, &EndLive { token: to.live.clone() });
             }
             return;
         };
-        let Some(to) = read(dir) else { continue };
+        let watch: Option<Allowed> = read(dir, WATCH);
+        if let Some(on) = host.show_place(watch.as_ref().map(|_| dir.join(FILE).exists())) {
+            if let Some(to) = &watch {
+                host.tell_watch(wished(dir, to, on));
+                waited = EVERY;
+            }
+        }
+        if waited < EVERY {
+            continue;
+        }
+        waited = Duration::ZERO;
+        let Some(to) = read::<Sending>(dir, FILE) else { continue };
         if now_ms() > to.until_ms {
             let _ = std::fs::remove_file(dir.join(FILE));
             continue;

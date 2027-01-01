@@ -10,6 +10,7 @@ use chrono::Datelike as _;
 use paceborne_apple::{health, lock, notices, outside, place, print, sheets, sound, steps, wrist};
 use paceborne_core::{Input, Phase};
 use paceborne_desk::ble;
+use paceborne_session::Music;
 use paceborne_store::{profile::OtherSound, Profile, Store};
 use paceborne_tracker::{link::now_ms, Host};
 use serde_json::{json, Value};
@@ -208,6 +209,8 @@ static PLAIN: AtomicBool = AtomicBool::new(false);
 pub fn choose(profile: &Profile) {
     PLAIN.store(profile.plain_notices, Ordering::Relaxed);
     *OTHERS.lock().unwrap_or_else(PoisonError::into_inner) = match profile.other_sound {
+        // Two kinds of music at once help nobody.
+        _ if profile.cues.music != Music::None => sound::Others::Pause,
         OtherSound::Lower => sound::Others::Lower,
         OtherSound::Pause => sound::Others::Pause,
         OtherSound::Mix => sound::Others::Mix,

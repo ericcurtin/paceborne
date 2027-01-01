@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-use crate::link::{now_ms, MusicAsk};
+use crate::{
+    link::{now_ms, MusicAsk},
+    wrist::Shown,
+};
 use paceborne_audio::{songs, Beat, Own, Pack, Player, Playing, Songs, Voices};
 use paceborne_core::{geo::Pos, sport::Rate, track::way_live, Command, Input, Phase};
 use paceborne_device::{wrist, Load, Reading, Sensors, Wish};

@@ -178,16 +178,6 @@ pub fn begin(app: App, choice: &Choice) {
     begin_plan(app, plan(app, choice));
 }
 
-/// Two pieces of music at once are no good.
-#[cfg(target_os = "ios")]
-fn others(app: App) -> paceborne_store::profile::OtherSound {
-    let profile = app.profile.peek();
-    match profile.cues.music {
-        paceborne_session::Music::None => profile.other_sound,
-        _ => paceborne_store::profile::OtherSound::Pause,
-    }
-}
-
 /// True when the recording began.
 pub fn begin_plan(mut app: App, plan: Plan) -> bool {
     let sample = *app.sample.peek();
@@ -221,7 +211,7 @@ pub fn begin_plan(mut app: App, plan: Plan) -> bool {
             app.dir()
         };
         #[cfg(target_os = "ios")]
-        crate::ios::others(others(app));
+        crate::ios::choose(&app.profile.peek());
         match crate::sim::start(&dir, plan, &app.profile.peek().sensors, sample) {
             Ok(host) => {
                 if sample {
@@ -262,7 +252,7 @@ pub fn resume(mut app: App) {
         app.link.set(Some(there(app)));
     } else if let Ok(Some(host)) = Host::resume(&app.dir()) {
         #[cfg(target_os = "ios")]
-        crate::ios::others(others(app));
+        crate::ios::choose(&app.profile.peek());
         app.link.set(Some(Link::Here(crate::sim::run(host, &app.profile.peek().sensors, false))));
     }
 }

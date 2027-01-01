@@ -47,7 +47,7 @@ pub fn LivesPage() -> Element {
         Err(wait) => return rsx! { Head { title: "On the way now" } {wait} },
     };
     let mine = all.iter().find(|l| l.person.me).cloned();
-    let ends = mine.is_some() && sending::read(&app.dir()).is_some_and(|s| s.with_activity);
+    let ends = mine.is_some() && sending::current(app).is_some_and(|s| s.with_activity);
     let others: Vec<Live> = all.into_iter().filter(|l| !l.person.me).collect();
     let until =
         mine.as_ref().map(|l| local(l.until_ms, system::offset_min()).format("%H:%M").to_string()).unwrap_or_default();

@@ -64,7 +64,7 @@ pub(super) fn Printed(name: &'static str, text: String, children: Element) -> El
     let app = use_context::<App>();
     let page = text.clone();
     let print = move |_| {
-        if !system::IS_ANDROID {
+        if !system::IS_PHONE {
             document::eval("const page = document.querySelector('.paper').contentWindow; page.focus(); page.print();");
             return;
         }
