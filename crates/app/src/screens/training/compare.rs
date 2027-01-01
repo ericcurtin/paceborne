@@ -70,7 +70,7 @@ pub fn Compare(entries: Vec<Entry>) -> Element {
     };
     rsx! {
         section { class: "card form",
-            Segments { label: "Spans", options: vec!["4 weeks".into(), "3 months".into(), "This year".into(), "Own days".into()], chosen: *choice.read(), onchange: move |i| {
+            Segments { label: "Spans", options: vec!["4 weeks".into(), "3 months".into(), "This year".into(), "Dates".into()], chosen: *choice.read(), onchange: move |i| {
                 choice.set(i);
                 if i < 3 { spans.set(ready(i, today())); }
             } }
