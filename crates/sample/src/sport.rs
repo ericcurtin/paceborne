@@ -38,6 +38,7 @@ pub fn activity(d: &Today) -> Option<Entry> {
         kcal: (run.meters / 1000.0 * 74.0).round(),
         effort: Some((minutes * 1.3).round()),
         intensity: (minutes * 1.5).round(),
+        heart: None,
     })
 }
 

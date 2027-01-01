@@ -159,6 +159,7 @@ pub fn wants(question: &str, today: NaiveDate) -> Option<(Value, NaiveDate)> {
     let first = match time(&w, Some(value), today) {
         Some(t) => t.before.map_or(t.from, |b| b.0.min(t.from)),
         None if is_high(&w) || is_low(&w) => today - Days::new(YEARS),
+        None if is_change(&w) => today - Days::new(365),
         None => today - Days::new(90),
     };
     Some((value, first.max(today - Days::new(YEARS))))
@@ -187,6 +188,11 @@ fn is_low(w: &[String]) -> bool {
     w.iter().any(|w| list.contains(&w.as_str()))
 }
 
+fn is_change(w: &[String]) -> bool {
+    let list = ["lose", "lost", "gain", "gained", "change", "changed", "drop", "dropped", "rise", "risen"];
+    w.iter().any(|w| list.contains(&w.as_str()))
+}
+
 fn measured(value: Value, w: &[String], when: Option<When>, known: &Known, today: NaiveDate) -> Answer {
     let any = |list: &[&str]| w.iter().any(|w| list.contains(&w.as_str()));
     let all = known.numbers;
@@ -202,6 +208,26 @@ fn measured(value: Value, w: &[String], when: Option<When>, known: &Known, today
     };
     let average = |list: &[(NaiveDate, f64)]| list.iter().map(|v| v.1).sum::<f64>() / list.len().max(1) as f64;
     let (high, low) = (is_high(w), is_low(w));
+    // A temperature in °F starts at 32, so a difference of two cannot be written like a value.
+    let plain_zero = !matches!(value, Value::Of(Kind::BodyTemperature | Kind::SkinTemperature | Kind::BloodPressure));
+    if is_change(w) && !value.has_columns() && plain_zero {
+        let (from, to, name) =
+            when.map_or((end - Days::new(365), end, "the last 12 months".into()), |t| (t.from, t.to.min(end), t.name));
+        let read = format!("{}, first and last value, {name}", value.name());
+        let list = inside(from, to);
+        let [first, .., last] = list.as_slice() else {
+            return plain("Not enough values in this time".into(), vec![], read);
+        };
+        let by = last.1 - first.1;
+        let told = say(by.abs());
+        let text = match () {
+            _ if told == say(0.0) => "No change".into(),
+            _ if by > 0.0 => format!("{told} more"),
+            _ => format!("{told} less"),
+        };
+        let line = |d: &(NaiveDate, f64)| format!("{} on {}", say(d.1), day(d.0));
+        return plain(text, vec![format!("From {} to {}.", line(first), line(last))], read);
+    }
     if when.is_none() && !high && !low && !value.has_columns() {
         let read = format!("{}, the latest value", value.name());
         let Some((d, v)) = all.range(..end).next_back() else {
@@ -493,6 +519,7 @@ mod tests {
         assert_eq!(value("How many steps did I walk this week?"), "24000.0");
         assert_eq!(value("What was my highest resting heart rate this month?"), "60.0");
         assert_eq!(value("What was my body fat last year?"), "No value in this time");
+        assert_eq!(value("How much weight did I lose this year?"), "1.0 less");
         assert!(!is_high(&words("What is my VO2max?")) && is_high(&words("What was my highest VO2 max?")));
         assert_eq!(told("How did I sleep last week?").unwrap().columns.len(), 7);
         assert_eq!(value("How did I sleep last night?"), "7.0 h");

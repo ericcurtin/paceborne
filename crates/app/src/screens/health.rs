@@ -27,7 +27,6 @@ pub fn kind_icon(kind: Kind) -> (Icon, &'static str) {
         Kind::Steps => (Icon::Steps, "move"),
         Kind::Distance => (Icon::Route, "move"),
         Kind::Floors | Kind::Ascent => (Icon::Stairs, "move"),
-        Kind::Water => (count((value / scales.drink_factor()).round() as i64), scales.drink_unit().into()),
         Kind::Energy | Kind::ActiveEnergy => (Icon::Flame, "lamp"),
         Kind::Heart | Kind::BloodPressure => (Icon::Heart, "heart"),
         Kind::RestingHeart | Kind::Hrv => (Icon::Pulse, "heart"),
@@ -52,7 +51,8 @@ pub fn shown(kind: Kind, value: f64, value2: Option<f64>, scales: Scales) -> (St
             Some(lower) => (format!("{}/{}", value.round(), lower.round()), unit),
             None => (format!("{}", value.round()), unit),
         },
-        Kind::Water => (count((value / scales.drink_factor()).round() as i64), scales.drink_unit().into()),
+        // Kept in litres.
+        Kind::Water => (count((value * 1000.0 / scales.drink_factor()).round() as i64), scales.drink_unit().into()),
         Kind::Energy | Kind::ActiveEnergy | Kind::Food => (count(value.round() as i64), unit),
         Kind::Weight => (format!("{:.1}", value / scales.weight_factor()), scales.weight_unit().into()),
         Kind::Glucose if scales.mg => (format!("{:.0}", value * MG), "mg/dL".into()),
