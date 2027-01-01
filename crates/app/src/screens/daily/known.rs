@@ -2,10 +2,10 @@
 //! Everything about the daily health that is worked out from the database, all at once and away from
 //! the drawing of the screen.
 
-use super::settings::Settings;
+use super::{past::Past, settings::Settings};
 use crate::model::midnight;
 use chrono::{Days, NaiveDate, Timelike as _};
-use paceborne_core::Activity;
+use paceborne_core::{Activity, Point};
 use paceborne_diary::{food::Food, food::Recipe, medicine::Medicine, record::Record, Entry};
 use paceborne_drive::{reminders::Kind as Reminders, Facts, What};
 use paceborne_gym::{log::Log, programme::Taken, workout::Workout};
@@ -40,7 +40,7 @@ use std::collections::BTreeMap;
 /// The days that are read. The values of the last three months need four weeks before them.
 pub const DAYS: u64 = 120;
 /// The heart rate of every minute is much, so it goes back six weeks only.
-const HEART_DAYS: u64 = 42;
+pub(super) const HEART_DAYS: u64 = 42;
 
 /// What goes in, apart from the database.
 #[derive(Clone)]
@@ -92,6 +92,8 @@ pub struct Known {
     pub step_goal: Figure,
     pub loads: Loads,
     pub facts: Facts,
+    /// Changes when the days before those read here have other values.
+    pub past: u64,
     pub trainings: Vec<(NaiveDate, u32)>,
     /// Walks and runs of the last days that nobody recorded.
     pub unrecorded: Vec<Unrecorded>,
@@ -111,6 +113,41 @@ pub fn body(p: &Profile, today: NaiveDate) -> energy::Body {
             Sex::Woman => Some(0.0),
             Sex::Unsaid => None,
         },
+    }
+}
+
+/// What somebody wrote down counts before every tracker.
+pub(super) fn trusted(settings: &Settings, general: &[String]) -> Vec<String> {
+    use super::{night::OWN, sources::SLEEP};
+    let order = settings.order.get(SLEEP).map_or(general, Vec::as_slice);
+    std::iter::once(OWN.to_string()).chain(order.iter().filter(|o| *o != OWN).cloned()).collect()
+}
+
+pub(super) fn athlete(profile: &Profile, body: &energy::Body, rest_heart: Option<f64>) -> Athlete {
+    Athlete {
+        age: body.age,
+        male: body.male.unwrap_or(0.5),
+        weight_kg: body.weight_kg,
+        rest_heart,
+        max_heart: profile.max_heart.map(f64::from),
+        ..Athlete::default()
+    }
+}
+
+pub(super) fn minutes(who: &Athlete, a: &Activity, points: &[Point]) -> IntensityMinutes {
+    if points.is_empty() {
+        intensity_minutes_by_sport(a.sport, a.summary.moving_s, a.summary.avg_speed)
+    } else {
+        intensity_minutes(who, a.sport, points)
+    }
+}
+
+pub(super) fn exercise(a: &Activity, minutes: IntensityMinutes) -> Exercise {
+    Exercise {
+        from_ms: a.start_ms,
+        to_ms: a.start_ms + (a.summary.elapsed_s.max(a.summary.moving_s) * 1000.0) as i64,
+        minutes,
+        origin: if a.source.is_empty() { "paceborne".into() } else { a.source.clone() },
     }
 }
 
@@ -140,11 +177,7 @@ fn found(store: &Store, given: &Given, who: &Athlete, first: NaiveDate) -> BTree
         let one = kept.unwrap_or_else(|| {
             new = true;
             let points = store.points(&a.id).unwrap_or_default();
-            let minutes = if points.is_empty() {
-                intensity_minutes_by_sport(a.sport, a.summary.moving_s, a.summary.avg_speed)
-            } else {
-                intensity_minutes(who, a.sport, &points)
-            };
+            let minutes = minutes(who, a, &points);
             let effort = effort::score(who, a.sport, a.summary.moving_s, a.felt, &points).map(|e| e.score);
             Found { stamp, effort, minutes }
         });
@@ -157,7 +190,7 @@ fn found(store: &Store, given: &Given, who: &Athlete, first: NaiveDate) -> BTree
 }
 
 /// The part of the readings that can touch a time. They are sorted by their start.
-fn within(all: &[Reading], from: i64, to: i64) -> &[Reading] {
+pub(super) fn within(all: &[Reading], from: i64, to: i64) -> &[Reading] {
     const LONGEST: i64 = 3 * 3_600_000;
     let a = all.partition_point(|r| r.start_ms < from - LONGEST);
     let b = all.partition_point(|r| r.start_ms < to);
@@ -225,10 +258,7 @@ impl Known {
         // Sleep
         let mut sleeps = store.sleeps(from, to).unwrap_or_default();
         sleeps.retain(|s| !settings.no_sleep.iter().any(|(a, b)| s.start_ms >= *a && s.end_ms <= *b));
-        // What somebody wrote down counts before every tracker.
-        let mut trusted = vec![super::night::OWN.to_string()];
-        trusted.extend(order(super::sources::SLEEP).iter().filter(|o| *o != super::night::OWN).cloned());
-        let (nights, naps) = sleep::nights(&sleeps, &trusted);
+        let (nights, naps) = sleep::nights(&sleeps, &trusted(settings, general));
         let body = body(&given.profile, today);
         let need = Need::new(settings.sleep_hours, body.age);
         let sleep_scores: BTreeMap<NaiveDate, Score> =
@@ -243,14 +273,7 @@ impl Known {
         // Training
         let rest_heart = numbers(Kind::RestingHeart);
         let last_rest: Vec<f64> = rest_heart.values().rev().take(28).copied().collect();
-        let who = Athlete {
-            age: body.age,
-            male: body.male.unwrap_or(0.5),
-            weight_kg: body.weight_kg,
-            rest_heart: paceborne_health::stats::median(&last_rest),
-            max_heart: given.profile.max_heart.map(f64::from),
-            ..Athlete::default()
-        };
+        let who = athlete(&given.profile, &body, paceborne_health::stats::median(&last_rest));
         let found = found(store, given, &who, first);
         let mut loads = Loads::new();
         let mut entries = Vec::new();
@@ -270,12 +293,7 @@ impl Known {
                 *loads.entry(day).or_default() += effort;
             }
             trainings.push((day, start.hour() * 60 + start.minute()));
-            exercises.push(Exercise {
-                from_ms: a.start_ms,
-                to_ms: a.start_ms + (a.summary.elapsed_s.max(a.summary.moving_s) * 1000.0) as i64,
-                minutes: f.minutes,
-                origin: if a.source.is_empty() { "paceborne".into() } else { a.source.clone() },
-            });
+            exercises.push(exercise(a, f.minutes));
         }
 
         // The morning
@@ -355,6 +373,8 @@ impl Known {
         let energy = energy::day(&body, f64::from(minute) / 1440.0, walked, burnt);
 
         let facts = facts(&histories, &nights, &moved, &hours, given, diary, entries);
+        let past = Past::read(store);
+        let facts = past.before(facts, today);
         Known {
             today,
             minute,
@@ -377,6 +397,7 @@ impl Known {
             energy,
             loads,
             facts,
+            past: past.stamp(),
             trainings,
             unrecorded,
             beyond,

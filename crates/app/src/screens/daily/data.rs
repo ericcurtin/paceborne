@@ -12,7 +12,10 @@ use paceborne_diary::{food, medicine, record, rhythm, Entry, Item, Keep};
 use paceborne_gym::{log::Log, programme, workout::Workout};
 use paceborne_health::{sleep::session::Room, Sleep};
 use paceborne_store::{Profile, Store};
-use std::{rc::Rc, time::Duration};
+use std::{
+    rc::Rc,
+    time::{Duration, Instant},
+};
 
 pub const KEY: &str = "daily";
 
@@ -28,6 +31,8 @@ pub struct Daily {
     /// A workout as it was changed for this day, on its way to the screen that leads through it.
     pub ready: Signal<Option<Workout>>,
     turn: Signal<u32>,
+    /// When the earlier days were last gone through.
+    looked: Signal<Option<Instant>>,
 }
 
 /// The parts of the profile that change what is worked out.
@@ -58,6 +63,7 @@ pub fn provide(app: App) {
             day: Signal::new(today()),
             ready: Signal::new(None),
             turn: Signal::new(0),
+            looked: Signal::new(None),
         }
     });
     let body = use_memo(move || of_body(&app.profile.read()));
@@ -149,13 +155,41 @@ impl Daily {
             if *self.turn.peek() == turn {
                 if let Some(known) = known {
                     let old = self.known.peek().clone();
-                    if let Some(old) = old {
+                    // Earlier days that were found are nothing that was done just now.
+                    if let Some(old) = old.filter(|old| old.past == known.past) {
                         super::aims::celebrate(app, &self.settings.peek(), &old, &known);
                     }
                     self.known.set(Some(Rc::new(known)));
+                    self.look_back(turn).await;
                 }
             }
         });
+    }
+
+    /// Works out the days before those that were read, when the phone has nothing else to do.
+    async fn look_back(mut self, turn: u32) {
+        const REST: Duration = Duration::from_secs(60);
+        if *self.app.sample.peek() {
+            return;
+        }
+        let last = self.looked.peek().map_or(REST, |at| at.elapsed());
+        tokio::time::sleep(REST.saturating_sub(last).max(Duration::from_secs(4))).await;
+        if *self.turn.peek() != turn {
+            return;
+        }
+        self.looked.set(Some(Instant::now()));
+        let (now_ms, offset_min) = now();
+        let given = Given {
+            profile: self.app.profile.peek().clone(),
+            activities: self.app.activities.peek().clone(),
+            story: Default::default(),
+            now_ms,
+            offset_min,
+        };
+        let settings = self.settings.peek().clone();
+        if aside(self.app, move |store| super::past::refresh(store, &given, &settings)).await == Some(true) {
+            self.work(self.app.profile.peek().clone());
+        }
     }
 
     pub fn set(self, change: impl FnOnce(&mut Settings)) {

@@ -4,6 +4,15 @@ use paceborne_core::floors::Climbed;
 use paceborne_diary::other;
 use paceborne_health::{connect::Batch, History, Kind, Reading, Sleep, Span};
 use rusqlite::{params, Connection, OptionalExtension as _, Row};
+use std::hash::{DefaultHasher, Hash as _, Hasher as _};
+
+/// Changes with the readings of one kind and origin on a day.
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct Mark {
+    /// Since 1970, by world time.
+    pub day: i64,
+    pub all: u64,
+}
 
 fn reading(r: &Row) -> rusqlite::Result<Option<Reading>> {
     let Some(kind) = Kind::from_key(&r.get::<_, String>(0)?) else { return Ok(None) };
@@ -179,6 +188,38 @@ impl Store {
             out.extend(serde_json::from_str::<Sleep>(&row?).ok());
         }
         Ok(out)
+    }
+
+    /// What tells whether the readings of a day have changed, for the days that begin before the time.
+    pub fn reading_marks(&self, kinds: &[Kind], until_ms: i64) -> Result<Vec<Mark>> {
+        let mut query = self.db.prepare_cached(
+            "SELECT start_ms / 86400000, origin, count(*), sum(value), sum(ifnull(value2, 0)), sum(end_ms - start_ms)
+             FROM reading WHERE kind = ?1 AND start_ms < ?2 GROUP BY 1, 2 ORDER BY 1, 2",
+        )?;
+        let mut out = Vec::new();
+        for kind in kinds {
+            let rows = query.query_map(params![kind.key(), until_ms], |r| {
+                let mut all = DefaultHasher::new();
+                (kind.key(), r.get::<_, String>(1)?, r.get::<_, i64>(2)?).hash(&mut all);
+                (r.get::<_, f64>(3)?.to_bits(), r.get::<_, f64>(4)?.to_bits(), r.get::<_, i64>(5)?).hash(&mut all);
+                Ok(Mark { day: r.get(0)?, all: all.finish() })
+            })?;
+            for row in rows {
+                out.push(row?);
+            }
+        }
+        Ok(out)
+    }
+
+    /// The same for each sleep, with its end, oldest first.
+    pub fn sleep_marks(&self) -> Result<Vec<(i64, u64)>> {
+        let mut query = self.db.prepare_cached("SELECT end_ms, json FROM sleep ORDER BY end_ms, record")?;
+        let rows = query.query_map([], |r| {
+            let mut all = DefaultHasher::new();
+            r.get::<_, String>(1)?.hash(&mut all);
+            Ok((r.get(0)?, all.finish()))
+        })?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
     /// Every origin of daily values with the end of its newest record.

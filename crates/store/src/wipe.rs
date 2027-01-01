@@ -100,6 +100,7 @@ impl Store {
             }
             Part::Story => tx.execute_batch("DELETE FROM kv WHERE key = 'story';")?,
         }
+        tx.execute("DELETE FROM kv WHERE key = ?1", [crate::PAST])?;
         tx.execute(crate::sync::ANEW, [])?;
         tx.commit()?;
         self.tidy()
@@ -153,6 +154,7 @@ impl Store {
                 Part::Medical | Part::Story => {}
             }
         }
+        tx.execute("DELETE FROM kv WHERE key = ?1", [crate::PAST])?;
         tx.execute(crate::sync::ANEW, [])?;
         tx.commit()?;
         self.tidy()

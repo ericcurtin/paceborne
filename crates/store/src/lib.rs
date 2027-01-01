@@ -14,6 +14,7 @@ pub mod sync;
 mod wipe;
 
 pub use copy::Take;
+pub use health::Mark;
 pub use photos::{Photo, BODY};
 pub use profile::Profile;
 pub use progress::{MissionDone as MissionProgress, StoryProgress, Walk};
@@ -43,6 +44,8 @@ pub enum StoreError {
 pub type Result<T = ()> = std::result::Result<T, StoreError>;
 
 pub const FILE: &str = "paceborne.db";
+/// Where the app keeps what it worked out from the values of earlier days. Deletions take it along.
+pub const PAST: &str = "daily-past";
 
 pub struct Store {
     db: Connection,

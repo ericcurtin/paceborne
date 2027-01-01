@@ -143,6 +143,11 @@ impl Facts {
         self
     }
 
+    /// Sets the values of some days and leaves the others.
+    pub fn put(&mut self, what: What, numbers: impl IntoIterator<Item = (NaiveDate, f64)>) {
+        self.days.entry(what).or_default().extend(numbers);
+    }
+
     pub fn numbers(&self, what: What) -> &Numbers {
         static NONE: Numbers = Numbers::new();
         self.days.get(&what).unwrap_or(&NONE)
