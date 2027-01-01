@@ -15,13 +15,13 @@ This page lists what Paceborne does or will do, part by part, and how far each p
 
 | State | Features |
 |---|---|
-| done | 500 |
+| done | 502 |
 | partial | 9 |
 | planned | 9 |
 | needs a sensor | 4 |
 | needs other people | 10 |
 | not possible | 26 |
-| **total** | **558** |
+| **total** | **560** |
 
 Nothing in Paceborne costs money.
 
@@ -36,6 +36,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Wheelchair, handcycle and velomobile as full sports | Same recording, analysis and missions as running | done |  |
 | Start, pause, resume, finish and discard | Large buttons, hold to finish | done |  |
 | Choose sport from the last one used | Start screen remembers the last sport | done |  |
+| Start the last sport with one touch | After three seconds, from Today, by holding the start button, from the widget and the tile | done | Used on Android |
 | Auto-pause for runs and rides | By movement and speed, set per sport | done | Switch per sport, tried with the simulated runner |
 | Automatic laps by distance or time | Lap every set distance or time | done | By distance or by time |
 | Manual lap button | Lap button on the live screen, headset button as an option | done | On the live screen; the headset button as an option |
@@ -384,6 +385,7 @@ Paceborne is not a medical device. Estimates are labelled as estimates.
 | Feature | Paceborne | State | Note |
 |---|---|---|---|
 | Heart rate all day | Chart from Health Connect or Apple Health | done |  |
+| Age of the newest values | Each source says how old its newest value is, and a tracker that no longer shares is named | done | Used on Android |
 | Resting heart rate and trend | With own range | done |  |
 | Heart-rate variability at night | Trend with own range | done | Also the mean of healthy people of the same age |
 | Breathing rate at night | Trend with own range | done |  |
