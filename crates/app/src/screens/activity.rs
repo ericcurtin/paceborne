@@ -10,7 +10,7 @@ use crate::{
     },
     system,
     ui::{
-        charts::{reach, Line},
+        charts::{reach, Line, Scale},
         counted,
         icons::{Glyph, Icon},
         parts::{Empty, Head, Segments, Sheet, Stat, Switch},
@@ -193,23 +193,23 @@ pub fn ActivityPage(id: String) -> Element {
                 super::training::extra::PowerCard { sport: a.sport, points: track }
                 if !hills.is_empty() { Climbs { hills, units } }
                 if has_rate && has(&pace) {
-                    Chart { title: if a.sport.rate() == Rate::Speed { "Speed" } else { "Pace" }, values: pace, tone: "lamp", low: format!("{} {}", units.rate(a.sport, s.avg_speed), units.rate_name(a.sport)), seconds: s.elapsed_s, at,
+                    Chart { title: if a.sport.rate() == Rate::Speed { "Speed" } else { "Pace" }, values: pace, scale: Scale::of(a.sport, units), tone: "lamp", low: format!("{} {}", units.rate(a.sport, s.avg_speed), units.rate_name(a.sport)), seconds: s.elapsed_s, at,
                         show: move |v| format!("{} {}", units.rate(sport, Some(v)), units.rate_name(sport)) }
                 }
                 if has(&heart) {
-                    Chart { title: "Heart rate", covers: 20.0, values: heart, tone: "heart", low: s.avg_heart.map_or_else(String::new, |h| format!("{} bpm on average", h.round())), seconds: s.elapsed_s, at,
+                    Chart { title: "Heart rate", covers: 20.0, scale: Scale::Times(1.0), values: heart, tone: "heart", low: s.avg_heart.map_or_else(String::new, |h| format!("{} bpm on average", h.round())), seconds: s.elapsed_s, at,
                         show: |v: f64| format!("{} bpm", v.round()) }
                 }
                 if has(&height) {
-                    Chart { title: "Height", covers: 20.0, values: height, tone: "move", low: s.ascent.map_or_else(String::new, |u| format!("{} up", units.height(u))), seconds: s.elapsed_s, at,
+                    Chart { title: "Height", covers: 20.0, scale: Scale::Times(if units == Units::Metric { 1.0 } else { 1.0 / 0.3048 }), values: height, tone: "move", low: s.ascent.map_or_else(String::new, |u| format!("{} up", units.height(u))), seconds: s.elapsed_s, at,
                         show: move |v| units.height(v) }
                 }
                 if has(&cadence) {
-                    Chart { title: "Cadence", covers: 20.0, values: cadence, tone: "water", low: s.avg_cadence.map_or_else(String::new, |c| format!("{} /min on average", c.round())), seconds: s.elapsed_s, at,
+                    Chart { title: "Cadence", covers: 20.0, scale: Scale::Times(1.0), values: cadence, tone: "water", low: s.avg_cadence.map_or_else(String::new, |c| format!("{} /min on average", c.round())), seconds: s.elapsed_s, at,
                         show: |v: f64| format!("{} /min", v.round()) }
                 }
                 if has(&power) {
-                    Chart { title: "Power", covers: 40.0, values: power, tone: "lamp", low: s.avg_power.map_or_else(String::new, |w| format!("{} W on average", w.round())), seconds: s.elapsed_s, at,
+                    Chart { title: "Power", covers: 40.0, scale: Scale::Times(1.0), values: power, tone: "lamp", low: s.avg_power.map_or_else(String::new, |w| format!("{} W on average", w.round())), seconds: s.elapsed_s, at,
                         show: |v: f64| format!("{} W", v.round()) }
                 }
             }
@@ -281,6 +281,7 @@ fn Chart(
     tone: String,
     low: String,
     #[props(default)] covers: f64,
+    scale: Scale,
     seconds: f64,
     mut at: Signal<Option<usize>>,
     show: Callback<f64, String>,
@@ -291,23 +292,23 @@ fn Chart(
         let value = values.get(i).copied().flatten().map_or_else(|| "\u{2013}".to_string(), |v| show.call(v));
         format!("{value} at {}", clock(seconds * i as f64 / last as f64))
     });
-    // The unit is in the head of the card already.
-    let plain = |v: f64| {
-        let text = show.call(v);
-        text.rsplit_once(char::is_whitespace).map_or_else(|| text.clone(), |(value, _)| value.to_string())
-    };
-    let side = reach(&values, covers).map(|(least, most)| [most, (least + most) / 2.0, least].map(plain));
+    let grid = reach(&values, covers).map_or_else(Vec::new, |(least, most)| scale.grid(least, most));
     rsx! {
         section { class: "card",
             div { class: "section-head", style: "margin:0", h2 { "{title}" } span { class: "muted", {words.clone().unwrap_or_else(|| low.clone())} } }
             div { class: "chart",
                 div { class: "scrub",
+                    for (place, _) in &grid { span { key: "{place}", style: "top:{place:.1}%" } }
                     Line { values, label: title.clone(), tone, covers }
                     if let Some(i) = marked { i { style: "left:{i as f64 / last as f64 * 100.0:.1}%" } }
                     input { r#type: "range", min: "0", max: "{last}", value: "{marked.unwrap_or(0)}", "aria-label": "{title} along the way", "aria-valuetext": words.unwrap_or(low),
                         oninput: move |e| at.set(e.value().parse().ok()) }
                 }
-                div { class: "chart-side", "aria-hidden": "true", for (i, text) in side.into_iter().flatten().enumerate() { span { key: "{i}", "{text}" } } }
+                // The unit is in the head of the card already. The widest text makes the room.
+                div { class: "chart-side", "aria-hidden": "true",
+                    if let Some((_, widest)) = grid.iter().max_by_key(|g| g.1.len()) { b { "{widest}" } }
+                    for (place, text) in &grid { span { key: "{place}", style: "top:{place:.1}%", "{text}" } }
+                }
                 div { class: "chart-names", span { "0:00" } span { "{clock(seconds / 2.0)}" } span { "{clock(seconds)}" } }
             }
         }

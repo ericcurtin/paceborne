@@ -134,8 +134,10 @@ table.plain td small { display: block; color: var(--soft); }
 /* A chart that a finger or the arrow keys can be moved along. */
 .scrub { position: relative; border-radius: .5rem; }
 .chart { display: grid; grid-template-columns: minmax(0, 1fr) minmax(2rem, auto); gap: .25rem .5rem; }
-.chart .scrub { background: linear-gradient(var(--line), var(--line)) 0 4% / 100% 1px no-repeat, linear-gradient(var(--line), var(--line)) 0 50% / 100% 1px no-repeat, linear-gradient(var(--line), var(--line)) 0 96% / 100% 1px no-repeat; }
-.chart-side { display: flex; flex-direction: column; justify-content: space-between; margin: -.25rem 0; text-align: right; font-size: .75rem; line-height: 1.4; color: var(--soft); }
+.chart .scrub > span { position: absolute; left: 0; right: 0; height: 1px; background: var(--line); }
+.chart-side { position: relative; text-align: right; font-size: .75rem; line-height: 1; color: var(--soft); }
+.chart-side b { visibility: hidden; }
+.chart-side span { position: absolute; right: 0; transform: translateY(-50%); }
 .scrub > i { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); }
 .scrub input[type="range"] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; touch-action: pan-y; }
 .scrub:focus-within:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }

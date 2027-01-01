@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Charts and the drawing of a route, as plain SVG.
 
-use crate::model::App;
+use crate::{model::App, screens::training::curves::ticks};
 use dioxus::prelude::*;
 use paceborne_core::{
     geo::{simplify, Bounds, Pos},
-    Units,
+    sport::Rate,
+    units::{clock, count},
+    Sport, Units,
 };
 use std::fmt::Write as _;
 
@@ -15,6 +17,55 @@ pub fn reach(values: &[Option<f64>], covers: f64) -> Option<(f64, f64)> {
     let (least, most) = (known().fold(f64::INFINITY, f64::min), known().fold(f64::NEG_INFINITY, f64::max));
     let wider = ((covers - (most - least)) / 2.0).max(0.0);
     (known().count() > 1).then_some((least - wider, most + wider))
+}
+
+/// How the values of a line are shown beside it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Scale {
+    /// The value times this.
+    Times(f64),
+    /// The time for this many metres, from metres in a second.
+    Time(f64),
+}
+
+impl Scale {
+    pub fn of(sport: Sport, units: Units) -> Self {
+        match sport.rate() {
+            Rate::Speed => Scale::Times(3600.0 / units.long()),
+            Rate::SwimPace => Scale::Time(if units == Units::Metric { 100.0 } else { 91.44 }),
+            Rate::Pace | Rate::None => Scale::Time(units.long()),
+        }
+    }
+
+    /// Round values between two others: how far down they stand in percent, and their texts.
+    pub fn grid(self, least: f64, most: f64) -> Vec<(f64, String)> {
+        let down = |v: f64| 4.0 + (most - v) / (most - least).max(1e-6) * 92.0;
+        let marks: Vec<(f64, String)> = match self {
+            Scale::Times(by) => ticks(least * by, most * by)
+                .into_iter()
+                .map(|v| {
+                    (down(v / by), if v.fract().abs() > 1e-6 { format!("{v:.1}") } else { count(v.round() as i64) })
+                })
+                .rev()
+                .collect(),
+            Scale::Time(meters) => {
+                let time = |speed: f64| meters / speed.max(0.2);
+                // Slow parts lie close together, so the fast half decides.
+                let rough = (time((least + most) / 2.0) - time(most)) / 2.0;
+                let steps = [1.0, 2.0, 5.0, 10.0, 15.0, 30.0, 60.0, 120.0, 300.0, 600.0];
+                let step = steps.into_iter().find(|s| *s >= rough).unwrap_or(1200.0);
+                let (first, last) = ((time(most) / step).ceil() as i64, (time(least) / step + 1e-9).floor() as i64);
+                (first..=last).map(|i| i as f64 * step).map(|s| (down(meters / s), clock(s))).collect()
+            }
+        };
+        let mut apart: Vec<(f64, String)> = Vec::new();
+        for m in marks {
+            if apart.last().is_none_or(|l| m.0 - l.0 >= 15.0) {
+                apart.push(m);
+            }
+        }
+        apart
+    }
 }
 
 /// A line over time. Gaps in the values are gaps in the line.
@@ -244,6 +295,18 @@ pub fn RouteShape(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_scale_has_round_values() {
+        let texts = |s: Scale, least, most| s.grid(least, most).into_iter().map(|g| g.1).collect::<Vec<_>>();
+        assert_eq!(texts(Scale::Times(1.0), 76.0, 154.0), ["140", "120", "100", "80"]);
+        assert_eq!(texts(Scale::Times(3.6), 2.8, 16.3), ["40", "20"]);
+        assert_eq!(texts(Scale::Times(1.0), -12.0, 9.0), ["0", "-10"]);
+        assert_eq!(texts(Scale::Time(1000.0), 2.4, 3.8), ["4:30", "5:00", "5:30", "6:00"]);
+        let grid = Scale::Time(1000.0).grid(0.5, 4.0);
+        assert!(grid.iter().all(|g| (4.0..=96.0).contains(&g.0)), "{grid:?}");
+        assert!((2..=6).contains(&grid.len()), "{grid:?}");
+    }
 
     #[test]
     fn a_scale_bar_has_a_round_length() {
